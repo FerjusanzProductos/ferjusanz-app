@@ -125,7 +125,7 @@ Públicos: 🏫 colegios · 👵 residencias · 🍽️ restaurantes y hoteles �
 | S9 | ✅ Hecho el 27/11/2026: `/distribucion-y-venta-de-patatas-en-madrid/` reescrita como página principal de patatas. Saltar. | almacén de patatas (39 · 66), venta de patatas a domicilio (27 · 31), distribuidor patatas (45 · 24) |
 | S10 | ✅ Hecho el 27/11/2026: `/distribucion-y-venta-de-verduras-madrid/` reescrita con «Verdura para cocina profesional». Saltar. | proveedor verduras cocina profesional madrid (18 · 14) |
 | S11 | ✅ Hecho el 28/11/2026: `/proveedor-de-frutas-y-verduras-para-hoteles-madrid/` ampliada con «Proveedor de frutas para cafeterías y desayunos», «Distribuidor de verduras para hoteles» y FAQ; enlaza a las guías de desayuno en cafetería y de aguacate. Saltar. | proveedor de frutas para cafeterías (· 14), distribuidor de verduras hoteles (· 16) |
-| S12 | Mejorar `/blog/huevos-para-hosteleria-tamanos-categorias-codigo/` | huevo para restaurante (· 19), uso de huevo en hostelería (· 22) |
+| S12 | ✅ Hecho el 28/11/2026: `/blog/huevos-para-hosteleria-tamanos-categorias-codigo/` mejorada como «Huevos para restaurantes y hostelería» (uso del huevo en hostelería: cuánto pedir y cada cuánto, qué tamaño para cada plato, FAQ, cierre con Calcule su tarifa). Saltar. | huevo para restaurante (· 19), uso de huevo en hostelería (· 22) |
 
 Las grandes («distribuidor de frutas y verduras», «proveedores de frutas y verduras», ~100 veces vistas cada una, puesto 37-50) las ganan la portada y `/mayorista-de-frutas-y-verduras-madrid/` con tiempo, reseñas, directorios y enlaces de medios; los artículos S ayudan llevando enlaces a esas dos páginas.
 
