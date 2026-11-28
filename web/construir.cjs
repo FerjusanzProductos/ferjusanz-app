@@ -983,16 +983,30 @@ const NUEVAS = [
 <h2>Tarifa sin compromiso</h2>
 <p>No publicamos precios porque cambian con el mercado. Díganos cuántos menús sirve al día y con qué frecuencia quiere el reparto, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-residencias-madrid/', foto: '/fotos/catalogo/35-granada-mollar-de-elche-d-o-p.jpg', title: 'Proveedor de fruta y verdura para residencias en Madrid | Ferjusanz',
-    description: 'Fruta, verdura, patatas y huevos al por mayor para residencias de mayores de Madrid: producto fresco, reparto regular y trato directo.',
+    description: 'Distribuidor y mayorista de fruta y verdura para residencias de mayores de Madrid: fruta en su punto, verdura para purés y sin pedido mínimo.',
     html: `<h1>Proveedor de fruta y verdura para residencias en Madrid</h1>
-<p>En una residencia, comer bien es parte del cuidado. Ferjusanz abastece a <strong>residencias de mayores, centros de día y centros sociosanitarios</strong> de Madrid con fruta y verdura fresca, servida con la regularidad que pide una cocina que funciona todos los días del año.</p>
+<p>En una residencia, comer bien es parte del cuidado. Ferjusanz es distribuidor y mayorista de fruta y verdura para <strong>residencias de mayores, centros de día y centros sociosanitarios</strong> de Madrid, con el género fresco que pide una cocina que funciona todos los días del año, fines de semana y festivos incluidos.</p>
 <h2>Producto adaptado a la cocina de una residencia</h2>
 <p>Fruta madura y de temporada, fácil de comer y de preparar: plátano, pera, manzana, melocotón, mandarina o kiwi. Para cremas, purés y dietas blandas, verdura como calabacín, calabaza, zanahoria, puerro, judía verde, acelga y espinaca.</p>
 <p>La patata, la cebolla y el ajo pueden ir pelados, para que el personal de cocina gane tiempo. Y en el mismo pedido, <a href="/productos/huevos/">huevos</a> y <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a>.</p>
+<h2>Distribuidor de verduras para residencias: lo que cambia frente a un colegio</h2>
+<p>Un colegio cierra en vacaciones. Una residencia, no. El sábado, el domingo y el día de Navidad se come igual, así que el pedido del viernes tiene que dejar la cocina cubierta hasta el lunes. Por eso con las residencias miramos el calendario con más cuidado que con nadie: qué fruta aguanta el fin de semana sin pasarse y qué verdura conviene que entre el viernes y no el jueves.</p>
+<p>La otra diferencia está en la textura. Muchos residentes comen triturado o blando, y para eso la verdura de las cremas no tiene que ser la más vistosa, pero sí estar sana y con su agua. Una calabaza o un calabacín que han perdido firmeza dan un puré aguado. De cómo elegirla y guardarla hablamos en la guía de <a href="/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/">verdura para cremas y purés</a>.</p>
+<h2>Mayorista de frutas para residencias: fruta en su punto, no verde</h2>
+<p>La fruta dura se queda en el plato. Para una residencia pedimos la pera y el plátano con la maduración pensada para el día que se van a servir, y en calibres que se puedan comer enteros sin esfuerzo. La manzana, la más tierna de la temporada. Si una semana la fruta que toca no está bien en el mercado, le proponemos otra de temporada antes de mandarle algo que no se va a comer.</p>
+<p>En invierno entra bien la mandarina, que se pela sola, y el caqui maduro, que se come con cuchara. Qué hay cada mes lo tiene en la guía de <a href="/blog/fruta-temporada-diciembre-comedor-colegio-residencia/">fruta de temporada de diciembre para comedores</a>.</p>
+<h2>La norma de menús de residencias</h2>
+<p>El Real Decreto 950/2026, que entra en vigor el 6 de noviembre de 2027 y vale también para las residencias privadas, pide en pensión completa de dos a tres raciones de fruta al día y al menos tres de hortaliza, y que la mayor parte de la fruta sea fresca y de temporada. Lo que significa para la compra de la cocina lo contamos en <a href="/blog/fruta-verdura-residencias-mayores-real-decreto-menus/">fruta y verdura en residencias: la nueva norma de menús</a>.</p>
 <h2>Regularidad y confianza</h2>
-<p>Repartimos con camiones y furgonetas refrigerados en los días y horarios que fije la residencia. Mantenemos la calidad estable pedido tras pedido y, si hay una incidencia, se habla directamente con la familia Ferjusanz. Sin centralitas.</p>
+<p>Repartimos con camiones y furgonetas refrigerados. Mantenemos la calidad estable pedido tras pedido y, si hay una incidencia, se habla directamente con la familia Ferjusanz. Sin centralitas. Si su empresa lleva también comedores escolares, le servimos igual para <a href="/proveedor-de-frutas-y-verduras-para-colegios-madrid/">colegios</a>.</p>
+<h2>Preguntas frecuentes de las residencias</h2>
+<h3>¿Hay pedido mínimo para una residencia pequeña o un centro de día?</h3><p>No. Se sirve lo que la cocina necesite, tenga veinte plazas o doscientas.</p>
+<h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
+<h3>¿Sirven a residencias fuera de Madrid capital?</h3><p>Sí, repartimos en Madrid y en Segovia. Díganos dónde está el centro y le confirmamos los días de reparto.</p>
+<h3>¿Pueden traer la patata y la cebolla peladas?</h3><p>Sí. La patata la servimos pelada y cortada en varios cortes, lista para la cocina. Mire la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a>.</p>
+<h3>Vamos a abrir una residencia. ¿Por dónde empezamos?</h3><p>Lo tiene en la guía <a href="/blog/proveedor-fruta-verdura-residencia-nueva-madrid/">residencia nueva: cómo elegir proveedor de fruta y verdura</a>.</p>
 <h2>Tarifa sin compromiso</h2>
-<p>Díganos cuántas plazas tiene y cuánto consume, más o menos. Le enviamos precio según el mercado del día, sin compromiso.</p>` },
+<p>No publicamos precios porque cambian con el mercado. Díganos cuántas plazas tiene y cuánto consume, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/productos/patata-pelada-para-hosteleria/', foto: '/fotos/catalogo/patata-pelada-collage.jpg', title: 'Patata pelada y cortada para hostelería en Madrid | Ferjusanz',
     description: 'Patata pelada al por mayor para hostelería y colectividades de Madrid: panadera, brava, bastón, dados, gajo y más cortes. Precio a consultar.',
     html: `<h1>Patata pelada y cortada para hostelería en Madrid</h1>
