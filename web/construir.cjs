@@ -949,7 +949,7 @@ const NUEVAS = [
 <h2>Por qué Ferjusanz</h2>
 <p>Somos la tercera generación de una familia de mayoristas, con agricultores de confianza y puesto en Mercamadrid. Conocemos el producto. Y conocemos las prisas de una cocina.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-hoteles-madrid/', foto: '/fotos/mango-y-papaya.jpg', title: 'Proveedor de frutas y verduras para hoteles en Madrid | Ferjusanz',
-    description: 'Fruta y verdura al por mayor para hoteles de Madrid: desayunos, bufé, cocina y eventos. Reparto refrigerado y calidad constante.',
+    description: 'Proveedor de frutas y verduras para hoteles y cafeterías de Madrid: desayunos, bufé, cocina y eventos. Reparto refrigerado y sin pedido mínimo.',
     html: `<h1>Proveedor de frutas y verduras para hoteles en Madrid</h1>
 <p>En un hotel la fruta y la verdura están en todas partes: el bufé del desayuno, la carta del restaurante, el room service y los eventos. Ferjusanz abastece a <strong>hoteles de Madrid</strong> con producto fresco, de calidad homogénea y servido con la regularidad que pide una ocupación que cambia cada semana.</p>
 <h2>Producto para cada servicio del hotel</h2>
@@ -957,6 +957,19 @@ const NUEVAS = [
 <p>En eventos y banquetes preparamos volúmenes grandes con antelación, con calibres iguales para que la presentación quede bien. Y para ganar tiempo en cocina, <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a>, cebolla y ajo pelados y productos de <a href="/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/">cuarta gama</a>. También <a href="/productos/huevos/">huevos</a> de gallina y de codorniz, por tamaños.</p>
 <h2>Un servicio pensado para el hotel</h2>
 <p>Ajustamos el pedido a la ocupación de cada semana y repartimos con camiones y furgonetas refrigerados los días que necesite. Su responsable de compras o su jefe de cocina hablan siempre con las mismas personas, por WhatsApp o por teléfono.</p>
+<h2>Proveedor de frutas para cafeterías y desayunos</h2>
+<p>Una cafetería gasta poca variedad pero cada mañana: naranja para el zumo, tomate para las tostadas, aguacate, plátano y alguna fruta para el bol o el yogur. Lo que más le importa es que la naranja tenga zumo y que el tomate de la tostada no salga harinoso. Por eso a la naranja de zumo le miramos el calibre y el peso en mano, y el tomate de untar lo elegimos maduro, aunque no sea el más vistoso.</p>
+<p>El aguacate es lo que más se tira en una barra de desayunos si llega todo igual de hecho. Conviene pedirlo con madurez escalonada, una parte para usar ya y otra más firme para el final de la semana; lo explicamos en la guía de <a href="/blog/aguacate-para-restaurantes-madrid/">aguacate para restaurantes</a>. Para montar la carta de la mañana, en la guía de <a href="/blog/desayuno-saludable-cafeteria-hosteleria-madrid/">desayuno saludable en cafetería</a> repasamos qué fruta y verdura funciona en cada época.</p>
+<p>Como no hay pedido mínimo, una cafetería pequeña puede pedir solo naranja y tomate un día y completar con fruta otro. Los pedidos se hacen hasta la tarde anterior.</p>
+<h2>Distribuidor de verduras para hoteles: bufé, carta y eventos a la vez</h2>
+<p>En un hotel la misma cocina sirve el desayuno, la carta y a veces un banquete el mismo día, y cada uno pide una verdura distinta. Al bufé le conviene producto que aguante expuesto, como pepino, tomate cherry o pimiento. La carta quiere verdura de temporada. El evento necesita cantidad y calibre igualado, y eso se avisa con días para tenerlo apartado en el puesto.</p>
+<p>Un consejo que ahorra mermas: separe en el pedido lo del bufé y lo de cocina. Así lo que va a la sala llega en su punto para ese día y lo de cocina se puede pedir algo más firme para que dure.</p>
+<h3>¿Servís a cafeterías pequeñas?</h3>
+<p>Sí. No hay pedido mínimo y el pedido se hace hasta la tarde anterior, por WhatsApp o por teléfono.</p>
+<h3>¿Podéis preparar fruta para un evento grande del hotel?</h3>
+<p>Sí, avisando con antelación para reservar el género y que el calibre sea igual en toda la partida.</p>
+<h3>¿En qué zonas repartís?</h3>
+<p>En Madrid y Segovia, con camiones y furgonetas refrigerados.</p>
 <h2>Tarifa según su consumo</h2>
 <p>No publicamos precios porque cambian con el mercado. Indíquenos el volumen aproximado y la frecuencia y le enviamos una tarifa ajustada, sin compromiso.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-colegios-madrid/', foto: '/fotos/2026/11/comedor-colegio.jpg', title: 'Proveedor de fruta y verdura para colegios en Madrid | Ferjusanz',
