@@ -3178,6 +3178,7 @@ async function vistaPortalCliente(tok) {
       const sinPrecio = als.filter(a => !a._T.hay).length;
       const filas = als.map(a => h('button', { class: 'pub-fila', onclick: () => detalle(a) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, fechaES(a.fecha) + ' · ' + a.serie + ' ' + String(a.numero).padStart(7, '0')), h('div', { class: 'sub' }, (a.lineas || []).length + ' productos' + (a.entregado_at ? ' · 📦 ' + (a.entrega_nota && a.entrega_nota !== 'En mano' ? a.entrega_nota : 'entregado') : ' · pendiente de entrega') + (a.firma_nombre ? ' · firmado por ' + a.firma_nombre : (a.firma_at ? ' · firmado' : '')))), h('b', {}, a._T.hay ? eur(a._T.total) + '\u00a0€' : 'sin precio')));
       caja.replaceChildren(...[pubCabecera(), h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCli(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+        cli.direccion ? h('div', { class: 'sub' }, '📍 Dirección de entrega: ' + [cli.direccion, [cli.codigo_postal, cli.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') + ' · ¿No es correcta? Llámanos y la cambiamos.') : null,
         h('p', { class: 'sub', style: 'margin-top:8px' }, 'Cada vez que te entregamos mercancía, el albarán aparece aquí solo. Esta página es privada: solo ves los tuyos. Guárdala en favoritos y no hace falta que nadie te mande nada.'),
         h('div', { class: 'pub-meses' }, meses.filter(k => !LIM || rango(k)[1] >= LIM).map(k => h('button', { class: 'chip' + (k === mes ? ' on' : ''), onclick: () => { mes = k; lista(); } }, MES(k).replace(/ \d{4}$/, '') + (k.slice(0, 4) !== String(hoyD.getFullYear()) ? ' ' + k.slice(2, 4) : '')))),
         h('div', { class: 'pub-mes' }, h('span', {}, MES(mes).replace(/^./, c => c.toUpperCase()) + ' · ' + als.length + ' albaranes'), h('b', {}, eur(tot.total) + '\u00a0€')),
@@ -8424,7 +8425,8 @@ function vistaModoReparto() {
       ...g.peds.filter(p => p.notas).map(p => h('div', { class: 'mr-nota' }, '📝 ' + p.notas)),
       h('div', { class: 'mr-2col' },
         h('a', { class: 'mr-btn2', href: c.lat != null && c.lng != null ? enlaceMapas([c]) : 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dir || nombreCli(c)), target: '_blank', rel: 'noopener' }, '🗺 Ir con el mapa'),
-        c.telefono ? h('a', { class: 'mr-btn2', href: 'tel:' + c.telefono }, '📞 Llamar') : h('span', { class: 'mr-btn2 off' }, '📞 Sin teléfono'))));
+        c.telefono ? h('a', { class: 'mr-btn2', href: 'tel:' + c.telefono }, '📞 Llamar') : h('span', { class: 'mr-btn2 off' }, '📞 Sin teléfono')),
+      h('a', { class: 'mr-btn2', style: 'margin-top:8px', href: 'https://waze.com/ul?navigate=yes&' + (c.lat != null && c.lng != null ? 'll=' + c.lat + ',' + c.lng : 'q=' + encodeURIComponent(dir || nombreCli(c))), target: '_blank', rel: 'noopener' }, '🚙 Ir con Waze')));
     /* Lo que lleva: producto, cantidad y peso real, en grande. Se toca para marcar lo que ya se ha sacado. */
     let tot = 0, hechas = 0; const filas = [], noServ = [];
     g.peds.forEach(p => {
