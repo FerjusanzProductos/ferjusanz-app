@@ -34,11 +34,6 @@ if (tipo === 'novedad') {
   if (fallosN.length) throw new Error('El texto suena a relleno, reescríbelo:\n - ' + fallosN.join('\n - '));
   const lista = JSON.parse(fs.readFileSync(path.join(DIR, 'novedades.json'), 'utf8'));
   if (driveId && lista.some(n => n.driveId === driveId)) { console.log('Esa foto ya estaba publicada:', driveId); process.exit(0); }
-  // Quitadas a propósito (p. ej. por repetir una foto ya publicada): no volver a subirlas desde Drive.
-  if (driveId && JSON.parse(fs.readFileSync(path.join(DIR, 'novedades-descartadas.json'), 'utf8')).some(n => n.driveId === driveId)) { console.log('Esa foto se quitó a propósito:', driveId); process.exit(0); }
-  // La misma foto con otro recorte o nombre (28/11/2026: «Limones en malla» = «Limón» del 24/11). Sin OpenCV solo avisa.
-  try { execFileSync('python3', ['-I', path.join(DIR, 'fotos-repetidas.py'), foto], { stdio: 'inherit' }); }
-  catch (e) { if (e.status === 1) { console.log('No se publica: esa foto ya está en la web.'); process.exit(0); } console.log('Aviso: no se pudo comparar la foto con las publicadas.'); }
   const rel = guardarFoto(foto, `novedad-${hoy}-${slug(titulo).slice(0, 40)}`);
   lista.push({ fecha: hoy, foto: rel, titulo, texto, alt: titulo, ...(driveId ? { driveId } : {}) });
   fs.writeFileSync(path.join(DIR, 'novedades.json'), JSON.stringify(lista, null, 1) + '\n');

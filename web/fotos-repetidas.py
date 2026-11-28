@@ -2,6 +2,7 @@
 # «Limones en malla» era la foto del «Limón» del 24/11). Compara novedades y portadas de guías.
 #   python3 -I web/fotos-repetidas.py               → lista todas las parejas repetidas
 #   python3 -I web/fotos-repetidas.py nueva.jpg      → sale con código 1 si la foto ya está en la web
+#   python3 -I web/fotos-repetidas.py --json         → todas las parejas (lo usa fotos-juntas.cjs: repetir vale, juntas no)
 # Método: puntos ORB + homografía; si al superponerlas los píxeles casi coinciden (corr ≥ 0,95), es la misma foto.
 import json, os, sys, cv2, numpy as np
 W = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +28,10 @@ for n in json.load(open(W + '/novedades.json')): fotos.setdefault(n['foto'], [])
 for p in json.load(open(W + '/paginas.json')):
     if p.get('ogImage'): fotos.setdefault(p['ogImage'], []).append('portada ' + p['path'])
 P = {f: puntos(ruta(f)) for f in fotos if ruta(f)}
+if sys.argv[1:] == ['--json']:  # todas las parejas gemelas, para fotos-juntas.cjs
+    ks = list(P)
+    print(json.dumps([[a, b] for i, a in enumerate(ks) for b in ks[i + 1:] if misma(P[a], P[b])] + [[f, f] for f in fotos]))
+    sys.exit(0)
 if len(sys.argv) > 1:
     nueva = puntos(sys.argv[1]); iguales = [f for f in P if misma(nueva, P[f])]
     for f in iguales: print('Ya está en la web:', f, fotos[f])
