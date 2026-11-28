@@ -130,7 +130,7 @@ const SECTORES = [
     texto: 'Producto de temporada, fácil de preparar y servido con la regularidad que exige una residencia.' },
   { nombre: 'Colectividades y catering', ruta: '/mayorista-de-frutas-y-verduras-para-colectividades-madrid/', foto: '/fotos/verduras-gourmet-hosteleria.jpg',
     texto: 'Grandes volúmenes para comedores de empresa y cocinas centrales, con reparto planificado.' },
-  { nombre: 'Fruterías y tiendas', ruta: '/mayorista-de-frutas-y-verduras-madrid/', foto: '/fotos/tomate-rosa.jpg',
+  { nombre: 'Fruterías y tiendas', ruta: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/tomate-rosa.jpg',
     texto: 'Género de primera para el mostrador, con la variedad de Mercamadrid y precio de mayorista.' },
 ];
 // Enlaces a los sectores en las páginas de producto y servicio (enlazado interno para Google).
@@ -147,6 +147,7 @@ const SERVICIOS = [
   ['/proveedor-de-frutas-y-verduras-para-hoteles-madrid/', 'Proveedor para hoteles'],
   ['/proveedor-de-frutas-y-verduras-para-colegios-madrid/', 'Proveedor para colegios'],
   ['/proveedor-de-frutas-y-verduras-para-residencias-madrid/', 'Proveedor para residencias'],
+  ['/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', 'Proveedor para fruterías'],
   ['/productos/patata-pelada-para-hosteleria/', 'Patata pelada para hostelería'],
   ['/distribucion-y-venta-de-frutas-madrid/', 'Distribución de frutas'],
   ['/distribucion-y-venta-de-verduras-madrid/', 'Distribución de verduras'],
@@ -1007,6 +1008,26 @@ const NUEVAS = [
 <h3>Vamos a abrir una residencia. ¿Por dónde empezamos?</h3><p>Lo tiene en la guía <a href="/blog/proveedor-fruta-verdura-residencia-nueva-madrid/">residencia nueva: cómo elegir proveedor de fruta y verdura</a>.</p>
 <h2>Tarifa sin compromiso</h2>
 <p>No publicamos precios porque cambian con el mercado. Díganos cuántas plazas tiene y cuánto consume, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
+  { path: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/catalogo/45-tomate-asurcado.jpg', title: 'Proveedor de fruta y verdura para fruterías en Madrid | Ferjusanz',
+    description: 'Suministro de frutas y verduras para fruterías y tiendas de Madrid: género de Mercamadrid para el mostrador, por cajas y sin pedido mínimo.',
+    html: `<h1>Proveedor de fruta y verdura para fruterías en Madrid</h1>
+<p>Una frutería vende con los ojos. El cliente mira el mostrador antes de mirar el precio, y una caja con piezas tocadas hace que no se lleve las buenas que hay al lado. Ferjusanz hace el suministro de frutas y verduras para fruterías, tiendas de barrio y puestos de mercado de Madrid con género elegido cada mañana en Mercamadrid, pensado para que se venda en el mostrador y no se quede en la trastienda.</p>
+<h2>Suministro de frutas y verduras para fruterías: qué cambia frente a una cocina</h2>
+<p>A un restaurante le servimos la fruta para el día que la va a cocinar. A una frutería, para los días que va a estar expuesta. Eso cambia cómo se escoge: la pera y el plátano, con margen para que maduren en el mostrador y no en la cámara; el tomate, con distintos puntos según lo rápido que rote en su tienda; y la verdura de hoja, la justa para venderla fresca.</p>
+<p>La presentación también cuenta. La fruta llega en su caja de origen, con el calibre parejo dentro de cada caja, para que la pueda poner tal cual o pasarla a su exposición sin tener que separar piezas.</p>
+<h2>Variedad de Mercamadrid para el mostrador</h2>
+<p>Más de 200 productos: fruta de temporada y de todo el año, verdura, hortaliza, patatas, cebollas y ajos, setas, <a href="/productos/huevos/">huevos</a> y <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a>. También la fruta que da color al mostrador y que el cliente no encuentra en el supermercado, como la granada mollar, el mango o la pitahaya cuando están en temporada. Puede ver todo en el <a href="/productos/">catálogo de frutas y verduras al por mayor</a>.</p>
+<p>La familia empezó con patatas, cebollas y ajos, y siguen siendo lo nuestro: patata para freír, para cocer y nueva, cebolla de varias clases y ajo. Lo tiene en <a href="/distribucion-y-venta-de-patatas-en-madrid/">venta de patatas al por mayor</a>.</p>
+<h2>Distribuidor para mercados y fruterías: cómo se trabaja</h2>
+<p>Se pide por WhatsApp o por teléfono hasta la tarde anterior, y no hay pedido mínimo, así que una tienda pequeña puede pedir unas pocas cajas y completar lo que le falte. Repartimos en Madrid y Segovia con camiones y furgonetas refrigerados.</p>
+<p>Las ofertas de la semana salen en la portada de la web con precio por caja entera. Son la forma de saber qué está bien de precio en el mercado esos días y qué conviene sacar al mostrador. El resto, sin precio publicado, porque cambia con el mercado: se pide por WhatsApp.</p>
+<h2>Preguntas frecuentes de las fruterías</h2>
+<h3>¿Venden por cajas sueltas?</h3><p>Sí. Se sirve por cajas y no hay pedido mínimo.</p>
+<h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
+<h3>¿Tienen fruta de temporada fuera de lo normal?</h3><p>Sí, según el mercado de cada semana. Qué entra cada mes lo tiene en el <a href="/blog/calendario-frutas-verduras-temporada-mes-a-mes/">calendario de temporada</a>.</p>
+<h3>¿Cómo pago?</h3><p>Al contado o con factura.</p>
+<h2>Tarifa sin compromiso</h2>
+<p>Díganos qué vende más en su tienda y cuántas cajas mueve a la semana, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/productos/patata-pelada-para-hosteleria/', foto: '/fotos/catalogo/patata-pelada-collage.jpg', title: 'Patata pelada y cortada para hostelería en Madrid | Ferjusanz',
     description: 'Patata pelada al por mayor para hostelería y colectividades de Madrid: panadera, brava, bastón, dados, gajo y más cortes. Precio a consultar.',
     html: `<h1>Patata pelada y cortada para hostelería en Madrid</h1>
