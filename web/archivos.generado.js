@@ -41,19 +41,19 @@ import f38 from "./public/blog/las-importancia-de-las-frutas-y-las-verduras-en-l
 import f39 from "./public/blog/macedonia-de-frutas-para-el-menu-del-dia/index.html";
 import f40 from "./public/blog/menu-del-dia-saludable-restaurante-que-sale-a-cuenta/index.html";
 import f41 from "./public/blog/menu-escolar-saludable-fruta-verdura-real-decreto-comedores/index.html";
-import f42 from "./public/blog/patatas-cultivo-cosecha-recoleccion-pasos/index.html";
-import f43 from "./public/blog/patatas-rojas-para-que-sirven-variedades/index.html";
-import f44 from "./public/blog/patatas-variedades-y-usos-en-la-cocina/index.html";
-import f45 from "./public/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/index.html";
-import f46 from "./public/blog/proveedor-fruta-colegios-residencias-madrid/index.html";
-import f47 from "./public/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/index.html";
-import f48 from "./public/blog/proveedor-fruta-verdura-residencia-nueva-madrid/index.html";
-import f49 from "./public/blog/que-es-el-plato-harvard/index.html";
-import f50 from "./public/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/index.html";
-import f51 from "./public/blog/riesgos-beneficios-de-consumir-naranjas/index.html";
-import f52 from "./public/blog/setas-y-champinones-beneficios-salud/index.html";
-import f53 from "./public/blog/tipos-de-guarniciones-de-verduras/index.html";
-import f54 from "./public/blog/tipos-de-patatas/index.html";
+import f42 from "./public/blog/patata-agria-usos-freir/index.html";
+import f43 from "./public/blog/patatas-cultivo-cosecha-recoleccion-pasos/index.html";
+import f44 from "./public/blog/patatas-rojas-para-que-sirven-variedades/index.html";
+import f45 from "./public/blog/patatas-variedades-y-usos-en-la-cocina/index.html";
+import f46 from "./public/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/index.html";
+import f47 from "./public/blog/proveedor-fruta-colegios-residencias-madrid/index.html";
+import f48 from "./public/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/index.html";
+import f49 from "./public/blog/proveedor-fruta-verdura-residencia-nueva-madrid/index.html";
+import f50 from "./public/blog/que-es-el-plato-harvard/index.html";
+import f51 from "./public/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/index.html";
+import f52 from "./public/blog/riesgos-beneficios-de-consumir-naranjas/index.html";
+import f53 from "./public/blog/setas-y-champinones-beneficios-salud/index.html";
+import f54 from "./public/blog/tipos-de-guarniciones-de-verduras/index.html";
 import f55 from "./public/blog/tipos-de-tomates/index.html";
 import f56 from "./public/blog/todo-sobre-los-frutos-rojos/index.html";
 import f57 from "./public/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/index.html";
@@ -254,19 +254,19 @@ export default {
   "/blog/macedonia-de-frutas-para-el-menu-del-dia/": [f39, "text/html; charset=utf-8"],
   "/blog/menu-del-dia-saludable-restaurante-que-sale-a-cuenta/": [f40, "text/html; charset=utf-8"],
   "/blog/menu-escolar-saludable-fruta-verdura-real-decreto-comedores/": [f41, "text/html; charset=utf-8"],
-  "/blog/patatas-cultivo-cosecha-recoleccion-pasos/": [f42, "text/html; charset=utf-8"],
-  "/blog/patatas-rojas-para-que-sirven-variedades/": [f43, "text/html; charset=utf-8"],
-  "/blog/patatas-variedades-y-usos-en-la-cocina/": [f44, "text/html; charset=utf-8"],
-  "/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/": [f45, "text/html; charset=utf-8"],
-  "/blog/proveedor-fruta-colegios-residencias-madrid/": [f46, "text/html; charset=utf-8"],
-  "/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/": [f47, "text/html; charset=utf-8"],
-  "/blog/proveedor-fruta-verdura-residencia-nueva-madrid/": [f48, "text/html; charset=utf-8"],
-  "/blog/que-es-el-plato-harvard/": [f49, "text/html; charset=utf-8"],
-  "/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/": [f50, "text/html; charset=utf-8"],
-  "/blog/riesgos-beneficios-de-consumir-naranjas/": [f51, "text/html; charset=utf-8"],
-  "/blog/setas-y-champinones-beneficios-salud/": [f52, "text/html; charset=utf-8"],
-  "/blog/tipos-de-guarniciones-de-verduras/": [f53, "text/html; charset=utf-8"],
-  "/blog/tipos-de-patatas/": [f54, "text/html; charset=utf-8"],
+  "/blog/patata-agria-usos-freir/": [f42, "text/html; charset=utf-8"],
+  "/blog/patatas-cultivo-cosecha-recoleccion-pasos/": [f43, "text/html; charset=utf-8"],
+  "/blog/patatas-rojas-para-que-sirven-variedades/": [f44, "text/html; charset=utf-8"],
+  "/blog/patatas-variedades-y-usos-en-la-cocina/": [f45, "text/html; charset=utf-8"],
+  "/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/": [f46, "text/html; charset=utf-8"],
+  "/blog/proveedor-fruta-colegios-residencias-madrid/": [f47, "text/html; charset=utf-8"],
+  "/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/": [f48, "text/html; charset=utf-8"],
+  "/blog/proveedor-fruta-verdura-residencia-nueva-madrid/": [f49, "text/html; charset=utf-8"],
+  "/blog/que-es-el-plato-harvard/": [f50, "text/html; charset=utf-8"],
+  "/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/": [f51, "text/html; charset=utf-8"],
+  "/blog/riesgos-beneficios-de-consumir-naranjas/": [f52, "text/html; charset=utf-8"],
+  "/blog/setas-y-champinones-beneficios-salud/": [f53, "text/html; charset=utf-8"],
+  "/blog/tipos-de-guarniciones-de-verduras/": [f54, "text/html; charset=utf-8"],
   "/blog/tipos-de-tomates/": [f55, "text/html; charset=utf-8"],
   "/blog/todo-sobre-los-frutos-rojos/": [f56, "text/html; charset=utf-8"],
   "/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/": [f57, "text/html; charset=utf-8"],
