@@ -2,10 +2,6 @@
 
 Tarea programada `trig_01AXKhyzZyg7sMDufq37Ahuw` (**dos veces al día, a las 11:43 y a las 18:43**, hora de Madrid, desde el 27/11/2026 por Tito: «¿y qué pasa si pones dos al día? Yo no creo que pase algo»; antes, cada 2 días). Cada vez, un artículo. ⚠️ Se creó **sin el conector de Google Drive** (la organización no deja guardarlo en la tarea): si Drive no está, se salta el paso 1. Para que lea la carpeta, Fernando tendría que crearla desde claude.ai → Rutinas con Google Drive; mientras, sus fotos se publican cuando las manda en una conversación con Claude.
 
-## ⚠️ PENDIENTE para la vuelta del 29/11/2026 a las 11:43 (Tito, 28/11/2026, 20:40: «la patata pelada esa la has puesto un zoom que se ve fatal… ahora no lo publiques, pero ponlo para mañana»)
-- Rehacer la novedad «Patata pelada en bastón» del 28/11 (foto de Drive `lado2.jpg`; copia en https://claude.ai/artifact/KTNRhH4BTWeXybUfBMJAWw, archivo `patata-pelada-baston-bolsas.jpg`, bájala con la herramienta Artifact, action "read", path ese nombre) **sin zoom**: recorte abierto con **las dos bolsas enteras y el borde de la caja**, como dice la regla de abajo; probar 2-3 recortes y mirarlos antes. Sustituir la foto de esa novedad (mismo título y texto). Después, borrar este apartado.
-- Recordatorio: **como mucho 3 fotos de Drive por vuelta** (el 28/11 se publicaron 5 de golpe; no repetir).
-
 Pedido por Fernando el 13/11/2026: «que esté activa, que le pongas fotos cada 2 o 3 días, un artículo también».
 Una tarea programada abre una sesión nueva dos veces al día y sigue estos pasos **sin preguntar** (autorización de Fernando).
 Solo toca la web (`web/`). **Nunca**: la app, la base de datos (solo leer), precios, mensajes a clientes ni redes sociales.
@@ -17,7 +13,7 @@ Solo toca la web (`web/`). **Nunca**: la app, la base de datos (solo leer), prec
 ## 1. Fotos nuevas de Fernando (carpeta de Drive)
 - Carpeta **«Fotos web Ferjusanz»**, id `1Tw_KfgeWrbSAZjgQ9BE6jVfq-AkW7V27` (conector Google Drive):
   `search_files` con `parentId = '1Tw_KfgeWrbSAZjgQ9BE6jVfq-AkW7V27' and mimeType contains 'image/'`.
-- Las que no estén ya en `web/novedades.json` (campo `driveId`), como mucho 3 por vez, de la más antigua a la más nueva:
+- Las que no estén ya en `web/novedades.json` (campo `driveId`), **como mucho 3 por vuelta** (el 28/11 se publicaron 5 de golpe; no repetir), de la más antigua a la más nueva:
   `download_file_content` → guardar en el scratchpad → **mirar la foto** (Read) → título corto y una frase **solo con lo que se ve** (producto, cajas, camión, campo…).
   No inventar origen, precio ni cantidades.
 - **No publicar** (y apuntarlo en el diario) si sale una cara reconocible, una matrícula, un albarán, un nombre de cliente o algo que no sea del negocio.
