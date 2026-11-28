@@ -959,16 +959,29 @@ const NUEVAS = [
 <h2>Tarifa según su consumo</h2>
 <p>No publicamos precios porque cambian con el mercado. Indíquenos el volumen aproximado y la frecuencia y le enviamos una tarifa ajustada, sin compromiso.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-colegios-madrid/', foto: '/fotos/2026/11/comedor-colegio.jpg', title: 'Proveedor de fruta y verdura para colegios en Madrid | Ferjusanz',
-    description: 'Fruta y verdura al por mayor para colegios y comedores escolares de Madrid. Calibres constantes, producto de temporada y reparto puntual.',
+    description: 'Distribuidor y mayorista de fruta y verdura para colegios y comedores escolares de Madrid: calibres constantes, temporada y sin pedido mínimo.',
     html: `<h1>Proveedor de fruta y verdura para colegios en Madrid</h1>
-<p>Un comedor escolar no puede esperar. Necesita lo mismo cada día: <strong>producto fresco, cantidades exactas y que llegue a su hora</strong>. Ferjusanz sirve patatas, frutas, verduras, huevos, setas, champiñones y legumbres a colegios, escuelas infantiles y empresas que gestionan comedores escolares en Madrid.</p>
+<p>Un comedor escolar no puede esperar. Necesita lo mismo cada día: <strong>producto fresco, cantidades exactas y que llegue a su hora</strong>. Ferjusanz es distribuidor y mayorista de fruta y verdura para colegios en Madrid: servimos patatas, frutas, verduras, huevos, setas, champiñones y legumbres a colegios, escuelas infantiles y empresas que gestionan comedores escolares y otras colectividades.</p>
 <h2>Pensado para el menú escolar</h2>
 <p>La fruta de postre va en calibres pensados para niños: manzana, pera, plátano, mandarina, naranja y lo que esté de temporada. La verdura y la hortaliza, para cremas, purés, guisos y ensaladas, según la planificación del menú.</p>
 <p>La patata, para cocer, guisar o freír, y también pelada si la cocina va justa de tiempo. En el mismo pedido entran las <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a> para los guisos y los <a href="/productos/huevos/">huevos</a> de gallina.</p>
+<h2>Distribuidor de verduras para colegios: qué cambia frente a un restaurante</h2>
+<p>Un restaurante pide según cómo vaya la sala. Un colegio pide según un menú que está escrito con semanas de antelación, y lo que necesita es que ese menú se cumpla. Por eso a un comedor escolar le servimos pensando en tres cosas: que la fruta llegue en el punto justo para el día que toca, que la verdura de las cremas venga en la cantidad del menú y que el calibre no cambie de una semana a otra.</p>
+<p>La fruta del postre se pide más firme si se va a dar a final de semana y más hecha si se da al día siguiente. La verdura para cremas y purés no necesita ser la más bonita, pero sí estar sana y fresca, porque es la que más pesa en el menú de invierno. De cómo elegirla y guardarla hablamos en la guía de <a href="/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/">verdura para cremas y purés de comedor</a>.</p>
 <h2>Constancia durante todo el curso</h2>
-<p>Trabajamos con la planificación del menú mensual para tener el producto a tiempo y mantener calibres y calidad semana tras semana. Repartimos con vehículos refrigerados y nos adaptamos al calendario escolar.</p>
+<p>Trabajamos con la planificación del menú mensual para tener el producto a tiempo y mantener calibres y calidad semana tras semana. Repartimos con vehículos refrigerados y nos adaptamos al calendario escolar: puentes, vacaciones y días sin comedor.</p>
+<p>Los pedidos se pueden hacer hasta la tarde anterior y no hay pedido mínimo. Es útil cuando un día falla el número de comensales o hace falta reforzar una semana con excursiones o jornadas especiales.</p>
 <h2>Producto de temporada</h2>
-<p>La fruta y la verdura de temporada están en su mejor momento. Y salen más baratas. Cuando un producto sube o escasea, le proponemos otro para que el menú no se resienta.</p>` },
+<p>La fruta y la verdura de temporada están en su mejor momento. Y salen más baratas. Cuando un producto sube o escasea, le proponemos otro para que el menú no se resienta. Qué entra cada mes lo tiene en la guía de <a href="/blog/fruta-temporada-diciembre-comedor-colegio-residencia/">fruta y verdura de diciembre para comedores</a> y en el <a href="/blog/calendario-frutas-verduras-temporada-mes-a-mes/">calendario de temporada</a>.</p>
+<h2>Mayorista de frutas para colegios y colectividades</h2>
+<p>Además de colegios, servimos a empresas de colectividades que llevan varios comedores a la vez. Ahí lo que pesa es que cada centro reciba lo suyo y que la calidad sea igual en todos. Si su empresa gestiona comedores escolares, residencias o comedores de empresa, también le servimos para <a href="/proveedor-de-frutas-y-verduras-para-residencias-madrid/">residencias</a>, y en la guía <a href="/blog/proveedor-fruta-colegios-residencias-madrid/">cómo elegir proveedor de fruta para colegios y residencias</a> tiene lo que conviene preguntar antes de empezar.</p>
+<h2>Preguntas frecuentes de los comedores escolares</h2>
+<h3>¿Sirven a colegios fuera de Madrid capital?</h3><p>Sí, repartimos en Madrid y en Segovia. Díganos dónde está el centro y le confirmamos los días de reparto.</p>
+<h3>¿Hay pedido mínimo para un colegio pequeño?</h3><p>No. Se sirve lo que el comedor necesite, sea una escuela infantil o un colegio con varios turnos.</p>
+<h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
+<h3>¿Pueden traer la patata pelada?</h3><p>Sí. La servimos pelada y cortada en varios cortes, lista para la cocina. Mire la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a>.</p>
+<h2>Tarifa sin compromiso</h2>
+<p>No publicamos precios porque cambian con el mercado. Díganos cuántos menús sirve al día y con qué frecuencia quiere el reparto, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-residencias-madrid/', foto: '/fotos/catalogo/35-granada-mollar-de-elche-d-o-p.jpg', title: 'Proveedor de fruta y verdura para residencias en Madrid | Ferjusanz',
     description: 'Fruta, verdura, patatas y huevos al por mayor para residencias de mayores de Madrid: producto fresco, reparto regular y trato directo.',
     html: `<h1>Proveedor de fruta y verdura para residencias en Madrid</h1>
