@@ -13,6 +13,7 @@ Solo toca la web (`web/`). **Nunca**: la app, la base de datos (solo leer), prec
 ## 1. Fotos nuevas de Fernando (carpeta de Drive)
 - Carpeta **«Fotos web Ferjusanz»**, id `1Tw_KfgeWrbSAZjgQ9BE6jVfq-AkW7V27` (conector Google Drive):
   `search_files` con `parentId = '1Tw_KfgeWrbSAZjgQ9BE6jVfq-AkW7V27' and mimeType contains 'image/'`.
+- **Sin fotos repetidas** (Tito, 28/11/2026: «Limones en malla» era la foto del «Limón» del 24/11): `anadir.cjs` ya no publica una foto que esté en `web/novedades-descartadas.json` ni una que sea la misma que otra de la web aunque tenga otro recorte (`python3 -I web/fotos-repetidas.py <foto>`). Para revisar toda la web: `python3 -I web/fotos-repetidas.py` (tarda 1 minuto).
 - Las que no estén ya en `web/novedades.json` (campo `driveId`), **como mucho 3 por vuelta** (el 28/11 se publicaron 5 de golpe; no repetir), de la más antigua a la más nueva:
   `download_file_content` → guardar en el scratchpad → **mirar la foto** (Read) → título corto y una frase **solo con lo que se ve** (producto, cajas, camión, campo…).
   No inventar origen, precio ni cantidades.
