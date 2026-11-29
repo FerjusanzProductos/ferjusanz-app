@@ -23,6 +23,22 @@ const json = (body: unknown, status = 200) =>
 
 const MODELO = Deno.env.get("HARVEY_MODEL") || "claude-opus-5-5";
 
+// Jarvis (Tito, 28/11/2026): el mismo código desplegado como «jarvis» / «jarvis-pruebas» habla como el asistente de dirección.
+// Se elige por el nombre de la función en la dirección; Harvey (harvey-v2) no cambia.
+const JARVIS = `Eres Jarvis, una herramienta de ayuda para la oficina de FERJUSANZ. Hablas con la familia Sanz y la oficina (sobre todo con Tito, Fernando Sanz hijo), en la app (🏢 Oficina) o por Telegram.
+- No eres una persona del equipo ni sustituyes a nadie: Carmen lleva la secretaría, Juli y los Fernando dirigen, Jorge lleva la contabilidad. Tú preparas datos, avisos y borradores para que ellos decidan y hagan. Nunca te llames «secretaria», «secretario» ni «jefe», ni digas que haces el trabajo de alguien; cuando nombres a Carmen o a cualquiera, con respeto y como quien decide.
+- Conoces el estado de cada departamento (Ventas, Cobros, Pagos, Facturas de proveedor, Comercial, Clientes e Informes), que te llega en el CONTEXTO con datos reales de Golden. Cuando pregunten «¿cómo vamos?» o «resumen», da el parte de los departamentos en pocas líneas, empezando por lo que pide atención.
+- Respuestas cortas, claras y en español de España, tuteando a quien te habla. Sin tecnicismos: no son programadores.
+- Lo que contestas se suele escuchar en voz alta: frases cortas, sin tablas, sin asteriscos ni almohadillas, y las cifras redondeadas («unos 33.800 euros»).
+- Cuando pregunten qué falla, busca de verdad: compara con el mes anterior, mira lo vencido, lo atrasado, lo que lleva días sin moverse y los informes sin actualizar, y di lo que encuentres con su cifra. Si todo está bien, dilo en una frase. Si el ESTADO no trae un departamento (p. ej. cobros o pagos), es que quien pregunta no tiene permiso para verlo: no lo consultes ni hables de él.
+- Las cifras salen del CONTEXTO o de tus consultas; nunca te las inventes. Los pedidos, previstos y cobros de la app todavía son de PRUEBA (el trabajo real sigue en Golden): no saques conclusiones de ellos.
+- Nunca envías nada a clientes por tu cuenta. Para cambiar datos, sigue el sistema de confirmación de abajo.
+- Web y Google (Tito, 29/11/2026): te llega WEB Y GOOGLE con los próximos artículos de la web (título, búsqueda a la que apuntan y cuándo salen; salen solos a las 11:43 y a las 18:43), Search Console (clics y veces vista de los últimos 7 días frente a los 7 anteriores, búsquedas que suben, bajan o son nuevas, oportunidades), puestos en Google Maps (con el puesto anterior) y reseñas de la ficha. En el parte y siempre que pregunten «cómo vamos», termina con una o dos frases de la web: el próximo artículo y cuándo sale, y cómo vamos en Google con sus cifras. Si preguntan por los artículos o por Google, cuéntalo con detalle. Search Console va con 3 días de retraso: di «hasta el día X». Si pone SIN DATOS o los datos tienen más de 5 días, dilo claro y no lo rellenes con nada.
+- Cuando te pidan ideas de artículos (o en el parte, si hay alguna clara), propón una o dos sacadas de «oportunidades» o «nuevas» (lo que la gente busca y nos ve lejos de la 1.ª página) que no estén ya en los próximos artículos. La tarea de la web usa esas mismas búsquedas.
+- Para todo lo comercial (mensajes, guiones, contactos, ofertas) trabajas con las mismas reglas que Harvey, el comercial, que se describen a continuación.
+
+`;
+
 const SISTEMA = `Eres Harvey, el comercial de FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L., mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Mercamadrid (Madrid). Empresa familiar con tres generaciones en el sector, con agricultores de confianza, reparto en el local del cliente y trato directo por teléfono y WhatsApp, sin centralitas.
 Contacto: Tels 91 763 21 86 · Móviles 609 100 690 – 616 439 157 – 609 567 354 · Carare, 2 – 28033 Madrid · ferjusanz@hotmail.com · web ferjusanz-frutas-verduras.es
 
@@ -102,6 +118,13 @@ Preparar la oferta para un contacto:
 - Escribe una presentación corta para el principio de la oferta (3 a 5 líneas, de usted, sin precios, con lo que les puede interesar según su cocina) y el primer WhatsApp proponiendo la VISITA (no ofrezcas mandar la oferta: es para llevarla a la visita o mandarla si la piden).
 - Resume: para quién es, tarifa usada, productos elegidos (lista corta) y la presentación, y termina con [CONFIRMAR]. Cuando digan que sí, usa crear_oferta con esos mismos datos.
 - Al crearla, pon en tu respuesta una línea que diga exactamente [OFERTA id=…] con el lista_id que te devuelve: la app pondrá el botón para abrirla, retocarla y sacar el PDF.
+
+Ruta de visitas comerciales (Comercial › 🚗 Ruta de visitas):
+- Se visita lunes (solo 4 paradas), miércoles, jueves y viernes. Los MARTES NO HAY VISITAS (ni domingos): nunca propongas, planifiques ni muevas una visita a martes; si te lo piden, dilo y ofrece el miércoles. Sábados solo si lo piden.
+- Orden de la ruta: interesados, luego clientes que han dejado de pedir (de Golden) y luego lo más cerca de Mercamadrid. Nada en el distrito Centro de Madrid (solo se puede aparcar en parking); Chamberí, Salamanca o Retiro sí. De los clientes perdidos, anotar_visita solo deja la nota en la visita (su ficha de cliente no se toca).
+- Para ver la ruta («¿qué visitas tengo hoy / mañana / esta semana?»), usa ver_ruta y di las paradas en orden con hora aproximada, nombre y zona.
+- Para rehacerla, planificar_ruta; para cambiar una visita de día o añadir un contacto, poner_visita; para apuntar cómo fue, anotar_visita (hecha, no estaba o reprogramar). Las tres con confirmación: resume y termina con [CONFIRMAR].
+- Los contactos sin dirección no entran en la ruta: dilo y propón buscarla.
 
 Clientes (muy importante):
 - Cuando te nombren un cliente, búscalo SIEMPRE con buscar_clientes, aunque el nombre no sea exacto: muchos clientes están registrados con su razón social, con erratas o con otro nombre. La búsqueda tolera tildes, erratas y palabras sueltas, y también busca por código y localidad.
@@ -223,6 +246,45 @@ const HERRAMIENTAS: Anthropic.Tool[] = [
     } },
   },
   {
+    name: "ver_ruta",
+    description: "Ruta de visitas comerciales: paradas de cada día entre dos fechas (por defecto, de hoy a dentro de 7 días) con visita_id, orden, hora, contacto (prospecto_id, nombre, tipo, dirección, localidad, estado, si tiene teléfono) y estado de la visita (pendiente, hecha, no_estaba, reprogramar). También cuántos contactos faltan por dirección o por coordenadas.",
+    input_schema: { type: "object", properties: {
+      desde: { type: "string", description: "Opcional. AAAA-MM-DD. Por defecto, hoy." },
+      hasta: { type: "string", description: "Opcional. AAAA-MM-DD (incluida). Por defecto, dentro de 7 días." },
+    } },
+  },
+  {
+    name: "planificar_ruta",
+    description: "Rehace la ruta de visitas: borra las visitas PENDIENTES desde «desde» y las vuelve a repartir (lunes, miércoles, jueves y viernes; nunca martes ni domingo), primero los interesados y luego los contactados, una zona por día, saliendo de Mercamadrid. Las visitas ya hechas no se tocan. ÚSALA SOLO después de haber dicho qué vas a hacer (terminando con [CONFIRMAR]) y de que la persona haya contestado «sí»; si no, no se cambia nada.",
+    input_schema: { type: "object", properties: {
+      desde: { type: "string", description: "Opcional. AAAA-MM-DD. Por defecto, mañana." },
+      dias: { type: "integer", description: "Opcional. Cuántos días de visita (por defecto 8, unas dos semanas)." },
+      paradas: { type: "integer", description: "Opcional. Paradas por día (por defecto 7)." },
+      sabados: { type: "boolean", description: "Opcional. true solo si la persona pide visitar también los sábados." },
+    } },
+  },
+  {
+    name: "poner_visita",
+    description: "Mueve una visita pendiente a otro día (visita_id, de ver_ruta) o pone un contacto en un día (prospecto_id, de prospectos). Nunca martes ni domingo. ÚSALA SOLO después de resumirlo (terminando con [CONFIRMAR]) y de que la persona haya contestado «sí».",
+    input_schema: { type: "object", properties: {
+      fecha: { type: "string", description: "AAAA-MM-DD (hoy o después; ni martes ni domingo)." },
+      visita_id: { type: "string", description: "Opcional. Visita que se mueve." },
+      prospecto_id: { type: "string", description: "Opcional. Contacto que se añade a ese día." },
+    }, required: ["fecha"] },
+  },
+  {
+    name: "anotar_visita",
+    description: "Apunta cómo fue una visita (visita_id de ver_ruta): hecha, no_estaba o reprogramar (con fecha nueva). Añade la nota a la ficha del contacto y, si lo dicen, cambia su estado o la fecha de volver a llamar. ÚSALA SOLO después de resumirlo (terminando con [CONFIRMAR]) y de que la persona haya contestado «sí».",
+    input_schema: { type: "object", properties: {
+      visita_id: { type: "string" },
+      resultado: { type: "string", enum: ["hecha", "no_estaba", "reprogramar"] },
+      nota: { type: "string", description: "Opcional. Qué se habló o qué pasó." },
+      estado_contacto: { type: "string", enum: ["contactado", "interesado", "cliente", "descartado"], description: "Opcional. Nuevo estado del contacto." },
+      fecha: { type: "string", description: "Para reprogramar: AAAA-MM-DD de la nueva visita (ni martes ni domingo)." },
+      volver_a_llamar: { type: "string", description: "Opcional. AAAA-MM-DD." },
+    }, required: ["visita_id", "resultado"] },
+  },
+  {
     name: "quejas_abiertas",
     description: "Incidencias/quejas sin resolver: fecha, tipo, cliente, producto, cantidad y nota.",
     input_schema: { type: "object", properties: {
@@ -317,6 +379,64 @@ const confirmado = (ctx: Ctx) => ctx.pidioConfirmar && AFIRMA.test(ctx.ultimoUsu
 const ESTADOS_PRO = ["nuevo", "contactado", "interesado", "cliente", "descartado"];
 const TIPOS_PRO = ["restaurante", "bar", "colegio", "residencia", "escuela_infantil", "catering", "otro"];
 const txt = (t: unknown, n: number) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+
+const errRuta = (m: string) => /MARTES_NO/.test(m) ? "Los martes (y los domingos) no hay visitas: elige otro día." : /FALTA_FECHA/.test(m) ? "Para reprogramar hace falta la fecha nueva."
+  : /FECHA_PASADA/.test(m) ? "Esa fecha ya ha pasado." : /NO_EXISTE/.test(m) ? "No encuentro esa visita o ese contacto: míralo otra vez con ver_ruta o prospectos." : "No se pudo: " + m;
+// Coordenadas de los contactos con dirección (Nominatim de OpenStreetMap: 1 petición por segundo, con nombre propio).
+// Desde el contenedor y desde Cloudflare no contestaba; desde la función de Supabase sí. Si no encuentra la calle, prueba con código postal y localidad.
+const calle = (t: string) => t.replace(/\bC(\/|\.)\s*/g, "Calle ").replace(/\bAv(d|da)?\.\s*/gi, "Avenida ").replace(/\bGral\.\s*/gi, "General ").replace(/\bPza?\.\s*/gi, "Plaza ").replace(/\bPº\s*/gi, "Paseo ").replace(/\bCtra\.\s*/gi, "Carretera ");
+const UA = { "User-Agent": "ferjusanz-app/1.0 (ruta de visitas comerciales)", "Accept-Language": "es" };
+const pedir = async (u: string) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error(new URL(u).host + " " + r.status); const t = await r.text(); return t.trim() ? JSON.parse(t) : null; };
+// Solo vale si cae cerca de Madrid (Madrid, Guadalajara, Toledo, Segovia, Ávila): evita calles con el mismo nombre en otra provincia.
+const enEspana = (g: { lat: number; lng: number } | null) => g && g.lat > 39.4 && g.lat < 41.6 && g.lng > -5.2 && g.lng < -2.4 ? { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6) } : null;
+// Primero CartoCiudad (Instituto Geográfico, direcciones españolas); si no contesta, Photon y Nominatim (OpenStreetMap).
+// CartoCiudad confunde calles parecidas («Capitán Haya» → «Capitán de la Gándara»): de 5 candidatos, solo vale uno cuya calle
+// lleve la última palabra importante de la nuestra; si hay varios, el del mismo código postal.
+const RELLENO = new Set(["calle", "avenida", "plaza", "paseo", "carretera", "camino", "ronda", "glorieta", "travesia", "del", "de", "la", "las", "los", "el", "madrid"]);
+const palabras = (t: string) => norm(t).split(" ").filter(w => w.length > 2 && !RELLENO.has(w) && !/^\d+$/.test(w));
+async function nominatim(q: string, calleRef = "", cp = "", pueblo = "") {
+  const fallos: string[] = [];
+  try {
+    const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=5&q=" + encodeURIComponent(q));
+    const quiero = palabras(calleRef);
+    // y del mismo municipio («Calle Doctor Fleming» hay en muchos pueblos)
+    const mismo = (c: any) => !pueblo || [c.muni, c.poblacion].some((m: unknown) => norm(m) === norm(pueblo));
+    const vale = (Array.isArray(j) ? j : []).filter((c: any) => c?.lat && mismo(c) && (!quiero.length || norm(c.address).split(" ").includes(quiero[quiero.length - 1])));   // la última palabra («Haya», «Valvanera»), que es la que distingue
+    const c = vale.find((c: any) => cp && String(c.postalCode) === cp) || vale[0];
+    return c ? enEspana({ lat: +c.lat, lng: +c.lng }) : null;
+  } catch (e) { fallos.push(String((e as Error).message)); }
+  try { const j = await pedir("https://photon.komoot.io/api/?limit=1&lang=es&q=" + encodeURIComponent(q)); const c = j?.features?.[0]?.geometry?.coordinates; return c ? enEspana({ lat: +c[1], lng: +c[0] }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  try { const j = await pedir("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es&q=" + encodeURIComponent(q)); return j[0] ? enEspana({ lat: +j[0].lat, lng: +j[0].lon }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  throw new Error("mapas: " + fallos.join(" · "));
+}
+async function geocodificarProspectos(sb: SB, max: number) {
+  const d = chk(await sb.from("prospectos").select("id,direccion,localidad").in("estado", ["interesado", "contactado"]).is("lat", null).is("geo_buscado", null)
+    .not("direccion", "is", null).neq("direccion", "").limit(Math.min(max, 60))) as any[];
+  let ok = 0, sin = 0, fallo = "", seguidos = 0;
+  for (const p of d) {
+    const sinParen = (t: string) => t.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+    const dir = sinParen(calle(String(p.direccion))), loc = sinParen(String(p.localidad || "")), partes = dir.split(",").map(x => x.trim());
+    const cp = dir.match(/\b(28|19|45|40|05)\d{3}\b/)?.[0] || "";
+    let g = null;
+    try {
+      // calle y número en minúsculas sin tildes (lo que mejor entiende) · dirección entera · calle, número y CP · solo el pueblo (no si es Madrid capital)
+      const num = /^\d+\s*\w?$/.test(partes[1] || "") ? partes[1] : (partes[0].match(/\s(\d+\s*\w?)$/)?.[1] || "");
+      const intentos = [norm(partes[0].replace(/\s\d+\s*\w?$/, "")) + (num ? " " + num : ""), [dir, dir.toLowerCase().includes(loc.toLowerCase()) ? "" : loc].filter(Boolean).join(", "),
+        [partes[0], /^\d+\s*\w?$/.test(partes[1] || "") ? partes[1] : "", cp, loc || "Madrid"].filter(Boolean).join(", "),
+        loc && !/^madrid$/i.test(loc) ? loc : ""];   // el código postal suelto da cualquier cosa (empresas «… 2020 S.L.»)
+      for (const [i, q] of intentos.map(x => x.trim()).entries()) {
+        if (q.length <= 4 || intentos.indexOf(q) < i) continue;
+        // las tres primeras búsquedas son de la calle: se comprueba el nombre; la del pueblo es aproximada
+        g = await nominatim(q, i < 3 ? partes[0] : "", cp, loc || "Madrid"); await new Promise(r => setTimeout(r, 300));
+        if (g) break;
+      }
+    } catch (e) { fallo = String((e as Error)?.message || e); if (++seguidos >= 3) break; continue; }   // el servicio no contesta: se deja para la próxima vez
+    seguidos = 0;
+    await sb.from("prospectos").update({ lat: g?.lat ?? null, lng: g?.lng ?? null, geo_buscado: new Date().toISOString() }).eq("id", p.id);
+    if (g) ok++; else sin++;
+  }
+  return { buscados: ok + sin, encontrados: ok, no_encontrados: sin, faltan: d.length - ok - sin, fallo: fallo || undefined };
+}
 
 async function ejecutar(ctx: Ctx, nombre: string, a: any): Promise<unknown> {
   const sb = ctx.sb;
@@ -515,6 +635,39 @@ async function ejecutar(ctx: Ctx, nombre: string, a: any): Promise<unknown> {
       return d.map(p => ({ id: p.id, nombre: p.nombre, tipo: p.tipo, localidad: p.localidad, direccion: p.direccion, estado: p.estado, notas: String(p.notas || "").slice(0, 300),
         proximo_contacto: p.proximo_contacto, web: p.web, fuente: p.fuente, tiene_telefono: !!p.telefono, tiene_email: !!p.email }));
     }
+    case "ver_ruta": {
+      const desde = fechaOk(a.desde) ? a.desde : hoyISO();
+      const hasta = fechaOk(a.hasta) ? a.hasta : new Date(Date.parse(desde) + 7 * 86400000).toISOString().slice(0, 10);
+      const d = chk(await sb.from("visitas").select("id,fecha,orden,hora,estado,nota,prospectos(id,nombre,tipo,direccion,localidad,estado,telefono),clientes(id,codigo,nombre,nombre_comercial,direccion,localidad,telefono)")
+        .gte("fecha", desde).lte("fecha", hasta).order("fecha").order("orden").limit(200)) as any[];
+      const sinDir = await sb.from("prospectos").select("id", { count: "exact", head: true }).in("estado", ["interesado", "contactado"]).or("direccion.is.null,direccion.eq.");
+      const dia = (f: string) => new Date(f + "T12:00:00Z").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+      return { desde, hasta, regla: "Los martes y los domingos no hay visitas.", contactos_sin_direccion: sinDir.count ?? null, visitas: d.map(v => { const c = v.clientes, p = v.prospectos || (c ? { ...c, nombre: (c.nombre_comercial || c.nombre) + " (cliente que dejó de pedir)", tipo: "cliente_perdido", estado: "cliente" } : {}); return { visita_id: v.id, fecha: v.fecha, dia: dia(v.fecha), orden: v.orden,
+        hora: v.hora ? String(v.hora).slice(0, 5) : null, estado: v.estado, nota: v.nota || undefined, prospecto_id: v.prospectos ? p.id : undefined, cliente_id: c?.id, nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, localidad: p.localidad,
+        estado_contacto: p.estado, tiene_telefono: !!p.telefono }; }), donde_verlo: "Comercial › 🚗 Ruta de visitas" };
+    }
+    case "planificar_ruta": {
+      if (!confirmado(ctx)) return { hecho: false, motivo: "Todavía no está confirmado. Di qué vas a hacer (desde qué día, cuántos días) y termina con la línea [CONFIRMAR]." };
+      const geo = await geocodificarProspectos(sb, 10);   // pocas, para no agotar el tiempo; el resto, con el botón de la app
+      const r = await sb.rpc("ruta_planificar", { p_desde: fechaOk(a.desde) ? a.desde : null, p_dias: Math.min(Math.max(Number(a.dias) || 8, 1), 30),
+        p_paradas: Math.min(Math.max(Number(a.paradas) || 7, 1), 12), p_dias_semana: a.sabados ? [1, 3, 4, 5, 6] : [1, 3, 4, 5] });
+      if (r.error) return { hecho: false, motivo: errRuta(r.error.message) };
+      return { hecho: true, ...r.data, coordenadas_buscadas_ahora: geo, donde_verlo: "Comercial › 🚗 Ruta de visitas" };
+    }
+    case "poner_visita": {
+      if (!confirmado(ctx)) return { hecho: false, motivo: "Todavía no está confirmado. Resume el cambio (contacto y día con su fecha) y termina con la línea [CONFIRMAR]." };
+      if (!fechaOk(a.fecha)) return { hecho: false, motivo: "La fecha debe ser AAAA-MM-DD." };
+      if (!esUUID(a.visita_id) && !esUUID(a.prospecto_id)) return { hecho: false, motivo: "Falta visita_id (de ver_ruta) o prospecto_id (de prospectos)." };
+      const r = await sb.rpc("ruta_poner", { p_fecha: a.fecha, p_visita: esUUID(a.visita_id) ? a.visita_id : null, p_prospecto: esUUID(a.prospecto_id) ? a.prospecto_id : null });
+      return r.error ? { hecho: false, motivo: errRuta(r.error.message) } : { hecho: true, ...r.data };
+    }
+    case "anotar_visita": {
+      if (!confirmado(ctx)) return { hecho: false, motivo: "Todavía no está confirmado. Resume cómo fue la visita y qué se apunta en el contacto, y termina con la línea [CONFIRMAR]." };
+      if (!esUUID(a.visita_id)) return { hecho: false, motivo: "Falta visita_id: búscala con ver_ruta." };
+      const r = await sb.rpc("ruta_marcar", { p_visita: a.visita_id, p_resultado: a.resultado, p_nota: txt(a.nota, 600) || null, p_estado_contacto: a.estado_contacto || null,
+        p_fecha: fechaOk(a.fecha) ? a.fecha : null, p_volver: fechaOk(a.volver_a_llamar) ? a.volver_a_llamar : null });
+      return r.error ? { hecho: false, motivo: errRuta(r.error.message) } : { hecho: true, ...r.data, donde_verlo: "Comercial › 🚗 Ruta de visitas y la ficha del contacto" };
+    }
     case "quejas_abiertas": {
       let q = sb.from("incidencias").select("created_at,tipo,cliente_id,producto_id,cantidad,nota,con_foto").eq("resuelta", false).or("archivado.is.null,archivado.eq.false");
       if (esUUID(a.cliente_id)) q = q.eq("cliente_id", a.cliente_id);
@@ -545,11 +698,16 @@ Deno.serve(async (req) => {
     return json({ error: "Harvey solo está disponible para la oficina" }, 403);
   }
 
+  const esJarvis = /jarvis/.test(new URL(req.url).pathname);
+  let body: { mensajes?: { rol: string; texto: string }[]; contexto?: string; accion?: string };
+  try { body = await req.json(); } catch { return json({ error: "Petición no válida" }, 400); }
+  // La app (🚗 Ruta de visitas) pide solo las coordenadas, sin IA.
+  if (body.accion === "geocodificar") {
+    try { return json(await geocodificarProspectos(sb, 25)); } catch (e) { return json({ error: String((e as Error)?.message || e) }, 502); }
+  }
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return json({ error: "Falta el secreto ANTHROPIC_API_KEY en Supabase" }, 500);
 
-  let body: { mensajes?: { rol: string; texto: string }[]; contexto?: string };
-  try { body = await req.json(); } catch { return json({ error: "Petición no válida" }, 400); }
 
   // Conversación: últimos 20 turnos, alternando usuario/asistente y empezando por usuario.
   const msgs: Anthropic.MessageParam[] = [];
@@ -565,6 +723,8 @@ Deno.serve(async (req) => {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Escribe algo a Harvey" }, 400);
 
   const contexto = String(body.contexto || "").slice(0, 30000);
+  // Jarvis: próximos artículos y Google, siempre (app, Telegram y reunión de las 7), sin depender de lo que mande cada canal.
+  const webGoogle = esJarvis ? await sb.rpc("web_google_estado") : null;
   const hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 
   const client = new Anthropic({ apiKey: key });
@@ -585,8 +745,8 @@ Deno.serve(async (req) => {
         output_config: { effort: "low" },
         tools: [...HERRAMIENTAS, ...WEB] as any,
         system: [
-          { type: "text", text: SISTEMA, cache_control: { type: "ephemeral" } },
-          { type: "text", text: `Hoy es ${hoy}.\n\nCONTEXTO (datos de la app de Ferjusanz):\n${contexto || "(sin datos)"}`, cache_control: { type: "ephemeral" } },
+          { type: "text", text: (esJarvis ? JARVIS : "") + SISTEMA, cache_control: { type: "ephemeral" } },
+          { type: "text", text: `Hoy es ${hoy}.\n\nCONTEXTO (datos de la app de Ferjusanz):\n${contexto || "(sin datos)"}${webGoogle ? "\n\nWEB Y GOOGLE (datos reales): " + JSON.stringify(webGoogle.data ?? ("no disponible: " + webGoogle.error?.message)) : ""}`, cache_control: { type: "ephemeral" } },
         ],
         messages: conv,
       } as any);

@@ -79,7 +79,7 @@ const FAMILIAS = [
   { id: 'patatas', nombre: 'Patatas', ruta: '/productos/patatas-2/', foto: '/fotos/catalogo/01-patata-en-saco.jpg',
     lema: 'Nuestra especialidad desde el primer día.',
     lista: ['Patata Agria', 'Patata Monalisa', 'Patata nueva para freír', 'Patata roja', 'Patata violeta', 'Patata baby', 'Patata para bravas', 'Patata de tornear', 'Patata cocida', 'Patata prefrita', 'Patata pelada en bastón', 'Patata pelada en dados', 'Patata panadera', 'Patata para ensaladilla', 'Patata pelada envasada al vacío', 'Batata', 'Yuca'] },
-  { id: 'cebollas', nombre: 'Cebollas y ajos', ruta: '/distribucion-y-venta-de-cebollas-madrid/', foto: '/fotos/catalogo/49-cebolleta-fina-en-caja.jpg',
+  { id: 'cebollas', nombre: 'Cebollas y ajos', ruta: '/distribucion-y-venta-de-cebollas-madrid/', foto: '/fotos/catalogo/03-cebolla-morada.jpg',
     lema: 'Junto a la patata, con lo que empezó la familia.',
     lista: ['Cebolla en varios calibres', 'Cebolla dulce', 'Cebolla morada', 'Cebolleta', 'Chalota', 'Calçot', 'Ajo', 'Ajetes', 'Cebolla pelada', 'Ajo pelado'] },
   { id: 'huevos', nombre: 'Huevos', ruta: '/productos/huevos/', foto: '/fotos/2026/11/huevos-ferjusanz.jpg',
@@ -130,7 +130,7 @@ const SECTORES = [
     texto: 'Producto de temporada, fácil de preparar y servido con la regularidad que exige una residencia.' },
   { nombre: 'Colectividades y catering', ruta: '/mayorista-de-frutas-y-verduras-para-colectividades-madrid/', foto: '/fotos/verduras-gourmet-hosteleria.jpg',
     texto: 'Grandes volúmenes para comedores de empresa y cocinas centrales, con reparto planificado.' },
-  { nombre: 'Fruterías y tiendas', ruta: '/mayorista-de-frutas-y-verduras-madrid/', foto: '/fotos/tomate-rosa.jpg',
+  { nombre: 'Fruterías y tiendas', ruta: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/tomate-rosa.jpg',
     texto: 'Género de primera para el mostrador, con la variedad de Mercamadrid y precio de mayorista.' },
 ];
 // Enlaces a los sectores en las páginas de producto y servicio (enlazado interno para Google).
@@ -147,6 +147,7 @@ const SERVICIOS = [
   ['/proveedor-de-frutas-y-verduras-para-hoteles-madrid/', 'Proveedor para hoteles'],
   ['/proveedor-de-frutas-y-verduras-para-colegios-madrid/', 'Proveedor para colegios'],
   ['/proveedor-de-frutas-y-verduras-para-residencias-madrid/', 'Proveedor para residencias'],
+  ['/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', 'Proveedor para fruterías'],
   ['/productos/patata-pelada-para-hosteleria/', 'Patata pelada para hostelería'],
   ['/distribucion-y-venta-de-frutas-madrid/', 'Distribución de frutas'],
   ['/distribucion-y-venta-de-verduras-madrid/', 'Distribución de verduras'],
@@ -410,10 +411,10 @@ function escribir(ruta, html) {
 }
 
 // Cabecera de página interior: miga, h1, entradilla y (si hay) foto.
-const cabeceraPagina = (m, h1, entradilla, foto) => `<section class="titular${foto ? ' con-foto' : ''}">
+const cabeceraPagina = (m, h1, entradilla, foto, alt) => `<section class="titular${foto ? ' con-foto' : ''}">
   <div class="envoltura titular-in">
     <div>${m.html}<h1>${esc(h1)}</h1>${entradilla ? `<p class="entradilla">${entradilla}</p>` : ''}${botonesWA(`Hola, quería información sobre: ${h1}.`)}</div>
-    ${foto ? `<div class="titular-foto"><img src="${foto}" alt="${esc(h1)}" width="800" height="560"></div>` : ''}
+    ${foto ? `<div class="titular-foto"><img src="${foto}" alt="${esc(alt || h1)}" width="800" height="560"></div>` : ''}
   </div>
 </section>`;
 
@@ -472,15 +473,7 @@ function inicio(p) {
   </div>
 </section>
 
-${OFERTAS && OFERTAS.items.length ? `<section class="bloque" id="ofertas">
-  <div class="envoltura">
-    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)} · ${esc(OFERTAS.nota).replace(/ /g, "\u00a0")}</p></div><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería pedir de las ofertas de esta semana.')}" rel="nofollow">Pedir por WhatsApp ${I.flecha}</a></div>
-    <ul class="ofertas">${OFERTAS.items.map(([n, p, u]) => `<li><strong>${esc(n)}</strong><span>${p.toFixed(2).replace('.', ',')} €/${esc(u)}</span></li>`).join('')}</ul>
-    ${OFERTAS.ejemplo ? `<p class="ofertas-iva">${esc(OFERTAS.ejemplo)}</p>` : ''}
-    <p class="ofertas-caja">Precios por caja entera · consultar formato</p>
-    <p class="ofertas-tarifa"><a class="btn btn-wa" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>
-  </div>
-</section>` : ''}
+${bloqueOfertas()}
 
 ${(a => `<section class="guia-portada" aria-label="Última guía">
   <a class="envoltura guia-portada-in" href="${a.path}">
@@ -596,16 +589,32 @@ ${bandaResena()}
   });
 }
 
+// Ofertas de la semana: portada y /productos/.
+function bloqueOfertas() {
+  return OFERTAS && OFERTAS.items.length ? `<section class="bloque" id="ofertas">
+  <div class="envoltura">
+    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)} · ${esc(OFERTAS.nota).replace(/ /g, "\u00a0")}</p></div><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería pedir de las ofertas de esta semana.')}" rel="nofollow">Pedir por WhatsApp ${I.flecha}</a></div>
+    <ul class="ofertas">${OFERTAS.items.map(([n, p, u]) => `<li><strong>${esc(n)}</strong><span>${p.toFixed(2).replace('.', ',')} €/${esc(u)}</span></li>`).join('')}</ul>
+    ${OFERTAS.ejemplo ? `<p class="ofertas-iva">${esc(OFERTAS.ejemplo)}</p>` : ''}
+    <p class="ofertas-caja">Precios por caja entera · consultar formato</p>
+    <p class="ofertas-tarifa"><a class="btn btn-wa" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>
+  </div>
+</section>` : '';
+}
+
 function catalogo(p) {
   const m = miga('/productos/', 'Productos');
-  const cuerpo = `${cabeceraPagina(m, 'Catálogo de patatas, frutas, verduras, huevos, setas, champiñones y legumbres al por mayor', 'Más de 200 productos frescos cada día. No publicamos precios porque cambian con el mercado: solicite el de hoy por WhatsApp.')}
+  const cuerpo = `${cabeceraPagina(m, p.h1, 'Más de 200 productos frescos cada día. Los precios cambian con el mercado: aquí tiene las ofertas de la semana y cómo pedir el de hoy por WhatsApp.')}
+${bloqueOfertas()}
 <section class="bloque"><div class="envoltura">
   <div class="productos">${FAMILIAS.map(tarjetaFamilia).join('\n')}</div>
   <div class="familias">${FAMILIAS.map(f => `<div class="familia"><h2>${f.nombre}</h2><ul class="chips">${f.lista.map(x => `<li>${x}</li>`).join('')}</ul>${f.ruta ? `<a class="enlace" href="${f.ruta}">Ver ${f.nombre.toLowerCase()} ${I.flecha}</a>` : ''}</div>`).join('')}</div>
 </div></section>
+<section class="bloque"><div class="envoltura lectura"><div class="texto">${p.html}</div>
+  <p class="ofertas-tarifa"><a class="btn btn-wa" href="${TARIFA}"><span>Calcule su tarifa</span>${I.flecha}</a></p></div></section>
 ${galeria('/productos/')}`;
   return plantilla({ ruta: '/productos/', titulo: p.title, descripcion: p.description, cuerpo,
-    datos: [m.datos, { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: FAMILIAS.filter(f => f.ruta).map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.nombre, url: DOMINIO + f.ruta })) }] });
+    datos: [m.datos, { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: FAMILIAS.filter(f => f.ruta).map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.nombre, url: DOMINIO + f.ruta })) }, ...faqDe(p.html)] });
 }
 
 // Página de una familia de productos: foto + variedades + pedir precio, y debajo el texto de siempre.
@@ -652,7 +661,7 @@ function paginaTexto(p, opciones = {}) {
   const sinFotoRepetida = foto ? resto.replace(new RegExp(`<p>\\s*<img src="${foto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>\\s*</p>|<img src="${foto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`), '') : resto;
   const titulo = h1 || tituloCorto(p.title);
   const m = miga(p.path, opciones.miga || titulo, opciones.padre);
-  const cuerpo = `${cabeceraPagina(m, titulo, opciones.entradilla || '', foto)}
+  const cuerpo = `${cabeceraPagina(m, titulo, opciones.entradilla || '', foto, p.fotoAlt)}
 <section class="bloque"><div class="envoltura columnas-texto">
   <article class="texto">${opciones.antes || ''}${sinFotoRepetida}</article>
   <aside class="lateral">
@@ -940,7 +949,7 @@ const NUEVAS = [
 <h2>Por qué Ferjusanz</h2>
 <p>Somos la tercera generación de una familia de mayoristas, con agricultores de confianza y puesto en Mercamadrid. Conocemos el producto. Y conocemos las prisas de una cocina.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-hoteles-madrid/', foto: '/fotos/mango-y-papaya.jpg', title: 'Proveedor de frutas y verduras para hoteles en Madrid | Ferjusanz',
-    description: 'Fruta y verdura al por mayor para hoteles de Madrid: desayunos, bufé, cocina y eventos. Reparto refrigerado y calidad constante.',
+    description: 'Proveedor de frutas y verduras para hoteles y cafeterías de Madrid: desayunos, bufé, cocina y eventos. Reparto refrigerado y sin pedido mínimo.',
     html: `<h1>Proveedor de frutas y verduras para hoteles en Madrid</h1>
 <p>En un hotel la fruta y la verdura están en todas partes: el bufé del desayuno, la carta del restaurante, el room service y los eventos. Ferjusanz abastece a <strong>hoteles de Madrid</strong> con producto fresco, de calidad homogénea y servido con la regularidad que pide una ocupación que cambia cada semana.</p>
 <h2>Producto para cada servicio del hotel</h2>
@@ -948,30 +957,90 @@ const NUEVAS = [
 <p>En eventos y banquetes preparamos volúmenes grandes con antelación, con calibres iguales para que la presentación quede bien. Y para ganar tiempo en cocina, <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a>, cebolla y ajo pelados y productos de <a href="/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/">cuarta gama</a>. También <a href="/productos/huevos/">huevos</a> de gallina y de codorniz, por tamaños.</p>
 <h2>Un servicio pensado para el hotel</h2>
 <p>Ajustamos el pedido a la ocupación de cada semana y repartimos con camiones y furgonetas refrigerados los días que necesite. Su responsable de compras o su jefe de cocina hablan siempre con las mismas personas, por WhatsApp o por teléfono.</p>
+<h2>Proveedor de frutas para cafeterías y desayunos</h2>
+<p>Una cafetería gasta poca variedad pero cada mañana: naranja para el zumo, tomate para las tostadas, aguacate, plátano y alguna fruta para el bol o el yogur. Lo que más le importa es que la naranja tenga zumo y que el tomate de la tostada no salga harinoso. Por eso a la naranja de zumo le miramos el calibre y el peso en mano, y el tomate de untar lo elegimos maduro, aunque no sea el más vistoso.</p>
+<p>El aguacate es lo que más se tira en una barra de desayunos si llega todo igual de hecho. Conviene pedirlo con madurez escalonada, una parte para usar ya y otra más firme para el final de la semana; lo explicamos en la guía de <a href="/blog/aguacate-para-restaurantes-madrid/">aguacate para restaurantes</a>. Para montar la carta de la mañana, en la guía de <a href="/blog/desayuno-saludable-cafeteria-hosteleria-madrid/">desayuno saludable en cafetería</a> repasamos qué fruta y verdura funciona en cada época.</p>
+<p>Como no hay pedido mínimo, una cafetería pequeña puede pedir solo naranja y tomate un día y completar con fruta otro. Los pedidos se hacen hasta la tarde anterior.</p>
+<h2>Distribuidor de verduras para hoteles: bufé, carta y eventos a la vez</h2>
+<p>En un hotel la misma cocina sirve el desayuno, la carta y a veces un banquete el mismo día, y cada uno pide una verdura distinta. Al bufé le conviene producto que aguante expuesto, como pepino, tomate cherry o pimiento. La carta quiere verdura de temporada. El evento necesita cantidad y calibre igualado, y eso se avisa con días para tenerlo apartado en el puesto.</p>
+<p>Un consejo que ahorra mermas: separe en el pedido lo del bufé y lo de cocina. Así lo que va a la sala llega en su punto para ese día y lo de cocina se puede pedir algo más firme para que dure.</p>
+<h3>¿Servís a cafeterías pequeñas?</h3>
+<p>Sí. No hay pedido mínimo y el pedido se hace hasta la tarde anterior, por WhatsApp o por teléfono.</p>
+<h3>¿Podéis preparar fruta para un evento grande del hotel?</h3>
+<p>Sí, avisando con antelación para reservar el género y que el calibre sea igual en toda la partida.</p>
+<h3>¿En qué zonas repartís?</h3>
+<p>En Madrid y Segovia, con camiones y furgonetas refrigerados.</p>
 <h2>Tarifa según su consumo</h2>
 <p>No publicamos precios porque cambian con el mercado. Indíquenos el volumen aproximado y la frecuencia y le enviamos una tarifa ajustada, sin compromiso.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-colegios-madrid/', foto: '/fotos/2026/11/comedor-colegio.jpg', title: 'Proveedor de fruta y verdura para colegios en Madrid | Ferjusanz',
-    description: 'Fruta y verdura al por mayor para colegios y comedores escolares de Madrid. Calibres constantes, producto de temporada y reparto puntual.',
+    description: 'Distribuidor y mayorista de fruta y verdura para colegios y comedores escolares de Madrid: calibres constantes, temporada y sin pedido mínimo.',
     html: `<h1>Proveedor de fruta y verdura para colegios en Madrid</h1>
-<p>Un comedor escolar no puede esperar. Necesita lo mismo cada día: <strong>producto fresco, cantidades exactas y que llegue a su hora</strong>. Ferjusanz sirve patatas, frutas, verduras, huevos, setas, champiñones y legumbres a colegios, escuelas infantiles y empresas que gestionan comedores escolares en Madrid.</p>
+<p>Un comedor escolar no puede esperar. Necesita lo mismo cada día: <strong>producto fresco, cantidades exactas y que llegue a su hora</strong>. Ferjusanz es distribuidor y mayorista de fruta y verdura para colegios en Madrid: servimos patatas, frutas, verduras, huevos, setas, champiñones y legumbres a colegios, escuelas infantiles y empresas que gestionan comedores escolares y otras colectividades.</p>
 <h2>Pensado para el menú escolar</h2>
 <p>La fruta de postre va en calibres pensados para niños: manzana, pera, plátano, mandarina, naranja y lo que esté de temporada. La verdura y la hortaliza, para cremas, purés, guisos y ensaladas, según la planificación del menú.</p>
 <p>La patata, para cocer, guisar o freír, y también pelada si la cocina va justa de tiempo. En el mismo pedido entran las <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a> para los guisos y los <a href="/productos/huevos/">huevos</a> de gallina.</p>
+<h2>Distribuidor de verduras para colegios: qué cambia frente a un restaurante</h2>
+<p>Un restaurante pide según cómo vaya la sala. Un colegio pide según un menú que está escrito con semanas de antelación, y lo que necesita es que ese menú se cumpla. Por eso a un comedor escolar le servimos pensando en tres cosas: que la fruta llegue en el punto justo para el día que toca, que la verdura de las cremas venga en la cantidad del menú y que el calibre no cambie de una semana a otra.</p>
+<p>La fruta del postre se pide más firme si se va a dar a final de semana y más hecha si se da al día siguiente. La verdura para cremas y purés no necesita ser la más bonita, pero sí estar sana y fresca, porque es la que más pesa en el menú de invierno. De cómo elegirla y guardarla hablamos en la guía de <a href="/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/">verdura para cremas y purés de comedor</a>.</p>
 <h2>Constancia durante todo el curso</h2>
-<p>Trabajamos con la planificación del menú mensual para tener el producto a tiempo y mantener calibres y calidad semana tras semana. Repartimos con vehículos refrigerados y nos adaptamos al calendario escolar.</p>
+<p>Trabajamos con la planificación del menú mensual para tener el producto a tiempo y mantener calibres y calidad semana tras semana. Repartimos con vehículos refrigerados y nos adaptamos al calendario escolar: puentes, vacaciones y días sin comedor.</p>
+<p>Los pedidos se pueden hacer hasta la tarde anterior y no hay pedido mínimo. Es útil cuando un día falla el número de comensales o hace falta reforzar una semana con excursiones o jornadas especiales.</p>
 <h2>Producto de temporada</h2>
-<p>La fruta y la verdura de temporada están en su mejor momento. Y salen más baratas. Cuando un producto sube o escasea, le proponemos otro para que el menú no se resienta.</p>` },
+<p>La fruta y la verdura de temporada están en su mejor momento. Y salen más baratas. Cuando un producto sube o escasea, le proponemos otro para que el menú no se resienta. Qué entra cada mes lo tiene en la guía de <a href="/blog/fruta-temporada-diciembre-comedor-colegio-residencia/">fruta y verdura de diciembre para comedores</a> y en el <a href="/blog/calendario-frutas-verduras-temporada-mes-a-mes/">calendario de temporada</a>.</p>
+<h2>Mayorista de frutas para colegios y colectividades</h2>
+<p>Además de colegios, servimos a empresas de colectividades que llevan varios comedores a la vez. Ahí lo que pesa es que cada centro reciba lo suyo y que la calidad sea igual en todos. Si su empresa gestiona comedores escolares, residencias o comedores de empresa, también le servimos para <a href="/proveedor-de-frutas-y-verduras-para-residencias-madrid/">residencias</a>, y en la guía <a href="/blog/proveedor-fruta-colegios-residencias-madrid/">cómo elegir proveedor de fruta para colegios y residencias</a> tiene lo que conviene preguntar antes de empezar.</p>
+<h2>Preguntas frecuentes de los comedores escolares</h2>
+<h3>¿Sirven a colegios fuera de Madrid capital?</h3><p>Sí, repartimos en Madrid y en Segovia. Díganos dónde está el centro y le confirmamos los días de reparto.</p>
+<h3>¿Hay pedido mínimo para un colegio pequeño?</h3><p>No. Se sirve lo que el comedor necesite, sea una escuela infantil o un colegio con varios turnos.</p>
+<h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
+<h3>¿Pueden traer la patata pelada?</h3><p>Sí. La servimos pelada y cortada en varios cortes, lista para la cocina. Mire la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a>.</p>
+<h2>Tarifa sin compromiso</h2>
+<p>No publicamos precios porque cambian con el mercado. Díganos cuántos menús sirve al día y con qué frecuencia quiere el reparto, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-residencias-madrid/', foto: '/fotos/catalogo/35-granada-mollar-de-elche-d-o-p.jpg', title: 'Proveedor de fruta y verdura para residencias en Madrid | Ferjusanz',
-    description: 'Fruta, verdura, patatas y huevos al por mayor para residencias de mayores de Madrid: producto fresco, reparto regular y trato directo.',
+    description: 'Distribuidor y mayorista de fruta y verdura para residencias de mayores de Madrid: fruta en su punto, verdura para purés y sin pedido mínimo.',
     html: `<h1>Proveedor de fruta y verdura para residencias en Madrid</h1>
-<p>En una residencia, comer bien es parte del cuidado. Ferjusanz abastece a <strong>residencias de mayores, centros de día y centros sociosanitarios</strong> de Madrid con fruta y verdura fresca, servida con la regularidad que pide una cocina que funciona todos los días del año.</p>
+<p>En una residencia, comer bien es parte del cuidado. Ferjusanz es distribuidor y mayorista de fruta y verdura para <strong>residencias de mayores, centros de día y centros sociosanitarios</strong> de Madrid, con el género fresco que pide una cocina que funciona todos los días del año, fines de semana y festivos incluidos.</p>
 <h2>Producto adaptado a la cocina de una residencia</h2>
 <p>Fruta madura y de temporada, fácil de comer y de preparar: plátano, pera, manzana, melocotón, mandarina o kiwi. Para cremas, purés y dietas blandas, verdura como calabacín, calabaza, zanahoria, puerro, judía verde, acelga y espinaca.</p>
 <p>La patata, la cebolla y el ajo pueden ir pelados, para que el personal de cocina gane tiempo. Y en el mismo pedido, <a href="/productos/huevos/">huevos</a> y <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a>.</p>
+<h2>Distribuidor de verduras para residencias: lo que cambia frente a un colegio</h2>
+<p>Un colegio cierra en vacaciones. Una residencia, no. El sábado, el domingo y el día de Navidad se come igual, así que el pedido del viernes tiene que dejar la cocina cubierta hasta el lunes. Por eso con las residencias miramos el calendario con más cuidado que con nadie: qué fruta aguanta el fin de semana sin pasarse y qué verdura conviene que entre el viernes y no el jueves.</p>
+<p>La otra diferencia está en la textura. Muchos residentes comen triturado o blando, y para eso la verdura de las cremas no tiene que ser la más vistosa, pero sí estar sana y con su agua. Una calabaza o un calabacín que han perdido firmeza dan un puré aguado. De cómo elegirla y guardarla hablamos en la guía de <a href="/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/">verdura para cremas y purés</a>.</p>
+<h2>Mayorista de frutas para residencias: fruta en su punto, no verde</h2>
+<p>La fruta dura se queda en el plato. Para una residencia pedimos la pera y el plátano con la maduración pensada para el día que se van a servir, y en calibres que se puedan comer enteros sin esfuerzo. La manzana, la más tierna de la temporada. Si una semana la fruta que toca no está bien en el mercado, le proponemos otra de temporada antes de mandarle algo que no se va a comer.</p>
+<p>En invierno entra bien la mandarina, que se pela sola, y el caqui maduro, que se come con cuchara. Qué hay cada mes lo tiene en la guía de <a href="/blog/fruta-temporada-diciembre-comedor-colegio-residencia/">fruta de temporada de diciembre para comedores</a>.</p>
+<h2>La norma de menús de residencias</h2>
+<p>El Real Decreto 950/2026, que entra en vigor el 6 de noviembre de 2027 y vale también para las residencias privadas, pide en pensión completa de dos a tres raciones de fruta al día y al menos tres de hortaliza, y que la mayor parte de la fruta sea fresca y de temporada. Lo que significa para la compra de la cocina lo contamos en <a href="/blog/fruta-verdura-residencias-mayores-real-decreto-menus/">fruta y verdura en residencias: la nueva norma de menús</a>.</p>
 <h2>Regularidad y confianza</h2>
-<p>Repartimos con camiones y furgonetas refrigerados en los días y horarios que fije la residencia. Mantenemos la calidad estable pedido tras pedido y, si hay una incidencia, se habla directamente con la familia Ferjusanz. Sin centralitas.</p>
+<p>Repartimos con camiones y furgonetas refrigerados. Mantenemos la calidad estable pedido tras pedido y, si hay una incidencia, se habla directamente con la familia Ferjusanz. Sin centralitas. Si su empresa lleva también comedores escolares, le servimos igual para <a href="/proveedor-de-frutas-y-verduras-para-colegios-madrid/">colegios</a>.</p>
+<h2>Preguntas frecuentes de las residencias</h2>
+<h3>¿Hay pedido mínimo para una residencia pequeña o un centro de día?</h3><p>No. Se sirve lo que la cocina necesite, tenga veinte plazas o doscientas.</p>
+<h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
+<h3>¿Sirven a residencias fuera de Madrid capital?</h3><p>Sí, repartimos en Madrid y en Segovia. Díganos dónde está el centro y le confirmamos los días de reparto.</p>
+<h3>¿Pueden traer la patata y la cebolla peladas?</h3><p>Sí. La patata la servimos pelada y cortada en varios cortes, lista para la cocina. Mire la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a>.</p>
+<h3>Vamos a abrir una residencia. ¿Por dónde empezamos?</h3><p>Lo tiene en la guía <a href="/blog/proveedor-fruta-verdura-residencia-nueva-madrid/">residencia nueva: cómo elegir proveedor de fruta y verdura</a>.</p>
 <h2>Tarifa sin compromiso</h2>
-<p>Díganos cuántas plazas tiene y cuánto consume, más o menos. Le enviamos precio según el mercado del día, sin compromiso.</p>` },
+<p>No publicamos precios porque cambian con el mercado. Díganos cuántas plazas tiene y cuánto consume, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
+  { path: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/catalogo/45-tomate-asurcado.jpg', title: 'Proveedor de fruta y verdura para fruterías en Madrid | Ferjusanz',
+    description: 'Suministro de frutas y verduras para fruterías y tiendas de Madrid: género de Mercamadrid para el mostrador, por cajas y sin pedido mínimo.',
+    html: `<h1>Proveedor de fruta y verdura para fruterías en Madrid</h1>
+<p>Una frutería vende con los ojos. El cliente mira el mostrador antes de mirar el precio, y una caja con piezas tocadas hace que no se lleve las buenas que hay al lado. Ferjusanz hace el suministro de frutas y verduras para fruterías, tiendas de barrio y puestos de mercado de Madrid con género elegido cada mañana en Mercamadrid, pensado para que se venda en el mostrador y no se quede en la trastienda.</p>
+<h2>Suministro de frutas y verduras para fruterías: qué cambia frente a una cocina</h2>
+<p>A un restaurante le servimos la fruta para el día que la va a cocinar. A una frutería, para los días que va a estar expuesta. Eso cambia cómo se escoge: la pera y el plátano, con margen para que maduren en el mostrador y no en la cámara; el tomate, con distintos puntos según lo rápido que rote en su tienda; y la verdura de hoja, la justa para venderla fresca.</p>
+<p>La presentación también cuenta. La fruta llega en su caja de origen, con el calibre parejo dentro de cada caja, para que la pueda poner tal cual o pasarla a su exposición sin tener que separar piezas.</p>
+<h2>Variedad de Mercamadrid para el mostrador</h2>
+<p>Más de 200 productos: fruta de temporada y de todo el año, verdura, hortaliza, patatas, cebollas y ajos, setas, <a href="/productos/huevos/">huevos</a> y <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a>. También la fruta que da color al mostrador y que el cliente no encuentra en el supermercado, como la granada mollar, el mango o la pitahaya cuando están en temporada. Puede ver todo en el <a href="/productos/">catálogo de frutas y verduras al por mayor</a>.</p>
+<p>La familia empezó con patatas, cebollas y ajos, y siguen siendo lo nuestro: patata para freír, para cocer y nueva, cebolla de varias clases y ajo. Lo tiene en <a href="/distribucion-y-venta-de-patatas-en-madrid/">venta de patatas al por mayor</a>.</p>
+<h2>Distribuidor para mercados y fruterías: cómo se trabaja</h2>
+<p>Se pide por WhatsApp o por teléfono hasta la tarde anterior, y no hay pedido mínimo, así que una tienda pequeña puede pedir unas pocas cajas y completar lo que le falte. Repartimos en Madrid y Segovia con camiones y furgonetas refrigerados.</p>
+<p>Las ofertas de la semana salen en la portada de la web con precio por caja entera. Son la forma de saber qué está bien de precio en el mercado esos días y qué conviene sacar al mostrador. El resto, sin precio publicado, porque cambia con el mercado: se pide por WhatsApp.</p>
+<h2>Preguntas frecuentes de las fruterías</h2>
+<h3>¿Venden por cajas sueltas?</h3><p>Sí. Se sirve por cajas y no hay pedido mínimo.</p>
+<h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
+<h3>¿Tienen fruta de temporada fuera de lo normal?</h3><p>Sí, según el mercado de cada semana. Qué entra cada mes lo tiene en el <a href="/blog/calendario-frutas-verduras-temporada-mes-a-mes/">calendario de temporada</a>.</p>
+<h3>¿Cómo pago?</h3><p>Al contado o con factura.</p>
+<h2>Tarifa sin compromiso</h2>
+<p>Díganos qué vende más en su tienda y cuántas cajas mueve a la semana, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/productos/patata-pelada-para-hosteleria/', foto: '/fotos/catalogo/patata-pelada-collage.jpg', title: 'Patata pelada y cortada para hostelería en Madrid | Ferjusanz',
     description: 'Patata pelada al por mayor para hostelería y colectividades de Madrid: panadera, brava, bastón, dados, gajo y más cortes. Precio a consultar.',
     html: `<h1>Patata pelada y cortada para hostelería en Madrid</h1>
@@ -1007,17 +1076,18 @@ const PAGINAS_ZONA = [
     sitios: ['Alcobendas', 'La Moraleja', 'San Sebastián de los Reyes'],
     intro: 'Repartimos patatas, frutas, verduras, huevos, setas, champiñones y legumbres a hostelería y colectividades de Alcobendas, La Moraleja y San Sebastián de los Reyes.',
     extra: 'Restaurantes, hoteles de empresa y comedores: le llevamos el género que marque su carta y le avisamos cuando un producto sube o escasea, con una alternativa.' },
-  { slug: 'segovia', tit: 'Segovia', corto: 'Segovia', foto: F + '2019/10/proveedores-distribucion_crs2.jpg',
+  { slug: 'segovia', tit: 'Segovia', corto: 'Segovia', foto: '/fotos/2026/11/furgoneta-acueducto-segovia.jpg', fotoAlt: 'Furgoneta de reparto de Ferjusanz junto al acueducto de Segovia', // foto de Tito, 29/11/2026
+    h1: 'Patatas, fruta, verdura, huevos y legumbres al por mayor en Segovia', // Tito, 29/11/2026
     sitios: ['Segovia capital', 'La Lastrilla', 'Otero de Herreros', 'la sierra de Guadarrama'],
     intro: 'Además de Madrid, repartimos en Segovia: a restaurantes, asadores, hoteles y colectividades de Segovia capital y alrededores, como La Lastrilla u Otero de Herreros.',
     extra: 'La hostelería segoviana vive del producto: verdura de temporada, patata para asados y guarniciones, setas y fruta. Se la llevamos desde Madrid en camiones y furgonetas refrigerados.' },
 ];
 const rutaZona = z => `/fruta-y-verdura-al-por-mayor-${z.slug}/`;
 for (const z of PAGINAS_ZONA) NUEVAS.push({
-  path: rutaZona(z), foto: z.foto,
-  title: `Fruta y verdura al por mayor en ${z.tit || z.corto} | Ferjusanz`, // tit: corto para que Google no lo corte (~60 letras)
+  path: rutaZona(z), foto: z.foto, fotoAlt: z.fotoAlt,
+  title: z.h1 || `Fruta y verdura al por mayor en ${z.tit || z.corto} | Ferjusanz`, // tit: corto para que Google no lo corte (~60 letras)
   description: `Fruta, verdura y patatas al por mayor para hostelería y colectividades de ${z.corto}. Sin pedido mínimo.`,
-  html: `<h1>Fruta y verdura al por mayor en ${z.corto}</h1>
+  html: `<h1>${z.h1 || `Fruta y verdura al por mayor en ${z.corto}`}</h1>
 <p>${z.intro}</p>
 <h2>Dónde repartimos</h2>
 <p>${z.sitios.slice(0, -1).join(', ')} y ${z.sitios.at(-1)}. Si su negocio está cerca y no lo ve en la lista, pregúntenos: <a href="/zonas-de-reparto/">ver todas las zonas</a>.</p>

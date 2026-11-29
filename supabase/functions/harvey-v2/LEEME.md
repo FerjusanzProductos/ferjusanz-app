@@ -4,6 +4,7 @@ Función de Supabase `harvey-v2`. Es Harvey (ver `../harvey/LEEME.md`) **más ac
 siempre con confirmación. La app normal usa `harvey-v2`; la de PRUEBAS usa `harvey-v2-pruebas` (mismo código).
 **Cómo trabajar:** cambiar `index.ts`, subirlo SOLO como `harvey-v2-pruebas`; con «Autorizo publicar», subir el mismo archivo como `harvey-v2`.
 `harvey` (la antigua) ya no se usa.
+**Jarvis (28/11/2026):** este mismo `index.ts` se despliega también como `jarvis` (real) y `jarvis-pruebas` (pruebas). Si el nombre de la función lleva «jarvis», antepone el texto `JARVIS` (asistente de dirección, 🏢 Oficina y Telegram). Al cambiar este archivo, volver a subirlo también como `jarvis`/`jarvis-pruebas`. Telegram: `../jarvis-telegram/index.ts`.
 **Ojo (23/11/2026):** la `harvey-v2` de la normal (v5) **no** es este `index.ts`: es el código del 12/11 sin «investigar empresa / crear oferta» (aparcado), solo con el lema nuevo. Para cambiarle algo antes de publicar lo nuevo, bajar lo publicado (API `functions/harvey-v2/body`) y tocar eso.
 
 ## Cómo se confirma (igual en la app y, más adelante, en WhatsApp)
@@ -20,6 +21,7 @@ siempre con confirmación. La app normal usa `harvey-v2`; la de PRUEBAS usa `har
 | 2 | `previstos_dia` + `decidir_previstos`: ver previstos de un día y ✅ confirmar / ❌ quitar | `confirmar_previsto` (la misma de los botones de la app) | ✔️ publicado (v220) |
 | 5 | Investigar una empresa en internet (`web_search`/`web_fetch` de Anthropic) y guardar su ficha con `apuntar_contacto` (también correo, web y redes) | `prospectos` | 🟡 en PRUEBAS (v289) |
 | 6 | `tarifa_general` + `crear_oferta`: oferta con productos de la tarifa general (precios copiados, nunca de la IA); la app enseña «📄 Abrir la oferta» con la marca `[OFERTA id=…]` | `listas_precios`, `listas_precios_items`, nota en `prospectos` | 🟡 en PRUEBAS (v289) |
+| 7 | Ruta de visitas: `ver_ruta`, `planificar_ruta`, `poner_visita`, `anotar_visita` (con confirmación las que escriben; nunca martes ni domingo, lo frena también la base). Sin IA: `{accion:"geocodificar"}` busca coordenadas de contactos en CartoCiudad (40 por vuelta) | `visitas`, `prospectos` (funciones `ruta_*`, `20261129a_ruta_visitas.sql`) | ✔️ `jarvis` real v3 y `jarvis-pruebas` (29/11/2026) |
 | 3 | Preparar pedido desde un WhatsApp pegado | borrador (`harvey.borradores`), nunca pedido real sin confirmar | ⚪ cuando se use la app de verdad |
 | 4 | Preparar recordatorios de cobro | solo texto + apuntar en `harvey.contactos`; nunca envía | ⚪ cuando se use la app de verdad |
 

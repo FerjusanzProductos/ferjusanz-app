@@ -50,11 +50,13 @@ Contestar todas las reseñas con nombre y algo concreto; a una queja, pedir perd
 - Poner promociones o enlaces en la descripción (van en «Publicaciones»).
 
 ## Claude publica en la ficha con Zapier (26/11/2026)
+**Para Jarvis** (29/11/2026): cada vez que se miren o contesten las reseñas, guardar el recuento: `NODE_USE_ENV_PROXY=1 node scripts/seo/guardar-google.cjs ficha <reseñas> <nota> <sin_contestar>` (Jarvis lo cuenta en su parte).
 Tito conectó Zapier (conector de claude.ai) y la ficha («Google Business Profile» en Zapier) con **su cuenta de Google, la de la «F»**, no la de facturas (esa no gestiona la ficha). Datos para las llamadas: conexión `021a8d7e-410f-8f1c-a8d8-8f5c8d729871` (la principal), cuenta `accounts/104932642392955165782`, ficha `locations/10599973791966588010`.
 - **Publicaciones** (acción `create_post`): Claude las hace sola cuando sale una guía nueva (Tito: «eso hazlo tú») y se lo cuenta después.
 - **Respuestas a reseñas** (`create_reply`): hablan en nombre de la empresa → Claude las prepara y **solo las publica con el «sí» de Tito**. Firma: «Fernando».
 - Publicaciones a mano solo si el flujo automático falla (ver abajo).
 - Leer reseñas y publicaciones: petición GET a `https://mybusiness.googleapis.com/v4/accounts/104932642392955165782/locations/10599973791966588010/reviews` (o `/localPosts`).
 - 26/11: publicadas por Tito las de restaurantes y residencias que abren; contestada por Claude la reseña de Ainhoa (5★).
+- 29/11: con el «sí» de Tito, contestadas por Claude (PUT `…/reviews/<id>/reply` con `_zap_raw_request`) las 7 reseñas de 5★ del 26-28/11: Alberto Mediavilla, Javier Cardero, Ángel García Garrido, Vladimir Ivanov, Mario Alonso, Marta Isabel Rodas Marín y «P R». Ficha: 8 reseñas, media 5,0, todas contestadas.
 - **Automático desde el 26/11/2026** (Tito: «Que se haga solo»): flujo de Zapier «Guía nueva de la web → ficha de Google» (https://zapier.com/workflow/01a21757-a0fc-7e17-99ea-d67f0ceaaa42, privado, activo). Vigila `https://www.ferjusanz-frutas-verduras.es/feed.xml` (lo genera `web/construir.cjs` con las 10 últimas guías) y, por cada guía nueva, publica en la ficha título + descripción, la foto de la guía y el botón «Más información». Solo enlaces de `/blog/`. Para pararlo: apagarlo en ese enlace. Probado con la guía de catering de línea fría (publicada el 26/11).
 - **Fotos a la ficha** (26/11/2026): petición POST con `_zap_raw_request` a `https://mybusiness.googleapis.com/v4/accounts/104932642392955165782/locations/10599973791966588010/media`, cuerpo `{"mediaFormat":"PHOTO","locationAssociation":{"category":"ADDITIONAL"},"sourceUrl":"<foto ya publicada en la web>"}` (con categoría AT_WORK dio error). Subidas las 7 fotos del 26/11.

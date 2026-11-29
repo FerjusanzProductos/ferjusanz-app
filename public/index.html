@@ -3178,6 +3178,7 @@ async function vistaPortalCliente(tok) {
       const sinPrecio = als.filter(a => !a._T.hay).length;
       const filas = als.map(a => h('button', { class: 'pub-fila', onclick: () => detalle(a) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, fechaES(a.fecha) + ' · ' + a.serie + ' ' + String(a.numero).padStart(7, '0')), h('div', { class: 'sub' }, (a.lineas || []).length + ' productos' + (a.entregado_at ? ' · 📦 ' + (a.entrega_nota && a.entrega_nota !== 'En mano' ? a.entrega_nota : 'entregado') : ' · pendiente de entrega') + (a.firma_nombre ? ' · firmado por ' + a.firma_nombre : (a.firma_at ? ' · firmado' : '')))), h('b', {}, a._T.hay ? eur(a._T.total) + '\u00a0€' : 'sin precio')));
       caja.replaceChildren(...[pubCabecera(), h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCli(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+        cli.direccion ? h('div', { class: 'sub' }, '📍 Dirección de entrega: ' + [cli.direccion, [cli.codigo_postal, cli.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') + ' · ¿No es correcta? Llámanos y la cambiamos.') : null,
         h('p', { class: 'sub', style: 'margin-top:8px' }, 'Cada vez que te entregamos mercancía, el albarán aparece aquí solo. Esta página es privada: solo ves los tuyos. Guárdala en favoritos y no hace falta que nadie te mande nada.'),
         h('div', { class: 'pub-meses' }, meses.filter(k => !LIM || rango(k)[1] >= LIM).map(k => h('button', { class: 'chip' + (k === mes ? ' on' : ''), onclick: () => { mes = k; lista(); } }, MES(k).replace(/ \d{4}$/, '') + (k.slice(0, 4) !== String(hoyD.getFullYear()) ? ' ' + k.slice(2, 4) : '')))),
         h('div', { class: 'pub-mes' }, h('span', {}, MES(mes).replace(/^./, c => c.toUpperCase()) + ' · ' + als.length + ' albaranes'), h('b', {}, eur(tot.total) + '\u00a0€')),
@@ -6278,6 +6279,7 @@ function vistaMas() {
   const V = '#2f7d4a', A = '#d97706', Z = '#2563eb', M = '#7c3aed', R = '#dc2626', T = '#0d9488';
   const k = [
     h('div', { class: 'saludo' }, h('div', { style: 'font-size:20px;font-weight:800' }, 'Hola, ' + (state.perfil.nombre || '').split(' ')[0]), h('div', { class: 'sub' }, (d => d.charAt(0).toUpperCase() + d.slice(1))(fmtDiaLargo(new Date().toISOString())))),
+    esOficina() ? h('button', { class: 'bandeja-fac', onclick: () => go('oficina') }, h('span', { class: 'ic' }, '🏢'), h('span', { class: 'tt' }, 'Oficina · Jarvis', h('small', {}, 'Cómo va cada departamento y tu asistente (también en Telegram)'))) : null,
     esOficina() ? h('button', { class: 'bandeja-fac', onclick: () => go('secretaria') }, h('span', { class: 'ic' }, '🗂️'), h('span', { class: 'tt' }, 'Secretaría hoy', h('small', {}, 'Todas las tareas de oficina en una pantalla'))) : null,
     esOficina() ? (() => { const num = h('span', { class: 'num cero' }, HARVEY2 ? '…' : ''); const b = h('button', { class: 'bandeja-fac h2ban', onclick: () => { LS.set('fj_h2_sub', 'hoy'); go('comercial', { tab: 'harvey' }); } }, h('span', { class: 'ic' }, '🤵'), h('span', { class: 'tt' }, 'Harvey · a quién escribir hoy', h('small', {}, HARVEY2 ? 'Clientes para el pedido de mañana · mensajes listos para revisar' : 'Vuestro comercial con IA: mensajes, guiones y ofertas')), num);
       if (HARVEY2 && navigator.onLine) (window.__H2HOY && Date.now() - window.__H2HOY.t < 600000 ? Promise.resolve(window.__H2HOY.d) : h2('hoy').then(d => { window.__H2HOY = { t: Date.now(), d }; return d; })).then(d => { const n = (d.clientes || []).filter(x => !x.contactado_hoy).length + (d.leads || []).length; num.textContent = String(n); num.className = 'num' + (n ? '' : ' cero'); }).catch(() => { num.textContent = ''; });
@@ -6344,9 +6346,11 @@ function vistaMas() {
     const PRINC = modoV === 'jorge' ? ['📗 Facturas de clientes', '📕 Facturas de proveedores', 'Facturas (desde la app)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), 'Informes para Jorge', 'Clientes', '🏭 Proveedores', 'Productos', 'Clientes sin datos para facturar', 'Rentabilidad', 'Margen y cobros (Golden)', 'Cobros y pagos (Golden)', 'Chat', 'Ayuda y guía', 'Mi perfil']
       : modoV === 'reparto' ? ['Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Entregas', 'Sobrante', 'Poner precios', 'Cobros', 'Camino de los pedidos', 'Albaranes', 'Calendario']
       : modoV === 'compra' ? ['Hoja de compra para hoy', 'Precios de compra del día', 'A quién compramos hoy', 'Sobrante', 'Facturas de proveedores', 'Compras', 'Calendario']
-      : ['Apuntar pedido', 'Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Hoja de compra para hoy', 'Precios de compra del día', 'Sobrante', 'Poner precios', 'Cobros', 'Calendario'];
+      : ['Apuntar pedido', 'Pedidos entrantes', 'Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Hoja de compra para hoy', 'Precios de compra del día', 'Sobrante', 'Poner precios', 'Cobros', 'Calendario'];
     const GRANDE_TXT = { 'Hoja de compra para hoy': 'Compra de hoy', 'Precios de compra del día': 'Precios de compra', 'Camino de los pedidos': 'Camino pedidos', 'Facturas de proveedores': 'Facturas proveedor', 'A quién compramos hoy': 'A quién compramos' };
     const grandes = PRINC.filter(x => pool[x]).map(x => pool[x]);
+    /* Tito, 28/11/2026: «Pedidos entrantes» arriba, a la vista, con cuántos quedan por revisar (sigue también en «Entregas y pedidos»). */
+    if (pool['Pedidos entrantes'] && navigator.onLine) sb.from('whatsapp_pedidos').select('id', { count: 'exact', head: true }).eq('estado', 'nuevo').then(r => { const cc = pool['Pedidos entrantes'].querySelector('.c'); if (!r.error && r.count && cc) cc.append(h('span', { class: 'insig' }, r.count > 99 ? '99+' : String(r.count))); });
     grandes.forEach(n => { const l = n.querySelector('.l'); const t = lab(n); if (l && GRANDE_TXT[t]) { n.title = t; l.textContent = GRANDE_TXT[t]; } });
     if (grandes.length % 2) grandes[grandes.length - 1].classList.add('ancho');
     bloqueGrande = h('div', { class: 'rej grande' }, ...grandes);
@@ -8495,7 +8499,8 @@ function vistaModoReparto() {
       ...g.peds.filter(p => p.notas).map(p => h('div', { class: 'mr-nota' }, '📝 ' + p.notas)),
       h('div', { class: 'mr-2col' },
         h('a', { class: 'mr-btn2', href: c.lat != null && c.lng != null ? enlaceMapas([c]) : 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dir || nombreCli(c)), target: '_blank', rel: 'noopener' }, '🗺 Ir con el mapa'),
-        c.telefono ? h('a', { class: 'mr-btn2', href: 'tel:' + c.telefono }, '📞 Llamar') : h('span', { class: 'mr-btn2 off' }, '📞 Sin teléfono'))));
+        c.telefono ? h('a', { class: 'mr-btn2', href: 'tel:' + c.telefono }, '📞 Llamar') : h('span', { class: 'mr-btn2 off' }, '📞 Sin teléfono')),
+      h('a', { class: 'mr-btn2', style: 'margin-top:8px', href: 'https://waze.com/ul?navigate=yes&' + (c.lat != null && c.lng != null ? 'll=' + c.lat + ',' + c.lng : 'q=' + encodeURIComponent(dir || nombreCli(c))), target: '_blank', rel: 'noopener' }, '🚙 Ir con Waze')));
     /* Lo que lleva: producto, cantidad y peso real, en grande. Se toca para marcar lo que ya se ha sacado. */
     let tot = 0, hechas = 0; const filas = [], noServ = [];
     g.peds.forEach(p => {
@@ -10415,6 +10420,248 @@ function vistaPersonal() {
             h('div', { class: 'fila', style: 'border-top:2px solid currentColor;padding-top:6px' }, h('span', {}, 'Total personal'), h('b', {}, eur(tb + ts) + ' €')),
             veMargenes() ? margenMes(m, tb + ts) : null); }));
     } catch (e) { box.replaceChildren(h('p', { class: 'vacio' }, isNetErr(e) ? 'Necesitas conexión para verlo.' : 'No se ha podido cargar.')); }
+  })();
+}
+/* 🏢 Oficina y 🤖 Jarvis (Tito, 28/11/2026): la empresa como una oficina vista desde arriba. Cada departamento enciende su luz con
+   datos REALES (rpc oficina_estado: Golden, facturas de proveedor, prospectos, informes); Jarvis, en el centro, da el parte y
+   contesta (función jarvis / jarvis-pruebas, el mismo cerebro que Harvey). También por Telegram (función jarvis-telegram). */
+const OF_DEP = [
+  { k: 'ventas', n: 'Ventas', ic: '📈', c: '#22c55e', g: [0, 0] }, { k: 'cobros', n: 'Cobros', ic: '💶', c: '#f59e0b', g: [1, 0] },
+  { k: 'pagos', n: 'Pagos', ic: '🏦', c: '#ef4444', g: [2, 0] }, { k: 'comercial', n: 'Comercial', ic: '🤝', c: '#a855f7', g: [0, 1] },
+  { k: 'facturas', n: 'Facturas prov.', ic: '📥', c: '#3b82f6', g: [2, 1] }, { k: 'clientes', n: 'Clientes', ic: '👥', c: '#ec4899', g: [0, 2] },
+  { k: 'informes', n: 'Informes', ic: '📰', c: '#14b8a6', g: [1, 2] }, { k: 'golden', n: 'Datos Golden', ic: '🗄️', c: '#eab308', g: [2, 2] }];
+/* Pantalla de la app de cada departamento; cobros y pagos de Golden solo con permiso (veCobros, como «Cobros y pagos (Golden)»). */
+const OF_IR = { ventas: ['📊 Abrir el panel', () => go('panel')], cobros: ['💶 Abrir cobros y pagos', () => go('goldenmargen')], pagos: ['💶 Abrir cobros y pagos', () => go('goldenmargen')],
+  comercial: ['🤝 Abrir Comercial', () => go('comercial')], facturas: ['📥 Abrir facturas de proveedores', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }],
+  clientes: ['👥 Abrir Clientes', () => go('clientes')], informes: ['📊 Abrir el panel', () => go('panel')], golden: ['🗄️ Abrir Golden', () => go('golden')] };
+const OF_DINERO = ['cobros', 'pagos'];
+const ofE = n => Math.round(Number(n) || 0).toLocaleString('es-ES') + ' €';
+const ofDias = f => f ? Math.round((Date.now() - new Date(f + 'T12:00:00')) / 864e5) : 999;
+/* Luz (verde / ámbar / rojo) y una frase por departamento. */
+function ofParte(e) {
+  const v = e.ventas || {}, c = e.cobros || {}, p = e.pagos || {}, f = e.facturas || {}, co = e.comercial || {}, cl = e.clientes || {}, inf = e.informes || {};
+  const dif = v.mes_antes > 0 ? (v.ultimo_mes - v.mes_antes) / v.mes_antes : 0, mesN = m => new Date(m + '-15').toLocaleDateString('es-ES', { month: 'long' });
+  const viejos = Object.entries(inf).filter(([, d]) => ofDias(d) > 2).map(([k]) => k.replace(/_/g, ' '));
+  const dg = ofDias(e.golden_hasta);
+  return {
+    ventas: [dif >= -0.05 ? 'v' : dif >= -0.2 ? 'a' : 'r', `${mesN(v.mes_cerrado || '2026-01')}: ${ofE(v.ultimo_mes)} sin IVA (${dif >= 0 ? '+' : ''}${Math.round(dif * 100)} % que el mes anterior). Este mes van ${ofE(v.mes_en_curso)} al contado; las de fin de mes se hacen el último día.`],
+    cobros: [c.antiguo > 0 ? 'r' : c.vencido > 0 ? 'a' : 'v', c.vencido > 0 ? `${ofE(c.vencido)} vencidos por cobrar${c.antiguo > 0 ? `, ${ofE(c.antiguo)} de hace más de un mes` : ''}.` : 'Nada vencido por cobrar.'],
+    pagos: [p.vencido > 0 ? 'a' : 'v', `${p.vencido > 0 ? ofE(p.vencido) + ' pendientes ya vencidos según Golden' : 'Nada vencido por pagar'}; esta semana vencen ${ofE(p.semana)}.`],
+    comercial: [co.llamar_hoy > 0 ? 'a' : 'v', `${co.llamar_hoy || 0} contactos para llamar hoy o atrasados · ${co.interesados || 0} interesados · ${co.nuevos || 0} sin tocar.`],
+    facturas: [f.por_revisar > 0 ? 'a' : 'v', `${f.por_revisar || 0} facturas de proveedor por revisar · ${f.semana || 0} recibidas esta semana.`],
+    clientes: [cl.dejaron_de_pedir > 0 ? 'a' : 'v', `${cl.activos || 0} clientes activos · ${cl.dejaron_de_pedir || 0} han dejado de pedir (45+ días).`],
+    informes: [viejos.length ? 'a' : 'v', viejos.length ? 'Sin actualizar: ' + viejos.join(', ') + '.' : 'Todos los informes del día están al día.'],
+    golden: [dg > 3 ? 'r' : dg > 1 ? 'a' : 'v', e.golden_hasta ? `Facturas de Golden hasta el ${new Date(e.golden_hasta + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}.` : 'Sin datos de Golden.'],
+    ...Object.fromEntries(OF_DINERO.filter(k => !e[k] || !veCobros()).map(k => [k, ['g', 'Estas cifras solo las ve quien tiene permiso de cobros y pagos.']])),
+  };
+}
+const OF_LUZ = { v: '#34d399', a: '#fbbf24', r: '#f87171', g: '#94a3b8' }, OF_LUZ_T = { v: 'Todo en orden', a: 'Pide atención', r: 'Urgente', g: 'Sin permiso' };
+/* Plano isométrico en SVG: una sala por departamento con su gente; Jarvis en la sala del centro. */
+function ofPlano(parte, alPulsar) {
+  const W = 120, H = 60, ox = 360, oy = 40, P = (x, y) => [ox + (x - y) * W, oy + (x + y) * H];
+  const rombo = (x, y, w, h) => { const a = P(x, y), b = P(x + w, y), c = P(x + w, y + h), d = P(x, y + h); return [a, b, c, d].map(q => q.join(',')).join(' '); };
+  let s = `<svg viewBox="-30 -40 780 460" style="width:100%;height:auto;display:block" role="img" aria-label="Plano de la oficina">
+<defs><filter id="ofbr"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<polygon points="${rombo(-0.15, -0.15, 3.3, 3.3)}" fill="#111a3a" stroke="#38bdf8" stroke-opacity=".5"/>`;
+  const salas = OF_DEP.map(d => ({ d, x: d.g[0] * 1.1, y: d.g[1] * 1.1 })).concat([{ jarvis: 1, x: 1.1, y: 1.1 }]);
+  salas.sort((a, b) => (a.x + a.y) - (b.x + b.y));
+  for (const o of salas) {
+    if (o.jarvis) { const [cx, cy] = P(o.x + 0.5, o.y + 0.5);
+      s += `<g class="of-sala" data-k="jarvis" style="cursor:pointer"><polygon points="${rombo(o.x, o.y, 1, 1)}" fill="#0b1230" stroke="#38bdf8" stroke-dasharray="6 4"/>
+<ellipse cx="${cx}" cy="${cy}" rx="46" ry="23" fill="none" stroke="#38bdf8" stroke-width="5" filter="url(#ofbr)"/><ellipse cx="${cx}" cy="${cy}" rx="46" ry="23" fill="#0f1d4a" stroke="#7dd3fc" stroke-width="2"/>
+<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#e0f2fe" font-size="18" font-weight="800" font-family="system-ui">JARVIS</text></g>`; continue; }
+    const d = o.d, [luz] = parte[d.k] || ['v'];
+    s += `<g class="of-sala" data-k="${d.k}" style="cursor:pointer"><polygon points="${rombo(o.x, o.y, 1, 1)}" fill="${d.c}" fill-opacity=".14" stroke="${d.c}" stroke-opacity=".8"/>`;
+    for (const [i, j] of [[0.25, 0.25], [0.65, 0.25], [0.25, 0.65], [0.65, 0.65]]) {   /* 4 mesas con su persona */
+      const [mx, my] = P(o.x + i, o.y + j);
+      s += `<polygon points="${rombo(o.x + i - 0.12, o.y + j - 0.08, 0.24, 0.16)}" fill="#1e293b" stroke="#475569"/>
+<g class="of-pers${luz === 'v' ? '' : ' of-trab'}" style="animation-delay:${((i + j) * 0.7).toFixed(2)}s"><rect x="${mx - 5}" y="${my - 18}" width="10" height="12" rx="4" fill="${d.c}"/><circle cx="${mx}" cy="${my - 23}" r="5" fill="#fcd34d"/></g>`;
+    }
+    const [lx, ly] = P(o.x + 0.5, o.y + 0.5), nom = esc(d.n), w = nom.length * 9.5 + 40;
+    s += `<g transform="translate(${lx},${ly - 62})"><rect x="${-w / 2}" y="-16" width="${w}" height="32" rx="16" fill="#0b1230" stroke="${d.c}"/>
+<circle cx="${-w / 2 + 16}" cy="0" r="7" fill="${OF_LUZ[luz]}"/><text x="${-w / 2 + 29}" y="6" fill="#e2e8f0" font-size="17" font-weight="700" font-family="system-ui">${nom}</text></g></g>`;
+  }
+  const box = h('div', { style: 'background:radial-gradient(ellipse at center,#1b2a6b 0%,#0b1230 70%);border-radius:14px;padding:6px;border:1px solid #1e3a8a' });
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.of-sala').forEach(g => { g.style.touchAction = 'manipulation'; g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0');
+    g.addEventListener('click', () => alPulsar(g.dataset.k)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alPulsar(g.dataset.k); } }); });
+  return box;
+}
+/* 📋 Reunión de prioridades (Tito, 28/11/2026): cada departamento dice sus prioridades y Jarvis toma nota (nunca «secretaria»:
+   la secretaría es Carmen y Jarvis no sustituye a nadie, Tito 28/11/2026);
+   se guarda en oficina_reuniones. Jarvis contesta con líneas «[PRIO] Departamento | Prioridad | urgencia | Quién | Cuándo». */
+const OF_URG = { alta: 0, media: 1, baja: 2 };
+const OF_REUNION = 'REUNIÓN DE DEPARTAMENTOS. Tomas nota de la reunión (eres una herramienta de apoyo, no una persona del equipo): cada departamento (' + OF_DEP.map(d => d.n).join(', ') + ') dice sus prioridades (de 1 a 3 cada uno) para hoy y esta semana, sacadas del ESTADO DE LA OFICINA y de lo que consultes (deudas, contactos pendientes, quejas, ventas, clientes). Nada inventado: si un departamento no tiene datos, su prioridad es conseguirlos. Los pedidos, ventas y deudas que guarda la app son todavía de PRUEBA: no los uses ni los comentes; el dinero sale del ESTADO (Golden). Prioridades concretas, con cifras y nombres cuando los haya.\nContesta SOLO con líneas así, una por prioridad y sin nada más:\n[PRIO] Departamento | Prioridad (una frase) | alta o media o baja | Quién (Tito, su padre, Carmen, la oficina o Claude) | Para cuándo (hoy, esta semana o este mes)\nY al final una línea: [RESUMEN] las 3 cosas más importantes de toda la empresa, en una frase para leer en voz alta.';
+function ofLeerActa(t) {
+  const filas = [];
+  for (const l of String(t).split('\n')) { const m = l.match(/\[PRIO\]\s*(.+)/i); if (!m) continue;
+    const c = m[1].split('|').map(x => x.replace(/\*/g, '').trim()); if (c.length < 2 || !c[1]) continue;
+    const u = String(c[2] || '').toLowerCase(), urg = /alta/.test(u) ? 'alta' : /baja/.test(u) ? 'baja' : 'media';
+    filas.push({ dep: c[0], prioridad: c[1], urgencia: urg, quien: c[3] || '', cuando: c[4] || '' }); }
+  const r = String(t).match(/\[RESUMEN\]\s*([^\n]+)/i);
+  return { filas: filas.sort((a, b) => OF_URG[a.urgencia] - OF_URG[b.urgencia]), resumen: r ? r[1].replace(/\*/g, '').trim() : '' };
+}
+const ofDepDe = n => OF_DEP.find(d => String(n || '').toLowerCase().startsWith(d.n.toLowerCase().slice(0, 5))) || { ic: '🏢', c: '#64748b' };
+/* Sin permiso de cobros: solo filas de departamentos conocidos que no sean de dinero, y sin el resumen (puede llevar importes). */
+const ofActaVisible = a => !a || veCobros() ? a : Object.assign({}, a, { resumen: '', filas: (a.filas || []).filter(f => { const k = ofDepDe(f.dep).k; return k && !OF_DINERO.includes(k); }) });
+function ofTablaActa(a, alPulsar) {
+  const col = { alta: '#dc2626', media: '#d97706', baja: '#6b7280' }, depDe = ofDepDe;
+  return h('div', {},
+    h('div', { class: 'sub', style: 'margin-bottom:6px' }, 'Reunión del ' + new Date(a.creado).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' · ' + a.filas.length + ' prioridades'),
+    a.resumen ? h('div', { class: 'card', style: 'border-left:6px solid #0ea5e9' }, h('b', {}, '🗒️ En resumen: '), a.resumen) : null,
+    h('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' },
+      h('thead', {}, h('tr', {}, ...['', 'Departamento', 'Prioridad'].map(t => h('th', { style: 'text-align:left;padding:6px 4px;border-bottom:2px solid var(--borde,#e5e7eb)' }, t)))),
+      h('tbody', {}, ...a.filas.map(f => { const d = depDe(f.dep || ''); f.urgencia = col[f.urgencia] ? f.urgencia : 'media'; return h('tr', { style: 'border-bottom:1px solid var(--borde,#e5e7eb);vertical-align:top;cursor:pointer', onclick: () => alPulsar && alPulsar(f, d) },
+        h('td', { style: 'padding:8px 4px' }, h('span', { title: 'Urgencia ' + f.urgencia, style: `display:inline-block;padding:2px 6px;border-radius:8px;color:#fff;font-size:11px;font-weight:700;background:${col[f.urgencia]}` }, f.urgencia.toUpperCase())),
+        h('td', { style: `padding:8px 4px;font-weight:700;border-left:4px solid ${d.c}` }, d.ic + ' ' + f.dep),
+        h('td', { style: 'padding:8px 4px' }, f.prioridad, (f.quien || f.cuando) ? h('div', { class: 'sub' }, [f.quien && '👤 ' + f.quien, f.cuando && '📅 ' + f.cuando].filter(Boolean).join(' · ')) : null, h('div', { class: 'sub', style: 'color:#0284c7' }, 'Tocar para ver más ›'))); }))));
+}
+function vistaOficina() {
+  state.view = 'oficina'; if (!esOficina()) { go('inicio'); return; }
+  const FN = ES_PRUEBAS ? 'jarvis-pruebas' : 'jarvis', CONV = 'fj_jarvis_conv';
+  let estado = null, parte = {}, conv = LS.get(CONV, []), ocupado = false, voz = LS.get('fj_jarvis_voz', true), cargaEstado = Promise.resolve();
+  const plano = h('div', {}, h('div', { class: 'card sub' }, 'Encendiendo la oficina…'));
+  const lista = h('div', { class: 'card', style: 'padding:10px' });
+  const estadoVisible = () => veCobros() || !estado ? estado : Object.fromEntries(Object.entries(estado).filter(([k]) => !OF_DINERO.includes(k)));
+  const prioBox = h('div', { class: 'card' }, h('div', { class: 'sub' }, 'Cargando la última reunión…'));
+  let acta = null, reunido = false;
+  const pintaPrio = (aviso) => prioBox.replaceChildren(
+    aviso ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, aviso) : null,
+    acta ? ofTablaActa(ofActaVisible(acta), verPrio) : h('p', { class: 'sub' }, 'Aún no ha habido reunión. Pulsa el botón y cada departamento dirá sus prioridades.'),
+    h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' },
+      h('button', { class: 'guardar', style: 'min-height:48px;flex:1', disabled: reunido, onclick: reunir }, reunido ? '🗣️ Reunidos… (1-2 minutos)' : '🗣️ Reunir a los departamentos'),
+      acta && ofActaVisible(acta).resumen ? h('button', { class: 'ghost', style: 'min-height:48px', onclick: () => decir('Resumen de la reunión. ' + acta.resumen) }, '🔊 Escuchar') : null));
+  const verPrio = (f, d) => { let cerrar; cerrar = hoja((d.ic || '🏢') + ' ' + f.dep, h('div', {},
+    h('p', { style: 'font-size:17px;margin:4px 0 8px' }, f.prioridad),
+    h('p', { class: 'sub' }, 'Urgencia: ' + f.urgencia + (f.quien ? ' · 👤 ' + f.quien : '') + (f.cuando ? ' · 📅 ' + f.cuando : '')),
+    h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin:10px 0' },
+      d.k && OF_IR[d.k] ? h('button', { class: 'guardar', style: 'min-height:52px', onclick: () => { cerrar(); OF_IR[d.k][1](); } }, OF_IR[d.k][0]) : null,
+      h('button', { class: 'ghost', style: 'min-height:52px', onclick: () => { cerrar(); preguntar(`Prioridad de ${f.dep}: «${f.prioridad}». Explícame en pasos cortos cómo hacerlo hoy y qué datos lo justifican.`); } }, '🤖 ¿Cómo lo hago? (pregunta a Jarvis)'),
+      h('button', { class: 'ghost', style: 'min-height:52px', onclick: () => decir(f.dep + '. ' + f.prioridad) }, '🔊 Escuchar')))); };
+  async function reunir() {
+    if (reunido) return;
+    if (PRACTICA) { toast('No funciona en modo prácticas.', 'err'); return; }
+    if (!navigator.onLine) { toast('Sin conexión', 'err'); return; }
+    if (!LS.get('fj_harvey_ok', false)) { if (!await confirmar('La reunión la hace Jarvis con un servicio de IA externo (Anthropic), con el estado de la oficina y las consultas que necesite. ¿Seguir?')) return; LS.set('fj_harvey_ok', true); }
+    reunido = true; pintaPrio('🗣️ Los departamentos están reunidos. Jarvis está tomando nota…');
+    try {
+      await cargaEstado; if (!estado) throw new Error('No se han podido cargar los datos de la oficina. Vuelve a entrar.');
+      const r = await sb.functions.invoke(FN, { body: { mensajes: [{ rol: 'yo', texto: OF_REUNION }], contexto: 'Canal: app (🏢 Oficina, reunión de prioridades).\nESTADO DE LA OFICINA (datos reales): ' + JSON.stringify(estadoVisible()) } });
+      let err = r.error && r.error.message; if (r.error) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
+      if (err || (r.data && r.data.error)) throw new Error(err || r.data.error);
+      const a = ofLeerActa((r.data && r.data.texto) || '');
+      if (!a.filas.length) throw new Error('No han salido prioridades claras. Prueba otra vez.');
+      /* Sin .select(): quien no ve cobros no puede leer la tabla (solo oficina_ultima_reunion), aunque sí guardar. */
+      const g = await sb.from('oficina_reuniones').insert({ filas: a.filas, resumen: a.resumen, autor: state.user.id });
+      acta = Object.assign({ creado: new Date().toISOString() }, a);
+      reunido = false; pintaPrio(g.error ? '⚠️ No se ha podido guardar (solo se ve aquí): ' + g.error.message : null);
+      if (ofActaVisible(acta).resumen) hablar('Resumen de la reunión. ' + acta.resumen);   /* suena si «con voz» está marcado */
+    } catch (e) { reunido = false; pintaPrio('⚠️ ' + (isNetErr(e) ? 'Necesitas conexión.' : e.message)); }
+  }
+  sb.rpc('oficina_ultima_reunion').then(r => { acta = r.data || null; pintaPrio(r.error ? '⚠️ ' + r.error.message : null); });
+  const chat = h('div', { class: 'chat', style: 'max-height:55vh;overflow:auto' });
+  const ta = h('textarea', { rows: 2, placeholder: 'Pregunta a Jarvis… (p. ej. «¿Cómo vamos?»)', style: 'width:100%' });
+  const btn = h('button', { class: 'guardar', style: 'min-height:48px;flex:1' }, '📨 Enviar a Jarvis');
+  /* Voz con el lector de la app: speak() a pelo tras cancel() se pierde en Chrome de Android y corta los textos largos. */
+  function decir(t) { try { lectorDecir(limpiaVoz(String(t).replace(/\[[A-ZÁÉÍÓÚ]+[^\]]*\]/g, ' ').replace(/[#•]/g, ' ').replace(/✉️/g, 'Mensaje: '))); } catch (e) { } }
+  const hablar = t => { if (voz) decir(t); };
+  const burbuja = m => {
+    const mio = m.rol !== 'harvey', pide = !mio && !m.error && /\[CONFIRMAR\]/i.test(m.texto);
+    const txt = mio ? m.texto : m.texto.replace(/\s*\[CONFIRMAR\]\s*/gi, '\n').replace(/\[MENSAJE[^\]]*\]\s*/gi, '✉️ ').replace(/\s*\[FIN\]/gi, '').replace(/\[OFERTA[^\]]*\]/gi, '').trim();
+    const ult = m === conv[conv.length - 1];
+    return h('div', { class: 'msg' + (mio ? ' mio' : '') }, h('div', { class: 'burbuja', style: m.error ? 'border-color:#b91c1c;color:#b91c1c' : 'white-space:pre-wrap' }, h('span', { class: 'quien2' }, mio ? 'Tú' : '🤖 Jarvis'), txt,
+      !mio && !m.error ? h('div', { style: 'display:flex;gap:6px;margin-top:6px;flex-wrap:wrap' },
+        h('button', { class: 'ghost small', style: 'min-height:44px', onclick: () => decir(txt) }, '🔊 Escuchar'),
+        pide && ult && !ocupado ? h('button', { class: 'guardar small', onclick: () => preguntar('Sí, hazlo.') }, '✅ Sí, hazlo') : null,
+        pide && ult && !ocupado ? h('button', { class: 'ghost small', onclick: () => preguntar('No.') }, '❌ No') : null) : null));
+  };
+  const pintar = () => { chat.replaceChildren(...(conv.length ? conv.map(burbuja) : [h('div', { class: 'sub' }, '🤖 Soy Jarvis, una herramienta para echar una mano a la oficina: preparo datos y borradores, y las personas deciden. Pulsa «Escuchar el parte» o pregúntame lo que quieras de la empresa.')]),
+    ...(ocupado ? [h('div', { class: 'msg' }, h('div', { class: 'burbuja' }, h('span', { class: 'quien2' }, '🤖 Jarvis'), '✍️ Pensando…'))] : [])); chat.scrollTop = chat.scrollHeight; };
+  async function preguntar(t) {
+    t = String(t || ta.value).trim(); if (!t || ocupado) return;
+    if (PRACTICA) { toast('Jarvis no funciona en modo prácticas.', 'err'); return; }
+    if (!navigator.onLine) { toast('Sin conexión: Jarvis necesita internet', 'err'); return; }
+    if (!LS.get('fj_harvey_ok', false)) { if (!await confirmar('Jarvis usa un servicio de IA externo (Anthropic). Se envían tu mensaje y el estado de la oficina (cifras de Golden), sin teléfonos ni correos. ¿Seguir?')) return; LS.set('fj_harvey_ok', true); }
+    if (voz && !LECTOR.hablando) decir('Vale, lo miro.');
+    conv.push({ rol: 'yo', texto: t, t: Date.now() }); ta.value = ''; ocupado = true; btn.disabled = true; pintar(); chat.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    try {
+      await cargaEstado;
+      const cuerpo = { body: { mensajes: conv.filter(m => !m.error).slice(-20).map(m => ({ rol: m.rol, texto: m.texto })), contexto: 'Canal: app (🏢 Oficina).\nESTADO DE LA OFICINA (datos reales): ' + JSON.stringify(estadoVisible()) + (acta ? '\nÚLTIMA REUNIÓN DE PRIORIDADES (' + acta.creado + '): ' + JSON.stringify({ filas: ofActaVisible(acta).filas, resumen: ofActaVisible(acta).resumen }) : '') + await rutaContexto() } };
+      // Si el móvil pierde la red a mitad (wifi→datos, app en segundo plano), supabase-js da «Failed to send a request…»: se reintenta, salvo al confirmar una acción (no hacerla dos veces).
+      const cortado = x => !!(x && x.error && (x.error.name === 'FunctionsFetchError' || /Failed to send a request/i.test(x.error.message || '')));
+      const confirmando = /\[CONFIRMAR\]/i.test(String((conv.filter(m => m.rol === 'harvey' && !m.error).slice(-1)[0] || {}).texto || ''));
+      let r;
+      for (let i = 0; i < (confirmando ? 1 : 3); i++) { if (i) await new Promise(ok => setTimeout(ok, 2000 * i)); r = await sb.functions.invoke(FN, cuerpo); if (!cortado(r)) break; }
+      if (cortado(r)) { const ce = new Error('Se cortó la conexión con Jarvis (el móvil perdió la red un momento). Tu pregunta sigue en la caja: pulsa «Enviar a Jarvis» otra vez.'); ce.cortado = true; throw ce; }
+      let err = r.error && r.error.message; if (r.error) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
+      if (err || (r.data && r.data.error)) throw new Error(/not found|404/i.test(err || '') ? 'Jarvis todavía no está activado en Supabase.' : (err || r.data.error));
+      const txt = String((r.data && r.data.texto) || '').trim(); if (!txt) throw new Error('Jarvis no ha contestado');
+      conv.push({ rol: 'harvey', texto: txt, t: Date.now() }); hablar(txt);
+    } catch (e) {
+      if (e && e.cortado) { const u = conv[conv.length - 1]; if (u && u.rol === 'yo' && u.texto === t) conv.pop(); if (!ta.value.trim()) ta.value = t; }
+      conv.push({ rol: 'harvey', texto: '⚠️ ' + (e && e.cortado ? e.message : isNetErr(e) ? 'Necesitas conexión.' : e.message), error: true, t: Date.now() });
+    }
+    ocupado = false; btn.disabled = false; conv = conv.slice(-40); LS.set(CONV, conv); pintar();
+  }
+  const verDep = k => {
+    if (k === 'jarvis') { ta.focus(); chat.scrollIntoView({ behavior: 'smooth' }); return; }
+    const d = OF_DEP.find(x => x.k === k); if (!d) return; const [luz, frase] = parte[k] || ['v', 'Cargando…'], gris = luz === 'g';
+    const prios = (acta && ofActaVisible(acta).filas || []).filter(f => String(f.dep || '').toLowerCase().startsWith(d.n.toLowerCase().slice(0, 5)));
+    let cerrar; cerrar = hoja(`${d.ic} ${d.n}`, h('div', {},
+      h('div', { class: 'card', style: `border-left:6px solid ${d.c};margin:0 0 8px` }, h('div', { style: `color:${OF_LUZ[luz]};font-weight:800` }, '● ' + OF_LUZ_T[luz]), h('p', { style: 'margin:6px 0;font-size:16px' }, frase)),
+      !gris && prios.length ? h('div', { class: 'card', style: 'margin:0 0 8px' }, h('b', {}, '📋 Prioridades de la última reunión'), h('ul', { style: 'margin:6px 0 0;padding-left:20px' }, ...prios.map(f => h('li', {}, f.prioridad, f.quien ? h('span', { class: 'sub' }, ' · ' + f.quien) : null)))) : null,
+      h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin:4px 0 10px' },
+        !gris && OF_IR[k] ? h('button', { class: 'guardar', style: 'min-height:52px', onclick: () => { cerrar(); OF_IR[k][1](); } }, OF_IR[k][0]) : null,
+        gris ? null : h('button', { class: 'ghost', style: 'min-height:52px', onclick: () => { cerrar(); preguntar(`Departamento ${d.n}: ${frase} Busca qué está fallando o se está quedando atrás aquí (mira los datos que haga falta) y dime qué hacer hoy, en pasos cortos.`); } }, '🔎 ¿Qué falla aquí? (pregunta a Jarvis)'),
+        h('button', { class: 'ghost', style: 'min-height:52px', onclick: () => decir(d.n + '. ' + frase) }, '🔊 Escuchar'))));
+  };
+  btn.addEventListener('click', () => preguntar());
+  /* 🎤 Hablarle a Jarvis: el dictado del móvil; al callarse, se envía solo. */
+  let rec = null; const mic = h('button', { class: 'ghost', style: 'min-height:48px', 'aria-label': 'Hablar a Jarvis' }, '🎤 Hablar');
+  mic.addEventListener('click', async () => { if (rec) { try { rec.stop(); } catch (e) { } return; } if (ocupado) return; lectorParar();
+    rec = await escucharPregunta((t, fin, acabado) => { ta.value = t; if (acabado && t.trim()) preguntar(t); },
+      on => { mic.textContent = on ? '⏹️ Escuchando…' : '🎤 Hablar'; if (!on) rec = null; }); });
+  /* Telegram: conectar el bot (admin, una vez) y vincular este móvil con un código de un solo uso. */
+  const tgBox = h('div', { class: 'sub' }, 'Cargando…');
+  const pintaTg = async () => {
+    let bot = null, mio = false;
+    try { const [b, v] = await Promise.all([sb.functions.invoke('jarvis-telegram', { body: { accion: 'bot' } }), sb.from('jarvis_telegram').select('chat_id').limit(1)]); bot = b.data && b.data.bot; mio = !!(v.data && v.data.length); } catch (e) { }
+    const tokIn = h('input', { type: 'password', placeholder: 'Pega aquí el token de BotFather', autocomplete: 'off', style: 'width:100%' });
+    const conectar = async () => { try { const t = tokIn.value.trim(); if (!t) return; const g = await sb.rpc('jarvis_guardar_token', { p_token: t }); if (g.error) throw new Error(g.error.message);
+      const r = await sb.functions.invoke('jarvis-telegram', { body: { accion: 'conectar' } }); let m = r.error && r.error.message; if (r.error) { try { m = (await r.error.context.json()).error || m; } catch (e) { } } if (m) throw new Error(m);
+      toast('✅ Bot @' + r.data.bot + ' conectado', 'ok'); pintaTg(); } catch (e) { toast(e.message, 'err'); } };
+    const codigo = async () => { const r = await sb.rpc('jarvis_codigo'); if (r.error) { toast(r.error.message, 'err'); return; }
+      abrirEnlace('https://t.me/' + bot + '?start=' + r.data); toast('Se abre Telegram: pulsa «Iniciar» y listo', 'ok'); };
+    tgBox.replaceChildren(
+      bot ? h('p', {}, mio ? '✅ Tu Telegram ya está conectado con ' : 'Bot listo: ', h('b', {}, '@' + bot), mio ? '. Escríbele allí lo mismo que aquí.' : '.') : h('p', {}, 'Telegram aún no está conectado.'),
+      bot ? h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, h('button', { class: 'guardar', style: 'min-height:48px', onclick: codigo }, mio ? '📲 Conectar otro móvil' : '📲 Conectar mi Telegram'),
+        mio ? h('button', { class: 'ghost small', onclick: async () => { await sb.rpc('jarvis_desconectar'); pintaTg(); } }, 'Desconectar') : null) : null,
+      state.perfil.rol === 'admin' ? h('details', { style: 'margin-top:8px' }, h('summary', {}, bot ? 'Cambiar el bot' : '1.ª vez: crear el bot (2 minutos)'),
+        h('ol', {}, h('li', {}, 'Abre ', h('a', { href: 'https://t.me/BotFather', target: '_blank', rel: 'noopener' }, 'BotFather en Telegram'), ' y pulsa «Iniciar».'),
+          h('li', {}, 'Escribe /newbot, ponle de nombre «Jarvis Ferjusanz» y un usuario que acabe en «bot» (p. ej. jarvis_ferjusanz_bot).'),
+          h('li', {}, 'Te da un token (números, dos puntos y letras). Mantén el dedo encima, «Copiar», y pégalo aquí:')),
+        tokIn, h('button', { class: 'guardar', style: 'min-height:48px;margin-top:6px;width:100%', onclick: conectar }, '🔗 Conectar el bot')) : null);
+  };
+  $app.replaceChildren(shell('🏢 Oficina', h('div', {},
+    h('style', {}, '.of-sala:focus{outline:none}.of-sala:focus-visible>polygon{stroke-width:4}.of-trab{animation:ofbob 1.6s ease-in-out infinite}@keyframes ofbob{50%{transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.of-trab{animation:none}}'),
+    plano,
+    h('div', { style: 'display:flex;gap:6px;margin:8px 0;flex-wrap:wrap' },
+      h('button', { class: 'guardar', style: 'min-height:48px;flex:1', onclick: () => preguntar('Dame el parte de hoy de todos los departamentos, empezando por lo que pide atención. Corto, para escucharlo.') }, '▶ Escuchar el parte'),
+      h('label', { style: 'display:flex;align-items:center;gap:8px;min-height:48px;padding:0 6px' }, h('input', { type: 'checkbox', checked: voz, style: 'width:26px;height:26px', onchange: e => { voz = e.target.checked; LS.set('fj_jarvis_voz', voz); if (voz) decir('Voz activada.'); else lectorParar(); } }), 'con voz')),
+    h('p', { class: 'sub', style: 'margin:0 0 6px' }, '👆 Toca cualquier departamento del plano (o de la lista de abajo) para ver su detalle.'),
+    h('h3', {}, '📋 Prioridades de la empresa'), prioBox, h('h3', {}, 'Estado de los departamentos'), lista,
+    h('h3', {}, '🤖 Jarvis, la ayuda de la oficina'), chat, ta,
+    h('div', { style: 'display:flex;gap:6px;margin-top:6px;flex-wrap:wrap' }, btn, mic, h('button', { class: 'ghost', style: 'min-height:48px', onclick: () => { conv = []; LS.set(CONV, conv); pintar(); } }, '🧹 Nueva')),
+    h('h3', {}, '📲 Jarvis en Telegram'), h('div', { class: 'card' }, tgBox),
+    h('p', { class: 'sub' }, 'Las luces salen de datos reales (Golden, facturas de proveedor, contactos e informes). Los pedidos y cobros de la app aún son de prueba y no cuentan.'))));
+  pintar(); pintaTg();
+  cargaEstado = (async () => {
+    const r = await sb.rpc('oficina_estado');
+    if (r.error) { plano.replaceChildren(h('div', { class: 'card sub' }, '⚠️ ' + (isNetErr(r.error) ? 'Necesitas conexión.' : r.error.message))); return; }
+    estado = r.data; parte = ofParte(estado);
+    plano.replaceChildren(ofPlano(parte, verDep));
+    lista.replaceChildren(...OF_DEP.map(d => { const [luz, frase] = parte[d.k]; return h('button', { type: 'button', style: 'display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--borde,#e5e7eb);padding:10px 2px;min-height:56px;color:inherit;font:inherit;cursor:pointer', onclick: () => verDep(d.k) },
+      h('span', { style: `color:${OF_LUZ[luz]};font-size:18px` }, '●'), h('div', { style: 'flex:1' }, h('b', {}, d.ic + ' ' + d.n), h('div', { class: 'sub' }, frase)), h('span', { style: 'font-size:22px;opacity:.5' }, '›')); }));
   })();
 }
 /* 📒 Cuenta de resultados (Tito, 26/11/2026). La página la genera scripts/pyg-html.mjs --guardar cada mañana; lleva su propio script (pestañas, simulador), por eso allow-scripts sin allow-same-origin. */
@@ -13863,10 +14110,10 @@ function vistaComercial() {
   state.view = 'comercial';
   if (!esOficina()) { $app.replaceChildren(shell('Comercial', h('p', { class: 'vacio' }, 'Solo la oficina puede entrar aquí.'), { volver: volverIni })); return; }
   let tab = (state.params && state.params.tab) || LS.get('fj_com_tab', 'listas'); const cont = h('div', {}); const cuerpo = h('div', {});
-  const TABS = [['harvey', '🤵 Harvey'], ['tarjetas', '📇 Tarjetas'], ['listas', '📄 Listas'], ['recs', '⭐ Recomendaciones'], ['avisos', '🔔 Avisos'], ['buscar', '🔎 Buscar clientes'], ['calc', '🧮 Calculadora'], ['marca', '🎨 Folletos y tarjetas'], ['pres', '🎬 Presentaciones'], ['guion', '🗣️ Guiones'], ['web', '🌐 Web y SEO']];
+  const TABS = [['visitas', '🚗 Ruta de visitas'], ['harvey', '🤵 Harvey'], ['tarjetas', '📇 Tarjetas'], ['listas', '📄 Listas'], ['recs', '⭐ Recomendaciones'], ['avisos', '🔔 Avisos'], ['buscar', '🔎 Buscar clientes'], ['calc', '🧮 Calculadora'], ['marca', '🎨 Folletos y tarjetas'], ['pres', '🎬 Presentaciones'], ['guion', '🗣️ Guiones'], ['web', '🌐 Web y SEO']];
   const pintarTabs = () => chips.replaceChildren(...TABS.map(([k, t]) => h('button', { class: 'chip' + (tab === k ? ' on' : ''), onclick: () => { if (k === 'pres') { go('presentaciones'); return; } tab = k; LS.set('fj_com_tab', k); pintarTabs(); pintar(); } }, t)));
   const chips = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px' });
-  const pintar = () => { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); ({ harvey: tabHarvey, tarjetas: tabTarjetas, listas: tabListas, recs: tabRecs, avisos: tabAvisos, buscar: tabBuscar, calc: tabCalc, marca: tabMarca, guion: tabGuion, web: tabWeb })[tab](cuerpo); };
+  const pintar = () => { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); ({ visitas: tabVisitas, harvey: tabHarvey, tarjetas: tabTarjetas, listas: tabListas, recs: tabRecs, avisos: tabAvisos, buscar: tabBuscar, calc: tabCalc, marca: tabMarca, guion: tabGuion, web: tabWeb })[tab](cuerpo); };
   cont.append(chips, cuerpo); $app.replaceChildren(shell('Comercial', cont, { volver: volverIni })); renderBanner(); pintarTabs(); pintar();
 }
 /* 🎨 Folletos, tarjetas y publicaciones de la marca (Tito, 24/11/2026). Archivos en public/marca/ (salen de marca/disenos/hacer.mjs).
@@ -13898,6 +14145,102 @@ function tabMarca(el) {
         ...imgs.map((f, i) => h('button', { class: 'small', onclick: () => marcaCompartir(f) }, '📤 ' + (imgs.length > 1 ? 'Imagen ' + (i + 1) : 'Compartir imagen'))),
         ...(pdf ? [h('button', { class: 'small', onclick: () => marcaCompartir(pdf) }, '📄 PDF imprenta')] : [])))),
     h('p', { class: 'sub', style: 'margin-top:6px' }, 'Para pedir la impresión (VistaPrint u otra imprenta), díselo a Claude: deja el pedido preparado y el pago lo haces tú.'));
+}
+/* 🚗 Ruta de visitas a los contactados (Tito, 29/11/2026: «Los martes no hago visitas. Que conecte con jarvis»).
+   Las reglas (qué días, a quién, en qué orden) están en la base: ruta_planificar, ruta_marcar y ruta_poner (supabase/migrations/20261129a_ruta_visitas.sql).
+   Las coordenadas las busca la función jarvis (accion «geocodificar», CartoCiudad): desde el móvil y desde Cloudflare no contestan los mapas. */
+/* La parada es un contacto (prospectos) o un cliente perdido (clientes, su ficha no se toca desde aquí) */
+const rutaQuien = v => { const p = uno(v.prospectos); if (p) return p; const c = uno(v.clientes) || {};
+  return Object.assign({}, c, { nombre: (c.nombre_comercial || c.nombre || '?') + ' (cliente perdido)', tipo: 'cliente', esCliente: true }); };
+const RUTA_NO = d => [2, 0].includes(new Date(d + 'T12:00:00').getDay());   // martes y domingo: no hay visitas
+const RUTA_EST = { pendiente: ['Pendiente', '#b45309'], hecha: ['✅ Hecha', '#166534'], no_estaba: ['🚪 No estaba', '#6b7280'], reprogramar: ['🔁 Cambiada de día', '#6b7280'] };
+const rutaDia = d => { const t = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
+const rutaDir = p => [p.direccion, p.localidad && !String(p.direccion || '').toLowerCase().includes(p.localidad.toLowerCase()) ? p.localidad : ''].filter(Boolean).join(', ');
+const rutaErr = e => { const m = msgErr(e); return /VISITA_NO_EXISTE/.test(m) ? 'Esa visita ya estaba apuntada.' : /MARTES_NO/.test(m) ? 'Los martes (y los domingos) no hay visitas: elige otro día.' : /FECHA_PASADA/.test(m) ? 'Esa fecha ya ha pasado.' : /FALTA_FECHA/.test(m) ? 'Pon la fecha nueva.' : isNetErr(e) ? 'Necesitas conexión.' : m; };
+async function rutaCoordenadas(aviso) {   // busca las que falten (25 por vuelta); devuelve cuántas encontró
+  let n = 0;
+  for (let i = 0; i < 14; i++) {
+    const r = await sb.functions.invoke(ES_PRUEBAS ? 'jarvis-pruebas' : 'jarvis', { body: { accion: 'geocodificar' } });
+    if (r.error || !r.data || r.data.error) throw new Error((r.data && r.data.error) || 'No se pudieron buscar las direcciones en el mapa.');
+    n += r.data.encontrados || 0; if (aviso) aviso('📍 Buscando direcciones en el mapa… ' + n + ' encontradas');
+    if (!r.data.buscados || r.data.fallo) break;
+  }
+  return n;
+}
+async function tabVisitas(el) {
+  const desde = comSumaDias(hoy(), -7), hasta = comSumaDias(hoy(), 28);
+  let vs = [], sinDir = [], sinMapa = [], faltanCoord = 0;
+  try {
+    const a = await sb.from('visitas').select('*,prospectos(id,nombre,tipo,direccion,localidad,telefono,estado,lat,lng),clientes(id,nombre,nombre_comercial,direccion,localidad,telefono,lat,lng)').gte('fecha', desde).lte('fecha', hasta).order('fecha').order('orden');
+    if (a.error) throw a.error; vs = a.data || [];
+    const b = await sb.from('prospectos').select('id,nombre,tipo,localidad,direccion,lat,geo_buscado,estado').in('estado', ['interesado', 'contactado']).is('lat', null).order('nombre');
+    if (b.error) throw b.error;
+    sinDir = b.data.filter(p => !String(p.direccion || '').trim()); sinMapa = b.data.filter(p => String(p.direccion || '').trim() && p.geo_buscado); faltanCoord = b.data.length - sinDir.length - sinMapa.length;
+  } catch (e) { el.replaceChildren(h('p', { class: 'err' }, /does not exist|schema cache|relation/i.test(msgErr(e)) ? 'Falta lanzar en Supabase el SQL de la ruta de visitas.' : rutaErr(e))); return; }
+  const recargar = () => tabVisitas(el);
+  const estado = h('div', { class: 'sub', style: 'margin:6px 0' });
+  async function replanificar() {
+    if (PRACTICA) { toast('No funciona en modo prácticas.', 'err'); return; }
+    if (!await confirmar('¿Rehacer la ruta desde mañana? Las visitas pendientes se vuelven a repartir (lunes, miércoles, jueves y viernes). Las ya hechas no se tocan.')) return;
+    try {
+      if (faltanCoord) await rutaCoordenadas(t => estado.textContent = t);
+      estado.textContent = '🗺️ Repartiendo las visitas…';
+      const r = await sb.rpc('ruta_planificar', {}); if (r.error) throw r.error;
+      toast('Ruta hecha: ' + r.data.visitas + ' visitas en ' + (r.data.dias || []).length + ' días', 'ok'); recargar();
+    } catch (e) { estado.textContent = ''; toast(rutaErr(e), 'err'); }
+  }
+  const porDia = {}; vs.forEach(v => (porDia[v.fecha] = porDia[v.fecha] || []).push(v));
+  const dias = Object.keys(porDia).sort().filter(d => d >= hoy() || porDia[d].some(v => v.estado === 'pendiente'));
+  const contacto = p => h('div', { class: 'sub', style: 'margin-top:4px' }, p.telefono ? comEnlace('📞 Llamar', 'tel:' + p.telefono.replace(/\s/g, '')) : null,
+    p.lat != null ? comEnlace('📍 Ir', enlaceMapas([p])) : p.direccion ? comEnlace('📍 Ir', comMapas(rutaDir(p))) : null);
+  const parada = v => { const p = rutaQuien(v), [et, col] = RUTA_EST[v.estado] || [v.estado, '#6b7280'], pend = v.estado === 'pendiente';
+    return h('div', { class: 'card', style: 'margin:6px 0;border-left:5px solid ' + col + (pend ? '' : ';opacity:.75') },
+      h('div', { class: 'fila tap', onclick: () => p.esCliente ? go('cliente', { id: p.id }) : abrirProspecto(p.id, recargar) }, h('div', {}, h('div', { class: 'nombre' }, (v.orden < 99 ? v.orden + ' · ' : '') + (v.hora ? String(v.hora).slice(0, 5) + ' · ' : '') + p.nombre),
+        h('div', { class: 'sub' }, (p.esCliente ? 'Dejó de pedir: ir a verle' : comNombreDe(PRO_TIPOS, p.tipo)) + (p.estado === 'interesado' ? ' · ⭐ interesado' : '') + ' · ' + rutaDir(p))),
+        h('span', { style: 'font-weight:700;color:' + col + ';white-space:nowrap' }, et)),
+      v.nota ? h('div', { class: 'sub', style: 'margin-top:4px' }, '📝 ' + v.nota) : null, contacto(p),
+      pend ? h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
+        h('button', { class: 'guardar small', style: 'min-height:44px', onclick: () => rutaMarcar(v, p, 'hecha', recargar) }, '✅ Hecha'),
+        h('button', { class: 'ghost small', style: 'min-height:44px', onclick: () => rutaMarcar(v, p, 'no_estaba', recargar) }, '🚪 No estaba'),
+        h('button', { class: 'ghost small', style: 'min-height:44px', onclick: () => rutaMarcar(v, p, 'reprogramar', recargar) }, '🔁 Otro día')) : null); };
+  const tarjetaDia = d => { const l = porDia[d], pend = l.filter(v => v.estado === 'pendiente').map(rutaQuien).filter(p => p.lat != null);
+    return h('div', { style: 'margin:14px 0' }, h('h3', { style: 'margin:0 0 4px' }, (d === hoy() ? '📍 Hoy, ' : d < hoy() ? '⏰ ' : '') + rutaDia(d) + ' · ' + l.length + ' paradas'),
+      pend.length ? h('a', { class: 'bandeja-fac', style: 'display:block;text-align:center;text-decoration:none;padding:12px;margin:4px 0', href: enlaceMapas(pend.slice(0, 10)), target: '_blank', rel: 'noopener' }, '🗺️ Abrir la ruta del día en Google Maps (' + pend.length + ')') : null,
+      ...l.map(parada)); };
+  const lista = (t, arr, txt) => arr.length ? h('details', { class: 'card', style: 'margin-top:10px' }, h('summary', { style: 'font-weight:700;cursor:pointer;min-height:40px' }, t + ' (' + arr.length + ')'),
+    h('p', { class: 'sub' }, txt), ...arr.map(p => h('div', { class: 'fila tap', style: 'padding:8px 0;border-top:1px solid #e5e7eb', onclick: () => abrirProspecto(p.id, recargar) },
+      h('div', {}, h('div', { class: 'nombre' }, p.nombre), h('div', { class: 'sub' }, comNombreDe(PRO_TIPOS, p.tipo) + ' · ' + (p.direccion || p.localidad || 'sin dirección'))), h('span', {}, '✏️')))) : null;
+  el.replaceChildren(
+    h('p', { class: 'sub' }, 'Visitas a los contactados y a los clientes que han dejado de pedir: lunes (4), miércoles, jueves y viernes (los martes no hay). Primero los interesados, luego los clientes perdidos y luego lo más cerca de Mercamadrid; cada día, una zona; nada en el distrito Centro (solo parking). Colegios y escuelas por la mañana; restaurantes y bares fuera de las horas de comida. Pídeselo también a Jarvis (🏢 Oficina): «¿qué visitas tengo mañana?».'),
+    h('button', { class: 'guardar', style: 'width:100%;min-height:52px', onclick: replanificar }, dias.length ? '🔄 Rehacer la ruta desde mañana' : '🗺️ Hacer la ruta de visitas'), estado,
+    faltanCoord ? h('p', { class: 'sub' }, '📍 ' + faltanCoord + ' contactos con dirección aún sin buscar en el mapa: se buscan al pulsar el botón.') : null,
+    ...(dias.length ? dias.map(tarjetaDia) : [h('p', { class: 'vacio' }, 'Todavía no hay visitas planificadas.')]),
+    lista('✏️ Contactos sin dirección', sinDir, 'No entran en la ruta hasta que tengan dirección. Toca uno para ponérsela.'),
+    lista('❓ Direcciones que no salen en el mapa', sinMapa, 'Revisa la dirección (calle, número y código postal). Al cambiarla se vuelve a buscar.'));
+}
+function rutaMarcar(v, p, res, alGuardar) {
+  const nota = h('textarea', { rows: 3, style: 'width:100%', placeholder: res === 'hecha' ? 'Qué se habló, a quién viste, qué le llevaste…' : 'Opcional' });
+  const est = comSelect([['', 'Sin cambiar (' + comNombreDe(PRO_ESTADOS, p.estado) + ')']].concat(PRO_ESTADOS.filter(x => x[0] !== 'nuevo')), '');
+  const fecha = comInput('date', ''), volver = comInput('date', '');
+  let cerrar;
+  cerrar = hoja({ hecha: '✅ Visita hecha', no_estaba: '🚪 No estaba', reprogramar: '🔁 Cambiar de día' }[res] + ' · ' + p.nombre, h('div', {},
+    res === 'reprogramar' ? comCampo('Nuevo día (ni martes ni domingo)', fecha) : null, comCampo(p.esCliente ? 'Nota (se guarda en la visita)' : 'Nota (se añade a su ficha)', nota),
+    res === 'hecha' && !p.esCliente ? comCampo('¿Cómo ha quedado el contacto?', est) : null, res !== 'reprogramar' && !p.esCliente ? comCampo('Volver a llamar el… (opcional)', volver) : null,
+    h('button', { class: 'guardar', style: 'width:100%;min-height:52px', onclick: async ev => {
+      if (res === 'reprogramar' && !fecha.value) { toast('Elige el nuevo día.', 'err'); return; }
+      if (ev.currentTarget.disabled) return; const b = ev.currentTarget; b.disabled = true;   // sin doble apunte en la ficha
+      if (fecha.value && RUTA_NO(fecha.value)) { toast('Los martes (y los domingos) no hay visitas: elige otro día.', 'err'); return; }
+      const r = await sb.rpc('ruta_marcar', { p_visita: v.id, p_resultado: res, p_nota: nota.value.trim() || null, p_estado_contacto: (!p.esCliente && est.value) || null, p_fecha: fecha.value || null, p_volver: volver.value || null });
+      if (r.error) { b.disabled = false; toast(rutaErr(r.error), 'err'); return; } toast(p.esCliente ? 'Apuntado en la visita' : 'Apuntado en la ficha de ' + p.nombre, 'ok'); cerrar(); alGuardar();
+    } }, 'Guardar')));
+}
+/* Para Jarvis (🏢 Oficina): las visitas de hoy y mañana, en pocas líneas. */
+async function rutaContexto() {
+  try {
+    const r = await sb.from('visitas').select('fecha,orden,hora,estado,prospectos(nombre,tipo,localidad),clientes(nombre,nombre_comercial,localidad)').gte('fecha', hoy()).lte('fecha', comSumaDias(hoy(), 1)).order('fecha').order('orden');
+    if (r.error || !r.data.length) return '\nRUTA DE VISITAS (hoy y mañana): ninguna. Los martes no hay visitas.';
+    return '\nRUTA DE VISITAS (hoy y mañana; los martes no hay visitas): ' + r.data.map(v => { const p = rutaQuien(v); return v.fecha + ' ' + (v.hora ? String(v.hora).slice(0, 5) : '') + ' ' + p.nombre + ' (' + (p.tipo || '') + ', ' + (p.localidad || '') + ') ' + v.estado; }).join(' · ');
+  } catch (e) { return ''; }
 }
 async function tabListas(el) {
   try {
@@ -16497,6 +16840,7 @@ const BUSCA_PANTALLAS = [
   ['📊', 'Resumen del día y correo', 'resumen ventas totales numeros informe correo email gmail manana visitas web', () => go('resumen'), 'o'],
   ['📈', 'Mercado (precios de los Mercas y noticias)', 'mercado mercas mercamadrid noticias semanal precios mercado', () => go('resumen'), 'o'],
   ['📈', 'Rentabilidad', 'rentabilidad ganancia beneficio margen ganamos perdemos', () => go('rentabilidad'), 'm'],
+  ['🏢', 'Oficina · Jarvis', 'oficina jarvis asistente departamentos parte resumen telegram como vamos estado empresa', () => go('oficina'), 'o'],
   ['📒', 'Cuenta de resultados', 'perdidas ganancias pyg beneficio resultado balance cuenta de resultados donde se gana donde se pierde', () => go('pyg'), 'r'],
   ['💼', 'Gastos de personal', 'nominas nomina sueldos salarios seguridad social empleados trabajadores personal coste empresa', () => go('personal'), 's'],
   ['⛽', 'Gastos de reparto', 'gasolina gasoleo combustible repostar repostaje gastos reparto tickets sobre parking peaje', () => go('gastosreparto'), 'o'],
@@ -16932,7 +17276,7 @@ function render() {
   clearInterval(state.chatTimer); state.chatTimer = null;
   if (!state.user) return vistaLogin();
   if (!state.perfil) return vistaSinPerfil();
-  const v = { proveedores: vistaProveedores, programasif: vistaProgramaSif, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, whatsapp: vistaWhatsapp, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, deudas: vistaDeudas, importar: vistaImportar, buscar: vistaBuscar }[state.view] || vistaLista;
+  const v = { proveedores: vistaProveedores, programasif: vistaProgramaSif, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, whatsapp: vistaWhatsapp, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, buscar: vistaBuscar }[state.view] || vistaLista;
   if (MR.dentro() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
   v(); pintaFlot(); setTimeout(refrescaPortalPend, 1200); if (state.view === 'inicio') setTimeout(mrAuto, 300); try { conectarSala();  } catch (e) { }
   try { if (state.view === 'inicio' && !sinTours() && !LS.get(tourClave(), 0)) mostrarTour(); else mostrarTip(); } catch (e) { }
