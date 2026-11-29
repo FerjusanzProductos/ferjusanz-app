@@ -126,6 +126,8 @@ Devuelve SOLO un JSON así:
 Reglas:
 - es_pedido = true solo si pide género (aunque sea «lo de siempre» o una sola cosa). Saludos, charlas, fotos de familia, preguntas de precio o quejas: false (pon la duda en la nota si es de un cliente).
 - No inventes cantidades ni productos. Si algo no está claro, cantidad null y explícalo en la nota.
+- "cantidad" es SOLO un número o null (nunca «8 o 6» ni texto). Si un número está tachado o reescrito, pon el que se ve encima y avísalo en la nota.
+- Letra difícil o palabra dudosa: elige entre lo que este cliente suele comprar (si te lo doy abajo) antes que otra cosa.
 - producto_id: elige de la lista solo si es claramente ese producto; si dudas, null.
 - «mañana», «el lunes»…: calcula la fecha a partir de hoy. Si no dice fecha, null (se pone sola el siguiente día de reparto).
 - Si te digo que ya hay un pedido apuntado y el mensaje lo amplía o lo corrige («ponme también…», «quita…», «mejor 3 cajas»), es_pedido = true, "cambia_pedido": true y en "lineas" el pedido COMPLETO ya corregido (lo de antes más lo nuevo). Si es otro pedido distinto, "cambia_pedido": false.`;
@@ -169,9 +171,12 @@ async function interpretar(sb: SB, contexto: string, texto: string | null, medio
   const partes: Parte[] = [{ texto: `${INSTRUCCIONES}\n\nHoy es ${hoy}.\nProductos (id|nombre|unidad):\n${lista}\n\n${contexto}\nMensaje: ${texto || "(sin texto)"}` }];
   if (medio) partes.push({ medio });
   const audio = medio && !medio.mime.startsWith("image/");
-  if (audio ? env("GEMINI_API_KEY") : env("ANTHROPIC_API_KEY")) return audio ? conGemini(partes) : conClaude(partes);
-  if (env("GEMINI_API_KEY")) return conGemini(partes);
-  return null; // sin clave de IA: se apunta tal cual, sin leer
+  // Si la primera IA falla o devuelve el JSON roto (29/11/2026, foto de La Figal), prueba la otra antes de dejarlo «sin leer».
+  const turnos = (audio ? [] : [env("ANTHROPIC_API_KEY") && conClaude]).concat(env("GEMINI_API_KEY") ? [conGemini] : []).filter(Boolean) as ((p: Parte[]) => Promise<unknown>)[];
+  if (!turnos.length) return null; // sin clave de IA: se apunta tal cual, sin leer
+  const fallos: string[] = [];
+  for (const leer of turnos) { try { return await leer(partes); } catch (e) { fallos.push(String((e as Error).message || e)); } }
+  throw new Error(fallos.join(" · "));
 }
 
 // ---------- Memoria de Golden: lo que este cliente compra de verdad (variedad, calibre, cantidad) ----------
@@ -281,6 +286,8 @@ async function procesar(sb: SB, m: any, nombre: string) {
   if (tipo !== "text") { try { medio = await bajarMedio(m[m.type]?.id); } catch (e) { error = String((e as Error).message || e); } if (!medio && !error) error = "Falta la clave de 360dialog para bajar " + (tipo === "audio" ? "el audio" : "la foto"); }
   const contexto = (casa ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
     : cli ? `Lo manda el cliente ${cli.nombre_comercial || cli.nombre} (código ${cli.codigo}).` : `Lo manda un número que no está en nuestra lista de clientes (nombre en WhatsApp: ${nombre || "sin nombre"}).`)
+    + (cli?.notas ? `\nNotas de la oficina sobre cómo pide este cliente (mandan): ${cli.notas}` : "")
+    + (cli?.codigo ? await habitual(sb, cli.codigo).then((h) => h.length ? `\nLo que este cliente compra en Golden el último año (producto|unidad|veces), úsalo para descifrar: ${h.map((x) => `${x.nombre}|${x.unidad}|${x.veces}`).join("; ")}` : "").catch(() => "") : "")
     + (previo ? `\nYa hay un pedido suyo apuntado hace poco${previo.fecha_entrega ? " para el " + previo.fecha_entrega : ""}: ${JSON.stringify(previo.lineas)}` : "");
   // deno-lint-ignore no-explicit-any
   let ia: any = null;

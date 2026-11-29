@@ -829,3 +829,10 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 
 ## 29/11/2026 · Foto de la furgoneta en Segovia
 - Tito subió a Drive la furgoneta delante del acueducto. Matrículas difuminadas. Va en la cabecera y og:image de la página de Segovia (recorte horizontal, alt propio con `fotoAlt` en `PAGINAS_ZONA` de `web/construir.cjs`) y como novedad «Repartiendo en Segovia». Revisado con Playwright (390 y 1280 px) y `fotos-juntas.cjs`; publicado.
+
+## 29/11/2026 · WhatsApp: la foto del pedido de La Figal no se leyó
+- Begoña (Restaurante La Figal De Pablo) mandó el pedido en foto a mano. Se reconoció el cliente y se bajó la foto, pero la IA devolvió la respuesta mal escrita (JSON roto, seguramente por el número tachado de los calabacines) y la tarjeta quedó «Sin leer».
+- Arreglo en la función `whatsapp` (subida a pruebas y a la real): (1) si la primera IA falla o devuelve la respuesta rota, prueba con la otra (Claude → Gemini) antes de dejarla sin leer; (2) en la primera lectura ya se le pasan las Notas de la ficha y lo que el cliente compra en Golden, para descifrar letra difícil (Tito: «utiliza siempre tu memoria… rara vez pide mandarinas»); (3) la cantidad, solo un número (si está tachado, el de encima y aviso en la nota).
+- Ficha de La Figal (las dos bases): en Notas, cómo pide Begoña (bandejas, piezas, «lechuga gourmet» = Ensalada Gourmet bolsa, «frutos rojos postre» = MIX FRUTOS DEL BOSQUE, «ajos normales» = caja de Ajos Extras, saco de cebolla de 25 kg, manzana Golden).
+- Tarjeta real n.º 15 rehecha con el pedido que dictó Tito (15 líneas). Probado en pruebas con el mismo pedido escrito: salen los 15 productos y unidades bien.
+
