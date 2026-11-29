@@ -835,4 +835,4 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - Arreglo en la función `whatsapp` (subida a pruebas y a la real): (1) si la primera IA falla o devuelve la respuesta rota, prueba con la otra (Claude → Gemini) antes de dejarla sin leer; (2) en la primera lectura ya se le pasan las Notas de la ficha y lo que el cliente compra en Golden, para descifrar letra difícil (Tito: «utiliza siempre tu memoria… rara vez pide mandarinas»); (3) la cantidad, solo un número (si está tachado, el de encima y aviso en la nota).
 - Ficha de La Figal (las dos bases): en Notas, cómo pide Begoña (bandejas, piezas, «lechuga gourmet» = Ensalada Gourmet bolsa, «frutos rojos postre» = MIX FRUTOS DEL BOSQUE, «ajos normales» = caja de Ajos Extras, saco de cebolla de 25 kg, manzana Golden).
 - Tarjeta real n.º 15 rehecha con el pedido que dictó Tito (15 líneas). Probado en pruebas con el mismo pedido escrito: salen los 15 productos y unidades bien.
-
+- Tito confirmó que **La Figal es agria**: en la tarjeta n.º 15 la patata pasa a 01 Patata Agria y en las Notas de la ficha (las dos bases), «patata freír» = Patata Agria.
