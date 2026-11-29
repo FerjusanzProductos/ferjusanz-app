@@ -70,7 +70,7 @@ begin
         'sale', to_char(fecha_prevista at time zone 'Europe/Madrid', 'DD/MM HH24:MI')) order by orden), '[]') from (select * from web_cola order by orden limit 6) c),
     'cola_actualizada', (select to_char(max(actualizado) at time zone 'Europe/Madrid', 'DD/MM HH24:MI') from web_cola),
     'articulos_en_cola', (select count(*) from web_cola),
-    'search_console', case when f7 is null then 'SIN DATOS: todavía no ha llegado nada de Search Console' else jsonb_build_object(
+    'search_console', case when f7 is null then to_jsonb('SIN DATOS: todavía no ha llegado nada de Search Console'::text) else jsonb_build_object(
       'datos_hasta', f7, 'cargado', (select to_char(max(cargado) at time zone 'Europe/Madrid', 'DD/MM HH24:MI') from google_busquedas where fecha = f7),
       'ultimos_7_dias', (select jsonb_build_object('clics', clics, 'impresiones', impresiones, 'puesto_medio', round(posicion, 1)) from google_busquedas where fecha = f7 and dias = 7 and tipo = 'total'),
       '7_dias_anteriores', (select jsonb_build_object('clics', clics, 'impresiones', impresiones, 'puesto_medio', round(posicion, 1)) from google_busquedas where fecha = f7 - 7 and dias = 7 and tipo = 'total'),
@@ -86,7 +86,7 @@ begin
           from (select * from google_busquedas where fecha = f28 and dias = 28 and tipo = 'consulta' and posicion > 8 order by impresiones desc limit 10) x),
       'paginas_mas_vistas_28_dias', (select coalesce(jsonb_agg(jsonb_build_object('pagina', replace(clave, 'https://www.ferjusanz-frutas-verduras.es', ''), 'clics', clics, 'impresiones', impresiones) order by impresiones desc), '[]')
           from (select * from google_busquedas where fecha = f28 and dias = 28 and tipo = 'pagina' order by impresiones desc limit 5) x)) end,
-    'maps', case when fm is null then 'SIN DATOS' else jsonb_build_object('fecha', fm,
+    'maps', case when fm is null then to_jsonb('SIN DATOS'::text) else jsonb_build_object('fecha', fm,
       'puestos', (select jsonb_agg(jsonb_build_object('busqueda', m.busqueda, 'puesto', coalesce(m.puesto::text, 'no sale'), 'de', m.de,
           'antes', (select coalesce(p.puesto::text, 'no salía') from google_maps p where p.busqueda = m.busqueda and p.fecha < fm order by p.fecha desc limit 1)) order by m.puesto nulls last)
         from google_maps m where m.fecha = fm)) end,

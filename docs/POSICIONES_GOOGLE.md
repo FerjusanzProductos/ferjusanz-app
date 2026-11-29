@@ -1,5 +1,7 @@
 # En qué puesto salimos en Google
 
+**Desde el 29/11/2026 Jarvis lo cuenta solo** (tablas `google_maps`, `google_busquedas` y `google_ficha`; función `web_google_estado()`). Maps del 29/11 frente al 27/11: residencias 7.º → **6.º**, colegios 15.º → **9.º**, legumbres 16.º → **11.º**, hostelería 17.º → **15.º**, mayorista de verdura 30.º → **22.º**; «mayorista de frutas y hortalizas» 32.º → no sale. Search Console llegará cada día con el Apps Script de la Hoja «Ferjusanz · Búsquedas en Google» (`scripts/seo/search-console.gs`) en cuanto Tito lo instale (PENDIENTES); hasta entonces Jarvis dice «sin datos».
+
 ## Google Maps (27/11/2026, buscando desde el centro de Madrid, con Playwright)
 _Ficha con 3 reseñas de 5,0. «No sale» = no está entre los resultados que enseña Maps._
 

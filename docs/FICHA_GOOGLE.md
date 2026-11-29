@@ -50,6 +50,7 @@ Contestar todas las reseñas con nombre y algo concreto; a una queja, pedir perd
 - Poner promociones o enlaces en la descripción (van en «Publicaciones»).
 
 ## Claude publica en la ficha con Zapier (26/11/2026)
+**Para Jarvis** (29/11/2026): cada vez que se miren o contesten las reseñas, guardar el recuento: `NODE_USE_ENV_PROXY=1 node scripts/seo/guardar-google.cjs ficha <reseñas> <nota> <sin_contestar>` (Jarvis lo cuenta en su parte).
 Tito conectó Zapier (conector de claude.ai) y la ficha («Google Business Profile» en Zapier) con **su cuenta de Google, la de la «F»**, no la de facturas (esa no gestiona la ficha). Datos para las llamadas: conexión `021a8d7e-410f-8f1c-a8d8-8f5c8d729871` (la principal), cuenta `accounts/104932642392955165782`, ficha `locations/10599973791966588010`.
 - **Publicaciones** (acción `create_post`): Claude las hace sola cuando sale una guía nueva (Tito: «eso hazlo tú») y se lo cuenta después.
 - **Respuestas a reseñas** (`create_reply`): hablan en nombre de la empresa → Claude las prepara y **solo las publica con el «sí» de Tito**. Firma: «Fernando».

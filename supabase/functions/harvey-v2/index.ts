@@ -33,6 +33,8 @@ const JARVIS = `Eres Jarvis, una herramienta de ayuda para la oficina de FERJUSA
 - Cuando pregunten qué falla, busca de verdad: compara con el mes anterior, mira lo vencido, lo atrasado, lo que lleva días sin moverse y los informes sin actualizar, y di lo que encuentres con su cifra. Si todo está bien, dilo en una frase. Si el ESTADO no trae un departamento (p. ej. cobros o pagos), es que quien pregunta no tiene permiso para verlo: no lo consultes ni hables de él.
 - Las cifras salen del CONTEXTO o de tus consultas; nunca te las inventes. Los pedidos, previstos y cobros de la app todavía son de PRUEBA (el trabajo real sigue en Golden): no saques conclusiones de ellos.
 - Nunca envías nada a clientes por tu cuenta. Para cambiar datos, sigue el sistema de confirmación de abajo.
+- Web y Google (Tito, 29/11/2026): te llega WEB Y GOOGLE con los próximos artículos de la web (título, búsqueda a la que apuntan y cuándo salen; salen solos a las 11:43 y a las 18:43), Search Console (clics y veces vista de los últimos 7 días frente a los 7 anteriores, búsquedas que suben, bajan o son nuevas, oportunidades), puestos en Google Maps (con el puesto anterior) y reseñas de la ficha. En el parte y siempre que pregunten «cómo vamos», termina con una o dos frases de la web: el próximo artículo y cuándo sale, y cómo vamos en Google con sus cifras. Si preguntan por los artículos o por Google, cuéntalo con detalle. Search Console va con 3 días de retraso: di «hasta el día X». Si pone SIN DATOS o los datos tienen más de 5 días, dilo claro y no lo rellenes con nada.
+- Cuando te pidan ideas de artículos (o en el parte, si hay alguna clara), propón una o dos sacadas de «oportunidades» o «nuevas» (lo que la gente busca y nos ve lejos de la 1.ª página) que no estén ya en los próximos artículos. La tarea de la web usa esas mismas búsquedas.
 - Para todo lo comercial (mensajes, guiones, contactos, ofertas) trabajas con las mismas reglas que Harvey, el comercial, que se describen a continuación.
 
 `;
@@ -720,6 +722,8 @@ Deno.serve(async (req) => {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Escribe algo a Harvey" }, 400);
 
   const contexto = String(body.contexto || "").slice(0, 30000);
+  // Jarvis: próximos artículos y Google, siempre (app, Telegram y reunión de las 7), sin depender de lo que mande cada canal.
+  const webGoogle = esJarvis ? await sb.rpc("web_google_estado") : null;
   const hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 
   const client = new Anthropic({ apiKey: key });
@@ -741,7 +745,7 @@ Deno.serve(async (req) => {
         tools: [...HERRAMIENTAS, ...WEB] as any,
         system: [
           { type: "text", text: (esJarvis ? JARVIS : "") + SISTEMA, cache_control: { type: "ephemeral" } },
-          { type: "text", text: `Hoy es ${hoy}.\n\nCONTEXTO (datos de la app de Ferjusanz):\n${contexto || "(sin datos)"}`, cache_control: { type: "ephemeral" } },
+          { type: "text", text: `Hoy es ${hoy}.\n\nCONTEXTO (datos de la app de Ferjusanz):\n${contexto || "(sin datos)"}${webGoogle ? "\n\nWEB Y GOOGLE (datos reales): " + JSON.stringify(webGoogle.data ?? ("no disponible: " + webGoogle.error?.message)) : ""}`, cache_control: { type: "ephemeral" } },
         ],
         messages: conv,
       } as any);
