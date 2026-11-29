@@ -391,12 +391,14 @@ const enEspana = (g: { lat: number; lng: number } | null) => g && g.lat > 39.4 &
 // lleve la última palabra importante de la nuestra; si hay varios, el del mismo código postal.
 const RELLENO = new Set(["calle", "avenida", "plaza", "paseo", "carretera", "camino", "ronda", "glorieta", "travesia", "del", "de", "la", "las", "los", "el", "madrid"]);
 const palabras = (t: string) => norm(t).split(" ").filter(w => w.length > 2 && !RELLENO.has(w) && !/^\d+$/.test(w));
-async function nominatim(q: string, calleRef = "", cp = "") {
+async function nominatim(q: string, calleRef = "", cp = "", pueblo = "") {
   const fallos: string[] = [];
   try {
     const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=5&q=" + encodeURIComponent(q));
     const quiero = palabras(calleRef);
-    const vale = (Array.isArray(j) ? j : []).filter((c: any) => c?.lat && (!quiero.length || norm(c.address).split(" ").includes(quiero[quiero.length - 1])));   // la última palabra («Haya», «Valvanera»), que es la que distingue
+    // y del mismo municipio («Calle Doctor Fleming» hay en muchos pueblos)
+    const mismo = (c: any) => !pueblo || [c.muni, c.poblacion].some((m: unknown) => norm(m) === norm(pueblo));
+    const vale = (Array.isArray(j) ? j : []).filter((c: any) => c?.lat && mismo(c) && (!quiero.length || norm(c.address).split(" ").includes(quiero[quiero.length - 1])));   // la última palabra («Haya», «Valvanera»), que es la que distingue
     const c = vale.find((c: any) => cp && String(c.postalCode) === cp) || vale[0];
     return c ? enEspana({ lat: +c.lat, lng: +c.lng }) : null;
   } catch (e) { fallos.push(String((e as Error).message)); }
@@ -422,7 +424,7 @@ async function geocodificarProspectos(sb: SB, max: number) {
       for (const [i, q] of intentos.map(x => x.trim()).entries()) {
         if (q.length <= 4 || intentos.indexOf(q) < i) continue;
         // las tres primeras búsquedas son de la calle: se comprueba el nombre; la del pueblo es aproximada
-        g = await nominatim(q, i < 3 ? partes[0] : "", cp); await new Promise(r => setTimeout(r, 300));
+        g = await nominatim(q, i < 3 ? partes[0] : "", cp, loc || "Madrid"); await new Promise(r => setTimeout(r, 300));
         if (g) break;
       }
     } catch (e) { fallo = String((e as Error)?.message || e); if (++seguidos >= 3) break; continue; }   // el servicio no contesta: se deja para la próxima vez
