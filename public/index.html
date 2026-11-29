@@ -10512,7 +10512,7 @@ function vistaOficina() {
     conv.push({ rol: 'yo', texto: t, t: Date.now() }); ta.value = ''; ocupado = true; btn.disabled = true; pintar(); chat.scrollIntoView({ behavior: 'smooth', block: 'end' });
     try {
       await cargaEstado;
-      const r = await sb.functions.invoke(FN, { body: { mensajes: conv.filter(m => !m.error).slice(-20).map(m => ({ rol: m.rol, texto: m.texto })), contexto: 'Canal: app (🏢 Oficina).\nESTADO DE LA OFICINA (datos reales): ' + JSON.stringify(estadoVisible()) + (acta ? '\nÚLTIMA REUNIÓN DE PRIORIDADES (' + acta.creado + '): ' + JSON.stringify({ filas: ofActaVisible(acta).filas, resumen: ofActaVisible(acta).resumen }) : '') } });
+      const r = await sb.functions.invoke(FN, { body: { mensajes: conv.filter(m => !m.error).slice(-20).map(m => ({ rol: m.rol, texto: m.texto })), contexto: 'Canal: app (🏢 Oficina).\nESTADO DE LA OFICINA (datos reales): ' + JSON.stringify(estadoVisible()) + (acta ? '\nÚLTIMA REUNIÓN DE PRIORIDADES (' + acta.creado + '): ' + JSON.stringify({ filas: ofActaVisible(acta).filas, resumen: ofActaVisible(acta).resumen }) : '') + await rutaContexto() } });
       let err = r.error && r.error.message; if (r.error) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
       if (err || (r.data && r.data.error)) throw new Error(/not found|404/i.test(err || '') ? 'Jarvis todavía no está activado en Supabase.' : (err || r.data.error));
       const txt = String((r.data && r.data.texto) || '').trim(); if (!txt) throw new Error('Jarvis no ha contestado');
@@ -14027,10 +14027,10 @@ function vistaComercial() {
   state.view = 'comercial';
   if (!esOficina()) { $app.replaceChildren(shell('Comercial', h('p', { class: 'vacio' }, 'Solo la oficina puede entrar aquí.'), { volver: volverIni })); return; }
   let tab = (state.params && state.params.tab) || LS.get('fj_com_tab', 'listas'); const cont = h('div', {}); const cuerpo = h('div', {});
-  const TABS = [['harvey', '🤵 Harvey'], ['tarjetas', '📇 Tarjetas'], ['listas', '📄 Listas'], ['recs', '⭐ Recomendaciones'], ['avisos', '🔔 Avisos'], ['buscar', '🔎 Buscar clientes'], ['calc', '🧮 Calculadora'], ['marca', '🎨 Folletos y tarjetas'], ['pres', '🎬 Presentaciones'], ['guion', '🗣️ Guiones'], ['web', '🌐 Web y SEO']];
+  const TABS = [['visitas', '🚗 Ruta de visitas'], ['harvey', '🤵 Harvey'], ['tarjetas', '📇 Tarjetas'], ['listas', '📄 Listas'], ['recs', '⭐ Recomendaciones'], ['avisos', '🔔 Avisos'], ['buscar', '🔎 Buscar clientes'], ['calc', '🧮 Calculadora'], ['marca', '🎨 Folletos y tarjetas'], ['pres', '🎬 Presentaciones'], ['guion', '🗣️ Guiones'], ['web', '🌐 Web y SEO']];
   const pintarTabs = () => chips.replaceChildren(...TABS.map(([k, t]) => h('button', { class: 'chip' + (tab === k ? ' on' : ''), onclick: () => { if (k === 'pres') { go('presentaciones'); return; } tab = k; LS.set('fj_com_tab', k); pintarTabs(); pintar(); } }, t)));
   const chips = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px' });
-  const pintar = () => { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); ({ harvey: tabHarvey, tarjetas: tabTarjetas, listas: tabListas, recs: tabRecs, avisos: tabAvisos, buscar: tabBuscar, calc: tabCalc, marca: tabMarca, guion: tabGuion, web: tabWeb })[tab](cuerpo); };
+  const pintar = () => { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); ({ visitas: tabVisitas, harvey: tabHarvey, tarjetas: tabTarjetas, listas: tabListas, recs: tabRecs, avisos: tabAvisos, buscar: tabBuscar, calc: tabCalc, marca: tabMarca, guion: tabGuion, web: tabWeb })[tab](cuerpo); };
   cont.append(chips, cuerpo); $app.replaceChildren(shell('Comercial', cont, { volver: volverIni })); renderBanner(); pintarTabs(); pintar();
 }
 /* 🎨 Folletos, tarjetas y publicaciones de la marca (Tito, 24/11/2026). Archivos en public/marca/ (salen de marca/disenos/hacer.mjs).
@@ -14062,6 +14062,99 @@ function tabMarca(el) {
         ...imgs.map((f, i) => h('button', { class: 'small', onclick: () => marcaCompartir(f) }, '📤 ' + (imgs.length > 1 ? 'Imagen ' + (i + 1) : 'Compartir imagen'))),
         ...(pdf ? [h('button', { class: 'small', onclick: () => marcaCompartir(pdf) }, '📄 PDF imprenta')] : [])))),
     h('p', { class: 'sub', style: 'margin-top:6px' }, 'Para pedir la impresión (VistaPrint u otra imprenta), díselo a Claude: deja el pedido preparado y el pago lo haces tú.'));
+}
+/* 🚗 Ruta de visitas a los contactados (Tito, 29/11/2026: «Los martes no hago visitas. Que conecte con jarvis»).
+   Las reglas (qué días, a quién, en qué orden) están en la base: ruta_planificar, ruta_marcar y ruta_poner (supabase/migrations/20261129a_ruta_visitas.sql).
+   Las coordenadas las busca la función jarvis (accion «geocodificar», CartoCiudad): desde el móvil y desde Cloudflare no contestan los mapas. */
+const RUTA_NO = d => [2, 0].includes(new Date(d + 'T12:00:00').getDay());   // martes y domingo: no hay visitas
+const RUTA_EST = { pendiente: ['Pendiente', '#b45309'], hecha: ['✅ Hecha', '#166534'], no_estaba: ['🚪 No estaba', '#6b7280'], reprogramar: ['🔁 Cambiada de día', '#6b7280'] };
+const rutaDia = d => { const t = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
+const rutaDir = p => [p.direccion, p.localidad && !String(p.direccion || '').toLowerCase().includes(p.localidad.toLowerCase()) ? p.localidad : ''].filter(Boolean).join(', ');
+const rutaErr = e => { const m = msgErr(e); return /VISITA_NO_EXISTE/.test(m) ? 'Esa visita ya estaba apuntada.' : /MARTES_NO/.test(m) ? 'Los martes (y los domingos) no hay visitas: elige otro día.' : /FECHA_PASADA/.test(m) ? 'Esa fecha ya ha pasado.' : /FALTA_FECHA/.test(m) ? 'Pon la fecha nueva.' : isNetErr(e) ? 'Necesitas conexión.' : m; };
+async function rutaCoordenadas(aviso) {   // busca las que falten (25 por vuelta); devuelve cuántas encontró
+  let n = 0;
+  for (let i = 0; i < 14; i++) {
+    const r = await sb.functions.invoke(ES_PRUEBAS ? 'jarvis-pruebas' : 'jarvis', { body: { accion: 'geocodificar' } });
+    if (r.error || !r.data || r.data.error) throw new Error((r.data && r.data.error) || 'No se pudieron buscar las direcciones en el mapa.');
+    n += r.data.encontrados || 0; if (aviso) aviso('📍 Buscando direcciones en el mapa… ' + n + ' encontradas');
+    if (!r.data.buscados || r.data.fallo) break;
+  }
+  return n;
+}
+async function tabVisitas(el) {
+  const desde = comSumaDias(hoy(), -7), hasta = comSumaDias(hoy(), 28);
+  let vs = [], sinDir = [], sinMapa = [], faltanCoord = 0;
+  try {
+    const a = await sb.from('visitas').select('*,prospectos(id,nombre,tipo,direccion,localidad,telefono,estado,lat,lng)').gte('fecha', desde).lte('fecha', hasta).order('fecha').order('orden');
+    if (a.error) throw a.error; vs = a.data || [];
+    const b = await sb.from('prospectos').select('id,nombre,tipo,localidad,direccion,lat,geo_buscado,estado').in('estado', ['interesado', 'contactado']).is('lat', null).order('nombre');
+    if (b.error) throw b.error;
+    sinDir = b.data.filter(p => !String(p.direccion || '').trim()); sinMapa = b.data.filter(p => String(p.direccion || '').trim() && p.geo_buscado); faltanCoord = b.data.length - sinDir.length - sinMapa.length;
+  } catch (e) { el.replaceChildren(h('p', { class: 'err' }, /does not exist|schema cache|relation/i.test(msgErr(e)) ? 'Falta lanzar en Supabase el SQL de la ruta de visitas.' : rutaErr(e))); return; }
+  const recargar = () => tabVisitas(el);
+  const estado = h('div', { class: 'sub', style: 'margin:6px 0' });
+  async function replanificar() {
+    if (PRACTICA) { toast('No funciona en modo prácticas.', 'err'); return; }
+    if (!await confirmar('¿Rehacer la ruta desde mañana? Las visitas pendientes se vuelven a repartir (lunes, miércoles, jueves y viernes). Las ya hechas no se tocan.')) return;
+    try {
+      if (faltanCoord) await rutaCoordenadas(t => estado.textContent = t);
+      estado.textContent = '🗺️ Repartiendo las visitas…';
+      const r = await sb.rpc('ruta_planificar', {}); if (r.error) throw r.error;
+      toast('Ruta hecha: ' + r.data.visitas + ' visitas en ' + (r.data.dias || []).length + ' días', 'ok'); recargar();
+    } catch (e) { estado.textContent = ''; toast(rutaErr(e), 'err'); }
+  }
+  const porDia = {}; vs.forEach(v => (porDia[v.fecha] = porDia[v.fecha] || []).push(v));
+  const dias = Object.keys(porDia).sort().filter(d => d >= hoy() || porDia[d].some(v => v.estado === 'pendiente'));
+  const contacto = p => h('div', { class: 'sub', style: 'margin-top:4px' }, p.telefono ? comEnlace('📞 Llamar', 'tel:' + p.telefono.replace(/\s/g, '')) : null,
+    p.lat != null ? comEnlace('📍 Ir', enlaceMapas([p])) : p.direccion ? comEnlace('📍 Ir', comMapas(rutaDir(p))) : null);
+  const parada = v => { const p = uno(v.prospectos) || {}, [et, col] = RUTA_EST[v.estado] || [v.estado, '#6b7280'], pend = v.estado === 'pendiente';
+    return h('div', { class: 'card', style: 'margin:6px 0;border-left:5px solid ' + col + (pend ? '' : ';opacity:.75') },
+      h('div', { class: 'fila tap', onclick: () => abrirProspecto(p.id, recargar) }, h('div', {}, h('div', { class: 'nombre' }, (v.orden < 99 ? v.orden + ' · ' : '') + (v.hora ? String(v.hora).slice(0, 5) + ' · ' : '') + p.nombre),
+        h('div', { class: 'sub' }, comNombreDe(PRO_TIPOS, p.tipo) + (p.estado === 'interesado' ? ' · ⭐ interesado' : '') + ' · ' + rutaDir(p))),
+        h('span', { style: 'font-weight:700;color:' + col + ';white-space:nowrap' }, et)),
+      v.nota ? h('div', { class: 'sub', style: 'margin-top:4px' }, '📝 ' + v.nota) : null, contacto(p),
+      pend ? h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
+        h('button', { class: 'guardar small', style: 'min-height:44px', onclick: () => rutaMarcar(v, p, 'hecha', recargar) }, '✅ Hecha'),
+        h('button', { class: 'ghost small', style: 'min-height:44px', onclick: () => rutaMarcar(v, p, 'no_estaba', recargar) }, '🚪 No estaba'),
+        h('button', { class: 'ghost small', style: 'min-height:44px', onclick: () => rutaMarcar(v, p, 'reprogramar', recargar) }, '🔁 Otro día')) : null); };
+  const tarjetaDia = d => { const l = porDia[d], pend = l.filter(v => v.estado === 'pendiente').map(v => uno(v.prospectos) || {}).filter(p => p.lat != null);
+    return h('div', { style: 'margin:14px 0' }, h('h3', { style: 'margin:0 0 4px' }, (d === hoy() ? '📍 Hoy, ' : d < hoy() ? '⏰ ' : '') + rutaDia(d) + ' · ' + l.length + ' paradas'),
+      pend.length ? h('a', { class: 'bandeja-fac', style: 'display:block;text-align:center;text-decoration:none;padding:12px;margin:4px 0', href: enlaceMapas(pend.slice(0, 10)), target: '_blank', rel: 'noopener' }, '🗺️ Abrir la ruta del día en Google Maps (' + pend.length + ')') : null,
+      ...l.map(parada)); };
+  const lista = (t, arr, txt) => arr.length ? h('details', { class: 'card', style: 'margin-top:10px' }, h('summary', { style: 'font-weight:700;cursor:pointer;min-height:40px' }, t + ' (' + arr.length + ')'),
+    h('p', { class: 'sub' }, txt), ...arr.map(p => h('div', { class: 'fila tap', style: 'padding:8px 0;border-top:1px solid #e5e7eb', onclick: () => abrirProspecto(p.id, recargar) },
+      h('div', {}, h('div', { class: 'nombre' }, p.nombre), h('div', { class: 'sub' }, comNombreDe(PRO_TIPOS, p.tipo) + ' · ' + (p.direccion || p.localidad || 'sin dirección'))), h('span', {}, '✏️')))) : null;
+  el.replaceChildren(
+    h('p', { class: 'sub' }, 'Visitas a los contactados: lunes, miércoles, jueves y viernes (los martes no hay). Primero los interesados; cada día, una zona, saliendo de Mercamadrid. Colegios y escuelas por la mañana; restaurantes y bares fuera de las horas de comida. Pídeselo también a Jarvis (🏢 Oficina): «¿qué visitas tengo mañana?».'),
+    h('button', { class: 'guardar', style: 'width:100%;min-height:52px', onclick: replanificar }, dias.length ? '🔄 Rehacer la ruta desde mañana' : '🗺️ Hacer la ruta de visitas'), estado,
+    faltanCoord ? h('p', { class: 'sub' }, '📍 ' + faltanCoord + ' contactos con dirección aún sin buscar en el mapa: se buscan al pulsar el botón.') : null,
+    ...(dias.length ? dias.map(tarjetaDia) : [h('p', { class: 'vacio' }, 'Todavía no hay visitas planificadas.')]),
+    lista('✏️ Contactos sin dirección', sinDir, 'No entran en la ruta hasta que tengan dirección. Toca uno para ponérsela.'),
+    lista('❓ Direcciones que no salen en el mapa', sinMapa, 'Revisa la dirección (calle, número y código postal). Al cambiarla se vuelve a buscar.'));
+}
+function rutaMarcar(v, p, res, alGuardar) {
+  const nota = h('textarea', { rows: 3, style: 'width:100%', placeholder: res === 'hecha' ? 'Qué se habló, a quién viste, qué le llevaste…' : 'Opcional' });
+  const est = comSelect([['', 'Sin cambiar (' + comNombreDe(PRO_ESTADOS, p.estado) + ')']].concat(PRO_ESTADOS.filter(x => x[0] !== 'nuevo')), '');
+  const fecha = comInput('date', ''), volver = comInput('date', '');
+  let cerrar;
+  cerrar = hoja({ hecha: '✅ Visita hecha', no_estaba: '🚪 No estaba', reprogramar: '🔁 Cambiar de día' }[res] + ' · ' + p.nombre, h('div', {},
+    res === 'reprogramar' ? comCampo('Nuevo día (ni martes ni domingo)', fecha) : null, comCampo('Nota (se añade a su ficha)', nota),
+    res === 'hecha' ? comCampo('¿Cómo ha quedado el contacto?', est) : null, res !== 'reprogramar' ? comCampo('Volver a llamar el… (opcional)', volver) : null,
+    h('button', { class: 'guardar', style: 'width:100%;min-height:52px', onclick: async ev => {
+      if (res === 'reprogramar' && !fecha.value) { toast('Elige el nuevo día.', 'err'); return; }
+      if (ev.currentTarget.disabled) return; const b = ev.currentTarget; b.disabled = true;   // sin doble apunte en la ficha
+      if (fecha.value && RUTA_NO(fecha.value)) { toast('Los martes (y los domingos) no hay visitas: elige otro día.', 'err'); return; }
+      const r = await sb.rpc('ruta_marcar', { p_visita: v.id, p_resultado: res, p_nota: nota.value.trim() || null, p_estado_contacto: est.value || null, p_fecha: fecha.value || null, p_volver: volver.value || null });
+      if (r.error) { b.disabled = false; toast(rutaErr(r.error), 'err'); return; } toast('Apuntado en la ficha de ' + p.nombre, 'ok'); cerrar(); alGuardar();
+    } }, 'Guardar')));
+}
+/* Para Jarvis (🏢 Oficina): las visitas de hoy y mañana, en pocas líneas. */
+async function rutaContexto() {
+  try {
+    const r = await sb.from('visitas').select('fecha,orden,hora,estado,prospectos(nombre,tipo,localidad)').gte('fecha', hoy()).lte('fecha', comSumaDias(hoy(), 1)).order('fecha').order('orden');
+    if (r.error || !r.data.length) return '\nRUTA DE VISITAS (hoy y mañana): ninguna. Los martes no hay visitas.';
+    return '\nRUTA DE VISITAS (hoy y mañana; los martes no hay visitas): ' + r.data.map(v => { const p = uno(v.prospectos) || {}; return v.fecha + ' ' + (v.hora ? String(v.hora).slice(0, 5) : '') + ' ' + p.nombre + ' (' + (p.tipo || '') + ', ' + (p.localidad || '') + ') ' + v.estado; }).join(' · ');
+  } catch (e) { return ''; }
 }
 async function tabListas(el) {
   try {
