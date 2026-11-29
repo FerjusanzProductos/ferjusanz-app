@@ -135,7 +135,7 @@ Todas contestadas en corto en la guía grande **`/blog/preguntas-proveedor-fruta
 | Nº | Para | Título (idea) | Búsqueda que queremos ganar |
 |---|---|---|---|
 | P1 | 🍽️ | ⚠️ Saltar (ya lo cubre `/blog/proveedor-fruta-colegios-residencias-madrid/`; si acaso, ampliar ese): ¿Qué preguntar a un proveedor de fruta y verdura antes de empezar? | qué preguntar a un proveedor de fruta y verdura |
-| P2 | 🍽️ | Mayorista de Mercamadrid o cash and carry: qué le sale mejor a un restaurante | mayorista o cash and carry restaurante |
+| P2 | 🍽️ | ✅ Hecho el 29/11/2026: `/blog/mayorista-o-cash-and-carry-restaurante/` (la cuenta de horas de compra y merma; enlazado desde la guía grande). Saltar. | mayorista o cash and carry restaurante |
 | P3 | 🏢 | ¿Hay pedido mínimo con un mayorista de fruta? Y por qué pedir poco y a menudo | pedido mínimo mayorista fruta Madrid |
 | P4 | 🍽️ | ¿Hasta qué hora se puede pedir la fruta para mañana? Pedidos fijos y de última hora | pedido fruta y verdura para mañana Madrid |
 | P5 | 🏢 | Por qué tu proveedor de fruta no publica precios (y cómo pedir el del día) | precio fruta y verdura mayorista hoy |
