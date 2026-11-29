@@ -387,9 +387,11 @@ const pedir = async (u: string) => { const r = await fetch(u, { headers: UA, sig
 // Solo vale si cae cerca de Madrid (Madrid, Guadalajara, Toledo, Segovia, Ávila): evita calles con el mismo nombre en otra provincia.
 const enEspana = (g: { lat: number; lng: number } | null) => g && g.lat > 39.4 && g.lat < 41.6 && g.lng > -5.2 && g.lng < -2.4 ? { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6) } : null;
 // Primero CartoCiudad (Instituto Geográfico, direcciones españolas); si no contesta, Photon y Nominatim (OpenStreetMap).
-async function nominatim(q: string) {
+// cp: si la dirección trae código postal y CartoCiudad devuelve otro, no vale (a veces da otra calle parecida en otro barrio).
+async function nominatim(q: string, cp = "") {
   const fallos: string[] = [];
-  try { const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=1&q=" + encodeURIComponent(q)); return j?.[0]?.lat ? enEspana({ lat: +j[0].lat, lng: +j[0].lng }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  try { const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=1&q=" + encodeURIComponent(q)); const c = j?.[0];
+    return c?.lat && (!cp || !c.postalCode || String(c.postalCode) === cp) ? enEspana({ lat: +c.lat, lng: +c.lng }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
   try { const j = await pedir("https://photon.komoot.io/api/?limit=1&lang=es&q=" + encodeURIComponent(q)); const c = j?.features?.[0]?.geometry?.coordinates; return c ? enEspana({ lat: +c[1], lng: +c[0] }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
   try { const j = await pedir("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es&q=" + encodeURIComponent(q)); return j[0] ? enEspana({ lat: +j[0].lat, lng: +j[0].lon }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
   throw new Error("mapas: " + fallos.join(" · "));
@@ -408,7 +410,7 @@ async function geocodificarProspectos(sb: SB, max: number) {
       const intentos = [[dir, dir.toLowerCase().includes(loc.toLowerCase()) ? "" : loc].filter(Boolean).join(", "),
         [partes[0], /^\d+\s*\w?$/.test(partes[1] || "") ? partes[1] : "", cp, loc || "Madrid"].filter(Boolean).join(", "),
         cp ? cp + " " + loc : "", loc && !/^madrid$/i.test(loc) ? loc : ""];
-      for (const q of [...new Set(intentos.map(x => x.trim()))].filter(x => x.length > 4)) { g = await nominatim(q); await new Promise(r => setTimeout(r, 300)); if (g) break; }
+      for (const q of [...new Set(intentos.map(x => x.trim()))].filter(x => x.length > 4)) { g = await nominatim(q, cp); await new Promise(r => setTimeout(r, 300)); if (g) break; }
     } catch (e) { fallo = String((e as Error)?.message || e); if (++seguidos >= 3) break; continue; }   // el servicio no contesta: se deja para la próxima vez
     seguidos = 0;
     await sb.from("prospectos").update({ lat: g?.lat ?? null, lng: g?.lng ?? null, geo_buscado: new Date().toISOString() }).eq("id", p.id);

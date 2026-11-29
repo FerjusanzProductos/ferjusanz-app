@@ -51,11 +51,11 @@ returns double precision language sql immutable as $$
 $$;
 
 -- Planificar: borra lo pendiente desde p_desde y lo rehace. Días de visita: p_dias_semana (1=lunes … 6=sábado; nunca 2=martes ni 7=domingo).
--- Primero «interesado», luego «contactado» por proximo_contacto (nunca antes de esa fecha). Un día = una zona (todo a ≤ p_radio km
+-- Primero «interesado», luego «contactado» por proximo_contacto (solo ordena: «volver a llamar el…» no impide visitar antes). Un día = una zona (todo a ≤ p_radio km
 -- de la primera parada). Orden: colegios, escuelas y residencias por la mañana; restaurantes y bares de 10:30 a 13:00 o desde las 16:30.
 -- Salida desde Mercamadrid. No vuelve a meter a quien tuvo visita hecha en los últimos 60 días.
 create or replace function ruta_planificar(p_desde date default null, p_dias int default 8, p_paradas int default 7,
-  p_dias_semana int[] default '{1,3,4,5}', p_radio double precision default 8)
+  p_dias_semana int[] default '{1,3,4,5}', p_radio double precision default 5)
 returns json language plpgsql security invoker set search_path = public as $$
 declare
   d0 date := greatest(coalesce(p_desde, (now() at time zone 'Europe/Madrid')::date + 1), (now() at time zone 'Europe/Madrid')::date);   -- nunca días pasados
@@ -81,13 +81,13 @@ begin
   while k < p_dias and vueltas < 120 loop
     vueltas := vueltas + 1;
     if extract(isodow from dd)::int = any (p_dias_semana) then
-      select * into s from _cand c where coalesce(c.prox, dd) <= dd order by c.prio limit 1;
-      exit when not found and not exists (select 1 from _cand c where c.prox > dd);
+      select * into s from _cand c order by c.prio limit 1;
+      exit when not found;
       if found then
         truncate _dia;
         insert into _dia (id, lat, lng, tipo)
           select c.id, c.lat, c.lng, c.tipo from _cand c
-          where coalesce(c.prox, dd) <= dd and ruta_km(s.lat, s.lng, c.lat, c.lng) <= p_radio
+          where ruta_km(s.lat, s.lng, c.lat, c.lng) <= p_radio
           order by ruta_km(s.lat, s.lng, c.lat, c.lng) limit p_paradas;
         -- recorrido: el más cercano cada vez, primero la mañana (no hostelería) y luego hostelería
         plat := mlat; plng := mlng; t := 9 * 60; o := 0;

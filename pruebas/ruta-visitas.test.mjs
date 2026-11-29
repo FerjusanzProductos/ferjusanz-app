@@ -1,6 +1,6 @@
 // Prueba de la ruta de visitas (ruta_planificar, ruta_poner, ruta_marcar) contra la base de PRUEBAS, con un usuario de pruebas.
 // Uso: NODE_USE_ENV_PROXY=1 node --no-warnings pruebas/ruta-visitas.test.mjs
-// Comprueba: nunca martes ni domingo, como mucho 7 paradas por día, una zona por día (todas a ≤ 8 km de la que abre el día),
+// Comprueba: nunca martes ni domingo, como mucho 7 paradas por día, una zona por día (todas a ≤ 5 km de la que abre el día),
 // primero los interesados, restaurantes y bares fuera de 13:00-16:30, y que «hecha» deja la nota en la ficha.
 // Deja la ruta de pruebas planificada (son datos de la base de pruebas, no reales).
 import assert from 'assert';
@@ -28,7 +28,7 @@ const dias = {}; vs.forEach(v => (dias[v.fecha] = dias[v.fecha] || []).push(v));
 for (const [f, l] of Object.entries(dias)) {
   assert(![0, 2].includes(dow(f)), 'visita en martes o domingo: ' + f);
   assert(l.length <= 7, 'más de 7 paradas el ' + f);
-  assert(l.some(c => l.every(v => km(c.prospectos, v.prospectos) <= 8.01)), 'el ' + f + ' no es una sola zona');   // todas a ≤ 8 km de la que abrió el día
+  assert(l.some(c => l.every(v => km(c.prospectos, v.prospectos) <= 5.01)), 'el ' + f + ' no es una sola zona');   // todas a ≤ 5 km de la que abrió el día
   for (const v of l) if (['restaurante', 'bar'].includes(v.prospectos.tipo)) { const m = +v.hora.slice(0, 2) * 60 + +v.hora.slice(3, 5); assert(m >= 630 && (m < 780 || m >= 990), 'restaurante a mala hora: ' + v.hora); }
 }
 const inter = vs.filter(v => v.prospectos.estado === 'interesado' && v.prospectos.lat != null);
