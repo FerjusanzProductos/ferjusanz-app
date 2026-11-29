@@ -1077,6 +1077,7 @@ const PAGINAS_ZONA = [
     intro: 'Repartimos patatas, frutas, verduras, huevos, setas, champiñones y legumbres a hostelería y colectividades de Alcobendas, La Moraleja y San Sebastián de los Reyes.',
     extra: 'Restaurantes, hoteles de empresa y comedores: le llevamos el género que marque su carta y le avisamos cuando un producto sube o escasea, con una alternativa.' },
   { slug: 'segovia', tit: 'Segovia', corto: 'Segovia', foto: '/fotos/2026/11/furgoneta-acueducto-segovia.jpg', fotoAlt: 'Furgoneta de reparto de Ferjusanz junto al acueducto de Segovia', // foto de Tito, 29/11/2026
+    h1: 'Patatas, fruta, verdura, huevos y legumbres al por mayor en Segovia', // Tito, 29/11/2026
     sitios: ['Segovia capital', 'La Lastrilla', 'Otero de Herreros', 'la sierra de Guadarrama'],
     intro: 'Además de Madrid, repartimos en Segovia: a restaurantes, asadores, hoteles y colectividades de Segovia capital y alrededores, como La Lastrilla u Otero de Herreros.',
     extra: 'La hostelería segoviana vive del producto: verdura de temporada, patata para asados y guarniciones, setas y fruta. Se la llevamos desde Madrid en camiones y furgonetas refrigerados.' },
@@ -1084,9 +1085,9 @@ const PAGINAS_ZONA = [
 const rutaZona = z => `/fruta-y-verdura-al-por-mayor-${z.slug}/`;
 for (const z of PAGINAS_ZONA) NUEVAS.push({
   path: rutaZona(z), foto: z.foto, fotoAlt: z.fotoAlt,
-  title: `Fruta y verdura al por mayor en ${z.tit || z.corto} | Ferjusanz`, // tit: corto para que Google no lo corte (~60 letras)
+  title: z.h1 || `Fruta y verdura al por mayor en ${z.tit || z.corto} | Ferjusanz`, // tit: corto para que Google no lo corte (~60 letras)
   description: `Fruta, verdura y patatas al por mayor para hostelería y colectividades de ${z.corto}. Sin pedido mínimo.`,
-  html: `<h1>Fruta y verdura al por mayor en ${z.corto}</h1>
+  html: `<h1>${z.h1 || `Fruta y verdura al por mayor en ${z.corto}`}</h1>
 <p>${z.intro}</p>
 <h2>Dónde repartimos</h2>
 <p>${z.sitios.slice(0, -1).join(', ')} y ${z.sitios.at(-1)}. Si su negocio está cerca y no lo ve en la lista, pregúntenos: <a href="/zonas-de-reparto/">ver todas las zonas</a>.</p>
