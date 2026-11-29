@@ -411,10 +411,10 @@ function escribir(ruta, html) {
 }
 
 // Cabecera de página interior: miga, h1, entradilla y (si hay) foto.
-const cabeceraPagina = (m, h1, entradilla, foto) => `<section class="titular${foto ? ' con-foto' : ''}">
+const cabeceraPagina = (m, h1, entradilla, foto, alt) => `<section class="titular${foto ? ' con-foto' : ''}">
   <div class="envoltura titular-in">
     <div>${m.html}<h1>${esc(h1)}</h1>${entradilla ? `<p class="entradilla">${entradilla}</p>` : ''}${botonesWA(`Hola, quería información sobre: ${h1}.`)}</div>
-    ${foto ? `<div class="titular-foto"><img src="${foto}" alt="${esc(h1)}" width="800" height="560"></div>` : ''}
+    ${foto ? `<div class="titular-foto"><img src="${foto}" alt="${esc(alt || h1)}" width="800" height="560"></div>` : ''}
   </div>
 </section>`;
 
@@ -661,7 +661,7 @@ function paginaTexto(p, opciones = {}) {
   const sinFotoRepetida = foto ? resto.replace(new RegExp(`<p>\\s*<img src="${foto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>\\s*</p>|<img src="${foto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`), '') : resto;
   const titulo = h1 || tituloCorto(p.title);
   const m = miga(p.path, opciones.miga || titulo, opciones.padre);
-  const cuerpo = `${cabeceraPagina(m, titulo, opciones.entradilla || '', foto)}
+  const cuerpo = `${cabeceraPagina(m, titulo, opciones.entradilla || '', foto, p.fotoAlt)}
 <section class="bloque"><div class="envoltura columnas-texto">
   <article class="texto">${opciones.antes || ''}${sinFotoRepetida}</article>
   <aside class="lateral">
@@ -1076,14 +1076,14 @@ const PAGINAS_ZONA = [
     sitios: ['Alcobendas', 'La Moraleja', 'San Sebastián de los Reyes'],
     intro: 'Repartimos patatas, frutas, verduras, huevos, setas, champiñones y legumbres a hostelería y colectividades de Alcobendas, La Moraleja y San Sebastián de los Reyes.',
     extra: 'Restaurantes, hoteles de empresa y comedores: le llevamos el género que marque su carta y le avisamos cuando un producto sube o escasea, con una alternativa.' },
-  { slug: 'segovia', tit: 'Segovia', corto: 'Segovia', foto: F + '2019/10/proveedores-distribucion_crs2.jpg',
+  { slug: 'segovia', tit: 'Segovia', corto: 'Segovia', foto: '/fotos/2026/11/furgoneta-acueducto-segovia.jpg', fotoAlt: 'Furgoneta de reparto de Ferjusanz junto al acueducto de Segovia', // foto de Tito, 29/11/2026
     sitios: ['Segovia capital', 'La Lastrilla', 'Otero de Herreros', 'la sierra de Guadarrama'],
     intro: 'Además de Madrid, repartimos en Segovia: a restaurantes, asadores, hoteles y colectividades de Segovia capital y alrededores, como La Lastrilla u Otero de Herreros.',
     extra: 'La hostelería segoviana vive del producto: verdura de temporada, patata para asados y guarniciones, setas y fruta. Se la llevamos desde Madrid en camiones y furgonetas refrigerados.' },
 ];
 const rutaZona = z => `/fruta-y-verdura-al-por-mayor-${z.slug}/`;
 for (const z of PAGINAS_ZONA) NUEVAS.push({
-  path: rutaZona(z), foto: z.foto,
+  path: rutaZona(z), foto: z.foto, fotoAlt: z.fotoAlt,
   title: `Fruta y verdura al por mayor en ${z.tit || z.corto} | Ferjusanz`, // tit: corto para que Google no lo corte (~60 letras)
   description: `Fruta, verdura y patatas al por mayor para hostelería y colectividades de ${z.corto}. Sin pedido mínimo.`,
   html: `<h1>Fruta y verdura al por mayor en ${z.corto}</h1>

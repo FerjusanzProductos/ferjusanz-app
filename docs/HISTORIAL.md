@@ -823,3 +823,6 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 ## 28/11/2026 · Pedidos de WhatsApp: qué hace cada botón y qué falta para el día que se empiece
 - Tito preguntó cómo saber si un pedido de WhatsApp confirmado entra como pedido. Respuesta: «✔ Revisado» solo marca la tarjeta; «📝 Pasar a pedido» (solo en PRUEBAS) crea un pedido normal, que sale en Calendario, Hoja de compra y Reparto. En la base real: 11 mensajes (8 revisados, 2 descartados, 1 por revisar), ninguno pasado a pedido.
 - Tito pidió que, cuando dé la orden de empezar, esté dentro: apuntado en PENDIENTES («👤 Fernando», junto a «Avisar 2-3 días antes»).
+
+## 29/11/2026 · Foto de la furgoneta en Segovia
+- Tito subió a Drive la furgoneta delante del acueducto. Matrículas difuminadas. Va en la cabecera y og:image de la página de Segovia (recorte horizontal, alt propio con `fotoAlt` en `PAGINAS_ZONA` de `web/construir.cjs`) y como novedad «Repartiendo en Segovia». Revisado con Playwright (390 y 1280 px) y `fotos-juntas.cjs`; publicado.
