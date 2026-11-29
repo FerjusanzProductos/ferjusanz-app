@@ -128,7 +128,7 @@ const SECTORES = [
     texto: 'Fruta y verdura para menús escolares, con calibres y cantidades constantes durante todo el curso.' },
   { nombre: 'Residencias', ruta: '/proveedor-de-frutas-y-verduras-para-residencias-madrid/', foto: '/fotos/catalogo/35-granada-mollar-de-elche-d-o-p.jpg',
     texto: 'Producto de temporada, fácil de preparar y servido con la regularidad que exige una residencia.' },
-  { nombre: 'Colectividades y catering', ruta: '/mayorista-de-frutas-y-verduras-para-colectividades-madrid/', foto: '/fotos/verduras-gourmet-hosteleria.jpg',
+  { nombre: 'Colectividades y catering', ruta: '/mayorista-de-frutas-y-verduras-para-colectividades-madrid/', foto: '/fotos/catalogo/51-patata-pelada-y-cortada-por-cajas.jpg',
     texto: 'Grandes volúmenes para comedores de empresa y cocinas centrales, con reparto planificado.' },
   { nombre: 'Fruterías y tiendas', ruta: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/tomate-rosa.jpg',
     texto: 'Género de primera para el mostrador, con la variedad de Mercamadrid y precio de mayorista.' },

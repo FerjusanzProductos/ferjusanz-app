@@ -6,6 +6,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const DIR = __dirname, PUB = path.join(DIR, 'public'), ALTO = 844;
+const HUECO = +(process.env.HUECO || 2 * ALTO); // Tito 29/11: a pantalla y media «están casi juntas»; mínimo 2 pantallas
 const pares = JSON.parse(execFileSync('python3', ['-I', path.join(DIR, 'fotos-repetidas.py'), '--json']));
 const gemela = {}; // foto → sus gemelas (incluida ella misma, por si sale dos veces)
 for (const [a, b] of pares) { (gemela[a] ||= new Set()).add(b); (gemela[b] ||= new Set()).add(a); }
@@ -24,12 +25,13 @@ const tipos = { '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpe
   let juntas = 0;
   for (const ruta of paginas) {
     await pag.goto('http://local' + ruta, { waitUntil: 'domcontentloaded' });
-    const imgs = await pag.$$eval('img', l => l.map(i => { const r = i.getBoundingClientRect(); return { src: new URL(i.src).pathname, y: r.top + scrollY, alto: r.height, ancho: r.width }; }).filter(i => i.ancho > 0 && i.alto > 0));
+    const imgs = (await pag.$$eval('img', l => l.map(i => { const r = i.getBoundingClientRect(); return { src: new URL(i.src).pathname, y: r.top + scrollY, alto: r.height, ancho: r.width }; }).filter(i => i.ancho > 0 && i.alto > 0)))
+      .concat(await pag.$$eval('[style*="url("]', l => l.map(e => { const r = e.getBoundingClientRect(), m = e.getAttribute('style').match(/url\(['"]?([^'")]+)/); return m && { src: new URL(m[1], location.href).pathname, y: r.top + scrollY, alto: r.height, ancho: r.width }; }).filter(Boolean)));
     for (let i = 0; i < imgs.length; i++) for (let j = i + 1; j < imgs.length; j++) {
       const [a, b] = imgs[i].y <= imgs[j].y ? [imgs[i], imgs[j]] : [imgs[j], imgs[i]];
       if (!gemela[a.src]?.has(b.src)) continue;
       const hueco = b.y - (a.y + a.alto); // espacio entre el final de la de arriba y el principio de la de abajo
-      if (hueco < ALTO) { juntas++; console.log(`JUNTAS en ${ruta}: ${a.src} y ${b.src} (separadas ${Math.max(0, Math.round(hueco))} px; la pantalla mide ${ALTO})`); }
+      if (hueco < HUECO) { juntas++; console.log(`JUNTAS en ${ruta}: ${a.src} y ${b.src} (separadas ${Math.max(0, Math.round(hueco))} px; mínimo ${HUECO})`); }
     }
   }
   await nav.close();

@@ -27,6 +27,11 @@ fotos = {}
 for n in json.load(open(W + '/novedades.json')): fotos.setdefault(n['foto'], []).append('novedad %s «%s»' % (n['fecha'], n['titulo']))
 for p in json.load(open(W + '/paginas.json')):
     if p.get('ogImage'): fotos.setdefault(p['ogImage'], []).append('portada ' + p['path'])
+if sys.argv[1:] == ['--json']:  # fotos-juntas mira todas las fotos, también las de fondo con otro nombre (29/11: cabecera de Inicio = portada de guía)
+    for b in (W, W + '/public'):
+        for d, _, fs in os.walk(b + '/fotos'):
+            for x in fs:
+                if x.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')): fotos.setdefault((d + '/' + x)[len(b):], [])
 P = {f: puntos(ruta(f)) for f in fotos if ruta(f)}
 if sys.argv[1:] == ['--json']:  # todas las parejas gemelas, para fotos-juntas.cjs
     ks = list(P)
