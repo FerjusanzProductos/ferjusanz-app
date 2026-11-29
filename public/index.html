@@ -10586,12 +10586,21 @@ function vistaOficina() {
     conv.push({ rol: 'yo', texto: t, t: Date.now() }); ta.value = ''; ocupado = true; btn.disabled = true; pintar(); chat.scrollIntoView({ behavior: 'smooth', block: 'end' });
     try {
       await cargaEstado;
-      const r = await sb.functions.invoke(FN, { body: { mensajes: conv.filter(m => !m.error).slice(-20).map(m => ({ rol: m.rol, texto: m.texto })), contexto: 'Canal: app (🏢 Oficina).\nESTADO DE LA OFICINA (datos reales): ' + JSON.stringify(estadoVisible()) + (acta ? '\nÚLTIMA REUNIÓN DE PRIORIDADES (' + acta.creado + '): ' + JSON.stringify({ filas: ofActaVisible(acta).filas, resumen: ofActaVisible(acta).resumen }) : '') } });
+      const cuerpo = { body: { mensajes: conv.filter(m => !m.error).slice(-20).map(m => ({ rol: m.rol, texto: m.texto })), contexto: 'Canal: app (🏢 Oficina).\nESTADO DE LA OFICINA (datos reales): ' + JSON.stringify(estadoVisible()) + (acta ? '\nÚLTIMA REUNIÓN DE PRIORIDADES (' + acta.creado + '): ' + JSON.stringify({ filas: ofActaVisible(acta).filas, resumen: ofActaVisible(acta).resumen }) : '') } };
+      // Si el móvil pierde la red a mitad (wifi→datos, app en segundo plano), supabase-js da «Failed to send a request…»: se reintenta, salvo al confirmar una acción (no hacerla dos veces).
+      const cortado = x => !!(x && x.error && (x.error.name === 'FunctionsFetchError' || /Failed to send a request/i.test(x.error.message || '')));
+      const confirmando = /\[CONFIRMAR\]/i.test(String((conv.filter(m => m.rol === 'harvey' && !m.error).slice(-1)[0] || {}).texto || ''));
+      let r;
+      for (let i = 0; i < (confirmando ? 1 : 3); i++) { if (i) await new Promise(ok => setTimeout(ok, 2000 * i)); r = await sb.functions.invoke(FN, cuerpo); if (!cortado(r)) break; }
+      if (cortado(r)) { const ce = new Error('Se cortó la conexión con Jarvis (el móvil perdió la red un momento). Tu pregunta sigue en la caja: pulsa «Enviar a Jarvis» otra vez.'); ce.cortado = true; throw ce; }
       let err = r.error && r.error.message; if (r.error) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
       if (err || (r.data && r.data.error)) throw new Error(/not found|404/i.test(err || '') ? 'Jarvis todavía no está activado en Supabase.' : (err || r.data.error));
       const txt = String((r.data && r.data.texto) || '').trim(); if (!txt) throw new Error('Jarvis no ha contestado');
       conv.push({ rol: 'harvey', texto: txt, t: Date.now() }); hablar(txt);
-    } catch (e) { conv.push({ rol: 'harvey', texto: '⚠️ ' + (isNetErr(e) ? 'Necesitas conexión.' : e.message), error: true, t: Date.now() }); }
+    } catch (e) {
+      if (e && e.cortado) { const u = conv[conv.length - 1]; if (u && u.rol === 'yo' && u.texto === t) conv.pop(); if (!ta.value.trim()) ta.value = t; }
+      conv.push({ rol: 'harvey', texto: '⚠️ ' + (e && e.cortado ? e.message : isNetErr(e) ? 'Necesitas conexión.' : e.message), error: true, t: Date.now() });
+    }
     ocupado = false; btn.disabled = false; conv = conv.slice(-40); LS.set(CONV, conv); pintar();
   }
   const verDep = k => {
