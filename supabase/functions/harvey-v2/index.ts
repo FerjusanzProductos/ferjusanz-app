@@ -117,6 +117,12 @@ Preparar la oferta para un contacto:
 - Resume: para quién es, tarifa usada, productos elegidos (lista corta) y la presentación, y termina con [CONFIRMAR]. Cuando digan que sí, usa crear_oferta con esos mismos datos.
 - Al crearla, pon en tu respuesta una línea que diga exactamente [OFERTA id=…] con el lista_id que te devuelve: la app pondrá el botón para abrirla, retocarla y sacar el PDF.
 
+Ruta de visitas comerciales (Comercial › 🚗 Ruta de visitas):
+- Se visita lunes, miércoles, jueves y viernes. Los MARTES NO HAY VISITAS (ni domingos): nunca propongas, planifiques ni muevas una visita a martes; si te lo piden, dilo y ofrece el miércoles. Sábados solo si lo piden.
+- Para ver la ruta («¿qué visitas tengo hoy / mañana / esta semana?»), usa ver_ruta y di las paradas en orden con hora aproximada, nombre y zona.
+- Para rehacerla, planificar_ruta; para cambiar una visita de día o añadir un contacto, poner_visita; para apuntar cómo fue, anotar_visita (hecha, no estaba o reprogramar). Las tres con confirmación: resume y termina con [CONFIRMAR].
+- Los contactos sin dirección no entran en la ruta: dilo y propón buscarla.
+
 Clientes (muy importante):
 - Cuando te nombren un cliente, búscalo SIEMPRE con buscar_clientes, aunque el nombre no sea exacto: muchos clientes están registrados con su razón social, con erratas o con otro nombre. La búsqueda tolera tildes, erratas y palabras sueltas, y también busca por código y localidad.
 - Si sale UNA coincidencia clara (confianza «alta» y muy por encima de las demás), úsala y di entre paréntesis cuál has entendido: «(entiendo que es Asador de pollos Sadelia, código ADELIA)».
@@ -237,6 +243,45 @@ const HERRAMIENTAS: Anthropic.Tool[] = [
     } },
   },
   {
+    name: "ver_ruta",
+    description: "Ruta de visitas comerciales: paradas de cada día entre dos fechas (por defecto, de hoy a dentro de 7 días) con visita_id, orden, hora, contacto (prospecto_id, nombre, tipo, dirección, localidad, estado, si tiene teléfono) y estado de la visita (pendiente, hecha, no_estaba, reprogramar). También cuántos contactos faltan por dirección o por coordenadas.",
+    input_schema: { type: "object", properties: {
+      desde: { type: "string", description: "Opcional. AAAA-MM-DD. Por defecto, hoy." },
+      hasta: { type: "string", description: "Opcional. AAAA-MM-DD (incluida). Por defecto, dentro de 7 días." },
+    } },
+  },
+  {
+    name: "planificar_ruta",
+    description: "Rehace la ruta de visitas: borra las visitas PENDIENTES desde «desde» y las vuelve a repartir (lunes, miércoles, jueves y viernes; nunca martes ni domingo), primero los interesados y luego los contactados, una zona por día, saliendo de Mercamadrid. Las visitas ya hechas no se tocan. ÚSALA SOLO después de haber dicho qué vas a hacer (terminando con [CONFIRMAR]) y de que la persona haya contestado «sí»; si no, no se cambia nada.",
+    input_schema: { type: "object", properties: {
+      desde: { type: "string", description: "Opcional. AAAA-MM-DD. Por defecto, mañana." },
+      dias: { type: "integer", description: "Opcional. Cuántos días de visita (por defecto 8, unas dos semanas)." },
+      paradas: { type: "integer", description: "Opcional. Paradas por día (por defecto 7)." },
+      sabados: { type: "boolean", description: "Opcional. true solo si la persona pide visitar también los sábados." },
+    } },
+  },
+  {
+    name: "poner_visita",
+    description: "Mueve una visita pendiente a otro día (visita_id, de ver_ruta) o pone un contacto en un día (prospecto_id, de prospectos). Nunca martes ni domingo. ÚSALA SOLO después de resumirlo (terminando con [CONFIRMAR]) y de que la persona haya contestado «sí».",
+    input_schema: { type: "object", properties: {
+      fecha: { type: "string", description: "AAAA-MM-DD (hoy o después; ni martes ni domingo)." },
+      visita_id: { type: "string", description: "Opcional. Visita que se mueve." },
+      prospecto_id: { type: "string", description: "Opcional. Contacto que se añade a ese día." },
+    }, required: ["fecha"] },
+  },
+  {
+    name: "anotar_visita",
+    description: "Apunta cómo fue una visita (visita_id de ver_ruta): hecha, no_estaba o reprogramar (con fecha nueva). Añade la nota a la ficha del contacto y, si lo dicen, cambia su estado o la fecha de volver a llamar. ÚSALA SOLO después de resumirlo (terminando con [CONFIRMAR]) y de que la persona haya contestado «sí».",
+    input_schema: { type: "object", properties: {
+      visita_id: { type: "string" },
+      resultado: { type: "string", enum: ["hecha", "no_estaba", "reprogramar"] },
+      nota: { type: "string", description: "Opcional. Qué se habló o qué pasó." },
+      estado_contacto: { type: "string", enum: ["contactado", "interesado", "cliente", "descartado"], description: "Opcional. Nuevo estado del contacto." },
+      fecha: { type: "string", description: "Para reprogramar: AAAA-MM-DD de la nueva visita (ni martes ni domingo)." },
+      volver_a_llamar: { type: "string", description: "Opcional. AAAA-MM-DD." },
+    }, required: ["visita_id", "resultado"] },
+  },
+  {
     name: "quejas_abiertas",
     description: "Incidencias/quejas sin resolver: fecha, tipo, cliente, producto, cantidad y nota.",
     input_schema: { type: "object", properties: {
@@ -331,6 +376,46 @@ const confirmado = (ctx: Ctx) => ctx.pidioConfirmar && AFIRMA.test(ctx.ultimoUsu
 const ESTADOS_PRO = ["nuevo", "contactado", "interesado", "cliente", "descartado"];
 const TIPOS_PRO = ["restaurante", "bar", "colegio", "residencia", "escuela_infantil", "catering", "otro"];
 const txt = (t: unknown, n: number) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+
+const errRuta = (m: string) => /MARTES_NO/.test(m) ? "Los martes (y los domingos) no hay visitas: elige otro día." : /FALTA_FECHA/.test(m) ? "Para reprogramar hace falta la fecha nueva."
+  : /FECHA_PASADA/.test(m) ? "Esa fecha ya ha pasado." : /NO_EXISTE/.test(m) ? "No encuentro esa visita o ese contacto: míralo otra vez con ver_ruta o prospectos." : "No se pudo: " + m;
+// Coordenadas de los contactos con dirección (Nominatim de OpenStreetMap: 1 petición por segundo, con nombre propio).
+// Desde el contenedor y desde Cloudflare no contestaba; desde la función de Supabase sí. Si no encuentra la calle, prueba con código postal y localidad.
+const calle = (t: string) => t.replace(/\bC(\/|\.)\s*/g, "Calle ").replace(/\bAv(d|da)?\.\s*/gi, "Avenida ").replace(/\bGral\.\s*/gi, "General ").replace(/\bPza?\.\s*/gi, "Plaza ").replace(/\bPº\s*/gi, "Paseo ").replace(/\bCtra\.\s*/gi, "Carretera ");
+const UA = { "User-Agent": "ferjusanz-app/1.0 (ruta de visitas comerciales)", "Accept-Language": "es" };
+const pedir = async (u: string) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error(new URL(u).host + " " + r.status); const t = await r.text(); return t.trim() ? JSON.parse(t) : null; };
+// Solo vale si cae cerca de Madrid (Madrid, Guadalajara, Toledo, Segovia, Ávila): evita calles con el mismo nombre en otra provincia.
+const enEspana = (g: { lat: number; lng: number } | null) => g && g.lat > 39.4 && g.lat < 41.6 && g.lng > -5.2 && g.lng < -2.4 ? { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6) } : null;
+// Primero CartoCiudad (Instituto Geográfico, direcciones españolas); si no contesta, Photon y Nominatim (OpenStreetMap).
+async function nominatim(q: string) {
+  const fallos: string[] = [];
+  try { const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=1&q=" + encodeURIComponent(q)); return j?.[0]?.lat ? enEspana({ lat: +j[0].lat, lng: +j[0].lng }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  try { const j = await pedir("https://photon.komoot.io/api/?limit=1&lang=es&q=" + encodeURIComponent(q)); const c = j?.features?.[0]?.geometry?.coordinates; return c ? enEspana({ lat: +c[1], lng: +c[0] }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  try { const j = await pedir("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es&q=" + encodeURIComponent(q)); return j[0] ? enEspana({ lat: +j[0].lat, lng: +j[0].lon }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  throw new Error("mapas: " + fallos.join(" · "));
+}
+async function geocodificarProspectos(sb: SB, max: number) {
+  const d = chk(await sb.from("prospectos").select("id,direccion,localidad").in("estado", ["interesado", "contactado"]).is("lat", null).is("geo_buscado", null)
+    .not("direccion", "is", null).neq("direccion", "").limit(Math.min(max, 60))) as any[];
+  let ok = 0, sin = 0, fallo = "", seguidos = 0;
+  for (const p of d) {
+    const sinParen = (t: string) => t.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+    const dir = sinParen(calle(String(p.direccion))), loc = sinParen(String(p.localidad || "")), partes = dir.split(",").map(x => x.trim());
+    const cp = dir.match(/\b(28|19|45|40|05)\d{3}\b/)?.[0] || "";
+    let g = null;
+    try {
+      // dirección entera · calle y número · código postal · solo el pueblo (no si es Madrid capital: demasiado grande)
+      const intentos = [[dir, dir.toLowerCase().includes(loc.toLowerCase()) ? "" : loc].filter(Boolean).join(", "),
+        [partes[0], /^\d+\s*\w?$/.test(partes[1] || "") ? partes[1] : "", cp, loc || "Madrid"].filter(Boolean).join(", "),
+        cp ? cp + " " + loc : "", loc && !/^madrid$/i.test(loc) ? loc : ""];
+      for (const q of [...new Set(intentos.map(x => x.trim()))].filter(x => x.length > 4)) { g = await nominatim(q); await new Promise(r => setTimeout(r, 300)); if (g) break; }
+    } catch (e) { fallo = String((e as Error)?.message || e); if (++seguidos >= 3) break; continue; }   // el servicio no contesta: se deja para la próxima vez
+    seguidos = 0;
+    await sb.from("prospectos").update({ lat: g?.lat ?? null, lng: g?.lng ?? null, geo_buscado: new Date().toISOString() }).eq("id", p.id);
+    if (g) ok++; else sin++;
+  }
+  return { buscados: ok + sin, encontrados: ok, no_encontrados: sin, faltan: d.length - ok - sin, fallo: fallo || undefined };
+}
 
 async function ejecutar(ctx: Ctx, nombre: string, a: any): Promise<unknown> {
   const sb = ctx.sb;
@@ -529,6 +614,39 @@ async function ejecutar(ctx: Ctx, nombre: string, a: any): Promise<unknown> {
       return d.map(p => ({ id: p.id, nombre: p.nombre, tipo: p.tipo, localidad: p.localidad, direccion: p.direccion, estado: p.estado, notas: String(p.notas || "").slice(0, 300),
         proximo_contacto: p.proximo_contacto, web: p.web, fuente: p.fuente, tiene_telefono: !!p.telefono, tiene_email: !!p.email }));
     }
+    case "ver_ruta": {
+      const desde = fechaOk(a.desde) ? a.desde : hoyISO();
+      const hasta = fechaOk(a.hasta) ? a.hasta : new Date(Date.parse(desde) + 7 * 86400000).toISOString().slice(0, 10);
+      const d = chk(await sb.from("visitas").select("id,fecha,orden,hora,estado,nota,prospectos(id,nombre,tipo,direccion,localidad,estado,telefono)")
+        .gte("fecha", desde).lte("fecha", hasta).order("fecha").order("orden").limit(200)) as any[];
+      const sinDir = await sb.from("prospectos").select("id", { count: "exact", head: true }).in("estado", ["interesado", "contactado"]).or("direccion.is.null,direccion.eq.");
+      const dia = (f: string) => new Date(f + "T12:00:00Z").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+      return { desde, hasta, regla: "Los martes y los domingos no hay visitas.", contactos_sin_direccion: sinDir.count ?? null, visitas: d.map(v => { const p = v.prospectos || {}; return { visita_id: v.id, fecha: v.fecha, dia: dia(v.fecha), orden: v.orden,
+        hora: v.hora ? String(v.hora).slice(0, 5) : null, estado: v.estado, nota: v.nota || undefined, prospecto_id: p.id, nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, localidad: p.localidad,
+        estado_contacto: p.estado, tiene_telefono: !!p.telefono }; }), donde_verlo: "Comercial › 🚗 Ruta de visitas" };
+    }
+    case "planificar_ruta": {
+      if (!confirmado(ctx)) return { hecho: false, motivo: "Todavía no está confirmado. Di qué vas a hacer (desde qué día, cuántos días) y termina con la línea [CONFIRMAR]." };
+      const geo = await geocodificarProspectos(sb, 10);   // pocas, para no agotar el tiempo; el resto, con el botón de la app
+      const r = await sb.rpc("ruta_planificar", { p_desde: fechaOk(a.desde) ? a.desde : null, p_dias: Math.min(Math.max(Number(a.dias) || 8, 1), 30),
+        p_paradas: Math.min(Math.max(Number(a.paradas) || 7, 1), 12), p_dias_semana: a.sabados ? [1, 3, 4, 5, 6] : [1, 3, 4, 5] });
+      if (r.error) return { hecho: false, motivo: errRuta(r.error.message) };
+      return { hecho: true, ...r.data, coordenadas_buscadas_ahora: geo, donde_verlo: "Comercial › 🚗 Ruta de visitas" };
+    }
+    case "poner_visita": {
+      if (!confirmado(ctx)) return { hecho: false, motivo: "Todavía no está confirmado. Resume el cambio (contacto y día con su fecha) y termina con la línea [CONFIRMAR]." };
+      if (!fechaOk(a.fecha)) return { hecho: false, motivo: "La fecha debe ser AAAA-MM-DD." };
+      if (!esUUID(a.visita_id) && !esUUID(a.prospecto_id)) return { hecho: false, motivo: "Falta visita_id (de ver_ruta) o prospecto_id (de prospectos)." };
+      const r = await sb.rpc("ruta_poner", { p_fecha: a.fecha, p_visita: esUUID(a.visita_id) ? a.visita_id : null, p_prospecto: esUUID(a.prospecto_id) ? a.prospecto_id : null });
+      return r.error ? { hecho: false, motivo: errRuta(r.error.message) } : { hecho: true, ...r.data };
+    }
+    case "anotar_visita": {
+      if (!confirmado(ctx)) return { hecho: false, motivo: "Todavía no está confirmado. Resume cómo fue la visita y qué se apunta en el contacto, y termina con la línea [CONFIRMAR]." };
+      if (!esUUID(a.visita_id)) return { hecho: false, motivo: "Falta visita_id: búscala con ver_ruta." };
+      const r = await sb.rpc("ruta_marcar", { p_visita: a.visita_id, p_resultado: a.resultado, p_nota: txt(a.nota, 600) || null, p_estado_contacto: a.estado_contacto || null,
+        p_fecha: fechaOk(a.fecha) ? a.fecha : null, p_volver: fechaOk(a.volver_a_llamar) ? a.volver_a_llamar : null });
+      return r.error ? { hecho: false, motivo: errRuta(r.error.message) } : { hecho: true, ...r.data, donde_verlo: "Comercial › 🚗 Ruta de visitas y la ficha del contacto" };
+    }
     case "quejas_abiertas": {
       let q = sb.from("incidencias").select("created_at,tipo,cliente_id,producto_id,cantidad,nota,con_foto").eq("resuelta", false).or("archivado.is.null,archivado.eq.false");
       if (esUUID(a.cliente_id)) q = q.eq("cliente_id", a.cliente_id);
@@ -560,11 +678,15 @@ Deno.serve(async (req) => {
   }
 
   const esJarvis = /jarvis/.test(new URL(req.url).pathname);
+  let body: { mensajes?: { rol: string; texto: string }[]; contexto?: string; accion?: string };
+  try { body = await req.json(); } catch { return json({ error: "Petición no válida" }, 400); }
+  // La app (🚗 Ruta de visitas) pide solo las coordenadas, sin IA.
+  if (body.accion === "geocodificar") {
+    try { return json(await geocodificarProspectos(sb, 25)); } catch (e) { return json({ error: String((e as Error)?.message || e) }, 502); }
+  }
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return json({ error: "Falta el secreto ANTHROPIC_API_KEY en Supabase" }, 500);
 
-  let body: { mensajes?: { rol: string; texto: string }[]; contexto?: string };
-  try { body = await req.json(); } catch { return json({ error: "Petición no válida" }, 400); }
 
   // Conversación: últimos 20 turnos, alternando usuario/asistente y empezando por usuario.
   const msgs: Anthropic.MessageParam[] = [];

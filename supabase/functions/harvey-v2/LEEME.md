@@ -21,6 +21,7 @@ siempre con confirmación. La app normal usa `harvey-v2`; la de PRUEBAS usa `har
 | 2 | `previstos_dia` + `decidir_previstos`: ver previstos de un día y ✅ confirmar / ❌ quitar | `confirmar_previsto` (la misma de los botones de la app) | ✔️ publicado (v220) |
 | 5 | Investigar una empresa en internet (`web_search`/`web_fetch` de Anthropic) y guardar su ficha con `apuntar_contacto` (también correo, web y redes) | `prospectos` | 🟡 en PRUEBAS (v289) |
 | 6 | `tarifa_general` + `crear_oferta`: oferta con productos de la tarifa general (precios copiados, nunca de la IA); la app enseña «📄 Abrir la oferta» con la marca `[OFERTA id=…]` | `listas_precios`, `listas_precios_items`, nota en `prospectos` | 🟡 en PRUEBAS (v289) |
+| 7 | Ruta de visitas: `ver_ruta`, `planificar_ruta`, `poner_visita`, `anotar_visita` (con confirmación las que escriben; nunca martes ni domingo, lo frena también la base). Sin IA: `{accion:"geocodificar"}` busca coordenadas de contactos en CartoCiudad (40 por vuelta) | `visitas`, `prospectos` (funciones `ruta_*`, `20261129a_ruta_visitas.sql`) | ✔️ `jarvis` real v3 y `jarvis-pruebas` (29/11/2026) |
 | 3 | Preparar pedido desde un WhatsApp pegado | borrador (`harvey.borradores`), nunca pedido real sin confirmar | ⚪ cuando se use la app de verdad |
 | 4 | Preparar recordatorios de cobro | solo texto + apuntar en `harvey.contactos`; nunca envía | ⚪ cuando se use la app de verdad |
 
