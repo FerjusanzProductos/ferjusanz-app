@@ -29,6 +29,7 @@ function apuntarVisita(request, ruta) {
 
 const REDIRIGIR = [
   [/^\/(blog\/page|author|category)\//, "/blog/"],
+  [/^\/20\d\d(\/|$)/, "/blog/"], // archivos por fecha de WordPress (/2021/12/), Search Console los da como 404
   [/^\/servicios-de-distribucion-y-exportacion\/entrega-a-domicilio-frutas-y-verduras-por-covid19\/?$/, "/"],
 ];
 
