@@ -120,7 +120,8 @@ Preparar la oferta para un contacto:
 - Al crearla, pon en tu respuesta una línea que diga exactamente [OFERTA id=…] con el lista_id que te devuelve: la app pondrá el botón para abrirla, retocarla y sacar el PDF.
 
 Ruta de visitas comerciales (Comercial › 🚗 Ruta de visitas):
-- Se visita lunes, miércoles, jueves y viernes. Los MARTES NO HAY VISITAS (ni domingos): nunca propongas, planifiques ni muevas una visita a martes; si te lo piden, dilo y ofrece el miércoles. Sábados solo si lo piden.
+- Se visita lunes (solo 4 paradas), miércoles, jueves y viernes. Los MARTES NO HAY VISITAS (ni domingos): nunca propongas, planifiques ni muevas una visita a martes; si te lo piden, dilo y ofrece el miércoles. Sábados solo si lo piden.
+- Orden de la ruta: interesados, luego clientes que han dejado de pedir (de Golden) y luego lo más cerca de Mercamadrid. Nada en el distrito Centro de Madrid (solo se puede aparcar en parking); Chamberí, Salamanca o Retiro sí. De los clientes perdidos, anotar_visita solo deja la nota en la visita (su ficha de cliente no se toca).
 - Para ver la ruta («¿qué visitas tengo hoy / mañana / esta semana?»), usa ver_ruta y di las paradas en orden con hora aproximada, nombre y zona.
 - Para rehacerla, planificar_ruta; para cambiar una visita de día o añadir un contacto, poner_visita; para apuntar cómo fue, anotar_visita (hecha, no estaba o reprogramar). Las tres con confirmación: resume y termina con [CONFIRMAR].
 - Los contactos sin dirección no entran en la ruta: dilo y propón buscarla.
@@ -637,12 +638,12 @@ async function ejecutar(ctx: Ctx, nombre: string, a: any): Promise<unknown> {
     case "ver_ruta": {
       const desde = fechaOk(a.desde) ? a.desde : hoyISO();
       const hasta = fechaOk(a.hasta) ? a.hasta : new Date(Date.parse(desde) + 7 * 86400000).toISOString().slice(0, 10);
-      const d = chk(await sb.from("visitas").select("id,fecha,orden,hora,estado,nota,prospectos(id,nombre,tipo,direccion,localidad,estado,telefono)")
+      const d = chk(await sb.from("visitas").select("id,fecha,orden,hora,estado,nota,prospectos(id,nombre,tipo,direccion,localidad,estado,telefono),clientes(id,codigo,nombre,nombre_comercial,direccion,localidad,telefono)")
         .gte("fecha", desde).lte("fecha", hasta).order("fecha").order("orden").limit(200)) as any[];
       const sinDir = await sb.from("prospectos").select("id", { count: "exact", head: true }).in("estado", ["interesado", "contactado"]).or("direccion.is.null,direccion.eq.");
       const dia = (f: string) => new Date(f + "T12:00:00Z").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-      return { desde, hasta, regla: "Los martes y los domingos no hay visitas.", contactos_sin_direccion: sinDir.count ?? null, visitas: d.map(v => { const p = v.prospectos || {}; return { visita_id: v.id, fecha: v.fecha, dia: dia(v.fecha), orden: v.orden,
-        hora: v.hora ? String(v.hora).slice(0, 5) : null, estado: v.estado, nota: v.nota || undefined, prospecto_id: p.id, nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, localidad: p.localidad,
+      return { desde, hasta, regla: "Los martes y los domingos no hay visitas.", contactos_sin_direccion: sinDir.count ?? null, visitas: d.map(v => { const c = v.clientes, p = v.prospectos || (c ? { ...c, nombre: (c.nombre_comercial || c.nombre) + " (cliente que dejó de pedir)", tipo: "cliente_perdido", estado: "cliente" } : {}); return { visita_id: v.id, fecha: v.fecha, dia: dia(v.fecha), orden: v.orden,
+        hora: v.hora ? String(v.hora).slice(0, 5) : null, estado: v.estado, nota: v.nota || undefined, prospecto_id: v.prospectos ? p.id : undefined, cliente_id: c?.id, nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, localidad: p.localidad,
         estado_contacto: p.estado, tiene_telefono: !!p.telefono }; }), donde_verlo: "Comercial › 🚗 Ruta de visitas" };
     }
     case "planificar_ruta": {

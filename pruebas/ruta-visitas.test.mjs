@@ -23,25 +23,28 @@ const iso = d => d.toISOString().slice(0, 10), lunes = new Date(); lunes.setUTCH
 const desde = iso(lunes), mas = n => iso(new Date(lunes.getTime() + n * 86400000)), martes = mas(8), miercoles = mas(9);
 const p = await rpc('ruta_planificar', { p_desde: desde, p_dias: 8 }); assert(!p.error, p.error);
 assert(p.data.visitas > 0, 'sin visitas: ¿hay contactos con coordenadas?');
-const vs = await get(`visitas?select=id,fecha,orden,hora,estado,prospecto_id,prospectos(nombre,tipo,estado,lat,lng)&fecha=gte.${desde}&estado=eq.pendiente&order=fecha,orden`);
+const vs = await get(`visitas?select=id,fecha,orden,hora,estado,prospecto_id,prospectos(nombre,tipo,estado,lat,lng,direccion),clientes(nombre,lat,lng,direccion)&fecha=gte.${desde}&estado=eq.pendiente&order=fecha,orden`);
+vs.forEach(v => { v.prospectos = v.prospectos || { ...v.clientes, tipo: 'cliente', estado: 'cliente' }; });
 const dias = {}; vs.forEach(v => (dias[v.fecha] = dias[v.fecha] || []).push(v));
 for (const [f, l] of Object.entries(dias)) {
   assert(![0, 2].includes(dow(f)), 'visita en martes o domingo: ' + f);
-  assert(l.length <= 7, 'más de 7 paradas el ' + f);
+  assert(l.length <= (dow(f) === 1 ? 4 : 7), 'demasiadas paradas el ' + f);
+  for (const v of l) { const q = v.prospectos || v.clientes; assert(!(q.lat > 40.4045 && q.lat < 40.43 && q.lng > -3.718 && q.lng < -3.6915) && !/(^|\D)280(04|05|12|13)(\D|$)/.test(q.direccion || ''), 'visita en el distrito Centro: ' + q.nombre); }
   assert(l.some(c => l.every(v => km(c.prospectos, v.prospectos) <= 5.01)), 'el ' + f + ' no es una sola zona');   // todas a ≤ 5 km de la que abrió el día
-  for (const v of l) if (['restaurante', 'bar'].includes(v.prospectos.tipo)) { const m = +v.hora.slice(0, 2) * 60 + +v.hora.slice(3, 5); assert(m >= 630 && (m < 780 || m >= 990), 'restaurante a mala hora: ' + v.hora); }
+  for (const v of l) if (['restaurante', 'bar', 'cliente'].includes(v.prospectos.tipo)) { const m = +v.hora.slice(0, 2) * 60 + +v.hora.slice(3, 5); assert(m >= 630 && (m < 780 || m >= 990), 'restaurante a mala hora: ' + v.hora); }
 }
 const inter = vs.filter(v => v.prospectos.estado === 'interesado' && v.prospectos.lat != null);
 if (inter.length) assert.equal(vs[0].prospectos.estado, 'interesado', 'el primer día no empieza por un interesado');
+const vp = vs.find(v => v.prospecto_id); assert(vp, 'ninguna visita de contacto');   // los pasos 3 y 4, con un contacto (la ficha del cliente no se toca)
 // 3. Mover a un martes: rechazado; a un miércoles: bien
-assert.match((await rpc('ruta_poner', { p_fecha: martes, p_visita: vs[0].id })).error || '', /MARTES_NO/);
-assert(!(await rpc('ruta_poner', { p_fecha: miercoles, p_visita: vs[0].id })).error);
+assert.match((await rpc('ruta_poner', { p_fecha: martes, p_visita: vp.id })).error || '', /MARTES_NO/);
+assert(!(await rpc('ruta_poner', { p_fecha: miercoles, p_visita: vp.id })).error);
 // 4. Marcar hecha: nota en la ficha, y se vuelve a planificar sin ella
-const v1 = (await get(`visitas?select=id,prospecto_id&fecha=eq.${miercoles}&estado=eq.pendiente&prospecto_id=eq.${vs[0].prospecto_id}`))[0];
+const v1 = (await get(`visitas?select=id,prospecto_id&fecha=eq.${miercoles}&estado=eq.pendiente&prospecto_id=eq.${vp.prospecto_id}`))[0];
 const m = await rpc('ruta_marcar', { p_visita: v1.id, p_resultado: 'hecha', p_nota: 'prueba automática', p_estado_contacto: 'interesado' }); assert(!m.error, m.error);
 assert.match((await rpc('ruta_marcar', { p_visita: v1.id, p_resultado: 'hecha', p_nota: 'otra vez' })).error || '', /VISITA_NO_EXISTE/, 'deja apuntar dos veces la misma visita');
-const ficha = (await get(`prospectos?select=notas,estado&id=eq.${vs[0].prospecto_id}`))[0];
+const ficha = (await get(`prospectos?select=notas,estado&id=eq.${vp.prospecto_id}`))[0];
 assert.match(ficha.notas, /visita\] Visitado: prueba automática\./); assert.equal(ficha.estado, 'interesado');
 await rpc('ruta_planificar', { p_desde: desde, p_dias: 8 });
-assert.equal((await get(`visitas?select=id&prospecto_id=eq.${vs[0].prospecto_id}&estado=eq.pendiente`)).length, 0, 'se vuelve a meter a quien ya se visitó');
+assert.equal((await get(`visitas?select=id&prospecto_id=eq.${vp.prospecto_id}&estado=eq.pendiente`)).length, 0, 'se vuelve a meter a quien ya se visitó');
 console.log(`✔ ruta de visitas: ${p.data.visitas} visitas en ${Object.keys(dias).length} días, ni martes ni domingo, zonas y horas bien`);
