@@ -10,7 +10,7 @@ let sql;
 if (tipo === 'maps') {
   const filas = JSON.parse(fs.readFileSync(a[0], 'utf8')).filter(r => r.q && r.total != null);
   if (!filas.length) throw new Error('pos.json sin resultados');
-  sql = `insert into public.google_maps (fecha, busqueda, puesto, de, primero) values ${filas.map(r => `('${hoy}', ${q(r.q)}, ${r.pos ?? 'null'}, ${r.total}, ${q((r.top3 || [])[0])})`).join(',')}
+  sql = `insert into public.google_maps (fecha, busqueda, puesto, de, primero) values ${filas.map(r => `('${hoy}', ${q(r.q)}, ${Number.isInteger(r.pos) ? r.pos : 'null'}, ${Number(r.total) | 0}, ${q((r.top3 || [])[0])})`).join(',')}
     on conflict (fecha, busqueda) do update set puesto = excluded.puesto, de = excluded.de, primero = excluded.primero`;
 } else if (tipo === 'ficha') {
   const [resenas, nota, sin] = a.map(Number);

@@ -1,7 +1,7 @@
 // Ferjusanz · Search Console → Hoja «Ferjusanz · Búsquedas en Google» y Jarvis (Supabase, tabla google_busquedas).
 // Tito, 29/11/2026: «que siempre esté conectado con Google Sheets en función de las búsquedas de la gente en Google recientes».
 // Se instala una vez con «instalar» (pide permiso a la cuenta de Google que sea propietaria de Search Console) y después va solo cada día a las 7.
-// En el repositorio el secreto va como PONER_SECRETO; el de verdad está en jarvis_ajustes (clave google_secreto) y en la copia de Drive.
+// Permisos: scripts/seo/appsscript.json (se pega como manifiesto). En el repositorio el secreto va como PONER_SECRETO; el de verdad está en jarvis_ajustes (clave google_secreto) y en la copia de Drive.
 const SUPABASE = 'https://hvydnjaswdexttogsyen.supabase.co/rest/v1/rpc/guardar_google';
 const CLAVE_PUBLICA = 'sb_publishable_B6ZWPBp54OT62yXU3khygQ_eIm6UnVq';  // la pública de la app, no abre nada por sí sola
 const SECRETO = 'PONER_SECRETO';
