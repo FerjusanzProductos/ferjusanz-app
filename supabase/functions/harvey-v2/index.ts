@@ -387,11 +387,19 @@ const pedir = async (u: string) => { const r = await fetch(u, { headers: UA, sig
 // Solo vale si cae cerca de Madrid (Madrid, Guadalajara, Toledo, Segovia, Ávila): evita calles con el mismo nombre en otra provincia.
 const enEspana = (g: { lat: number; lng: number } | null) => g && g.lat > 39.4 && g.lat < 41.6 && g.lng > -5.2 && g.lng < -2.4 ? { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6) } : null;
 // Primero CartoCiudad (Instituto Geográfico, direcciones españolas); si no contesta, Photon y Nominatim (OpenStreetMap).
-// cp: si la dirección trae código postal y CartoCiudad devuelve otro, no vale (a veces da otra calle parecida en otro barrio).
-async function nominatim(q: string, cp = "") {
+// CartoCiudad confunde calles parecidas («Capitán Haya» → «Capitán de la Gándara»): de 5 candidatos, solo vale uno cuya calle
+// lleve la última palabra importante de la nuestra; si hay varios, el del mismo código postal.
+const RELLENO = new Set(["calle", "avenida", "plaza", "paseo", "carretera", "camino", "ronda", "glorieta", "travesia", "del", "de", "la", "las", "los", "el", "madrid"]);
+const palabras = (t: string) => norm(t).split(" ").filter(w => w.length > 2 && !RELLENO.has(w) && !/^\d+$/.test(w));
+async function nominatim(q: string, calleRef = "", cp = "") {
   const fallos: string[] = [];
-  try { const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=1&q=" + encodeURIComponent(q)); const c = j?.[0];
-    return c?.lat && (!cp || !c.postalCode || String(c.postalCode) === cp) ? enEspana({ lat: +c.lat, lng: +c.lng }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
+  try {
+    const j = await pedir("https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=5&q=" + encodeURIComponent(q));
+    const quiero = palabras(calleRef);
+    const vale = (Array.isArray(j) ? j : []).filter((c: any) => c?.lat && (!quiero.length || norm(c.address).split(" ").includes(quiero[quiero.length - 1])));   // la última palabra («Haya», «Valvanera»), que es la que distingue
+    const c = vale.find((c: any) => cp && String(c.postalCode) === cp) || vale[0];
+    return c ? enEspana({ lat: +c.lat, lng: +c.lng }) : null;
+  } catch (e) { fallos.push(String((e as Error).message)); }
   try { const j = await pedir("https://photon.komoot.io/api/?limit=1&lang=es&q=" + encodeURIComponent(q)); const c = j?.features?.[0]?.geometry?.coordinates; return c ? enEspana({ lat: +c[1], lng: +c[0] }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
   try { const j = await pedir("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es&q=" + encodeURIComponent(q)); return j[0] ? enEspana({ lat: +j[0].lat, lng: +j[0].lon }) : null; } catch (e) { fallos.push(String((e as Error).message)); }
   throw new Error("mapas: " + fallos.join(" · "));
@@ -406,11 +414,17 @@ async function geocodificarProspectos(sb: SB, max: number) {
     const cp = dir.match(/\b(28|19|45|40|05)\d{3}\b/)?.[0] || "";
     let g = null;
     try {
-      // dirección entera · calle y número · código postal · solo el pueblo (no si es Madrid capital: demasiado grande)
-      const intentos = [[dir, dir.toLowerCase().includes(loc.toLowerCase()) ? "" : loc].filter(Boolean).join(", "),
+      // calle y número en minúsculas sin tildes (lo que mejor entiende) · dirección entera · calle, número y CP · solo el pueblo (no si es Madrid capital)
+      const num = /^\d+\s*\w?$/.test(partes[1] || "") ? partes[1] : (partes[0].match(/\s(\d+\s*\w?)$/)?.[1] || "");
+      const intentos = [norm(partes[0].replace(/\s\d+\s*\w?$/, "")) + (num ? " " + num : ""), [dir, dir.toLowerCase().includes(loc.toLowerCase()) ? "" : loc].filter(Boolean).join(", "),
         [partes[0], /^\d+\s*\w?$/.test(partes[1] || "") ? partes[1] : "", cp, loc || "Madrid"].filter(Boolean).join(", "),
-        cp ? cp + " " + loc : "", loc && !/^madrid$/i.test(loc) ? loc : ""];
-      for (const q of [...new Set(intentos.map(x => x.trim()))].filter(x => x.length > 4)) { g = await nominatim(q, cp); await new Promise(r => setTimeout(r, 300)); if (g) break; }
+        loc && !/^madrid$/i.test(loc) ? loc : ""];   // el código postal suelto da cualquier cosa (empresas «… 2020 S.L.»)
+      for (const [i, q] of intentos.map(x => x.trim()).entries()) {
+        if (q.length <= 4 || intentos.indexOf(q) < i) continue;
+        // las tres primeras búsquedas son de la calle: se comprueba el nombre; la del pueblo es aproximada
+        g = await nominatim(q, i < 3 ? partes[0] : "", cp); await new Promise(r => setTimeout(r, 300));
+        if (g) break;
+      }
     } catch (e) { fallo = String((e as Error)?.message || e); if (++seguidos >= 3) break; continue; }   // el servicio no contesta: se deja para la próxima vez
     seguidos = 0;
     await sb.from("prospectos").update({ lat: g?.lat ?? null, lng: g?.lng ?? null, geo_buscado: new Date().toISOString() }).eq("id", p.id);
