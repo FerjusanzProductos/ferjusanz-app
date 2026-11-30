@@ -2,7 +2,12 @@
 _Preparado por Claude el 13/11/2026. Nada activado: la app normal **no emite facturas** hasta que Fernando escriba «Autorizo» para encenderla._
 _Guion de la prueba de diciembre: `docs/GUION_PRUEBA_DICIEMBRE.md`._
 
-## ⚠️ Lo primero: la fecha de Verifactu NO está en el BOE (13/11/2026)
+## ✅ Verifactu aplazado: YA está en el BOE (comprobado el 30/11/2026)
+- **Real Decreto-ley 43/2026, de 24 de noviembre** (BOE núm. 293, 25/11/2026, en vigor desde el 26/11; disposición final primera; [BOE-A-2026-24701](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701)) cambia el RD 1007/2023: el **1/1/2027 y el 1/7/2027 ya no valen**. Ahora el plazo para adaptar el programa de facturación es el mismo que el último de la factura electrónica obligatoria (RD 238/2026): **octubre de 2028** (las asesorías dicen 6/10/2028).
+- Es un real decreto-ley: el Congreso tiene que convalidarlo en 30 días hábiles. Si no lo hiciera (raro), volverían las fechas de 2027.
+- Para el 22/12: el punto 1 (BOE) ya está; falta que Jorge lo confirme por escrito.
+
+## (Histórico) la fecha de Verifactu NO estaba en el BOE (13/11/2026)
 - Hacienda **anunció** el 5/10/2026 pasar Verifactu a **octubre de 2028**, pero a mediados de noviembre **el BOE sigue diciendo 1/1/2027 para las sociedades** (lo dicen varias asesorías que revisaron el BOE; ver fuentes abajo).
 - Si el aplazamiento **no sale en el BOE antes de fin de año**, facturar con un programa propio el 1/1/2027 exige que ese programa **ya cumpla Verifactu entero** (huella, QR, envío a Hacienda, pruebas y declaración responsable firmada). Eso **no da tiempo**.
 - Además, la regla interna dice que la app **no emite facturas reales sin la declaración firmada** (`docs/REGLAS_INTERNAS.md`). Para empezar el 1/1/2027 sin declaración hace falta que **Fernando y Jorge decidan cambiar esa regla**, y solo si el aplazamiento está publicado.
