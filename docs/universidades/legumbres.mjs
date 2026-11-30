@@ -1,4 +1,4 @@
-// Lista de legumbres y arroz para universidades (Tito, 30/11/2026). Sacos de 5 kg.
+// Lista de legumbres y arroz para universidades (Tito, 30/11/2026). Solo €/kg: no se sabe cuánto trae cada saco.
 // Precio = coste de la lista del proveedor (foto 30/11; lo escrito a mano manda) + 0,25 €/kg en legumbre y + 0,15 €/kg en arroz.
 // Excepciones de Tito: lenteja castellana + 0,20 (para no pasar a Makro) y alubia pinta a 2,10 (Makro está a 2,07; a coste).
 // Uso: node docs/universidades/legumbres.mjs <carpeta de salida>  → Ferjusanz-legumbres-arroz.pdf / .jpg
@@ -19,8 +19,8 @@ const arroz = [['Arroz extra', 1.50], ['Arroz largo', 1.50], ['Arroz integral', 
 console.assert([...leg, ...arroz].every(([, p, c]) => p >= c), 'nunca por debajo de la compra');
 console.assert(leg.find(l => l[0] === 'Garbanzo castellano')[1] === 1.85 && arroz[0][1] === 1.65, 'cuentas');
 
-const filas = l => l.map(([n, p]) => `<tr><td>${n}</td><td class=p>${e(p)}</td><td class=s>${e(p * 5)}</td></tr>`).join('');
-const cab = '<tr><th></th><th>€ / kg</th><th>Saco 5 kg</th></tr>';
+const filas = l => l.map(([n, p]) => `<tr><td>${n}</td><td class=p>${e(p)}</td></tr>`).join('');
+const cab = '<tr><th></th><th>€ / kg</th></tr>';
 const html = `<!doctype html><meta charset=utf-8><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font:13px/1.4 Arial,sans-serif;color:#2a2320}a{color:inherit;text-decoration:none}
 .top{background:#7a1f1f;color:#fff;padding:8mm 13mm 6mm}.top h1{margin:0;font-size:30px;letter-spacing:1px}.top p{margin:3px 0 0;color:#f6dcc8;font-size:12px}
@@ -33,7 +33,7 @@ td.p{text-align:right;font-weight:bold;white-space:nowrap;color:#7a1f1f}td.s{tex
 <div class=top><h1>FERJUSANZ</h1><p>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mercamadrid</p>
 <div class=para>Legumbres y arroz · Lista de precios para universidades</div></div>
 <div class=pg>
-<p>Todo en sacos de 5 kg. Os lo llevamos junto con la fruta y la verdura, en el mismo reparto.</p>
+<p>Os lo llevamos junto con la fruta y la verdura, en el mismo reparto.</p>
 <div class=c><div><h2>Legumbres</h2><table>${cab}${filas(leg.slice(0, 14))}</table></div>
 <div><h2>Legumbres</h2><table>${cab}${filas(leg.slice(14))}</table>
 <h2>Arroz</h2><table>${cab}${filas(arroz)}</table></div></div>
