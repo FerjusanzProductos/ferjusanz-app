@@ -120,7 +120,6 @@ Detalle en `web/LEEME.md`, `docs/PLAN_WEB.md` y `docs/LISTA_PARA_ENVIAR.md` (lis
 - 🟡 **Grabar el vídeo para exclientes** con tu voz: Comercial › 🔔 Avisos › «🔁 Mandar a un excliente» › «📎 Solo presentación» › «🎙️ Grabar / repetir el vídeo con tu voz». Antes, revisar sus frases con «✏️ Editar la presentación».
 - 🟡 Probar la tarjeta nueva (**«Imagine su primer pedido…»**) mandándosela a un posible cliente de verdad (desde su ficha: «🧮 Pedirle su primer pedido y calcular tarifa»).
 - 🟡 Decidir: ¿juntar en el menú Cobros y Deudas (y las de caja)?; ¿se queda o se quita **becario-mods**?
-- 🟡 Activar en GitLab la copia automática a GitHub (Settings → Repository → Mirroring). Mientras, la hace Claude.
 - 🟡 Ver en GitLab que la copia nocturna sale en verde: https://gitlab.com/ferjusanz-productos/ferjusanz-app/-/pipelines
 - 🟡 Claves de conectores que faltan (Perplexity, PostHog), con el formulario seguro cuando las tenga. Para `shorts` con YouTube: añadir `*.googlevideo.com` en la red del entorno.
 
