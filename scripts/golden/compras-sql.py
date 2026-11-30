@@ -57,4 +57,6 @@ u as (insert into golden_tesoreria (contador,tipo,estado,vencimiento,total,serie
 select count(*) filter (where nuevo) vencimientos_nuevos, count(*) filter (where not nuevo) vencimientos_al_dia from u;""")
     # Factura anulada por rectificativa (abono del mismo importe): Golden la deja PEN; aquí 'AN' para que no salga como deuda (Tito, 26/11/2026).
     partes.append(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'supabase', 'migrations', '20261226a_tesoreria_anuladas_rectificativa.sql'), encoding='utf-8').read())
+    # Ya cobradas aunque Golden diga PEN (Tito, 30/11/2026): lista en golden_cobros_confirmados.
+    partes.append(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'supabase', 'migrations', '20261234b_aplicar_cobros_confirmados.sql'), encoding='utf-8').read())
 print('\n'.join(partes))
