@@ -85,7 +85,7 @@ const hoy = new Date(), mesNombre = d => d.toLocaleDateString('es-ES', { month: 
 const mesPasado = mesNombre(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15)), mesActual = mesNombre(hoy);
 const filasDeuda = deudores.map(d => {
   const rs = recibos.filter(r => r.nombre === d.nombre).map(r => `<li${r.antigua ? ' class="antigua"' : ''}>Factura ${esc(r.serie)}/${esc(r.numero)} del ${fecha(r.ff || r.v)} · <b>${eur(r.total)}</b>${Number(r.factura) - Number(r.total) > 0.009 ? ` <small>(de ${eur(r.factura)}; ${eur(r.factura - r.total)} pagado a cuenta)</small>` : ''}${r.antigua ? ' · antigua' : ''}</li>`).join('');
-  return `<details><summary><b>${esc(d.nombre.trim())}</b> · ${eur(d.total)}${Number(d.antigua) > 0 ? ` <span class="antigua">(${eur(d.antigua)} de antes de ${mesPasado})</span>` : ''}</summary><ul>${rs}</ul></details>`;
+  return `<details><summary><b>${esc((d.nombre || '(sin nombre en Golden)').trim())}</b> · ${eur(d.total)}${Number(d.antigua) > 0 ? ` <span class="antigua">(${eur(d.antigua)} de antes de ${mesPasado})</span>` : ''}</summary><ul>${rs}</ul></details>`;
 }).join('');
 const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const tarjeta = (cifra, texto, aviso) => `<div class="t${aviso ? ' aviso' : ''}"><b>${cifra}</b><span>${texto}</span></div>`;
