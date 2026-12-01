@@ -880,6 +880,29 @@ async function comprobarEntorno() {
   } catch (e) { return true; }
 }
 const sb = PRACTICA ? crearSbPractica() : (window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchConTiempo } }) : null);
+/* 🔑 Sesión antes de llamar a una función (Tito, 01/12/2026: Jarvis decía «Inicia sesión» con la app abierta; Supabase recibía la llamada sin sesión).
+   Antes de cada llamada se pide la sesión (y se renueva si hace falta) y se manda a mano. Si no hay forma, se avisa y se vuelve a la pantalla de entrar. */
+if (sb && !PRACTICA && sb.functions) {
+  const fnsDe = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(sb), 'functions');  /* «sb.functions» crea un cliente nuevo cada vez: se cambia el getter */
+  const fns = fnsDe && fnsDe.get ? fnsDe.get.call(sb) : sb.functions;
+  const invocar = fns.invoke.bind(fns);
+  fns.invoke = async (nombre, opts) => {
+    let s = null, red = !navigator.onLine;  /* sin cobertura no se echa a nadie: la llamada falla como siempre */
+    try {
+      const g = await sb.auth.getSession(); s = g.data.session; if (g.error && g.error.name === 'AuthRetryableFetchError') red = true;
+      if (!s && state.user && !red) { const r = await sb.auth.refreshSession(); s = r.data.session; if (r.error && r.error.name === 'AuthRetryableFetchError') red = true; }
+    } catch (e) { red = true; }
+    if (!s && state.user && !red) {
+      toast('Tu sesión ha caducado: vuelve a entrar', 'err');
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { }
+      state.user = null; state.perfil = null; LS.set('fj_perfil', null); render();
+      return { data: null, error: new Error('Tu sesión ha caducado: vuelve a entrar') };
+    }
+    if (s) opts = Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + s.access_token }, opts && opts.headers) });
+    return invocar(nombre, opts);
+  };
+  Object.defineProperty(sb, 'functions', { get: () => fns, configurable: true });
+}
 /* Supabase devuelve como máximo 1000 filas por consulta, aunque la app pida 5000: con más de 1000 clientes los últimos (los nuevos) no salían.
    Este parche hace que cualquier .range(0, N) con N>=1000 pida las páginas de 1000 en 1000 y junte todo. */
 function parchePaginas(cli) {
