@@ -1,11 +1,16 @@
 {
-  "desde": "2026-11-22",
-  "hasta": "2026-11-30",
+  "desde": "2026-12-01",
+  "hasta": "2026-12-06",
   "nota": "+ 4 % de IVA",
   "items": [
     [
       "Tomate ensalada",
-      1.4,
+      1.3,
+      "kg"
+    ],
+    [
+      "Tomate ensalada grande y gordo",
+      1.75,
       "kg"
     ],
     [
@@ -16,6 +21,26 @@
     [
       "Tomate pera gordo",
       1.85,
+      "kg"
+    ],
+    [
+      "Calabacín",
+      1.65,
+      "kg"
+    ],
+    [
+      "Berenjena",
+      1.3,
+      "kg"
+    ],
+    [
+      "Berenjena grande y gorda",
+      1.25,
+      "kg"
+    ],
+    [
+      "Seta de primera",
+      4.7,
       "kg"
     ],
     [
