@@ -35,6 +35,15 @@
         ],
         "createdAt": "2026-11-23T11:53:56.482Z",
         "reason": "Claude: mismo estilo que las páginas fijadas que ya existen (comercial.html, panel.html)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "scripts/banco/caja-plantilla.html"
+        ],
+        "createdAt": "2026-12-01T13:57:28.839Z",
+        "reason": "Claude: the .band.cred section gets padding-block clamp(24px,4vw,48px) and side padding max(5vw,16px); checked in 390px and 1200px screenshots, text is not flush"
       }
     ]
   }
