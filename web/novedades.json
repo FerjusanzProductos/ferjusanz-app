@@ -564,5 +564,21 @@
   "titulo": "Chalota para la cocina de invierno",
   "texto": "Chalota alargada de Bretaña, en mallas. Más fina y dulce que la cebolla: va bien en salsas, vinagretas y fondos de invierno.",
   "alt": "Chalota para la cocina de invierno"
+ },
+ {
+  "fecha": "2026-12-01",
+  "foto": "/fotos/2026/12/novedad-2026-12-01-tomate-de-buey.jpg",
+  "titulo": "Tomate de buey",
+  "texto": "Caja de tomate de buey, rojo y de buen tamaño: para ensaladas y rodajas en la cocina.",
+  "alt": "Tomate de buey",
+  "driveId": "1WaR90B0GUm8izjZOU5Goh8iGMI8c_7xd"
+ },
+ {
+  "fecha": "2026-12-01",
+  "foto": "/fotos/2026/12/novedad-2026-12-01-tomates-de-autor.jpg",
+  "titulo": "Tomates de autor",
+  "texto": "Caja de tomates de autor, de color oscuro y piel acostillada: para ensaladas y platos que buscan algo distinto.",
+  "alt": "Tomates de autor",
+  "driveId": "1KeNNZxDEl_zEyRjGdLMT61hLEAl-LvkU"
  }
 ]

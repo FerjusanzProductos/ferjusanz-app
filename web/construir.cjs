@@ -140,8 +140,7 @@ const enlacesSectores = (ruta = '') => `<section class="bloque bloque-sectores">
 </div></section>`;
 
 const SERVICIOS = [
-  ['/servicios-de-distribucion-y-exportacion/distribucion-de-frutas-y-verduras-en-madrid-2/', 'Distribuidor de frutas y verduras en Madrid'],
-  ['/mayorista-de-frutas-y-verduras-madrid/', 'Mayorista de frutas y verduras en Madrid'],
+  ['/mayorista-de-frutas-y-verduras-madrid/', 'Mayorista y distribuidor de frutas y verduras en Madrid'],
   ['/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/', 'Proveedor para hostelería'],
   ['/mayorista-de-frutas-y-verduras-para-colectividades-madrid/', 'Mayorista para colectividades'],
   ['/proveedor-de-frutas-y-verduras-para-hoteles-madrid/', 'Proveedor para hoteles'],
