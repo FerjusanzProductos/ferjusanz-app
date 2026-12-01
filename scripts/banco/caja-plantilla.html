@@ -63,13 +63,14 @@ details.ficha summary:hover{background:var(--soft)}
 .nota{border-left:4px solid var(--blue);padding:6px 10px;background:var(--soft);margin:6px 0 10px;font-size:15px}
 .quiet{color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}details.ficha summary{grid-template-columns:minmax(0,1fr)}.der{text-align:left;display:flex;gap:10px;align-items:center;flex-wrap:wrap}}
+@media print{nav,.tools,#cuenta{display:none}.band{padding-block:12px}details.ficha{break-inside:avoid}.fig{break-inside:avoid}h2,h3{break-after:avoid}tr{break-inside:avoid}.cred{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 
 <section class="band"><div class="wrap">
 <h1 id="titulo"></h1>
 <p class="lead" id="lead"></p>
 <div class="kpis" id="kpis"></div>
-<nav><a href="#ganancias">💶 Lo que ganamos</a><a href="#banco">🏦 El banco</a><a href="#credito">🧯 El crédito</a><a href="#clientes">👥 Clientes</a><a href="#proveedores">🚚 Proveedores</a><a href="#avisos">🔔 Avisos</a></nav>
+<nav><a href="#ganancias">💶 Lo que ganamos</a><a href="#banco">🏦 El banco</a><a href="#cambio">📉 Qué ha cambiado</a><a href="#credito">🧯 El crédito</a><a href="#clientes">👥 Clientes</a><a href="#proveedores">🚚 Proveedores</a><a href="#avisos">🔔 Avisos</a></nav>
 </div></section>
 
 <section class="band" id="ganancias" style="padding-top:0"><div class="wrap">
@@ -109,6 +110,23 @@ details.ficha summary:hover{background:var(--soft)}
 </div>
 </div>
 <div class="scroll" style="margin-top:14px"><table id="tm"></table></div>
+</div></section>
+
+<section class="band" id="cambio" style="padding-top:0"><div class="wrap">
+<div class="box">
+<h2>Por qué ahora estamos más en rojo que antes</h2>
+<p id="pcam"></p>
+<div class="scroll"><table id="td1"></table></div>
+<h3>Lo que ha cambiado</h3>
+<ol id="lcam"></ol>
+<h3>Clientes que se han perdido o han bajado</h3>
+<p class="small" id="pcmb"></p>
+<div class="scroll"><table id="tbaja"></table></div>
+<h3>Clientes que han subido</h3>
+<div class="scroll"><table id="tsube"></table></div>
+<h3>Qué haría</h3>
+<ol id="lhar"></ol>
+</div>
 </div></section>
 
 <section class="band cred" id="credito"><div class="wrap two">
@@ -212,6 +230,30 @@ const CAT=[['prov','Proveedores (pagarés y transferencias)','--c1'],['nominas',
 $('leg').innerHTML=CAT.map(c=>`<span><i style="background:var(${c[2]})"></i>${c[1]}</span>`).join('');
 const MS=D.mes.filter(m=>m[0]<hoy.slice(0,7));
 $('tm').innerHTML='<thead><tr><th>Mes</th><th class="n">Entró</th>'+['Proveedores','Nóminas','SS e IRPF','Gastos','Socios y otros'].map(c=>`<th class="n">${c}</th>`).join('')+'<th class="n">Diferencia</th></tr></thead><tbody>'+MS.map(m=>{const s=m.slice(2).reduce((a,b)=>a+b,0);return `<tr><td>${MC[+m[0].slice(5)]}</td><td class="n">${eur(m[1])}</td>${m.slice(2).map(v=>`<td class="n">${eur(v)}</td>`).join('')}<td class="n ${m[1]-s<0?'neg':''}">${eur(m[1]-s)}</td></tr>`}).join('')+'</tbody>';
+/* ---- qué ha cambiado ---- */
+{const d1=D.dia1.filter(x=>x[0]>='2026-04'),j=d1.find(x=>x[0].endsWith('-07-01'))||d1[0],u=d1[d1.length-1];
+const MA=D.mA.map(m=>MC[+m.slice(5)]),MB=D.mB.map(m=>MC[+m.slice(5)]);
+const pyM=Object.fromEntries(D.pyg.map(x=>[x.m,x])),desde=j[0].slice(0,7),mesesDesde=D.pyg.filter(x=>x.m>=desde);
+const fuD=mesesDesde.reduce((a,x)=>a+x.fu,0),SC=D.saldos.filter(x=>x.tipo=='C'),SP=D.saldos.filter(x=>x.tipo=='P');
+const pj=SP.find(x=>x.d.slice(0,7)==desde)||SP[0],pu=SP[SP.length-1],cj=SC.find(x=>x.d.slice(5,7)=='06')||SC[0],cu=SC.filter(x=>x.d.slice(0,7)<=D.mB[1]).pop();
+const mgA=D.mA.reduce((a,m)=>a+(pyM[m]?pyM[m].v-pyM[m].k:0),0)/D.mA.length,mgB=D.mB.reduce((a,m)=>a+(pyM[m]?pyM[m].v-pyM[m].k:0),0)/D.mB.length;
+const peDe=L=>L.reduce((a,m)=>a+(pyM[m]?pyM[m].pe:0),0)/L.length;
+$('pcam').innerHTML=`El día 1 de ${MES[+j[0].slice(5,7)]} la cuenta tenía <b>${eur(j[1])}</b> y hoy <b class="neg">${eur(u[1])}</b>: <b>${eur(j[1]-u[1])}</b> menos. <b>No es porque se venda menos</b>: el margen de la mercancía en ${MB.join(' y ')} fue de <b>${eur(mgB)} al mes</b>, más que de ${MA[0]} a ${MA[MA.length-1]} (${eur(mgA)}). Es por cómo se mueve el dinero.`;
+$('td1').innerHTML='<thead><tr><th>Día 1 de…</th><th class="n">Saldo</th></tr></thead><tbody>'+d1.map(x=>`<tr><td>${MES[+x[0].slice(5,7)]}</td><td class="n ${x[1]<0?'neg':''}">${eur(x[1])}</td></tr>`).join('')+'</tbody>';
+const meson=D.cli.find(c=>c.c=='MESONCAN'),midia=D.cli.find(c=>c.c=='LEON');
+$('lcam').innerHTML=[`<b>Pagos que no son del día a día: ${eur(fuD)}</b> desde ${MES[+desde.slice(5)]} (la deuda de 2025 de la C.B. con Lubrimatic, pagos a los socios fuera de nómina y facturas anticipadas devueltas). Esto solo ya explica casi todo el bajón; Lubrimatic se está acabando de pagar.`,
+`<b>Más personal</b> (sueldos y Seguridad Social de la empresa): ${eur(peDe(['2026-01','2026-02','2026-03']))} al mes de enero a marzo, ${eur(peDe(['2026-04','2026-05','2026-06']))} de abril a junio y <b>${eur(peDe(['2026-07','2026-08','2026-09']))}</b> de julio a septiembre; en octubre, ${eur(peDe(['2026-10']))}.`,
+`<b>Agosto</b>: se vendió ${eur(pyM['2026-08']?pyM['2026-08'].v:0)} (lo normal es 75.000-90.000 €) y se ganaron ${eur(pyM['2026-08']?pyM['2026-08'].r:0)}, pero en agosto y septiembre tocaba pagar los pagarés de las compras de julio.`,
+`<b>Debemos menos a los proveedores</b>: ${eur(pj.t)} a final de ${MES[+pj.d.slice(5,7)]} y ${eur(pu.t)} ahora (según Golden). Esa diferencia ha salido del banco: es bueno, pero se nota en la caja.`,
+`<b>Más dinero esperando en los clientes</b>: ${eur(cu.t)} por cobrar a final de ${MES[+cu.d.slice(5,7)]}, frente a ${eur(cj.t)} a final de junio. ${meson?`Mesón Cándido ha pasado a ser de los más grandes y paga hacia el día ${meson.dia} del mes siguiente`:''}${midia?`, mientras que Midia Asesores, que pagaba a los ${midia.dias} días, ha bajado mucho`:''}: cambiamos un cliente que pagaba al momento por otros que tardan semanas, y esas semanas las cubre el crédito.`].map(x=>`<li>${x}</li>`).join('');
+const nombre=x=>{const c=D.cli.find(c=>c.c.toUpperCase()==x[1]);return c?c.n:x[0]};
+const fila=x=>`<tr><td><b>${esc(nombre(x))}</b>${x[7]?`<div class="sub">${esc(x[7])}</div>`:''}</td><td class="n">${eur(x[2])}</td><td class="n">${x[3]?eur(x[3]):'<b>0</b>'}</td><td class="n ${x[5]<x[4]||x[7]?'neg':'pos'}">${x[7]?eur(-x[5])+' <span class="quiet">desde dic</span>':(x[5]-x[4]>0?'+':'')+eur(x[5]-x[4])}</td><td class="hide-s">${x[3]?'':'último: '+MC[+String(x[6]).slice(5)]}</td></tr>`;
+const head='<thead><tr><th>Cliente</th><th class="n">Ventas/mes antes</th><th class="n">Ahora</th><th class="n">Margen al mes</th><th class="hide-s"></th></tr></thead>';
+const baja=D.cmb.filter(x=>x[5]<x[4]),sube=D.cmb.filter(x=>x[5]>x[4]&&!x[7]).reverse(),notaSube=D.cmb.filter(x=>x[5]>x[4]&&x[7]);
+$('pcmb').textContent=`«Antes»: media de ${MA[0]} a ${MA[MA.length-1]}. «Ahora»: media de ${MB.join(' y ')}. Ventas sin IVA. Solo los que han cambiado 100 € o más de margen al mes. Noviembre aún no cuenta (faltan sus facturas mensuales).`;
+$('tbaja').innerHTML=head+'<tbody>'+baja.concat(notaSube).map(fila).join('')+`</tbody><tfoot><tr class="tot"><td>Total que han dejado de dar</td><td></td><td></td><td class="n neg">${eur(baja.reduce((a,x)=>a+x[5]-x[4],0))}${notaSube.length?`<div class="sub">y ${eur(-notaSube.reduce((a,x)=>a+x[5],0))} más desde diciembre</div>`:''}</td><td class="hide-s"></td></tr></tfoot>`;
+$('tsube').innerHTML=head+'<tbody>'+sube.map(fila).join('')+`</tbody><tfoot><tr class="tot"><td>Total que han sumado</td><td></td><td></td><td class="n pos">+${eur(sube.reduce((a,x)=>a+x[5]-x[4],0))}</td><td class="hide-s"></td></tr></tfoot>`;
+$('lhar').innerHTML=['<b>Recuperar a Midia Asesores (LEON)</b>: es la bajada que más se nota, y pagaba al momento.','Dejar los pagos a socios y deudas antiguas para los días 10 a 20, cuando hay saldo.','Pedir a Mesón Cándido que pague hacia el día 5-7 en lugar de más tarde.','No juntar pagarés grandes del 26 al 31, cuando salen las nóminas.','Cobrar lo que se ha pasado de fecha (apartado «Avisos»), después de comprobar que no esté ya pagado.'].map(x=>`<li>${x}</li>`).join('');}
 /* ---- crédito ---- */
 const t=D.tasa.map(x=>x[1]),tm=t.reduce((a,b)=>a+b,0)/t.length;
 $('lint').innerHTML=`<b>Lo que nos ha costado hasta hoy:</b> ${D.intereses.map(i=>`${i[1].toFixed(2).replace('.',',')} € el ${fd(i[0])}`).join(', ')} (sale el día 1 como «LIQUIDACION CTA.CTO»). Con lo que estuvimos en rojo cada mes, sale un interés de alrededor del ${tm.toFixed(0)} % al año. Ejemplo: estar 10 días a −5.000 € cuesta unos ${(5000*tm/100*10/365).toFixed(0)} €.`;

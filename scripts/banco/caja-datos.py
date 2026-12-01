@@ -80,10 +80,10 @@ tes = sql("select tipo,codigo,coalesce(nombre,'') nombre,serie,numero,fecha_fact
           "total::float total, greatest(0, total - coalesce((select sum((p->>'importe')::numeric) from jsonb_array_elements(observacion_partes) p),0))::float resto "
           "from golden_tesoreria where estado <> 'AN' and total > 0.009 order by fecha_factura")
 fich = {r['c']: r for r in sql("select upper(codigo) c, nombre_comercial nc, pago_frecuencia, pago_dia, pago_nota from clientes where codigo is not null")}
-mg = sql("""select upper(f.cliente_codigo) c, to_char(case when f.serie='P' and extract(day from f.fecha)<=7 then f.fecha - interval '1 month' else f.fecha end,'YYYY-MM') m,
+mg = sql("""select upper(f.cliente_codigo) c, max(f.cliente_nombre) n, to_char(case when f.serie='P' and extract(day from f.fecha)<=7 then f.fecha - interval '1 month' else f.fecha end,'YYYY-MM') m,
   sum(l.neto)::float v, coalesce(sum(l.coste) filter (where l.coste>0),0)::float k
   from golden_facturas f join golden_lineas l on l.factura_numero=f.numero
-  where not f.borrador and not l.repetida and f.serie <> 'D' group by 1,2""")
+  where not f.borrador and not l.repetida and f.serie <> 'D' group by 1,3""")
 meses_cerrados = sorted({x['m'] for x in mg if x['m'] < (HOY.replace(day=1) - dt.timedelta(1)).strftime('%Y-%m')})  # el mes pasado aún no tiene sus facturas P
 margen = collections.defaultdict(dict)
 for x in mg: margen[x['c']][x['m']] = x['v'] - x['k']
@@ -139,12 +139,31 @@ for x in pyg:
     for k in ('v', 'k', 'pe', 'fi', 'fu'): x[k] = round(x[k], 2)
     x['r'] = round(x['v'] - x['k'] - x['pe'] - x['fi'], 2); x['cerrado'] = x['m'] in meses_cerrados
 
+# ---------- Qué ha cambiado (Tito, 01/12/2026: «los clientes que se han perdido o qué hay distinto para que ahora estemos tan en rojo») ----------
+dia1 = [[f, b] for f, b, l in serie if f.endswith('-01')]
+B_, A_ = meses_cerrados[-2:], meses_cerrados[-8:-3]  # los 2 últimos meses cerrados frente a 5 meses de antes (sin el de en medio)
+nomg = {x['c']: (x['n'] or x['c']).strip() for x in mg}
+cmb = []
+for c, m in margen.items():
+    ven = collections.defaultdict(float)
+    for x in mg:
+        if x['c'] == c: ven[x['m']] = x['v']
+    ga, gb = sum(m.get(x, 0) for x in A_) / len(A_), sum(m.get(x, 0) for x in B_) / len(B_)
+    va, vb = sum(ven[x] for x in A_) / len(A_), sum(ven[x] for x in B_) / len(B_)
+    if abs(gb - ga) >= 100: cmb.append([nomg[c], c, round(va), round(vb), round(ga), round(gb), max(x for x in m if x in meses_cerrados) if any(x in meses_cerrados for x in m) else ''])
+cmb.sort(key=lambda x: x[5] - x[4])
+NOTAS_CMB = {'INFORMATICA': 'Facultad de Informática. Perdida (Tito, 24/11/2026): se notará desde diciembre', 'DOCU': 'Facultad de Documentación. Perdida (Tito, 24/11/2026): se notará desde diciembre'}
+for x in cmb: x.append(NOTAS_CMB.get(x[1], ''))
+saldos = sql("""select tipo, x.d::text d, round(sum(t.total))::float t from generate_series(date_trunc('year', current_date) + interval '2 month', current_date - interval '1 month', '1 month') g(d0)
+  cross join lateral (select (date_trunc('month', g.d0) + interval '1 month - 1 day')::date d) x
+  join golden_tesoreria t on t.forma_pago <> '00' and t.estado <> 'AN' and t.fecha_factura <= x.d and (t.fecha_cobro_pago is null or t.fecha_cobro_pago > x.d)
+  group by 1, 2 order by 1, 2""")
 out = {'hoy': HOY.isoformat(), 'banco_hasta': mov[-1][1].isoformat(), 'saldo': mov[-1][3], 'serie': serie, 'ep': ep,
        'max': mx[:2], 'min': [mn[0], mn[2]], 'dom': [[k, round(sum(v) / len(v))] for k, v in sorted(dom.items())],
        'mes': [[k, round(v['entra']), round(v['prov']), round(v['nominas']), round(v['ss']), round(v['gastos']), round(v['fuera'])] for k, v in sorted(mes.items())],
        'intereses': intereses, 'tasa': tasa, 'cli': cli, 'pro': pro, 'pyg': pyg,
        'fuera': sorted([[c, round(v)] for c, v in fuera.items()], key=lambda x: -x[1]), 'gfij': sorted([[g, round(v)] for g, v in gfij.items()], key=lambda x: -x[1]),
-       'meses_cerrados': meses_cerrados}
+       'meses_cerrados': meses_cerrados, 'dia1': dia1, 'cmb': cmb, 'mA': A_, 'mB': B_, 'saldos': saldos}
 for o in pro: o['f'] = [x for x in o['f'] if x[5]]  # de proveedores solo lo pendiente (la página no necesita las 1.700 pagadas)
 NOTAS = {'TOPE': 'Paga todo de una vez cada año; se va a poner al día en breve. Sin problema (Tito, 01/12/2026).'}
 for o in cli: o['nota'] = NOTAS.get(o['c'].upper())
