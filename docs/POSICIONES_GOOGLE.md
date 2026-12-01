@@ -32,6 +32,15 @@ _Ficha con 3 reseñas de 5,0. «No sale» = no está entre los resultados que en
 
 Cómo se repite: `cd scripts/seo && node pos.cjs terms.txt` (Playwright; deja `pos.json`).
 
+## Google normal (web) — Search Console exportado por Tito el 01/12/2026 (datos del 14 al 29/11)
+- Total: 90 clics y 9.228 veces vistos; puesto medio 37. Móvil: puesto 18 y 3,8 % de clics (75 clics); ordenador: puesto 42 (14 clics).
+- **Desde la web nueva (23/11)**: unos **9 clics al día** (antes 3) y **770 veces vistos al día** (antes 430). El puesto medio baja de 32 a 40 porque Google nos enseña en muchas más búsquedas grandes donde aún estamos lejos.
+- «ferjusanz»: 35 de los 90 clics (puesto 1,6).
+- 1.ª página (≤ 10): catálogo de precios (4-7), distribuidor hortofrutícola Madrid reparto (3), mejor proveedor / reparto fruta y verdura restaurantes Madrid (4-7), venta de patatas Madrid centro (5), cebolla Madrid (8), frutas de invierno España (9-10), mayorista frutas y verduras hostelería Madrid (10), y ya artículos nuevos del blog: caquis (8,6, visto 141 veces), frescura (8), residencias y real decreto (5), fruta de diciembre para comedores (5), línea fría (9), noviembre para restaurantes (10), conservación en la nevera (13).
+- **Problema: 3 páginas compiten por «mayorista/distribuidor de frutas y verduras Madrid»**: `/mayorista-de-frutas-y-verduras-madrid/` (1.894 veces vista, puesto 43, 4 clics), `/servicios-de-distribucion-y-exportacion/distribucion-de-frutas-y-verduras-en-madrid-2/` (945, puesto 28) y `/empresa-de-venta-y-distribucion-de-fruta-y-verdura/` (367, puesto 61). Igual que pasó con las patatas: propuesto juntarlas en una (pendiente de que Tito diga sí).
+- Verduras: `/distribucion-y-venta-de-verduras-madrid/` 396 veces, puesto 57 (la peor de las grandes).
+- `/blog/tipos-de-patatas/` (puesto 69) ya redirige a la guía de variedades (puesto 37): Google tardará unos días en juntarlas.
+
 ## Google normal (web) — Search Console, últimos 3 meses (exportado por Tito el 27/11/2026)
 Claude no puede buscar en Google (captcha; Bing y DuckDuckGo cerrados en la red). Tito exporta Search Console (Rendimiento → Exportar → Excel u Hojas, con «Sitio para ordenador») y lo manda por el chat.
 _Casi todo es todavía de la web antigua de WordPress: la nueva está en el dominio desde el 23/11/2026. Volver a exportar a mediados de diciembre para ver la nueva._
