@@ -8836,7 +8836,7 @@ function vistaCalendario() {
   sb.from('pedidos_habituales').select('cliente_id,dias_semana,tipo,activo,clientes(nombre,nombre_comercial,activo,sin_iva)').eq('activo', true).then(r => { if (r && !r.error) { fijos = r.data || []; LS.set('fj_fijos_cal', fijos); pintar(); } }).catch(() => { });
   const mover = (m, d) => { const [y, mm] = m.split('-').map(Number); const dt = new Date(y, mm - 1 + d, 1); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); };
   async function cargar() {
-    datos = LS.get('fj_cal_' + mes, []); wa = LS.get('fj_calwa_' + mes, []); pintar();
+    datos = LS.get('fj_cal_' + mes, []); wa = esOficina() ? LS.get('fj_calwa_' + mes, []) : []; pintar();
     /* Tito, 2/12/2026: los pedidos de WhatsApp «✔ Revisado» salen en su día (en la normal aún no son pedidos) */
     if (esOficina()) sb.from('whatsapp_pedidos').select('id,fecha_entrega,cliente_texto,clientes(codigo,nombre,nombre_comercial,sin_iva)').eq('estado', 'revisado').gte('fecha_entrega', mes + '-01').lt('fecha_entrega', mover(mes, 1) + '-01')
       .then(r => { if (r && !r.error) { wa = r.data || []; LS.set('fj_calwa_' + mes, wa); pintar(); } }).catch(() => { });
