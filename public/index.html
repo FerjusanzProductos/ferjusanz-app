@@ -3422,7 +3422,7 @@ async function cargarCajas() {
     gd.forEach(x => { if (x.origen === 'golden' && !manda.has(x.producto_id)) add(x.producto_id, x.bulto || 'caja', x.trae, x.unidad); });
     /* Tito 2/12/2026: plátano o banana pedidos en kilos: formatos de cada uno para recomendar (claves que no son de producto) */
     const pid = c => ((pbq.data || []).find(x => x.codigo === c) || {}).id, kgs = c => (m[pid(c)] || []).filter(f => f.unidad === 'kg');
-    m['pb:platano'] = kgs('104').concat(kgs('104-B')); m['pb:banana'] = kgs('104-C');
+    m['pb:platano'] = kgs('104').concat(kgs('104-B')).filter((f, i, a) => a.findIndex(y => y.trae === f.trae) === i); m['pb:banana'] = kgs('104-C');
     return m;
   } catch (e) { return {}; }
 }
