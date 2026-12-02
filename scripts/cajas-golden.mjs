@@ -32,7 +32,7 @@ if (dest !== 'prueba') {
   const ps = await q(REF.real, "select p.codigo, p.unidad_venta, coalesce(json_agg(l.cantidad) filter (where l.cantidad > 0), '[]') q from productos p join golden_compras_lineas l on l.producto_codigo = p.codigo group by p.codigo, p.unidad_venta");
   const filas = ps.flatMap(p => inferir(p.unidad_venta, p.q).map(f => ({ codigo: p.codigo, unidad: p.unidad_venta, trae: f.trae, veces: f.veces })));
   const datos = JSON.stringify(filas).replace(/'/g, "''");
-  await q(REF[dest], "begin; delete from cajas_compra where origen = 'golden'; insert into cajas_compra (producto_id, trae, unidad, veces, origen) select p.id, f.trae, f.unidad, f.veces, 'golden' from json_to_recordset('" + datos + "') f(codigo text, trae numeric, unidad text, veces int) join productos p on p.codigo = f.codigo on conflict do nothing; commit;");
+  await q(REF[dest], "begin; delete from cajas_compra where origen = 'golden'; insert into cajas_compra (producto_id, trae, unidad, veces, origen) select p.id, f.trae, f.unidad, f.veces, 'golden' from json_to_recordset('" + datos + "') f(codigo text, trae numeric, unidad text, veces int) join productos p on p.codigo = f.codigo on conflict (producto_id, trae) do nothing; commit;");
   const n = await q(REF[dest], 'select count(*) n, count(distinct producto_id) p from cajas_compra');
   console.log(dest + ': ' + n[0].n + ' formatos de caja de ' + n[0].p + ' productos');
 }
