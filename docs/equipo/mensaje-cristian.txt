@@ -1,17 +1,17 @@
-Hola Cristian, te paso la app de Ferjusanz para el móvil. Se instala en un minuto, sin tienda de aplicaciones.
+Hola Cristian, te paso tu enlace de la app de Ferjusanz. Con él entras sin contraseña.
 
-1. Abre este enlace: https://ferjusanz-productos.fernandosanzalba.workers.dev
-2. Instálala:
+1. Abre tu enlace: (enlace personal: lo da Claude a Tito, no se guarda aquí)
+2. Instálala desde esa misma página:
 • Android (Chrome): tres puntos de arriba a la derecha → «Instalar aplicación» o «Añadir a pantalla de inicio».
 • iPhone (en Safari, no en Chrome): botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».
-3. Abre la app desde el icono nuevo (el del sol naranja).
-4. Tu contraseña la pones tú: pulsa «He olvidado la contraseña», escribe tu correo cristianferjusanz@gmail.com y te llega un correo para ponerla. No se la mandes a nadie.
+3. Abre la app desde el icono nuevo (el del sol naranja). Entras sola, sin contraseña.
 
-Lo que vas a usar tú: Preparar (escribes lo que preparas de cada línea y el albarán sale solo), Hoja de carga, Sobrante y Entregas. No verás precios de compra ni ganancias.
+Lo que vas a ver: pedidos, preparar (escribes lo que preparas de cada línea y el albarán sale solo), hoja de carga, reparto, sobrante, compras y precios de compra, precios de venta, cobros y lo que debe cada cliente (albaranes y facturas pendientes).
+
+Importante: de momento seguimos trabajando como siempre. Lo que veas en pedidos es para practicar hasta que te diga que empezamos.
 
 Para aprender:
-• Nada más entrar te sale un recorrido corto de bienvenida.
 • En cada pantalla, el botón ❓ de arriba te explica qué hacer.
 • La guía completa, con fotos: https://ferjusanz-productos.fernandosanzalba.workers.dev/guia.html
 
-Importante: de momento seguimos trabajando como siempre. Lo que veas en la app es para practicar hasta que te diga que empezamos. Si tienes un icono viejo de la app, bórralo y quédate con este. Se actualiza sola.
+Importante: el enlace es solo tuyo, no se lo pases a nadie (con él se entra como tú). Si tienes un icono viejo de la app, bórralo y quédate con este. Se actualiza sola.
