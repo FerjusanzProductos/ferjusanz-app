@@ -80,6 +80,9 @@ nav.tabs button.on{background:var(--verde-cl);color:var(--verde-osc);border-colo
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .sheet h2{margin:0;font-size:22px}
+.sheet-cab{position:sticky;top:-18px;z-index:6;background:inherit;margin:-18px -18px 0;padding:14px 18px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sheet-cab h2{flex:1;min-width:0}
+.guardar-arriba{flex:none;min-height:48px;padding:0 16px;font-size:16px;font-weight:800;color:#fff;border:0;border-radius:12px;background:linear-gradient(135deg,#34c26f,#1b9d55 50%,#14602c)}
 .sheet .unidad{text-align:center;color:var(--txt2);margin-top:-6px}
 .sheet .acciones{display:flex;flex-wrap:wrap;gap:10px}
 /* Máximo dos columnas: cualquier fila con 3 o más botones se parte en dos columnas */
@@ -4524,7 +4527,7 @@ function vistaGolden() {
 
 function vistaCarga() {
   state.view = 'carga';
-  const fechaInp = h('input', { type: 'date', value: state.fecha, onchange: e => { state.fecha = e.target.value || hoy(); state.carga = null; actualizarCarga(true); } });
+  const fechaInp = h('input', { type: 'date', value: state.fecha, onchange: e => { state.fecha = e.target.value || hoy(); state.carga = null; state.cargaBusca = ''; const b = document.getElementById('busca-carga'); if (b) b.value = ''; actualizarCarga(true); } });
   const modos = [['clientes', 'Por cliente'], ['totales', 'Totales'], ['sobrante', 'Sobrante']];
   const chips = modos.map(([m, n]) => h('button', { class: 'chip' + (state.cargaModo === m ? ' on' : ''), onclick: () => { state.cargaModo = m; vistaCarga(); } }, n));
   $app.replaceChildren(shell('Hoja de carga', h('div', {},
@@ -4533,6 +4536,7 @@ function vistaCarga() {
       h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } imprimir(htmlHoja(state.carga.datos)); } }, '🖨 Imprimir A4'),
       h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } abrirTermica('carga', state.fecha, state.carga.datos); } }, '🧾 Térmica')),
     h('div', { class: 'chips' }, chips),
+    h('input', { id: 'busca-carga', type: 'search', placeholder: '🔍 Buscar cliente o producto', value: state.cargaBusca || '', style: 'margin:6px 0', oninput: debounce(e => { state.cargaBusca = e.target.value; pintarCarga(); }, 250) }),
     h('div', { id: 'carga' }, h('p', { class: 'vacio' }, 'Cargando…')))));
   renderBanner();
   if (state.carga) pintarCarga();
@@ -4555,14 +4559,14 @@ function pintarCarga() {
   else if (state.cargaModo === 'totales') pintarCargaTotales(datos, kids);
   else pintarSobrante(datos, kids);
   kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('hojacompra', { fecha: state.fecha }) }, 'Hoja de compra'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha: state.fecha }) }, 'A quién hemos comprado')));
-  cont.replaceChildren(...kids);
+  const y = window.scrollY; cont.replaceChildren(...kids); window.scrollTo(0, y);   /* tras corregir una línea, seguir en el mismo cliente */
 }
 function alternarCarga(l) {
   encolarCarga(l.id, !l._cargado); pintarCarga();
   sincronizarCarga().then(() => actualizarCarga());
 }
-function marcarTodo(p) {
-  for (const l of lineasCarga(p)) if (!l._cargado) encolarCarga(l.id, true);
+function marcarTodo(p, ls) {
+  for (const l of ls || lineasCarga(p)) if (!l._cargado) encolarCarga(l.id, true);
   pintarCarga(); sincronizarCarga().then(() => actualizarCarga());
 }
 /* Carga: corregir cantidades de una línea (pedida o preparada) o quitarla si no ha llegado */
@@ -4595,13 +4599,17 @@ function abrirCorregirCarga(p, l) {
       await llamar(async () => { const r = await sb.rpc('quitar_linea', { p_linea: l.id }); if (r.error) throw r.error; toast(r.data === 'quitada' ? 'Producto quitado' : 'Marcado como «no ha llegado»', 'ok'); });
     } }, '🗑 No ha llegado / quitar producto')));
 }
+/* Buscador de la hoja de carga (Tito 2/12/2026): si el texto es del cliente, su pedido entero; si es de un producto, solo esas líneas */
+const buscaCarga = () => sinTilde(state.cargaBusca || '').trim();
+const cliCoincide = (p, q) => sinTilde(nombreCli(p.clientes || {}) + ' ' + ((p.clientes || {}).codigo || '') + ' ' + ((p.clientes || {}).nombre || '')).includes(q);
+function lineasBuscadas(p) { const q = buscaCarga(), ls = lineasCarga(p); return !q || cliCoincide(p, q) ? ls : ls.filter(l => sinTilde(nomProd(l)).includes(q)); }
 function pintarCargaClientes(datos, kids) {
-  const ps = pedidosOrdenados(datos);
-  if (!ps.length) { kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.')); return; }
+  const ps = pedidosOrdenados(datos).filter(p => lineasBuscadas(p).length);
+  if (!ps.length) { kids.push(h('p', { class: 'vacio' }, buscaCarga() ? 'Nada coincide con «' + state.cargaBusca + '».' : 'No hay pedidos para esta fecha.')); return; }
   let tl = 0, tc = 0, repAnt;
   const bloques = ps.map(p => {
     const rk = p.repartidor_id || ''; const cab = rk !== repAnt ? h('h3', { style: 'margin:14px 0 8px;padding:8px 10px;background:#ecfdf5;border-left:5px solid #166534;border-radius:8px' }, etqRepCarga(datos, p) + ' · ' + ps.filter(x => (x.repartidor_id || '') === rk).length + ' pedidos') : null; repAnt = rk;
-    const ls = lineasCarga(p); const nc = ls.filter(l => l._cargado).length; tl += ls.length; tc += nc;
+    const ls = lineasBuscadas(p); const nc = ls.filter(l => l._cargado).length; tl += ls.length; tc += nc;
     const cli = p.clientes || {}; const alb = uno(p.albaranes);
     return [cab, h('div', { style: 'margin-bottom:14px' },
       h('div', { class: 'card', style: 'margin-bottom:8px' },
@@ -4621,7 +4629,7 @@ function pintarCargaClientes(datos, kids) {
         h('div', { style: 'display:flex;align-items:center;gap:8px' },
           h('div', { class: 'peso' + (l._cargado ? '' : ' vacio') }, l._cargado ? '✔ Cargado' : 'Cargar'),
           h('button', { class: 'ghost small', title: 'Corregir cantidad o quitar', onclick: e => { e.stopPropagation(); abrirCorregirCarga(p, l); } }, '✏️')))),
-      nc < ls.length ? h('button', { class: 'ghost small', style: 'width:100%', onclick: () => marcarTodo(p) }, 'Marcar todo como cargado') : null,
+      nc < ls.length ? h('button', { class: 'ghost small', style: 'width:100%', onclick: () => marcarTodo(p, ls) }, 'Marcar todo como cargado') : null,
       esOficina() ? h('button', { class: 'peligro small', style: 'width:100%;margin-top:6px', onclick: async () => { if (!await confirmar('¿Quitar de la carga el pedido de ' + nombreCli(cli) + '? Se archiva (se puede restaurar desde Archivo).')) return; const r = await sb.from('pedidos').update({ archivado: true }).eq('id', p.id); if (r.error) toast(msgErr(r.error), 'err'); else { toast('Pedido archivado', 'ok'); actualizarCarga(true); } } }, 'Quitar este pedido de la carga') : null)];
   });
   kids.push(h('div', { class: 'card' },
@@ -4631,8 +4639,8 @@ function pintarCargaClientes(datos, kids) {
   kids.push(...bloques.flat().filter(Boolean));
 }
 function pintarCargaTotales(datos, kids) {
-  const t = totalesCarga(datos);
-  if (!t.length) { kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.')); return; }
+  const q = buscaCarga(); const t = totalesCarga(datos).filter(x => !q || sinTilde(x.producto).includes(q));
+  if (!t.length) { kids.push(h('p', { class: 'vacio' }, q ? 'Ningún producto coincide con «' + state.cargaBusca + '».' : 'No hay pedidos para esta fecha.')); return; }
   kids.push(h('div', { class: 'aviso-card' }, (datos.previoFecha ? 'Sobrante del ' + fechaES(datos.previoFecha) + ' (lo que quedó en los repartos) ya restado. ' : 'No hay sobrante anotado de días anteriores. ') + 'A cargar = pedido − sobrante.'));
   for (const x of t) {
     kids.push(h('div', { class: 'card' },
@@ -8266,9 +8274,13 @@ function hoja(titulo, contenido) {
   const quitar = () => { if (fuera) return; fuera = true; ov.remove(); state.sheetAbierta = false; };
   const pub = !!window.__PUBLICA && pubPaso(quitar);
   const cerrar = () => { if (pub && !fuera) pubVolver(quitar); else quitar(); };
-  const ov = h('div', { class: 'overlay', onclick: e => { if (e.target === ov) cerrar(); } },
-    h('div', { class: 'sheet', style: 'max-height:88vh;overflow-y:auto' }, h('h2', {}, titulo), contenido, h('button', { class: 'ghost', style: (pub ? 'width:100%;min-height:52px;font-size:17px;' : 'min-height:48px;') + 'position:sticky;bottom:0;background:inherit;flex:none', onclick: cerrar }, pub ? '← Volver' : 'Cerrar')));   /* siempre a mano abajo, aunque la hoja sea larga */
-  document.body.append(ov); return cerrar;
+  /* Tito 2/12/2026: «Guardar» también arriba a la derecha, sin bajar; pulsa el botón verde de la hoja (sus mismas comprobaciones) */
+  const verde = () => [...ov.querySelectorAll('button.guardar')].find(b => b !== arriba && b.offsetParent && /guardar/i.test(b.textContent));   /* solo botones de guardar: la clase .guardar también la llevan «Confirmar y crear albarán» y otros */
+  const arriba = h('button', { class: 'guardar-arriba', hidden: true, onclick: () => { const b = verde(); if (b && !b.disabled) b.click(); } }, '✔ Guardar');
+  const sheet = h('div', { class: 'sheet', style: 'max-height:88vh;overflow-y:auto' }, h('div', { class: 'sheet-cab' }, h('h2', {}, titulo), arriba), contenido, h('button', { class: 'ghost', style: (pub ? 'width:100%;min-height:52px;font-size:17px;' : 'min-height:48px;') + 'position:sticky;bottom:0;background:inherit;flex:none', onclick: cerrar }, pub ? '← Volver' : 'Cerrar'));   /* siempre a mano abajo, aunque la hoja sea larga */
+  const ov = h('div', { class: 'overlay', onclick: e => { if (e.target === ov) cerrar(); } }, sheet);
+  const mira = () => { const o = !verde(); if (arriba.hidden !== o) arriba.hidden = o; };   /* solo si cambia: si no, el observador se llamaría a sí mismo sin fin */ new MutationObserver(mira).observe(sheet, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+  document.body.append(ov); mira(); return cerrar;
 }
 /* «👁 Ver como cliente» dentro de la app, con un botón grande para volver (antes se abría la página del cliente y no había forma de regresar) */
 function verComoCliente(url) {
