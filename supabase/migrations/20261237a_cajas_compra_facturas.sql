@@ -23,3 +23,7 @@ select id, 12, 'kg', 'caja', 0, 'tito' from public.productos where codigo = '49'
 on conflict (producto_id, trae) do update set bulto = 'caja', origen = 'tito', actualizado = now();
 -- Fresón: la «caja de 1 kg» sacada de facturas era la tarrina
 delete from public.cajas_compra c using public.productos p where p.id = c.producto_id and p.codigo = '97' and c.origen = 'factura';
+-- Tito 2/12/2026: la caja de banana son 10 kg (Golden decía 18,5)
+insert into public.cajas_compra (producto_id, trae, unidad, bulto, veces, origen)
+select id, 10, 'kg', 'caja', 0, 'tito' from public.productos where codigo = '104-C' and unidad_venta = 'kg'
+on conflict (producto_id, trae) do update set bulto = 'caja', origen = 'tito', actualizado = now();
