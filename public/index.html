@@ -299,6 +299,7 @@ table.mx tr.hl-f td.hl-c{background:#facc15!important}
 .zoom-fila{display:flex;gap:8px;align-items:center;margin-bottom:6px}.zoom-b{display:flex;gap:6px}.zoom-b .small,.zoom-fila .small{min-height:38px}
 .mxfull{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .mxfull-b{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px}
+@media (orientation:landscape) and (max-height:500px){.mxfull>.sub,.mxfull>button.guardar{display:none}.mxfull-b{padding:4px 10px}}
 .tabla-wrap.fs{flex:1;max-height:none;border-radius:0;border-left:0;border-right:0}
 @page tabla{size:A4 landscape;margin:7mm}
 .hoja.apaisada{page:tabla}
@@ -6683,7 +6684,7 @@ function vistaMas() {
   const tarj = h('div', { class: 'card', style: 'padding:10px;margin:10px 0 6px' });
   { const pintaT = () => { const dd = LS.get('fj_imp_dia', 'hoy'); tarj.replaceChildren(h('div', { class: 'fila' }, h('div', { class: 'nombre' }, '🖨 Imprimir ahora'), h('div', { class: 'chips', style: 'margin:0' }, [['hoy', 'Hoy'], ['manana', 'Mañana']].map(([v, t]) => h('button', { class: 'chip' + (dd === v ? ' on' : ''), onclick: () => { LS.set('fj_imp_dia', v); pintaT(); } }, t)))),
       h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('carga') }, '🚚 Hoja de carga'), h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('compra') }, '🛒 Hoja de compra')),
-      h('button', { style: 'width:100%;min-height:54px;font-size:16px;margin-top:8px', onclick: () => impRapido('porcliente') }, '👥 Hoja de compra por cliente')); }; pintaT(); }
+      puedeCompras() ? h('button', { style: 'width:100%;min-height:54px;font-size:16px;margin-top:8px', onclick: () => go('compras', { tabla: true, fecha: LS.get('fj_imp_dia', 'hoy') === 'manana' ? hoy(new Date(Date.now() + 86400000)) : hoy() }) }, '🧮 Tabla clientes × productos') : null); }; pintaT(); }
   const bmr = h('button', { class: 'guardar', style: 'width:100%;min-height:62px;font-size:19px;margin:6px 0;display:none', onclick: mrEntrar }, '🚚 Entrar en MODO REPARTO'); mrReparte().then(v => { if (v) bmr.style.display = ''; }).catch(() => { });
   /* Paneles de control (páginas fijadas de Claude, se actualizan solas cada mañana): solo oficina, llevan cifras de la empresa */
   const paneles = esOficina() && veCifras() ? h('div', { style: 'display:flex;gap:8px;margin:8px 0' },
@@ -6865,7 +6866,8 @@ function descargarCSV(nombre, filas) {
 function vistaCompras() {
   state.view = 'compras';
   if (!puedeCompras()) { go('lista'); return; }
-  let modo = LS.get('fj_compras_modo', 'lista'), fecha = new Date().getHours() >= 12 ? manana0() : hoy(); let precarga = null;   /* Tito, 2/12/2026: por la tarde la compra que se mira es la de mañana */
+  let modo = LS.get('fj_compras_modo', 'lista'), fecha = new Date().getHours() >= 12 ? manana0() : hoy(); let precarga = null;
+  if (state.params && state.params.tabla) { modo = 'lista'; LS.set('fj_compras_modo', 'lista'); LS.set('fj_compra_vista', 'tabla'); if (state.params.fecha) fecha = state.params.fecha; }   /* Tito 2/12/2026: desde «Imprimir ahora», directo a la tabla clientes × productos */   /* Tito, 2/12/2026: por la tarde la compra que se mira es la de mañana */
   const cont = h('div', {}); const chips = h('div', { class: 'chips' });
   const pintarChips = () => { if (typeof bandeja !== 'undefined') bandeja.classList.toggle('on', modo === 'recib'); chips.replaceChildren(...[['lista', 'Qué comprar'], ['registrar', 'Añadir factura de compra'], ['lotes', 'Lotes'], ['sinfac', 'Sin factura']].concat(FISCAL_RECIBIDAS ? [['fiscal', '🧾 NIF e IVA']] : []).map(([m, n]) => h('button', { class: 'chip' + (modo === m ? ' on' : ''), onclick: () => { modo = m; LS.set('fj_compras_modo', m); pintarChips(); pintar(); } }, n))); };
   const bandeja = h('button', { class: 'bandeja-fac', onclick: () => { modo = 'recib'; LS.set('fj_compras_modo', 'recib'); pintarChips(); pintar(); } });
@@ -6965,6 +6967,9 @@ function vistaCompras() {
             h('div', { class: 'sub', style: 'padding:0 10px 4px' }, 'Gira el móvil en horizontal para ver más. Toca una casilla para marcar su fila y su columna.'), w2,
             h('button', { class: 'guardar', style: 'flex:none;margin:6px 10px calc(6px + env(safe-area-inset-bottom));min-height:52px', onclick: () => ov.remove() }, '✕ Cerrar'));
           document.body.append(ov); capaAtras(ov);
+          /* Tito 2/12/2026: que se vea en el móvil «aunque sea horizontal»: pantalla completa y girada si Chrome lo deja */
+          try { const fin = () => { try { screen.orientation.unlock(); } catch (e) { } if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }; const rm = ov.remove.bind(ov); ov.remove = () => { fin(); rm(); };
+            document.documentElement.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => { }); } catch (e) { }
         };
         const nomCol = c => c.producto + (multi[c.producto] > 1 ? ' (' + c.unidad + ')' : '');
         const csv = () => descargarCSV('tabla_compra_' + fecha + '.csv', [['Cliente'].concat(colsL.map(c => nomCol(c) + ' [' + c.unidad + ']')), ...cliL.map(cl => [cl.nombre].concat(colsL.map(c => cl.cel.get(c.k) || ''))), ...rowsTot.map(([nom, fn]) => [nom].concat(colsL.map(c => fn(c))))]);
@@ -6976,9 +6981,13 @@ function vistaCompras() {
               rowsTot.map(([nom, fn]) => '<tr class="tt"><td>' + esc(nom) + '</td>' + cs.map(c => '<td class="d">' + esc(num(fn(c))) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'; }
           imprimir(html + '</div>');
         };
+        const opsT = () => tablaOps({ fecha, cols: colsL.map(c => ({ nombre: c.producto, unidad: c.unidad, ini: iniGrupo.has(c.k) })), filas: cliL.map(cl => ({ nombre: cl.nombre, ruta: cl.ruta, vals: colsL.map(c => cl.cel.get(c.k) || 0) })), totales: rowsTot.map(([nom, fn, cl]) => ({ nombre: nom, tipo: cl, vals: colsL.map(fn) })) });
+        const nomT = 'Tabla-de-la-compra-' + fecha;
+        const waT = () => { try { const f = new File([opsPdf(opsT()).bytes], nomT + '.pdf', { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: nomT }).catch(() => { }); return; } } catch (e) { } bajarOps(opsT(), nomT, 'pdf'); toast('Este móvil no deja compartir el archivo: se ha descargado el PDF para mandarlo', 'ok'); };
+        pTabla.append(h('div', { style: 'display:flex;gap:8px;margin-bottom:8px' }, h('button', { style: 'flex:1;min-height:50px', onclick: pantallaCompleta }, '⛶ Verla en grande'), h('button', { style: 'flex:1;min-height:50px', onclick: () => bajarOps(opsT(), nomT, 'pdf') }, '⬇️ PDF'), h('button', { style: 'flex:1;min-height:50px', onclick: waT }, '📲 WhatsApp')));
         pTabla.append(h('div', { class: 'aviso-card' }, 'Cada casilla es lo que pide ese cliente. Los totales suman cada columna. Desliza para ver todos. Toca una casilla para marcar su fila y su columna. Con muchos clientes usa «Pantalla completa».'), h('div', { class: 'zoom-fila' }, barraZoom([wrap]), h('button', { class: 'ghost small', onclick: pantallaCompleta }, '⛶ Pantalla completa')), wrap,
           h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: imp }, 'Imprimir (horizontal)'), h('button', { class: 'ghost', style: 'flex:1', onclick: csv }, 'Descargar (Excel)')),
-          h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, ...[['pdf', '⬇️ Descargar PDF'], ['jpg', '🖼 Descargar JPG']].map(([fm, n]) => h('button', { class: 'ghost', style: 'flex:1', onclick: () => bajarOps(tablaOps({ fecha, cols: colsL.map(c => ({ nombre: c.producto, unidad: c.unidad, ini: iniGrupo.has(c.k) })), filas: cliL.map(cl => ({ nombre: cl.nombre, ruta: cl.ruta, vals: colsL.map(c => cl.cel.get(c.k) || 0) })), totales: rowsTot.map(([nom, fn, cl]) => ({ nombre: nom, tipo: cl, vals: colsL.map(fn) })) }), 'Tabla-de-la-compra-' + fecha, fm) }, n))));
+          h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, ...[['pdf', '⬇️ Descargar PDF'], ['jpg', '🖼 Descargar JPG']].map(([fm, n]) => h('button', { class: 'ghost', style: 'flex:1', onclick: () => bajarOps(opsT(), nomT, fm) }, n))));
         // Comprobación interna: el total de cada columna debe coincidir con el pedido de la lista.
         colsL.forEach(c => { const f = porK[c.k]; if (f && !f.extra && Math.abs(totCol(c) - f.pedido) > 0.001) console.warn('Tabla/lista no coinciden', c.k, totCol(c), f.pedido); });
       }
