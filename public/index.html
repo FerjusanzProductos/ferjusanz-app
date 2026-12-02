@@ -6092,14 +6092,21 @@ async function vistaWhatsapp() {
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…'));
   $app.replaceChildren(shell('📥 Pedidos entrantes', cont, { volver: volverIni })); renderBanner();
   if (!esOficina()) { cont.replaceChildren(h('p', { class: 'vacio' }, 'Solo la oficina puede ver esto.')); return; }
-  let verTodos = false;
+  let verTodos = false; const nomProd = {};
+  const lineaWa = l => { const cat = l.producto_id && nomProd[l.producto_id]; const nom = cat || l.producto || '';
+    const dijo = l.dijo || (cat && l.producto && sinTilde(cat).trim() !== sinTilde(l.producto).trim() ? l.producto : null);
+    return (l.cantidad != null ? l.cantidad + ' ' : '¿? ') + (l.unidad ? l.unidad + ' ' : '') + nom + (l.producto_id ? '' : ' ❓') + (dijo ? ' · dijo «' + dijo + '»' : ''); };
   const telES = t => { const d = String(t || '').replace(/\D/g, '').replace(/^34(?=\d{9}$)/, ''); return d.replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3'); };
   const guardar = async (x, cambios) => { const r = await sb.from('whatsapp_pedidos').update(cambios).eq('id', x.id); if (r.error) throw r.error; };
   async function cargar() {
     try {
       let q = sb.from('whatsapp_pedidos').select('*,clientes(id,codigo,nombre,nombre_comercial,telefono)').order('created_at', { ascending: false }).limit(100);
       if (!verTodos) q = q.eq('estado', 'nuevo');
-      const r = await q; if (r.error) throw r.error; pintar(r.data || []);
+      const r = await q; if (r.error) throw r.error;
+      /* Tito, 2/12/2026: que todas las tarjetas digan el producto del catálogo (el de Golden) y no lo que escribió el cliente («saco patatas» → Patata Agria). */
+      const ids = [...new Set((r.data || []).flatMap(x => Array.isArray(x.lineas) ? x.lineas : []).map(l => l && l.producto_id).filter(Boolean))];
+      if (ids.length) { const p = await sb.from('productos').select('id,nombre').in('id', ids); if (!p.error) (p.data || []).forEach(o => { nomProd[o.id] = o.nombre; }); }
+      pintar(r.data || []);
     } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
   }
   async function elegirCliente(x) {
@@ -6167,7 +6174,7 @@ async function vistaWhatsapp() {
         h('div', { class: 'fila' }, h('div', { class: 'nombre' }, c ? nombreCli(c) : '⚠️ Sin cliente' + (x.cliente_texto ? ' («' + x.cliente_texto + '»)' : '')), h('span', { class: 'badge' }, est)),
         h('div', { class: 'sub' }, fechaES(String(x.created_at).slice(0, 10)) + ' ' + fmtHora(x.created_at) + ' · ' + ({ audio: '🎤 audio', image: '📷 foto' }[x.tipo] || '✍️ texto') + ' · de ' + telES(x.telefono) + (x.nombre_contacto ? ' (' + x.nombre_contacto + ')' : '') + (x.reenviado ? ' · ↪️ reenviado por la casa' : '')),
         x.fecha_entrega ? h('div', { style: 'margin-top:6px;font-weight:700' }, '📅 Para el ' + fechaES(x.fecha_entrega)) : null,
-        lineas.length ? h('ul', { style: 'margin:6px 0 0 18px;padding:0;font-size:17px;line-height:1.5' }, lineas.map(l => h('li', {}, (l.cantidad != null ? l.cantidad + ' ' : '¿? ') + (l.unidad ? l.unidad + ' ' : '') + l.producto + (l.producto_id ? '' : ' ❓') + (l.dijo ? ' · dijo «' + l.dijo + '»' : '')))) : h('div', { class: 'sub', style: 'margin-top:6px' }, 'Sin productos leídos.'),
+        lineas.length ? h('ul', { style: 'margin:6px 0 0 18px;padding:0;font-size:17px;line-height:1.5' }, lineas.map(l => h('li', {}, lineaWa(l)))) : h('div', { class: 'sub', style: 'margin-top:6px' }, 'Sin productos leídos.'),
         x.nota ? h('div', { class: 'aviso-card', style: 'margin-top:8px;white-space:pre-wrap' }, '📝 ' + x.nota) : null,
         x.error ? h('div', { class: 'sub', style: 'color:#b45309;margin-top:4px' }, '⚠️ ' + x.error) : null,
         (x.texto_original || x.transcripcion) ? h('details', { style: 'margin-top:6px' }, h('summary', { class: 'sub', style: 'cursor:pointer' }, 'Ver el mensaje original'),
