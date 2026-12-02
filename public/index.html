@@ -3013,7 +3013,7 @@ async function vistaPaginasClientes() {
       h('button', { class: 'small ghost', onclick: async () => { try { await navigator.clipboard.writeText(urlPortal(await tok(c))); toast('Enlace copiado', 'ok'); } catch (e) { err(e); } } }, '🔗 Copiar'),
       h('button', { class: 'small ghost', onclick: async () => { try { verComoCliente(urlPortal(await tok(c))); } catch (e) { err(e); } } }, '👁 Ver como cliente'),
       esOficina() ? h('button', { class: 'small ghost', style: 'color:#b91c1c', onclick: async () => { if (!await confirmar('El enlace de «' + nombreCli(c) + '» dejará de funcionar y se creará uno nuevo (habrá que dárselo otra vez). ¿Seguir?')) return; try { await tok(c, true); toast('Enlace anulado. Ya hay uno nuevo.', 'ok'); } catch (e) { err(e); } } }, '🔒 Anular') : null));
-  const pinta = () => { const t = sinTilde(q.value.trim()); const f = filtraBusca(cls, t, c => [c.nombre, c.nombre_comercial, c.codigo, c.localidad].join(' ')); lista.replaceChildren(...(f.length ? f.slice(0, 60).map(fila) : [h('p', { class: 'vacio' }, 'Ningún cliente con ese nombre.')]), ...(f.length > 60 ? [h('p', { class: 'sub' }, 'Hay más: escribe más letras para afinar.')] : [])); };
+  const pinta = () => { const t = sinTilde(q.value.trim()); const f = filtraBusca(cls, t, c => [c.nombre, c.nombre_comercial, c.codigo, c.localidad].join(' ')); lista.replaceChildren(...(f.length ? [h('p', { class: 'sub' }, f.length + ' cliente(s)'), ...f.map(fila)] : [h('p', { class: 'vacio' }, 'Ningún cliente con ese nombre.')])); };
   q.addEventListener('input', pinta); pinta();
 }
 /* Portal del cliente: el albarán se publica en la página privada del cliente (se publica solo al marcar la entrega; aquí se puede hacer o deshacer a mano) */
