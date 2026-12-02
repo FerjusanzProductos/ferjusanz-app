@@ -1721,7 +1721,7 @@ function pintarPedido() {
       class: 'linea' + (l._hecha ? ' hecha' : '') + (l._pend ? ' pendiente-envio' : ''),
       onclick: editable ? () => abrirLinea(l) : null
     },
-      h('div', {}, h('div', { class: 'nombre' }, l.productos ? l.productos.nombre : '—'),
+      h('div', {}, h('div', { class: 'nombre', style: esProvisional(l.productos) ? 'color:#ea580c' : null }, (l.productos ? l.productos.nombre : '—') + (esProvisional(l.productos) ? ' 🟠 provisional, falta darlo de alta' : '')),
         h('div', { class: 'sub' }, 'Pedido: ' + num(l.cantidad_pedida) + ' ' + l.unidad_pedida + textoEstimado(l) + (l._pend ? ' · pendiente de enviar' : '') + (esDespues(l) ? ' · 🛒 SE COMPRA DESPUÉS' : l.estado === 'no_disponible' ? ' · NO HA LLEGADO' : '')),
         (puedeCompras() || esOficina()) && (l.precio_lista != null || l.nota_interna) ? h('div', { class: 'sub', style: 'color:#92400e' }, '🔒 Interno: ' + (l.precio_lista != null ? 'lista ' + eur(l.precio_lista) + '\u00a0€' : '') + (l.precio_lista != null && l.nota_interna ? ' · ' : '') + (l.nota_interna || '')) : null),
       l._peso != null ? h('div', { class: 'peso' }, num(l._peso) + ' ' + u) : h('div', { class: 'peso vacio' }, 'Anotar')));
@@ -3413,6 +3413,23 @@ async function waRevisadosCompra(fecha) {
 /* Tito, 2/12/2026: «Pasar a pedido» de un toque desde el calendario o la bandeja: cliente, día, productos y cantidades.
    El precio se deja vacío (se pone en la compra o al pesar en la carga). Si el cliente ya tiene pedido ese día, se añade a ese.
    Devuelve { hechos, pend }: pend = tarjetas que necesitan elegir cliente, día o algún producto (❓). */
+/* Producto provisional (Tito, 2/12/2026): si el producto aún no está dado de alta, se usa con código PA-NNN para poder confirmar el pedido; Carmen le pone luego su código de Golden en Productos (las líneas siguen enlazadas). */
+const esProvisional = p => /^PA-\d+$/.test((p && p.codigo) || '');
+async function crearProvisional(nombre, uv, up) {
+  nombre = String(nombre || '').replace(/\s+/g, ' ').trim(); if (!nombre) throw new Error('Escribe el nombre del producto');
+  nombre = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+  const ex = await sb.from('productos').select('codigo').like('codigo', 'PA-%'); if (ex.error) throw ex.error;
+  let n = (ex.data || []).reduce((m, x) => Math.max(m, Number((/^PA-(\d+)$/.exec(x.codigo) || [])[1] || 0)), 0), r;
+  for (let i = 0; i < 3; i++) {   // dos a la vez pueden coger el mismo número: se prueba el siguiente
+    const np = { codigo: 'PA-' + String(++n).padStart(3, '0'), nombre, unidad_venta: UNIDADES.includes(uv) ? uv : 'kg', unidad_precio: up === 'unidad' ? 'unidad' : 'kg', iva: 4, iva_origen: 'manual', activo: true };
+    r = await sb.from('productos').insert(np).select().single();
+    if (!r.error || r.error.code !== '23505') break;
+  }
+  if (r.error) throw r.error;
+  if (state.user) sb.from('mensajes').insert({ autor: state.user.id, texto: '🟠 Carmen: producto nuevo sin dar de alta, «' + r.data.nombre + '» (código provisional ' + r.data.codigo + '). Se ha usado en un pedido. Ponle su código de Golden y el nombre bueno en Productos (sale en naranja).' }).then(() => { }, () => { });
+  try { productosCache = null; localStorage.removeItem('fj_wa_prod'); } catch (e) { }
+  return r.data;
+}
 async function waPasarDirecto(ids) {
   const r = await sb.from('whatsapp_pedidos').select('id,cliente_id,fecha_entrega,lineas,nota,texto_original,transcripcion,estado').in('id', ids);
   if (r.error) throw r.error;
@@ -6581,6 +6598,8 @@ function vistaMas() {
     const GRANDE_TXT = { 'Hoja de compra para hoy': 'Compra de hoy', 'Precios de compra del día': 'Precios de compra', 'Camino de los pedidos': 'Camino pedidos', 'Facturas de proveedores': 'Facturas proveedor', 'A quién compramos hoy': 'A quién compramos' };
     const grandes = PRINC.filter(x => pool[x]).map(x => pool[x]);
     /* Tito, 28/11/2026: «Pedidos entrantes» arriba, a la vista, con cuántos quedan por revisar (sigue también en «Entregas y pedidos»). */
+    /* Productos provisionales (PA-…) que Carmen tiene que dar de alta: número en rojo y, al pulsar, salen ellos */
+    if (pool['Productos'] && esOficina() && navigator.onLine) sb.from('productos').select('id', { count: 'exact', head: true }).like('codigo', 'PA-%').then(r => { const cc = pool['Productos'].querySelector('.c'); if (!r.error && r.count && cc) { cc.append(h('span', { class: 'insig' }, String(r.count))); pool['Productos'].onclick = () => go('catalogo', { q: 'PA-' }); } });
     if (pool['Pedidos entrantes'] && navigator.onLine) sb.from('whatsapp_pedidos').select('id', { count: 'exact', head: true }).eq('estado', 'nuevo').then(r => { const cc = pool['Pedidos entrantes'].querySelector('.c'); if (!r.error && r.count && cc) cc.append(h('span', { class: 'insig' }, r.count > 99 ? '99+' : String(r.count))); });
     grandes.forEach(n => { const l = n.querySelector('.l'); const t = lab(n); if (l && GRANDE_TXT[t]) { n.title = t; l.textContent = GRANDE_TXT[t]; } });
     /* «Como Golden»: los nombres de Golden Soft (Artículos, Albaranes de venta, Cartera…) */
@@ -8067,7 +8086,14 @@ function vistaCatalogo() {
           ctl.push(h('input', { placeholder: 'Ruta (ej. R1)', value: f.ruta || '', style: 'width:130px;min-height:42px', onchange: e => guardarCampo(f, { ruta: e.target.value.trim() || null }) }));
         }
         const L0 = (sinTilde(f.nombre).charAt(0) || '#').toUpperCase(), L = /[A-Z]/.test(L0) ? L0 : '#'; const cab = L !== letra ? (letra = L, [h('div', { class: 'letra' }, L)]) : [];
-        return cab.concat([h('div', { class: 'card rowcat' }, h('div', {}, h('div', { class: 'nombre' }, tabla === 'clientes' ? nombreCli(f) : f.nombre), h('div', { class: 'sub' }, f.codigo, tabla === 'productos' && ivaEstado(f) === 'sin' ? h('span', { style: 'color:#b45309;font-weight:700' }, ' · ⚠ IVA sin definir') : null, tabla === 'productos' && ivaEstado(f) === 'revisar' ? h('span', { style: 'color:#b45309' }, ' · 🔎 IVA tomado de Golden, pendiente de la gestoría') : null)), h('div', {}), h('div', { class: 'controles' }, ctl))]);
+        if (tabla === 'productos' && esProvisional(f) && !lectura) ctl.unshift(h('button', { class: 'small', style: 'background:#ea580c;color:#fff', onclick: async () => {
+          const c = prompt('Código de Golden para «' + f.nombre + '»:', ''); if (c == null || !c.trim()) return;
+          const nm = prompt('Nombre como debe quedar:', f.nombre); if (nm == null || !nm.trim()) return;
+          const u = await sb.from('productos').update({ codigo: c.trim(), nombre: nm.trim() }).eq('id', f.id);
+          if (u.error) { toast(u.error.code === '23505' ? 'Ya hay un producto con el código ' + c.trim() + '. Si es el mismo, dímelo y los junto.' : msgErr(u.error), 'err'); return; }
+          toast('Dado de alta: los pedidos que lo llevan ya salen con el código bueno', 'ok'); productosCache = null; try { localStorage.removeItem('fj_wa_prod'); } catch (e) { } cargar();
+        } }, '🟠 Dar de alta: poner código de Golden'));
+        return cab.concat([h('div', { class: 'card rowcat', style: tabla === 'productos' && esProvisional(f) ? 'border:2px solid #ea580c;background:#fff7ed' : null }, h('div', {}, h('div', { class: 'nombre' }, tabla === 'clientes' ? nombreCli(f) : f.nombre), h('div', { class: 'sub' }, f.codigo, tabla === 'productos' && ivaEstado(f) === 'sin' ? h('span', { style: 'color:#b45309;font-weight:700' }, ' · ⚠ IVA sin definir') : null, tabla === 'productos' && ivaEstado(f) === 'revisar' ? h('span', { style: 'color:#b45309' }, ' · 🔎 IVA tomado de Golden, pendiente de la gestoría') : null)), h('div', {}), h('div', { class: 'controles' }, ctl))]);
       }).concat(todos.length > tope ? [h('button', { class: 'ghost', style: 'width:100%', onclick: () => { tope += 120; cargar(); } }, 'Mostrar más (' + (todos.length - tope) + ' restantes)')] : []) : [h('p', { class: 'vacio' }, 'Nada que mostrar.')]));
     } catch (e) { lista.replaceChildren(h('p', { class: 'err' }, msgErr(e))); }
   }
@@ -15591,12 +15617,14 @@ function vistaImportar() {
       const cab = h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, l.producto ? l.producto.nombre : 'Sin producto'), h('div', { class: 'sub' }, '«' + l.raw + '»')), h('button', { class: 'peligro small', onclick: () => { S.lineas.splice(i, 1); pintarLineas(); pintarPie(); } }, 'Quitar'));
       const kids = [cab, h('div', { style: 'font-weight:700;font-size:13px;margin:4px 0;' + et[1] }, l.copiada ? '↺ Copiado de un pedido anterior' : et[0] + (l.porActivo ? ' (los demás parecidos están desactivados)' : ''))];
       if (l.producto && l.producto.activo === false) kids.push(h('div', { class: 'sub', style: 'color:#b45309' }, 'Este producto está INACTIVO: se activará al confirmar el pedido.'));
+      if (esProvisional(l.producto)) kids.push(h('div', { class: 'sub', style: 'color:#ea580c;font-weight:700' }, '🟠 Provisional (' + l.producto.codigo + '): ya puedes confirmar; Carmen le pondrá su código.'));
       if (l.corregido) kids.push(h('div', { class: 'sub', style: 'color:#b45309' }, '✎ Corrección entendida: se usa la cantidad final.'));
       if (l.estado === 'ambiguo' || l.estado === 'noenc' || l.estado === 'dudoso' || l.cambiando) {
         if (l.cand && l.cand.length) kids.push(h('div', { class: 'sub' }, l.estado === 'ambiguo' ? 'Varias opciones parecidas:' : 'Opciones parecidas:'), h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin:4px 0' }, l.cand.slice().sort((a, b) => l.estado === 'ambiguo' ? ((S.hist[b.p.id] || 0) - (S.hist[a.p.id] || 0) || b.score - a.score) : 0).map(c => h('button', { class: 'chip' + (l.producto && l.producto.id === c.p.id ? ' on' : ''), onclick: () => { asigna(l, c.p, true); l.cambiando = false; ponPrecios(); pintarLineas(); pintarPie(); } }, (S.hist[c.p.id] ? '★ ' : '') + c.p.nombre + (c.p.activo === false ? ' (inactivo)' : ''))), ...(Object.keys(S.hist).length && l.cand.some(c => S.hist[c.p.id]) ? [h('div', { class: 'sub' }, '★ = este cliente ya lo ha pedido antes')] : [])));
         const res = h('div', {}); const bi = h('input', { placeholder: 'Buscar otro producto…', oninput: debounce(() => { const t = sinTilde(limpiaBusqueda(bi.value)); if (!t) { res.replaceChildren(); return; }
           const r = filtraBusca(S.prods || [], t, p => p.nombre + ' ' + p.codigo).sort((a, b) => (b.activo ? 1 : 0) - (a.activo ? 1 : 0)).slice(0, 10);
-          res.replaceChildren(r.length ? h('div', { class: 'res' }, r.map(p => h('button', { onclick: () => { asigna(l, p, true); l.cambiando = false; ponPrecios(); pintarLineas(); pintarPie(); } }, p.nombre + ' · ' + p.codigo + (p.activo ? '' : ' (inactivo)')))) : h('p', { class: 'sub' }, 'Sin resultados.')); }, 200) });
+          const nuevoProv = h('button', { class: 'small', style: 'background:#ea580c;color:#fff;margin-top:6px', onclick: async e => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; try { const np = await crearProvisional(bi.value, uniStr(l), l.unidad_precio); (S.prods = S.prods || []).push(np); asigna(l, np, true); l.cambiando = false; ponPrecios(); pintarLineas(); pintarPie(); toast('Puesto como provisional: a Carmen le llega el aviso', 'ok'); } catch (er) { b.disabled = false; toast(msgErr(er), 'err'); } } }, '🟠 Usar «' + bi.value.trim() + '» y que Carmen lo dé de alta');
+          res.replaceChildren(...(r.length ? [h('div', { class: 'res' }, r.map(p => h('button', { onclick: () => { asigna(l, p, true); l.cambiando = false; ponPrecios(); pintarLineas(); pintarPie(); } }, p.nombre + ' · ' + p.codigo + (p.activo ? '' : ' (inactivo)')))), h('div', { class: 'sub', style: 'margin-top:6px' }, '¿No está? Pulsa:'), nuevoProv] : [h('p', { class: 'sub' }, 'No está en Productos.'), nuevoProv])); }, 200) });
         kids.push(bi, res);
       } else kids.push(h('button', { class: 'ghost small', onclick: () => { l.cambiando = true; pintarLineas(); } }, 'Cambiar producto'));
       if (l.sinUnidad) kids.push(h('div', { class: 'sub', style: 'color:#b45309' }, '⚠ El mensaje no dice la unidad: he puesto «pieza». Cámbiala si son kilos, cajas…'));
