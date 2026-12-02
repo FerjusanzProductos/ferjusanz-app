@@ -15577,9 +15577,9 @@ function vistaImportar() {
     const pr = problemas();
     pie.replaceChildren(h('label', { class: 'campo', style: 'margin-top:10px' }, 'Observaciones', notasTa),
       pr.length ? h('div', { class: 'card', style: 'background:#fee2e2;border-color:#ef4444;margin-top:8px' }, h('div', { class: 'sub' }, 'Toca cada aviso para ir directo al fallo:'), pr.map(x => h('div', { class: 'irfalta', onclick: x.ir }, '• ' + x.t + '  →'))) : null,
-      h('div', { class: 'barraG', style: 'margin-top:8px' }, h('button', { class: 'ghost', onclick: () => { try { LS.set('fj_borr_importar', { t: Date.now(), texto: ta.value }); toast('Texto guardado ✔ (no se pierde si sales)', 'ok'); } catch (e) { } } }, '💾 Guardar texto'), h('button', { style: 'flex:2', disabled: pr.length > 0 || S.guardando, onclick: guardar }, 'Confirmar pedido')),
+      h('div', { class: 'barraG', style: 'margin-top:8px' }, S.waDirecto ? null : h('button', { class: 'ghost', onclick: () => { try { LS.set('fj_borr_importar', { t: Date.now(), texto: ta.value }); toast('Texto guardado ✔ (no se pierde si sales)', 'ok'); } catch (e) { } } }, '💾 Guardar texto'), h('button', { style: 'flex:2', disabled: pr.length > 0 || S.guardando, onclick: guardar }, 'Confirmar pedido')),
       h('div', { style: 'display:flex;gap:8px;margin-top:8px' },
-        S.desdeWa ? null : h('button', { class: 'ghost', style: 'flex:1', onclick: () => { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); ta.focus(); } }, 'Editar pedido'),
+        S.waDirecto ? null : h('button', { class: 'ghost', style: 'flex:1', onclick: () => { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); ta.focus(); } }, 'Editar pedido'),
         h('button', { class: 'ghost', style: 'flex:1', onclick: async () => { if (S.lineas.length && !await confirmar('¿Cancelar este pedido? Se pierde lo interpretado (no se ha guardado nada).')) return; if (S.desdeWa) go('whatsapp', { ver: 'revisado' }); else go('rapido'); } }, 'Cancelar')),
       h('div', { class: 'sub', style: 'margin-top:6px' }, 'No se guarda nada hasta que pulses «Confirmar pedido». El texto original se conserva en el pedido.'));
   }
@@ -15830,9 +15830,15 @@ function vistaImportar() {
       const c = uno(x.clientes); if (c) { S.cliente = c; S.clienteManual = true; S.clienteEstado = 'ok'; }
       if (x.fecha_entrega) { S.fecha = x.fecha_entrega; S.fechaOk = true; S.fraseFecha = 'la tarjeta de WhatsApp'; }
       S.notas = x.nota || ''; notasTa.value = S.notas;
-      S.lineas = (Array.isArray(x.lineas) ? x.lineas : []).map(l => { const pr = l.producto_id ? S.prods.find(q => q.id === l.producto_id) : null;
-        return { id: uuid(), raw: [l.cantidad, l.unidad, l.dijo || l.producto].filter(v => v != null && v !== '').join(' '), nombre: l.producto || '', estado: pr ? 'ok' : 'noenc', estadoOrigen: pr ? 'ok' : 'noenc', producto: pr || null, cand: [],
-          cantidad: l.cantidad != null ? String(l.cantidad).replace('.', ',') : '', unidad: l.unidad || (pr ? pr.unidad_venta : 'pieza'), unidad_precio: pr ? pr.unidad_precio : 'kg', precio: '', detalle: '' }; });
+      const ls = Array.isArray(x.lineas) ? x.lineas : [];
+      /* Tarjeta sin productos desglosados (foto o audio): se hace como antes, leyendo el texto */
+      if (!ls.length) { [barra, ta, btnInt].forEach(e => { e.style.display = ''; }); fijoBox.replaceChildren(); if (ta.value.trim()) interpretar(); return; }
+      S.waDirecto = true; S.lineas = ls.map(l => { const pr = l.producto_id ? S.prods.find(q => q.id === l.producto_id) : null;
+        const u0 = WA_UNIDADES[sinTilde(String(l.unidad || '').toLowerCase().trim())] || String(l.unidad || '').toLowerCase().trim(); const uOk = UNIDADES.includes(u0);
+        const o = { id: uuid(), raw: [l.cantidad, l.unidad, l.dijo || l.producto].filter(v => v != null && v !== '').join(' '), nombre: l.producto || '', estado: pr ? 'ok' : 'noenc', estadoOrigen: pr ? 'ok' : 'noenc', producto: pr || null, cand: [],
+          cantidad: l.cantidad != null ? String(l.cantidad).replace('.', ',') : '', unidad: uOk ? u0 : (pr && pr.unidad_venta) || 'pieza', sinUnidad: !uOk, unidad_precio: pr ? pr.unidad_precio : 'kg', precio: '', detalle: uOk || !l.unidad ? '' : 'dijo «' + l.unidad + '»' };
+        if (o.unidad === 'docena' && pr && pr.unidad_venta !== 'docena' && parseNum(o.cantidad) > 0) { o.cantidad = String(parseNum(o.cantidad) * 12).replace('.', ','); o.unidad = 'pieza'; }
+        return o; });
       S.interpretado = true;
       if (S.cliente) await waCliCargar(S.cliente.id); aplicaFormatos();
       pintarCliente(); pintarFecha(); pintarHora(); pintarAviso(); pintarLineas(); pintarIgn(); if (S.cliente) cargarHist(); await ponPrecios(); pintarPie();
