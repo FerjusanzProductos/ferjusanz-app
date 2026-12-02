@@ -6897,7 +6897,8 @@ function vistaCompras() {
           imprimir(html + '</div>');
         };
         pTabla.append(h('div', { class: 'aviso-card' }, 'Cada casilla es lo que pide ese cliente. Los totales suman cada columna. Desliza para ver todos. Toca una casilla para marcar su fila y su columna. Con muchos clientes usa «Pantalla completa».'), h('div', { class: 'zoom-fila' }, barraZoom([wrap]), h('button', { class: 'ghost small', onclick: pantallaCompleta }, '⛶ Pantalla completa')), wrap,
-          h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: imp }, 'Imprimir (horizontal)'), h('button', { class: 'ghost', style: 'flex:1', onclick: csv }, 'Descargar (Excel)')));
+          h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: imp }, 'Imprimir (horizontal)'), h('button', { class: 'ghost', style: 'flex:1', onclick: csv }, 'Descargar (Excel)')),
+          h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, ...[['pdf', '⬇️ Descargar PDF'], ['jpg', '🖼 Descargar JPG']].map(([fm, n]) => h('button', { class: 'ghost', style: 'flex:1', onclick: () => bajarOps(tablaOps({ fecha, cols: colsL.map(c => ({ nombre: c.producto, unidad: c.unidad, ini: iniGrupo.has(c.k) })), filas: cliL.map(cl => ({ nombre: cl.nombre, ruta: cl.ruta, vals: colsL.map(c => cl.cel.get(c.k) || 0) })), totales: rowsTot.map(([nom, fn, cl]) => ({ nombre: nom, tipo: cl, vals: colsL.map(fn) })) }), 'Tabla-de-la-compra-' + fecha, fm) }, n))));
         // Comprobación interna: el total de cada columna debe coincidir con el pedido de la lista.
         colsL.forEach(c => { const f = porK[c.k]; if (f && !f.extra && Math.abs(totCol(c) - f.pedido) > 0.001) console.warn('Tabla/lista no coinciden', c.k, totCol(c), f.pedido); });
       }
@@ -13109,23 +13110,25 @@ function hojaOps(tipo, fecha, datos, que) {
   pags.forEach((ops, i) => { ops.push({ s: 'l', x1: M, y: H - M - 12, x2: W - M, c: '#d1d5db', g: 0.5 }, { s: 't', t: 'Ferjusanz · ' + (tipo === 'compra' ? 'Hoja de compra' : 'Hoja de carga') + ' · ' + diaC + ' · ' + hecha, x: M, y: H - M, z: 8, col: GRIS }, { s: 't', t: 'Página ' + (i + 1) + ' de ' + n, x: W - M, y: H - M, z: 8.5, al: 'r', col: GRIS, neg: true }); });
   return { pags, W, H };
 }
-/* La misma hoja en PDF o en JPG (Tito 2/12/2026: «que se pueda descargar así siempre y en jpg»): se dibuja lo mismo en los dos */
-function hojaPdfA4(tipo, fecha, datos, que) {
-  const { pags, W, H } = hojaOps(tipo, fecha, datos, que), doc = pdfNuevo(W, H);
+/* La misma hoja en PDF o en JPG (Tito 2/12/2026: «que se pueda descargar así siempre y en jpg»): se maqueta una vez (ops) y se dibuja igual en los dos.
+   ops: t = texto (y = línea base), r = rectángulo, l = raya horizontal, v = raya vertical, k = casilla */
+function opsPdf({ pags, W, H }) {
+  const doc = pdfNuevo(W, H);
   pags.forEach((ops, i) => {
     if (i) doc.pagina();
     ops.forEach(o => {
-      if (o.s === 't') doc.texto(o.t, o.x, o.y, o.z, { neg: o.neg, align: o.al === 'r' ? 'right' : 'left', color: o.col || '#111111' });
+      if (o.s === 't') doc.texto(o.t, o.x, o.y, o.z, { neg: o.neg, align: o.al === 'r' ? 'right' : o.al === 'c' ? 'center' : 'left', color: o.col || '#111111' });
       else if (o.s === 'r') doc.rect(o.x, o.y, o.w, o.h, o.c);
       else if (o.s === 'l') doc.linea(o.x1, o.y, o.x2, o.y, o.c, o.g);
+      else if (o.s === 'v') doc.linea(o.x, o.y1, o.x, o.y2, o.c, o.g);
       else if (o.s === 'k') { doc.caja(o.x, o.y, o.z, o.z, '#ffffff', '#111111'); if (o.hecho) { doc.linea(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, '#1b7f3b', 1.6); doc.linea(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, '#1b7f3b', 1.6); } }
     });
   });
   return { bytes: doc.bytes(), paginas: pags.length };
 }
 /* Una imagen JPG por hoja, al doble de resolución para que se lea bien al ampliar */
-async function hojaJpgs(tipo, fecha, datos, que) {
-  const { pags, W, H } = hojaOps(tipo, fecha, datos, que), K = 2, out = [];
+async function opsJpgs({ pags, W, H }) {
+  const K = 2, out = [];
   for (const ops of pags) {
     const cv = document.createElement('canvas'); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     const g = cv.getContext('2d'); g.scale(K, K); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
@@ -13135,27 +13138,90 @@ async function hojaJpgs(tipo, fecha, datos, que) {
         const t = String(o.t).replace(PDF_INV, ' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu, ''); if (!t.trim()) return;   /* como en el PDF: sin emojis */
         g.font = (o.neg ? 'bold ' : '') + o.z + 'px Helvetica, Arial, Roboto, sans-serif'; g.fillStyle = o.col || '#111111';
         const quiero = pdfAncho(t, o.z, o.neg), mide = g.measureText(t).width, k = mide > quiero * 1.01 && quiero > 0 ? quiero / mide : 1;   /* si la letra del móvil es más ancha, se estrecha: nunca se monta */
-        const x = o.al === 'r' ? o.x - mide * k : o.x; g.save(); g.translate(x, o.y); g.scale(k, 1); g.fillText(t, 0, 0); g.restore();
+        const x = o.al === 'r' ? o.x - mide * k : o.al === 'c' ? o.x - mide * k / 2 : o.x; g.save(); g.translate(x, o.y); g.scale(k, 1); g.fillText(t, 0, 0); g.restore();
       } else if (o.s === 'r') { g.fillStyle = o.c; g.fillRect(o.x, o.y, o.w, o.h); }
       else if (o.s === 'l') raya(o.x1, o.y, o.x2, o.y, o.c, o.g);
+      else if (o.s === 'v') raya(o.x, o.y1, o.x, o.y2, o.c, o.g);
       else if (o.s === 'k') { g.fillStyle = '#ffffff'; g.fillRect(o.x, o.y, o.z, o.z); g.strokeStyle = '#111111'; g.lineWidth = 0.6; g.strokeRect(o.x, o.y, o.z, o.z); if (o.hecho) { raya(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, '#1b7f3b', 1.6); raya(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, '#1b7f3b', 1.6); } }
     });
     out.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)));
   }
   return out;
 }
+const hojaPdfA4 = (tipo, fecha, datos, que) => opsPdf(hojaOps(tipo, fecha, datos, que));
+const hojaJpgs = (tipo, fecha, datos, que) => opsJpgs(hojaOps(tipo, fecha, datos, que));
+/* Tabla de la compra clientes × productos en PDF/JPG (Tito 2/12/2026: «y también la tabla de clientes por producto»).
+   Folio apaisado. Si hay muchos productos se parte en bloques de columnas (el cliente se repite a la izquierda);
+   si hay muchos clientes, en varias hojas con la cabecera repetida. Los totales van al final de cada bloque. */
+function tablaOps({ fecha, cols, filas, totales }) {
+  const W = 841.89, H = 595.28, M = 26, CW = W - 2 * M, PIE = 24, VERDE = '#1b7f3b', GRIS = '#6b7280', MAXC = 14, wCli = 150;
+  const d0 = new Date(fecha + 'T12:00:00'), dia = d0.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), diaC = dia.charAt(0).toUpperCase() + dia.slice(1);
+  const ahora = new Date(), hecha = 'Hecha el ' + fechaES(hoy(ahora)) + ' a las ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+  const nb = Math.max(1, Math.ceil(cols.length / MAXC)), por = Math.ceil(cols.length / nb) || 1;
+  const pags = []; let ops, y;
+  const T = (t, x, yy, z, o) => ops.push(Object.assign({ s: 't', t: String(t).replace(/\u2212/g, '-'), x, y: yy, z }, o || {}));   /* el «−» no existe en la letra del PDF */
+  const corta = (t, z, neg, w) => { t = String(t); if (pdfAncho(t, z, neg) <= w) return t; while (t.length > 1 && pdfAncho(t + '…', z, neg) > w) t = t.slice(0, -1); return t + '…'; };
+  const fmt = v => v ? num(v) : '';
+  for (let b = 0; b < nb; b++) {
+    const cs = cols.slice(b * por, (b + 1) * por), idx = cs.map(c => cols.indexOf(c));
+    const cw = Math.min(70, (CW - wCli) / Math.max(1, cs.length)), x0 = M + wCli, xR = x0 + cw * cs.length;
+    const zN = 7.5, Ls = cs.map(c => { let L = pdfLineas(c.nombre, zN, true, cw - 5); if (L.length > 5) { L = L.slice(0, 5); L[4] = corta(L[4] + ' …', zN, true, cw - 5); } return L.map(l => corta(l, zN, true, cw - 5)); });
+    const hCab = Math.max(...Ls.map(L => L.length), 1) * 8.6 + 16, hT = 18, libre = H - M - PIE - (M + 54) - hCab - totales.length * hT - 8;
+    const hF = Math.max(12.5, Math.min(17, libre / Math.max(1, filas.length)));   /* filas algo más bajas para que quepan todos los clientes en una hoja si se puede */
+    const cabeza = primera => {
+      ops = []; pags.push(ops);
+      T('FERJUSANZ · PRODUCTOS HORTOFRUTÍCOLAS', M, M + 6, 8, { neg: true, col: VERDE });
+      T('TABLA DE LA COMPRA', M, M + 26, 18, { neg: true }); T(diaC, W - M, M + 26, 13, { neg: true, al: 'r' });
+      T(filas.length + ' cliente' + (filas.length === 1 ? '' : 's') + ' · ' + cols.length + ' productos' + (nb > 1 ? ' · parte ' + (b + 1) + ' de ' + nb + ' (productos ' + (idx[0] + 1) + ' a ' + (idx[idx.length - 1] + 1) + ')' : '') + (primera ? '' : ' · sigue'), M, M + 40, 9, { col: GRIS });
+      ops.push({ s: 'r', x: M, y: M + 46, w: CW, h: 2, c: VERDE });
+      y = M + 54;
+      ops.push({ s: 'r', x: M, y, w: xR - M, h: hCab, c: '#e5e7eb' });
+      T('Cliente', M + 6, y + hCab - 6, 9, { neg: true, col: '#374151' });
+      cs.forEach((c, j) => { const xc = x0 + j * cw + cw / 2; Ls[j].forEach((l, i) => T(l, xc, y + 10 + i * 8.6, zN, { neg: true, al: 'c' })); T(c.unidad, xc, y + hCab - 5, 7, { col: GRIS, al: 'c' }); });
+      y += hCab;
+    };
+    const lineasV = (y1, y2) => cs.forEach((c, j) => ops.push({ s: 'v', x: x0 + j * cw, y1, y2, c: c.ini ? VERDE : '#d1d5db', g: c.ini ? 1.4 : 0.4 }));
+    cabeza(true); let yTop = y - hCab;
+    filas.forEach((f, i) => {
+      const finTot = (i === filas.length - 1) ? totales.length * hT + 4 : 0;
+      if (y + hF + finTot > H - M - PIE) { lineasV(yTop, y); cabeza(false); yTop = y - hCab; }
+      if (i % 2) ops.push({ s: 'r', x: M, y, w: xR - M, h: hF, c: '#f5f7f5' });
+      T(corta(f.nombre, 9, false, wCli - (f.ruta ? 34 : 10)), M + 6, y + hF / 2 + 3.2, 9);
+      if (f.ruta) T('R' + f.ruta, x0 - 5, y + hF / 2 + 3, 7.5, { col: GRIS, al: 'r' });
+      cs.forEach((c, j) => { const v = f.vals[idx[j]]; if (v) T(corta(fmt(v), 9.5, true, cw - 4), x0 + j * cw + cw / 2, y + hF / 2 + 3.4, 9.5, { neg: true, al: 'c' }); });
+      y += hF; ops.push({ s: 'l', x1: M, y, x2: xR, c: '#e5e7eb', g: 0.4 });
+    });
+    if (!filas.length && y + totales.length * hT > H - M - PIE) { cabeza(false); yTop = y - hCab; }
+    y += 2; ops.push({ s: 'l', x1: M, y, x2: xR, c: '#111111', g: 1 });
+    totales.forEach(t => {
+      const fuerte = t.tipo === 'ta';
+      ops.push({ s: 'r', x: M, y, w: xR - M, h: hT, c: fuerte ? '#dcfce7' : '#f3f4f6' });
+      T(t.nombre, M + 6, y + 12.5, 9, { neg: true, col: fuerte ? VERDE : '#374151' });
+      cs.forEach((c, j) => { const v = t.vals[idx[j]]; const tx = v || (v === 0 && fuerte) ? num(v) : ''; if (tx) T(corta(tx, fuerte ? 10 : 9, fuerte, cw - 4), x0 + j * cw + cw / 2, y + 12.5, fuerte ? 10 : 9, { neg: fuerte, al: 'c', col: fuerte ? '#111111' : '#374151' }); });
+      y += hT;
+    });
+    lineasV(yTop, y);
+  }
+  const n = pags.length;
+  pags.forEach((o, i) => { o.push({ s: 'l', x1: M, y: H - M - 11, x2: W - M, c: '#d1d5db', g: 0.5 }, { s: 't', t: 'Ferjusanz · Tabla de la compra · ' + diaC + ' · ' + hecha, x: M, y: H - M, z: 7.5, col: GRIS }, { s: 't', t: 'Página ' + (i + 1) + ' de ' + n, x: W - M, y: H - M, z: 8, al: 'r', col: GRIS, neg: true }); });
+  return { pags, W, H };
+}
+/* Baja al móvil el PDF o las JPG (una por hoja) de una maqueta */
+async function bajarOps(maq, base, formato) {
+  const bajar = (blob, nom) => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: nom }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); };
+  try {
+    if (formato === 'pdf') { bajar(new Blob([opsPdf(maq).bytes], { type: 'application/pdf' }), base + '.pdf'); toast('PDF descargado (mira en Descargas)', 'ok'); return; }
+    const js = await opsJpgs(maq);
+    for (let i = 0; i < js.length; i++) { bajar(js[i], base + (js.length > 1 ? '-hoja' + (i + 1) : '') + '.jpg'); await new Promise(r => setTimeout(r, 400)); }   /* si son varias, Chrome puede preguntar una vez si deja descargar varios archivos */
+    toast(js.length === 1 ? 'Imagen descargada (mira en Descargas o en la Galería)' : js.length + ' imágenes descargadas, una por hoja', 'ok');
+  } catch (e) { toast('No se ha podido descargar: ' + msgErr(e), 'err'); }
+}
 /* Botones «⬇️ PDF» y «🖼 JPG» de las hojas: se bajan al móvil (carpeta Descargas) */
 async function descargarHoja(tipo, fecha, datos, que, formato) {
   if (!datos) { toast('Espera a que cargue', 'err'); return; }
   if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; }
   if (tipo !== 'compra') state.fecha = fecha;
-  const base = (tipo === 'compra' ? 'Hoja-de-compra-' : 'Hoja-de-carga-') + fecha, bajar = (blob, nom) => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: nom }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); };
-  try {
-    if (formato === 'pdf') { bajar(new Blob([hojaPdfA4(tipo, fecha, datos, que).bytes], { type: 'application/pdf' }), base + '.pdf'); toast('PDF descargado (mira en Descargas)', 'ok'); return; }
-    const js = await hojaJpgs(tipo, fecha, datos, que);
-    for (let i = 0; i < js.length; i++) { bajar(js[i], base + (js.length > 1 ? '-hoja' + (i + 1) : '') + '.jpg'); await new Promise(r => setTimeout(r, 400)); }   /* si son varias, Chrome puede preguntar una vez si deja descargar varios archivos */
-    toast(js.length === 1 ? 'Imagen descargada (mira en Descargas o en la Galería)' : js.length + ' imágenes descargadas, una por hoja', 'ok');
-  } catch (e) { toast('No se ha podido descargar: ' + msgErr(e), 'err'); }
+  await bajarOps(hojaOps(tipo, fecha, datos, que), (tipo === 'compra' ? 'Hoja-de-compra-' : 'Hoja-de-carga-') + fecha, formato);
 }
 /* Enviar la hoja por WhatsApp en PDF (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp); si no se puede, en texto */
 const textoHoja = bl => bl.map(b => b.k === 'tit' || b.k === 'cli' ? '*' + b.t + '*' : b.k === 'sep' ? '' : b.k === 'fila' ? '• ' + b.t + ': ' + b.d : b.t.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
