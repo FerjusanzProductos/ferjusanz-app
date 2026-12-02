@@ -3406,6 +3406,29 @@ async function sincronizarCarga() {
 }
 const uno = x => Array.isArray(x) ? (x.find(a => a.estado !== 'anulado') || x[0] || null) : (x || null);
 const nomProd = l => (l.productos ? l.productos.nombre : '');
+/* Tito 2/12/2026: «en Mercamadrid solo se compran cajas enteras… si la caja pesa 6 kilos, va a sobrar X».
+   Formatos de cada producto: 📦 Formatos (formatos_producto, kilos por caja/saco), «se compra por» de la ficha y los sacados de las compras de Golden (cajas_compra).
+   Devuelve { producto_id: [{ bulto, trae, unidad, et }] }. Si algo falla, sin formatos (la hoja sale igual). */
+async function cargarCajas() {
+  try {
+    const [g, f, pr] = await Promise.all([sb.from('cajas_compra').select('producto_id,trae,unidad').order('trae'), sb.from('formatos_producto').select('producto_id,formato,peso_estimado_kg').not('peso_estimado_kg', 'is', null), sb.from('productos').select('id,unidad_venta,unidad_compra,compra_trae').not('compra_trae', 'is', null)]);
+    const m = {}, add = (id, bulto, trae, unidad) => { trae = Number(trae); if (!id || !(trae > 0) || !unidad) return; const l = m[id] = m[id] || []; if (l.some(x => x.unidad === unidad && Math.abs(x.trae - trae) <= trae * 0.03)) return;
+      l.push({ bulto, trae, unidad, et: bulto.charAt(0).toUpperCase() + bulto.slice(1) + ' de ' + num(trae) + ' ' + uniPl(trae, unidad) }); };
+    (f.data || []).forEach(x => { const b = String(x.formato || '').toLowerCase().trim(); if (b && b !== 'kg') add(x.producto_id, b, x.peso_estimado_kg, 'kg'); });
+    (pr.data || []).forEach(x => add(x.id, x.unidad_compra || 'caja', x.compra_trae, x.unidad_venta));
+    (g.data || []).forEach(x => add(x.producto_id, 'caja', x.trae, x.unidad));
+    return m;
+  } catch (e) { return {}; }
+}
+/* Cuántas cajas enteras hay que comprar y cuánto sobra con cada formato («Caja de 6 kg: 1 caja, sobran 4 kg») */
+function cuentaCajas(datos, pids, unidad, total) {
+  total = Number(total); if (!(total > 0) || ['caja', 'saco'].includes(unidad)) return [];
+  const fs = [...pids].flatMap(id => ((datos.cajas || {})[id] || [])).filter((f, i, a) => f.unidad === unidad && a.findIndex(y => y.unidad === unidad && y.trae === f.trae) === i).sort((a, b) => a.trae - b.trae);
+  return fs.map(f => { const n = Math.ceil(total / f.trae - 1e-9), s = Math.round((n * f.trae - total) * 100) / 100;
+    return f.et + ': ' + n + ' ' + uniPl(n, f.bulto) + (s > 0 ? ', sobran ' + num(s) + ' ' + uniPl(s, unidad) : ', justas'); });
+}
+/* En las listas por cliente: de qué caja sale lo que pide («de caja de 6 kg o de 10 kg») */
+const cajaLinea = (datos, l) => ['caja', 'saco'].includes(l.unidad_pedida) ? '' : (((datos.cajas || {})[(l.productos && l.productos.id) || ''] || []).filter(f => f.unidad === l.unidad_pedida).map(f => f.et.toLowerCase()).join(' o '));
 async function cargarCarga(fecha) {
   const key = 'fj_carga_' + fecha;
   if (navigator.onLine) {
@@ -3417,9 +3440,10 @@ async function cargarCarga(fecha) {
       sb.from('sobrante').select('fecha,producto_id,cantidad,unidad,productos(codigo,nombre)').gte('fecha', ant(6)).lt('fecha', fecha),
       sb.from('perfiles').select('id,nombre,rol').eq('activo', true)]);
     const err = p.error || s.error || pv.error || rp.error;
+    const cajas = err ? {} : await cargarCajas();
     if (!err) {
       let previo = pv.data || []; const mx = previo.reduce((m, x) => x.fecha > m ? x.fecha : m, ''); previo = previo.filter(x => x.fecha === mx);
-      const d = { pedidos: p.data || [], sobrante: s.data || [], previo, previoFecha: mx, gente: (rp.data || []).map(x => ({ id: x.id, nombre: x.nombre })), repartidores: (rp.data || []).filter(x => x.rol === 'preparador' || x.rol === 'admin').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) }; LS.set(key, d); return { datos: d, cache: false }; }
+      const d = { pedidos: p.data || [], sobrante: s.data || [], previo, previoFecha: mx, gente: (rp.data || []).map(x => ({ id: x.id, nombre: x.nombre })), cajas, repartidores: (rp.data || []).filter(x => x.rol === 'preparador' || x.rol === 'admin').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) }; LS.set(key, d); return { datos: d, cache: false }; }
     if (!isNetErr(err)) throw err;
   }
   return { datos: LS.get(key, { pedidos: [], sobrante: [], previo: [], previoFecha: '', repartidores: [] }), cache: true };
@@ -3559,6 +3583,7 @@ function compraGrupos(datos) {
     const m = {}; g.items.forEach(i => { const x = m[i.unidad] = m[i.unidad] || { unidad: i.unidad, pedido: 0, sobrante: 0, total: 0 }; x.pedido += Number(i.pedido) || 0; x.sobrante += Number(i.sobrante) || 0; if (i.pedido > 0) x.total += Number(i.total) || 0; });
     const us = Object.values(m).map(x => ({ unidad: x.unidad, pedido: r3(x.pedido), sobrante: r3(x.sobrante), total: r3(x.total) })).sort((a, b) => o(a.unidad) - o(b.unidad));
     const r = { producto: g.producto, pedido: fmt(us, 'pedido'), sobrante: fmt(us, 'sobrante'), comprar: fmt(us, 'total'), otra: sumaUnidades(g.items.filter(i => !(i.pedido > 0)), 'sobrante'), detalle: '', unidades: us, clientes: quienPide(datos, new Set(g.items.map(i => i.pid))) };
+    r.cajas = us.flatMap(u => cuentaCajas(datos, new Set(g.items.map(i => i.pid)), u.unidad, u.total));
     if (!r.pedido) { if (r.sobrante) res.soloSobrante.push(r); return; }
     if (g.multi) { const pp = {}, pi = g.items.filter(i => i.pedido > 0); pi.forEach(i => (pp[i.producto] = pp[i.producto] || []).push(i)); const ks = Object.keys(pp); if (ks.length > 1 && new Set(pi.map(i => i.unidad)).size < pi.length) r.detalle = ks.map(k => k + ': ' + sumaUnidades(pp[k], 'pedido')).join(' · '); }
     (r.comprar ? res.comprar : res.cubierto).push(r);
@@ -3571,7 +3596,7 @@ function compraGrupos(datos) {
 }
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
 function htmlHojaCompra(fecha, datos) {
-  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
+  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
   return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + '<table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante</th><th class="d">A comprar</th><th>Proveedor</th><th class="d">Comprado</th></tr>' +
     c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="6">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
 }
@@ -3680,11 +3705,11 @@ function vistaHojaCompra() {
     const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
     if (c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
-    const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
+    const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
     c.comprar.forEach(g => kids.push(tarj(g)));
     if (c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
     { const ps = pedidosOrdenados(datos).filter(p => lineasCarga(p).length); if (ps.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '👥 Por cliente (' + ps.length + ')'));
-      ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:4px 0' }, h('div', {}, nomProd(l) || 'Sin producto'), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
+      ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:4px 0' }, h('div', {}, nomProd(l) || 'Sin producto', cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
     if (c.soloSobrante.length) kids.push(h('div', { class: 'card', style: 'opacity:.7' }, h('b', {}, '♻️ Sobrante que nadie ha pedido (para ofrecer)'), h('div', { class: 'sub' }, c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '))));
     kids.push(h('div', { class: 'aviso-card' }, datos.previoFecha ? '♻️ Ya descontado el sobrante del ' + fechaES(datos.previoFecha) + '.' : 'No hay sobrante anotado para descontar.', ' ', h('a', { href: '#', onclick: e => { e.preventDefault(); go('sobrante', { fecha: (() => { const d = new Date(fecha + 'T12:00:00'); d.setDate(d.getDate() - 1); return hoy(d); })() }); } }, 'Anotar el sobrante del día anterior ›')));
     kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
@@ -4666,7 +4691,7 @@ function pintarCargaClientes(datos, kids) {
         h('div', { class: 'progreso' }, h('i', { style: 'width:' + (ls.length ? Math.round(nc * 100 / ls.length) : 0) + '%' })),
         h('button', { class: 'ghost small', style: 'margin-top:8px', onclick: () => abrirAlbaranVivo(p.id) }, '📄 Ver cómo queda el albarán')),
       ls.map(l => h('div', { class: 'linea' + (l._cargado ? ' hecha' : '') + (l._pend ? ' pendiente-envio' : ''), onclick: () => alternarCarga(l) },
-        h('div', {}, h('div', { class: 'nombre' }, nomProd(l)),
+        h('div', {}, h('div', { class: 'nombre' }, nomProd(l)), cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null,
           h('div', { class: 'sub' }, 'Pedido: ' + num(l.cantidad_pedida) + ' ' + l.unidad_pedida +
             (esDespues(l) ? ' · 🛒 SE COMPRA DESPUÉS' : l.estado === 'no_disponible' ? ' · NO HA LLEGADO' : l.peso_real != null ? ' · Preparado: ' + num(l.peso_real) + ' ' + udLinea(l) : ' · sin preparar'))),
         h('div', { style: 'display:flex;align-items:center;gap:8px' },
@@ -4691,7 +4716,8 @@ function pintarCargaTotales(datos, kids) {
         h('div', {}, h('div', { class: 'nombre' }, x.producto),
           h('div', { class: 'sub' }, 'Pedido ' + num(x.pedido) + ' ' + x.unidad + ' · Sobrante anterior ' + num(x.sobrante) + ' ' + x.unidad +
             (x.kg ? ' · Peso real ' + num(x.kg) + ' kg' : '') + (x.lineas ? ' · cargadas ' + x.cargadas + '/' + x.lineas : '')),
-          (q2 => q2 ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + q2) : null)(quienPide(datos, new Set([x.pid]), x.unidad))),
+          (q2 => q2 ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + q2) : null)(quienPide(datos, new Set([x.pid]), x.unidad)),
+          ...cuentaCajas(datos, new Set([x.pid]), x.unidad, x.total).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t))),
         h('div', { class: 'tot-num' }, num(x.total) + ' ' + x.unidad))));
   }
 }
@@ -4767,7 +4793,7 @@ function abrirSobrante(s) {
 function htmlHoja(datos) {
   let out = '<div class="hoja"><h1>HOJA DE CARGA · ' + esc(fechaES(state.fecha)) + '</h1>' + htmlPorCliente(datos);
   out += '<h2>Totales por producto</h2><table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante anterior</th><th class="d">A cargar</th></tr>' +
-    totalesCarga(datos).map(t => { const q = quienPide(datos, new Set([t.pid]), t.unidad); return '<tr><td>' + esc(t.producto) + (q ? '<div style="font-size:10px;color:#1d4ed8">' + esc(q) + '</div>' : '') + '</td><td class="d">' + esc(num(t.pedido) + ' ' + t.unidad) + '</td><td class="d">' + (t.sobrante ? esc(num(t.sobrante) + ' ' + t.unidad) : '') +
+    totalesCarga(datos).map(t => { const q = quienPide(datos, new Set([t.pid]), t.unidad); return '<tr><td>' + esc(t.producto) + (q ? '<div style="font-size:10px;color:#1d4ed8">' + esc(q) + '</div>' : '') + cuentaCajas(datos, new Set([t.pid]), t.unidad, t.total).map(x => '<div style="font-size:10px;color:#9a3412">' + esc(x) + '</div>').join('') + '</td><td class="d">' + esc(num(t.pedido) + ' ' + t.unidad) + '</td><td class="d">' + (t.sobrante ? esc(num(t.sobrante) + ' ' + t.unidad) : '') +
       '</td><td class="d"><b>' + esc(num(t.total) + ' ' + t.unidad) + '</b></td></tr>'; }).join('') + '</table></div>';
   return out;
 }
@@ -4779,7 +4805,7 @@ function htmlPorCliente(datos) {
     if ((p.repartidor_id || '') !== repAnt) { repAnt = p.repartidor_id || ''; out += '<h2>' + esc(etqRepCarga(datos, p).replace('🚚 ', '')) + '</h2>'; }
     out += '<div class="blq"><div class="cb"><span>' + (p.orden_reparto ? esc(p.orden_reparto + '. ') : '') + esc(nombreCli(cli)) + (cli.ruta ? ' · Ruta ' + esc(cli.ruta) : '') + '</span><span>' +
       (alb && alb.estado !== 'anulado' ? 'Albarán ' + esc(alb.serie + ' ' + alb.numero) : 'Sin albarán') + (cli.forma_pago === 'contado' ? ' · CONTADO' : '') + '</span></div><table>' +
-      lineasCarga(p).map(l => '<tr><td><span class="caja' + (l._cargado ? ' on' : '') + '"></span>' + esc(nomProd(l)) + '</td><td class="d">' + esc(num(l.cantidad_pedida) + ' ' + l.unidad_pedida) +
+      lineasCarga(p).map(l => '<tr><td><span class="caja' + (l._cargado ? ' on' : '') + '"></span>' + esc(nomProd(l)) + (cajaLinea(datos, l) ? '<div style="font-size:10px;color:#9a3412">' + esc(cajaLinea(datos, l)) + '</div>' : '') + '</td><td class="d">' + esc(num(l.cantidad_pedida) + ' ' + l.unidad_pedida) +
         '</td><td class="d">' + (l.peso_real != null ? esc(num(l.peso_real) + ' ' + udLinea(l)) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td><td class="d">falta: ______</td></tr>').join('') + '</table></div>';
   }
   return out;
@@ -13090,14 +13116,14 @@ function termPdf(bl, ancho) {
 }
 function termCarga(datos, que) {
   const bl = [{ k: 'tit', t: 'HOJA DE CARGA' }, { k: 'sub', t: fechaES(state.fecha) }, { k: 'sep' }];
-  if (que === 'totales' || que === 'ambas') { bl.push({ k: 'cli', t: 'TOTAL A CARGAR' }); totalesCarga(datos).forEach(t => { bl.push({ k: 'fila', t: t.producto, d: num(t.total) + ' ' + t.unidad }); const q = quienPide(datos, new Set([t.pid]), t.unidad); if (q) bl.push({ k: 'nota', t: '   ' + q }); if (t.sobrante) bl.push({ k: 'nota', t: '   incluye sobrante ' + num(t.sobrante) + ' ' + t.unidad }); }); bl.push({ k: 'sep' }); }
-  let repAnt; if (que === 'clientes' || que === 'ambas') pedidosOrdenados(datos).forEach(p => { const cli = p.clientes || {}; if ((p.repartidor_id || '') !== repAnt) { repAnt = p.repartidor_id || ''; bl.push({ k: 'cli', t: '>> ' + etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase() }, { k: 'sep' }); } bl.push({ k: 'cli', t: (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli) + (cli.ruta ? ' · R' + cli.ruta : '') + (cli.forma_pago === 'contado' ? ' · CONTADO' : '') }); lineasCarga(p).forEach(l => bl.push({ k: 'fila', t: nomProd(l), d: num(l.cantidad_pedida) + ' ' + l.unidad_pedida })); bl.push({ k: 'sep' }); });
+  if (que === 'totales' || que === 'ambas') { bl.push({ k: 'cli', t: 'TOTAL A CARGAR' }); totalesCarga(datos).forEach(t => { bl.push({ k: 'fila', t: t.producto, d: num(t.total) + ' ' + t.unidad }); const q = quienPide(datos, new Set([t.pid]), t.unidad); if (q) bl.push({ k: 'nota', t: '   ' + q }); cuentaCajas(datos, new Set([t.pid]), t.unidad, t.total).forEach(x => bl.push({ k: 'nota', t: '   ' + x })); if (t.sobrante) bl.push({ k: 'nota', t: '   incluye sobrante ' + num(t.sobrante) + ' ' + t.unidad }); }); bl.push({ k: 'sep' }); }
+  let repAnt; if (que === 'clientes' || que === 'ambas') pedidosOrdenados(datos).forEach(p => { const cli = p.clientes || {}; if ((p.repartidor_id || '') !== repAnt) { repAnt = p.repartidor_id || ''; bl.push({ k: 'cli', t: '>> ' + etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase() }, { k: 'sep' }); } bl.push({ k: 'cli', t: (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli) + (cli.ruta ? ' · R' + cli.ruta : '') + (cli.forma_pago === 'contado' ? ' · CONTADO' : '') }); lineasCarga(p).forEach(l => { bl.push({ k: 'fila', t: nomProd(l), d: num(l.cantidad_pedida) + ' ' + l.unidad_pedida }); if (cajaLinea(datos, l)) bl.push({ k: 'nota', t: '   ' + cajaLinea(datos, l) }); }); bl.push({ k: 'sep' }); });
   return bl;
 }
 function termCompra(fecha, datos) {
   const bl = [{ k: 'tit', t: 'HOJA DE COMPRA' }, { k: 'sub', t: fechaES(fecha) }, { k: 'sep' }], c = compraGrupos(datos);
   if (c.tomate) bl.push({ k: 'nota', t: 'Tomate en total: ' + num(c.tomate.kg) + ' kg (la variedad se decide en el mercado)' });
-  c.comprar.forEach(g => { bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
+  c.comprar.forEach(g => { bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); (g.cajas || []).forEach(t => bl.push({ k: 'nota', t: '   ' + t })); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
   if (c.cubierto.length) { bl.push({ k: 'sep' }, { k: 'cli', t: 'YA CUBIERTO CON EL SOBRANTE' }); c.cubierto.forEach(g => bl.push({ k: 'nota', t: g.producto + ': pedido ' + g.pedido + ' · sobrante ' + g.sobrante })); }
   if (c.soloSobrante.length) bl.push({ k: 'sep' }, { k: 'cli', t: 'SOBRANTE QUE NADIE HA PEDIDO' }, { k: 'nota', t: c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ') });
   bl.push({ k: 'sep' }, { k: 'cli', t: 'POR CLIENTE' }, ...termCarga(datos, 'clientes').slice(3));
@@ -13143,7 +13169,7 @@ function hojaOps(tipo, fecha, datos, que) {
     const cabT = (txt) => { cabe(24); R(M, y, CW, 20, '#e5e7eb'); T('Producto', X.p, y + 14, 9.5, { neg: true, col: '#374151' }); T('Pedido', X.pe, y + 14, 9.5, { neg: true, col: '#374151' }); T('Sobrante', X.so, y + 14, 9.5, { neg: true, col: '#374151' }); T(txt, X.co, y + 14, 9.5, { neg: true, al: 'r', col: '#374151' }); y += 22; };
     const fila = (g, i, gris) => {
       const Lp = LS_(g.producto, 12, false, wP), Lpe = LS_(g.pedido, 10.5, false, wPe), Lso = LS_(g.sobrante || '—', 10.5, false, wSo), Lco = LS_(gris ? '0' : g.comprar, 12.5, true, wCo);
-      const notas = []; if (g.clientes) notas.push([g.clientes, '#1d4ed8']); if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
+      const notas = []; if (g.clientes) notas.push([g.clientes, '#1d4ed8']); (g.cajas || []).forEach(t => notas.push([t, '#9a3412'])); if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
       const Ln = notas.flatMap(([t, col]) => LS_(t, 9, false, CW - 30).map(l => [l, col]));
       const hh = Math.max(Lp.length * 15, Lpe.length * 13, Lso.length * 13, Lco.length * 15) + Ln.length * 11.5 + 9;
       if (cabe(hh)) cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR');
@@ -13186,7 +13212,7 @@ function hojaOps(tipo, fecha, datos, que) {
       const Ln = LS_(nom, 13.5, true, CW - 20 - derW), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
       const Ld = dir ? LS_(dir, 9.5, false, CW - 20) : [], Lno = [];   /* las notas del pedido son de la oficina (lo que entendió la app): no van a la hoja de carga, como antes */
       const hCab = Ln.length * 16 + Ld.length * 12 + Lno.length * 12 + 12;
-      const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '';
+      const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = [l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '', cajaLinea(datos, l)].filter(Boolean).join(' · ');
         const Lq = LS_(q, 12.5, true, 130), Lp = LS_(nomProd(l) || 'Sin producto', 12, false, CW - 190), Lnt = pes ? LS_(pes, 9, false, CW - 190) : [];
         return { l, Lq, Lp, Lnt, hh: Math.max(Lp.length * 15, Lq.length * 15) + Lnt.length * 11 + 8 }; });
       const total = hCab + filas.reduce((a, f) => a + f.hh, 0) + 12;
