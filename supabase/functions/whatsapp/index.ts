@@ -132,6 +132,7 @@ Reglas:
 - "cantidad" es SOLO un número o null (nunca «8 o 6» ni texto). Si un número está tachado o reescrito, pon el que se ve encima y avísalo en la nota.
 - Letra difícil o palabra dudosa: elige entre lo que este cliente suele comprar (si te lo doy abajo) antes que otra cosa.
 - producto_id: elige de la lista solo si es claramente ese producto; si dudas, null.
+- «patata/patatas» o «patata de freír» sin variedad = Patata nueva esp. freír (general), salvo que lo que el cliente compra en Golden sea siempre Patata Agria: entonces la Agria.
 - «mañana», «el lunes»…: calcula la fecha a partir de hoy. Si no dice fecha, null (se pone sola el siguiente día de reparto).
 - Si te digo que ya hay un pedido apuntado y el mensaje lo amplía o lo corrige («ponme también…», «quita…», «mejor 3 cajas»), es_pedido = true, "cambia_pedido": true y en "lineas" el pedido COMPLETO ya corregido (lo de antes más lo nuevo). Si es otro pedido distinto, "cambia_pedido": false.`;
 
@@ -217,6 +218,7 @@ Devuelve SOLO un JSON: {"lineas": [{"i": número, "producto_id": "id de SU lista
 Reglas:
 - Para cada línea, si lo que pide es uno de sus productos de siempre, pon ese id: así sale la variedad y el calibre que se lleva (p. ej. «patatas» → la patata que compra; «canónigos» → maché; «naranja» → la naranja que suele llevar).
 - Si pide claramente otra variedad que no está en su lista (p. ej. pide morada y él compra blanca), producto_id null y dilo en la nota.
+- PATATA (Tito, 2/12/2026): si pide «patata/patatas» o «patata de freír» sin decir variedad, pon la Patata nueva esp. freír (general, 09-F). Solo si en su lista de Golden lo que compra siempre es Patata Agria (y no la general), pon la Agria. Si dice la variedad («agria», «roja», «lavada»…), esa.
 - Si hay varias de su lista que encajan, la que más veces compra, y dilo en la nota.
 - No cambies cantidades. Si una cantidad o unidad choca con lo de siempre (p. ej. pide 1 saco y suele llevar 35 kg), dilo en la nota.
 - Si dice «lo de siempre» o «lo mismo que la otra vez» sin decir productos, pon en "nuevas" sus productos más habituales con la cantidad media y avisa en la nota de que es una propuesta. Si no, "nuevas" vacío.`;
