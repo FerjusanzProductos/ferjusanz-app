@@ -6956,7 +6956,8 @@ function vistaCompras() {
       /* Un solo renglón por PRODUCTO: lo que hay que pedir en el puesto («Mandarinas: 3 cajas + 25 unidades»), con el detalle por cliente aparte. */
       const grupos = agrupaCompra(filas).map(g => ({ producto: g.producto, multi: g.multi, filas: g.items }));
       const resumenG = g => g.filas.filter(f => f.final > 0).map(f => num(f.final) + ' ' + uniPl(f.final, f.unidad)).join(' + ') || '0';
-      const notasG = g => g.filas.map(f => f.nota).filter(Boolean).join(' · ');
+      const cajasG = g => g.filas.flatMap(f => cuentaCajas(r.datos, new Set([f.pid]), f.unidad, f.final));   /* Tito 2/12/2026: cajas enteras y lo que sobra */
+      const notasG = g => g.filas.map(f => f.nota).filter(Boolean).concat(cajasG(g)).join(' · ');
       const texto = () => 'LISTA DE LA COMPRA ' + fechaES(fecha) + '\n' + grupos.map(g => '- ' + g.producto + ': ' + resumenG(g) + (notasG(g) ? ' (' + notasG(g) + ')' : '')).join('\n');
       const refrescar = () => pLista();
 
@@ -7037,7 +7038,7 @@ function vistaCompras() {
           g.filas.length > 1 ? h('div', { style: 'font-weight:800;font-size:19px;color:#166534;margin:2px 0 4px' }, '👉 Pedir: ' + resumenG(g)) : null,
           ...g.filas.map(x => { const k = x.k;
             return h('div', { class: 'fila tap', style: 'padding:6px 0;border-top:1px solid var(--borde,#eee)' + (hechos[k] ? ';opacity:.55' : ''), onclick: () => { hechos[k] = !hechos[k]; LS.set(claveLS, hechos); refrescar(); } },
-              h('div', {}, h('div', { class: 'sub' }, (g.multi ? x.producto + ' · ' : '') + (x.extra ? 'Añadido a mano' : 'Pedido ' + num(x.pedido) + ' ' + x.unidad + (x.sobrante ? ' · sobrante ' + num(x.sobrante) : '') + (x.cambiado ? ' · calculado ' + num(x.calc) : ''))), x.nota ? h('div', { class: 'nota-c' }, '📝 ' + x.nota) : null),
+              h('div', {}, h('div', { class: 'sub' }, (g.multi ? x.producto + ' · ' : '') + (x.extra ? 'Añadido a mano' : 'Pedido ' + num(x.pedido) + ' ' + x.unidad + (x.sobrante ? ' · sobrante ' + num(x.sobrante) : '') + (x.cambiado ? ' · calculado ' + num(x.calc) : ''))), ...cuentaCajas(r.datos, new Set([x.pid]), x.unidad, x.final).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), x.nota ? h('div', { class: 'nota-c' }, '📝 ' + x.nota) : null),
               h('div', { style: 'display:flex;align-items:center;gap:8px' }, h('div', { class: 'tot-num' + (x.cambiado ? ' cambiado' : '') }, (hechos[k] ? '✔ ' : '') + num(x.final) + ' ' + x.unidad),
                 String(x.pid).startsWith('wa:') ? null : h('button', { class: 'ghost small ed', 'aria-label': 'Editar ' + x.producto, onclick: ev => { ev.stopPropagation(); editarFila(x); } }, '✎'))); }),
           btnDet, porCli)); });
