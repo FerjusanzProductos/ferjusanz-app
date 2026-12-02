@@ -3613,10 +3613,11 @@ function compraGrupos(datos) {
   if (tom.length > 1 && kg > 0) res.tomate = { kg: Math.round(kg * 10) / 10, de: tom.map(g => g.producto) };
   /* Tito 2/12/2026: si piden plátano o banana en kilos, no se sabe cuál se les dejará: se recomienda el que deja menos sobrante con cajas enteras */
   const pb = res.comprar.filter(g => /platan|banan/i.test(sinTilde(g.producto)) && !/macho/i.test(sinTilde(g.producto)));
-  const kgPb = r3(pb.reduce((a, g) => a + g.unidades.filter(u => u.unidad === 'kg').reduce((b, u) => b + u.total, 0), 0));
+  const sumPb = u0 => r3(pb.reduce((a, g) => a + g.unidades.filter(u => u.unidad === u0).reduce((b, u) => b + u.total, 0), 0));
+  const kgS = sumPb('kg'), pzPb = sumPb('pieza'), kgPb = r3(kgS + pzPb / 5);   /* Tito 2/12/2026: «unas 5 piezas son un kg» */
   const ops = !(kgPb > 0) ? [] : [['Plátano', 'pb:platano'], ['Banana', 'pb:banana']].flatMap(([n, k]) => ((datos.cajas || {})[k] || []).map(f => { const c = Math.ceil(kgPb / f.trae - 1e-9), so = Math.round((c * f.trae - kgPb) * 100) / 100;
     return { s: so, t: n + ' (caja de ' + num(f.trae) + ' kg): ' + c + ' ' + uniPl(c, 'caja') + (so > 0 ? ', sobran ' + num(so) + ' kg' : ', justo') }; })).sort((a, b) => a.s - b.s);
-  if (ops.length) res.platano = { kg: kgPb, t: 'Plátano o banana pedidos en kilos: ' + num(kgPb) + ' kg. Mejor: ' + ops[0].t + (ops.length > 1 ? '. Si no: ' + ops.slice(1).map(o => o.t).join(' · ') : '') + '.' };
+  if (ops.length) res.platano = { kg: kgPb, t: 'Plátano o banana pedidos en kilos o piezas: ' + (pzPb ? (kgS ? num(kgS) + ' kg + ' : '') + num(pzPb) + ' ' + uniPl(pzPb, 'pieza') + ' (5 piezas ≈ 1 kg) ≈ ' : '') + num(kgPb) + ' kg. Mejor: ' + ops[0].t + (ops.length > 1 ? '. Si no: ' + ops.slice(1).map(o => o.t).join(' · ') : '') + '.' };
   return res;
 }
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
