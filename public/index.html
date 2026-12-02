@@ -6338,7 +6338,7 @@ function deskTira() {
   document.documentElement.classList.add('desk-on'); document.documentElement.style.setProperty('--desk-h', nueva.offsetHeight + 'px');
 }
 async function vistaEscritorio(tab) {
-  state.view = 'inicio'; tab = tab || LS.get('fj_desk_tab', 'albaranes'); LS.set('fj_desk_tab', tab);
+  state.view = 'inicio'; tab = tab || LS.get('fj_desk_tab', 'albaranes'); LS.set('fj_desk_tab', tab); _deskCli = null;
   { const t = document.getElementById('desk-tira'); if (t) t.remove(); document.documentElement.classList.remove('desk-on'); }
   if (!document.getElementById('desk-css')) document.head.append(h('style', { id: 'desk-css' }, DESK_CSS));
   const n2 = v => v == null || v === '' ? '' : eur(v);
