@@ -51,32 +51,29 @@ begin
   if (select count(*) from public.lista_ofertas where created_at > now() - interval '1 day') >= 40 then return jsonb_build_object('ok', false, 'error', 'muchos'); end if;
   select coalesce(jsonb_agg(jsonb_build_object('producto_id', i.id, 'nombre', trim(i.nombre), 'unidad', i.unidad_venta) order by i.nombre), '[]'::jsonb) into v_prod
     from (select distinct (e #>> '{}')::uuid id from jsonb_array_elements(case when jsonb_typeof(p_productos) = 'array' then p_productos else '[]'::jsonb end) e
-           where jsonb_typeof(e) = 'string' and (e #>> '{}') ~ '^[0-9a-f-]{36}$' limit 100) x
+           where jsonb_typeof(e) = 'string' and (e #>> '{}') ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' limit 100) x
     join public.productos i on i.activo and i.id = x.id;
   -- ¿Ya es cliente? Por móvil, correo o nombre en clientes (los de Golden); con su última factura de Golden.
   select c.nombre || coalesce(' (' || c.codigo || ')', '') || coalesce(' · última factura ' || to_char(max(g.fecha), 'DD/MM/YYYY'), '') into v_gold
     from public.clientes c left join public.golden_facturas g on g.cliente_codigo = c.codigo
    where (v_tel is not null and regexp_replace(coalesce(c.telefono, ''), '\D', '', 'g') like '%' || v_tel || '%')
-      or (v_mail is not null and lower(coalesce(c.email, '')) like '%' || v_mail || '%')
+      or (v_mail is not null and lower(trim(coalesce(c.email, ''))) = v_mail)
       or lower(trim(c.nombre)) = lower(v_neg) or lower(trim(coalesce(c.nombre_comercial, ''))) = lower(v_neg) or exists (select 1 from unnest(c.alias) a where lower(trim(a)) = lower(v_neg))
    group by c.id, c.nombre, c.codigo order by max(g.fecha) desc nulls last limit 1;
-  -- Contacto: el del mismo móvil o correo; si no, uno nuevo (solo se rellena lo vacío).
+  -- Contacto: el del mismo móvil o correo (solo se enlaza: desde fuera no se cambia nada de lo apuntado); si no, uno nuevo.
   select id into v_pro from public.prospectos
    where (v_tel is not null and regexp_replace(coalesce(telefono, ''), '\D', '', 'g') like '%' || v_tel) or (v_mail is not null and lower(email) = v_mail)
    order by created_at desc limit 1;
   if v_pro is null then
     insert into public.prospectos (nombre, tipo, telefono, email, fuente, estado, proximo_contacto)
     values (v_neg, 'otro', v_tel, v_mail, 'Web: Lista de ofertas', 'interesado', v_hoy) returning id into v_pro;
-  else
-    update public.prospectos set telefono = coalesce(telefono, v_tel), email = coalesce(email, v_mail),
-      estado = case when estado in ('nuevo', 'contactado') then 'interesado' else estado end where id = v_pro;
   end if;
   insert into public.lista_ofertas (prospecto_id, persona, negocio, email, telefono, productos, otros, cliente_golden)
   values (v_pro, left(nullif(trim(coalesce(p_persona, '')), ''), 80), v_neg, v_mail, v_tel, v_prod, left(nullif(trim(coalesce(p_otros, '')), ''), 500), v_gold);
   insert into public.avisos (tipo, para, titulo, texto, fijado, caduca, creado_por)
   values ('aviso', 'equipo', '⭐ Alta en la Lista de ofertas: ' || v_neg,
           case when v_gold is not null then '⚠️ Parece que ya es cliente: ' || v_gold || '. ' else '' end
-          || 'Apruébala o recházala en Comercial → ⭐ Recomendaciones.', true, v_hoy + 3, null);
+          || 'Apruébala o recházala en Comercial → ⭐ Recomendaciones.', false, v_hoy + 3, null);
   return jsonb_build_object('ok', true);
 end $$;
 revoke all on function public.web_lista_ofertas(text, text, text, text, boolean, jsonb, text, text) from public;
