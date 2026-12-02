@@ -8361,17 +8361,20 @@ async function precargarPedidos(ids) {
    Entra solo el día que tiene pedidos asignados por entregar. Usa la entrega, el cobro, la firma y la cola sin conexión de siempre. */
 const MR = { k: f => 'fj_mr_' + f, dentro: () => LS.get('fj_mr_dentro', null) === hoy() };
 function mrSalir() { LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
-async function mrEntrar() { LS.set('fj_mr_dentro', hoy()); go('modoreparto', {}, { replace: true }); }
+async function mrEntrar(como) { if (como !== 'auto') LS.set('fj_mr_usado', 1); LS.set('fj_mr_dentro', hoy()); go('modoreparto', {}, { replace: true }); }
+/* Tito, 2/12/2026: a su padre (admin) la app le abría sola el Modo reparto. Solo entra sola para preparadores y repartidores, o en el móvil de quien ya lo usó a mano alguna vez. */
+const mrAutoSi = () => ['repartidor', 'preparador'].includes((state.perfil || {}).rol) || !!LS.get('fj_mr_usado', 0);
 /* ¿Le toca reparto hoy? Solo se mira al abrir la app (en Inicio) y si no ha salido hoy a mano */
 async function mrAuto() {
   if (state.mrMirado || !state.user || !state.perfil) return; state.mrMirado = true;
+  if (!mrAutoSi()) { if (MR.dentro() && state.view === 'inicio') LS.set('fj_mr_dentro', null); return; }
   if (MR.dentro()) { if (state.view === 'inicio') go('modoreparto', {}, { replace: true }); return; }
   if (LS.get('fj_mr_fuera', null) === hoy() || !navigator.onLine) return;
   try {
     const r = await sb.from('pedidos').select('id,estado,entregas(entregado_at)').eq('fecha_entrega', hoy()).eq('repartidor_id', state.user.id).neq('estado', 'anulado').neq('archivado', true);
     if (r.error || !r.data) return;
     const q = colaE.get(); const pend = r.data.filter(p => !uno(p.entregas) && !q.some(x => x.pedido === p.id));
-    if (pend.length && state.view === 'inicio' && !state.sheetAbierta) mrEntrar();
+    if (pend.length && state.view === 'inicio' && !state.sheetAbierta) mrEntrar('auto');
   } catch (e) { }
 }
 /* ¿Reparte? (para enseñar el botón «Modo reparto» en Inicio). Se guarda en el móvil. */
@@ -17212,6 +17215,8 @@ const ZOOMS = [1, 1.15, 1.3, 1.5];
 const fjZoom = () => { try { const z = parseFloat(localStorage.getItem('fj_zoom')); return ZOOMS.includes(z) ? z : 1; } catch (e) { return 1; } };
 /* Si el móvil abre la app en «modo ordenador» (980 px de ancho, todo se ve lejísimos), se corrige sola: __FJ_BASEZ la devuelve al tamaño de móvil */
 function aplicaZoom() { const z = fjZoom() * (window.__FJ_BASEZ || 1); document.documentElement.style.zoom = z !== 1 ? String(z) : ''; }
+/* Tito, 2/12/2026: el iPhone de su padre se veía con zoom. En iPhone se quita una vez el zoom guardado (se puede volver a poner con 🔍). */
+try { if (/iPhone|iPod|iPad/.test(navigator.userAgent) && !localStorage.getItem('fj_zoom_ios1')) { localStorage.removeItem('fj_zoom'); localStorage.setItem('fj_zoom_ios1', '1'); aplicaZoom(); } } catch (e) { }
 function cambiaZoom() { const z = fjZoom(); const n = ZOOMS[(ZOOMS.indexOf(z) + 1) % ZOOMS.length]; try { localStorage.setItem('fj_zoom', String(n)); } catch (e) { }
   aplicaZoom(); pintaFlot(); toast(n === 1 ? 'Letra normal' : 'Letra ' + (n === 1.15 ? 'grande' : n === 1.3 ? 'muy grande' : 'enorme') + ' (' + Math.round(n * 100) + '%). Toca otra vez para más.', 'ok'); }
 { let y0 = 0; addEventListener('scroll', () => { const y = scrollY, f = document.getElementById('fjflot'); if (f && Math.abs(y - y0) > 8) { f.classList.toggle('recogido', y > y0 && y > 80); y0 = y; } }, { passive: true }); }
@@ -17236,7 +17241,9 @@ function render() {
   if (!state.user) return vistaLogin();
   if (!state.perfil) return vistaSinPerfil();
   const v = { facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, whatsapp: vistaWhatsapp, buscar: vistaBuscar }[state.view] || vistaLista;
-  if (MR.dentro() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
+  if (MR.dentro() && mrAutoSi() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
+  /* Tito, 2/12/2026: cada móvil apunta solo qué versión tiene y desde qué dirección se abrió (tabla app_vistas, solo la ve el admin). */
+  if (!state.verApuntada && !PRACTICA && navigator.onLine) { state.verApuntada = true; sb.from('app_vistas').upsert({ user_id: state.user.id, movil: navigator.userAgent.slice(0, 200), version: APP_VERSION, origen: location.host, visto: new Date().toISOString() }).then(() => { }, () => { }); }
   v(); pintaFlot(); setTimeout(refrescaPortalPend, 1200); if (state.view === 'inicio') setTimeout(mrAuto, 300); try { conectarSala();  } catch (e) { }
   try { if (state.view === 'inicio' && !sinTours() && !LS.get(tourClave(), 0)) mostrarTour(); else mostrarTip(); } catch (e) { }
 }
