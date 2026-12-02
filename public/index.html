@@ -5538,7 +5538,7 @@ function vistaCliente() {
     const avisoF = h('div', {});
     function revisaF() {
       if (!f.nif || !f.direccion) return;
-      const v = { proveedores: vistaProveedores, nombre: f.nombre.value || f.nombre_comercial.value, nif: f.nif.value, direccion: f.direccion.value, codigo_postal: f.codigo_postal.value, localidad: f.localidad.value };
+      const v = { nombre: f.nombre.value || f.nombre_comercial.value, nif: f.nif.value, direccion: f.direccion.value, codigo_postal: f.codigo_postal.value, localidad: f.localidad.value };
       const fl = faltaFiscal(v); const rojo = '#dc2626';
       f.nif.style.borderColor = fl.some(x => /NIF/.test(x)) ? rojo : ''; f.direccion.style.borderColor = fl.includes('dirección') ? rojo : '';
       f.codigo_postal.style.borderColor = fl.some(x => /postal/.test(x)) ? rojo : ''; f.localidad.style.borderColor = fl.includes('localidad') ? rojo : '';
@@ -6248,66 +6248,110 @@ const DESK_CSS = `.desk{position:fixed;inset:0;display:flex;flex-direction:colum
 .desk td{border:1px solid #e2e2e2;padding:2px 6px;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}.desk td.n,.desk th.n{text-align:right}
 .desk tbody tr:nth-child(even){background:#f4f8fd}.desk tbody tr.sel{background:#0a64c8;color:#fff}.desk tfoot td{background:#efefef;font-weight:700;border-top:2px solid #999;position:sticky;bottom:0}
 .desk .estado{display:flex;gap:16px;padding:3px 10px;background:#f6f5f2;border-top:1px solid #b9b5aa;font-size:12px;flex-wrap:wrap}.desk .estado span+span{border-left:1px solid #bbb;padding-left:16px}
-.desk .aviso{color:#9a3412}`;
+.desk .aviso{color:#9a3412}.desk .vt .exp{margin-left:6px}.desk .vt .exp button{all:unset!important;border:1px solid #8c8c8c!important;background:linear-gradient(#fff,#e9e9e9)!important;padding:2px 10px!important;cursor:default!important;margin-left:4px!important;font:inherit!important;color:#111!important}
+.desk.tira{position:sticky;inset:auto;top:0;z-index:30;display:block}.desk.tira .tit .x{all:unset!important;margin-left:auto!important;color:#fff!important;cursor:pointer!important;font-size:12px!important;text-decoration:underline!important}
+html.desk-on header{top:var(--desk-h,96px)}.desk .sub{z-index:40}`;
+const deskActivo = () => !!state.perfil && innerWidth >= 900 && !LS.get('fj_desk_no', 0) && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
+/* Menú y barra del escritorio: los mismos en el escritorio y encima de cualquier otra pantalla (Tito: «que todo esté conectado»). */
+function deskCabecera(tab) {
+  const ir = v => () => go(v), lista = k => () => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); };
+  const MENU = [
+    ['Ficheros', [['Clientes', lista('clientes')], ['Artículos', lista('articulos')]].concat(typeof vistaProveedores === 'function' ? [['Proveedores', ir('proveedores')]] : []).concat([['Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }], ['Formatos de venta', ir('formatos')]])],
+    ['Ventas', [['Pedidos entrantes', ir('whatsapp')], ['Apuntar pedido', ir('rapido')], ['Lista de pedidos', ir('pedidos')], ['Albaranes de venta', lista('albaranes')], ['Facturas para Golden', ir('prefacturas')], ['Facturas emitidas (Golden)', lista('facturas')], ['Facturas de clientes', ir('facturascli')], ['Portal de clientes', ir('paginasclientes')]]],
+    ['Compras', [['Facturas de compra', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }], ['Compras', ir('compras')], ['Precios de compra', ir('precios')], ['A quién compramos hoy', ir('quien')]]],
+    ['Tesorería', [['Cartera de cobros', lista('cartera')], ['Cobros', ir('cobros')], ['Deudas por cliente', ir('deudas')]].concat(veCobros() ? [['Cobros y pagos (Golden)', ir('goldenmargen')]] : []).concat(esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && CAJA_APP ? [['Caja (efectivo)', ir('caja')]] : [])],
+    ['Listados', [['Histórico de Golden', ir('golden')]].concat(veCifras() ? [['Informes para Jorge', ir('gestoria')], ['Panel de la empresa', ir('panel')], ['Panel comercial', () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank')], ['Resumen y correo', ir('resumen')]] : [])
+      .concat(veSueldos() && veMargenes() ? [['Cuenta de resultados', ir('pyg')]] : []).concat(esOficina() ? [['Oficina · Jarvis', ir('oficina')], ['Secretaría hoy', ir('secretaria')]] : [])],
+    ['Utilidades', [['Chat', ir('chat')], ['Incidencias', ir('incidencias')], ['Registro de cambios', ir('registro')], ['Ayuda y guía', ir('ayuda')], ['Mi perfil', ir('perfil')], ['Ver el inicio del móvil', () => { LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); }]]]];
+  const menu = h('div', { class: 'menu' }, ...MENU.map(([t, its]) => { const d = h('div', {}, h('button', { onclick: e => { e.stopPropagation(); const ab = d.classList.contains('ab'); cerrar(); if (!ab) d.classList.add('ab'); }, onmouseenter: () => { if (menu.querySelector('.ab') && !d.classList.contains('ab')) { cerrar(); d.classList.add('ab'); } } }, t),
+    h('div', { class: 'sub' }, ...its.map(([n, f]) => h('button', { onclick: e => { e.stopPropagation(); cerrar(); f(); } }, n)))); return d; }));
+  function cerrar() { menu.querySelectorAll('.ab').forEach(x => x.classList.remove('ab')); }
+  if (!window.__deskCierra) { window.__deskCierra = 1; document.addEventListener('click', () => document.querySelectorAll('.desk .menu .ab').forEach(x => x.classList.remove('ab'))); }
+  const B = [['albaranes', '🧾', 'Albaranes de venta'], ['facturas', '📄', 'Facturas emitidas'], ['clientes', '👥', 'Clientes'], ['articulos', '🥬', 'Artículos'], ['cartera', '💰', 'Cartera de cobros']];
+  const barra = h('div', { class: 'barra' }, ...B.map(([k, ic, t]) => h('button', { class: k === tab ? 'on' : '', onclick: lista(k) }, h('b', {}, ic), t)),
+    h('button', { class: state.view === 'whatsapp' ? 'on' : '', onclick: ir('whatsapp') }, h('b', {}, '📥'), 'Pedidos entrantes'), h('button', { class: state.view === 'prefacturas' ? 'on' : '', onclick: ir('prefacturas') }, h('b', {}, '📤'), 'Facturas para Golden'),
+    h('button', { class: state.view === 'cobros' ? 'on' : '', onclick: ir('cobros') }, h('b', {}, '💶'), 'Cobros'), h('button', { class: state.view === 'deudas' ? 'on' : '', onclick: ir('deudas') }, h('b', {}, '🧮'), 'Deudas'),
+    veCifras() && esOficina() ? h('button', { class: state.view === 'panel' ? 'on' : '', onclick: ir('panel') }, h('b', {}, '📊'), 'Panel') : null);
+  return [menu, barra];
+}
+/* Encima de cualquier otra pantalla: el mismo menú y barra (fijos arriba), para saltar a otra sin volver al inicio. */
+function deskTira() {
+  let t = document.getElementById('desk-tira');
+  if (!deskActivo() || state.view === 'inicio') { if (t) t.remove(); document.documentElement.classList.remove('desk-on'); return; }
+  if (!document.getElementById('desk-css')) document.head.append(h('style', { id: 'desk-css' }, DESK_CSS));
+  const nueva = h('div', { id: 'desk-tira', class: 'desk tira' }, h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'x', onclick: () => go('inicio') }, '🏠 Volver a mis listas')), ...deskCabecera(null));
+  if (t) t.replaceWith(nueva); else document.body.prepend(nueva);
+  document.documentElement.classList.add('desk-on'); document.documentElement.style.setProperty('--desk-h', nueva.offsetHeight + 'px');
+}
 async function vistaEscritorio(tab) {
-  state.view = 'inicio'; tab = tab || LS.get('fj_desk_tab', 'albaranes'); LS.set('fj_desk_tab', tab);
+  state.view = 'inicio'; tab = tab || LS.get('fj_desk_tab', 'albaranes'); LS.set('fj_desk_tab', tab); _deskCli = null;
+  { const t = document.getElementById('desk-tira'); if (t) t.remove(); document.documentElement.classList.remove('desk-on'); }
   if (!document.getElementById('desk-css')) document.head.append(h('style', { id: 'desk-css' }, DESK_CSS));
   const n2 = v => v == null || v === '' ? '' : eur(v);
+  /* Columnas: [título, campo, tipo]  tipo: e = euros, n = número, f = fecha */
   const TABS = {
-    albaranes: { t: 'Albaranes de venta', ic: '🧾', fechas: true, cols: [['Serie', 'serie'], ['Número', 'numero_albaran', 'n'], ['Fecha', 'fecha_entrega', 'f'], ['Cód.', 'cliente_codigo'], ['Cliente', 'cliente_nombre'], ['Base', 'base', 'e'], ['IVA', 'iva', 'e'], ['Rec.', 'recargo', 'e'], ['Total', 'total', 'e'], ['Cobrado', 'cobrado', 'e'], ['Pendiente', 'pendiente', 'e'], ['Estado', 'estado']],
+    albaranes: { t: 'Albaranes de venta', fechas: true, cols: [['Serie', 'serie'], ['Número', 'numero_albaran', 'n'], ['Fecha', 'fecha_entrega', 'f'], ['Cód.', 'cliente_codigo'], ['Cliente', 'cliente_nombre'], ['Forma de pago', 'forma_pago'], ['Base', 'base', 'e'], ['IVA', 'iva', 'e'], ['Rec. eq.', 'recargo', 'e'], ['Total', 'total', 'e'], ['Cobrado', 'cobrado', 'e'], ['Pendiente', 'pendiente', 'e'], ['Estado', 'estado']],
       q: (d, a) => sb.from('v_pedidos_importe').select('*').gte('fecha_entrega', d).lte('fecha_entrega', a).neq('estado', 'anulado').order('fecha_entrega', { ascending: false }).limit(2000),
       abre: r => go('pedido', { id: r.pedido_id }), nota: 'Albaranes de la app: de prueba hasta el día del arranque (se sigue facturando en Golden).' },
-    facturas: { t: 'Facturas emitidas (Golden)', ic: '📄', fechas: true, cols: [['Serie', 'serie'], ['Número', 'numero'], ['Fecha', 'fecha', 'f'], ['Cód.', 'cliente_codigo'], ['Cliente', 'cliente_nombre'], ['Bruto', 'bruto', 'e'], ['Dtos.', 'descuentos', 'e'], ['Base', 'base', 'e'], ['Total', 'total', 'e'], ['Líneas', 'n_lineas', 'n']],
-      q: (d, a) => sb.from('golden_facturas').select('serie,numero,fecha,cliente_codigo,cliente_nombre,bruto,descuentos,base,total,n_lineas,borrador').gte('fecha', d).lte('fecha', a).order('fecha', { ascending: false }).limit(3000),
-      filtra: r => !r.borrador, abre: () => go('golden') },
-    clientes: { t: 'Clientes', ic: '👥', cols: [['Código', 'codigo'], ['Nombre fiscal', 'nombre'], ['Nombre comercial', 'nombre_comercial'], ['NIF', 'nif'], ['Domicilio', 'direccion'], ['C.P.', 'codigo_postal'], ['Población', 'localidad'], ['Teléfono', 'telefono'], ['Forma de pago', 'forma_pago']],
-      q: () => sb.from('clientes').select('id,codigo,nombre,nombre_comercial,nif,direccion,codigo_postal,localidad,telefono,forma_pago,activo').eq('activo', true).order('codigo').range(0, 4999), abre: r => go('cliente', { id: r.id }) },
-    articulos: { t: 'Artículos', ic: '🥬', cols: [['Código', 'codigo'], ['Descripción', 'nombre'], ['Ud. venta', 'unidad_venta'], ['Ud. precio', 'unidad_precio'], ['Calidad', 'calidad'], ['Calibre', 'calibre'], ['% IVA', 'iva', 'n']],
+    /* Jorge (PLAN_FACTURACION, punto 2): fecha, nº, cliente, NIF, CP, concepto, base, % IVA, cuota y total; UNA FILA POR CADA TIPO DE IVA. */
+    facturas: { t: 'Facturas emitidas (Golden)', fechas: true, cols: [['Fecha', 'fecha', 'f'], ['Nº factura', 'numero'], ['Cód.', 'cliente_codigo'], ['Cliente', 'cliente_nombre'], ['NIF', 'nif'], ['C.P.', 'cp'], ['Concepto', 'concepto'], ['Base', 'base', 'e'], ['% IVA', 'tipo', 'n'], ['Cuota IVA', 'cuota', 'e'], ['Rec. eq.', 're', 'e'], ['Total', 'totalx', 'e']],
+      q: async (d, a) => {
+        const r = await sb.from('golden_facturas').select('*').gte('fecha', d).lte('fecha', a).order('fecha', { ascending: false }).order('numero', { ascending: false }).limit(3000); if (r.error) return r;
+        const fs = (r.data || []).filter(f => !f.borrador), nums = fs.map(f => f.numero), iva = {};
+        for (let i = 0; i < nums.length; i += 150) { const q = await sb.from('golden_facturas_iva').select('*').in('factura_numero', nums.slice(i, i + 150)); if (q.error) return q; (q.data || []).forEach(x => (iva[x.factura_numero] = iva[x.factura_numero] || []).push(x)); }
+        const cli = {}; (await deskClientes()).forEach(c => { cli[c.codigo] = c; });
+        const out = []; fs.forEach(f => { const c = cli[f.cliente_codigo] || {}, base = { fecha: f.fecha, numero: f.numero, cliente_codigo: f.cliente_codigo, cliente_nombre: f.cliente_nombre, nif: c.nif || '⚠️ falta', cp: c.codigo_postal || '⚠️ falta', concepto: 'Venta de fruta y verdura', _f: f };
+          const ps = (iva[f.numero] || []).sort((x, y) => Number(x.tipo_iva) - Number(y.tipo_iva));
+          if (!ps.length) out.push(Object.assign({}, base, { base: f.base, tipo: null, cuota: Number(f.total || 0) - Number(f.base || 0), re: null, totalx: f.total }));
+          ps.forEach(p => out.push(Object.assign({}, base, { base: p.base, tipo: Number(p.tipo_iva), cuota: p.cuota, re: Number(p.cuota_re) || null, totalx: Math.round((Number(p.base) + Number(p.cuota) + (Number(p.cuota_re) || 0)) * 100) / 100 }))); });
+        return { data: out }; },
+      abre: r => abrirFacturaGolden(r._f), nota: 'Como pide Jorge: una línea por cada tipo de IVA de cada factura.' },
+    clientes: { t: 'Clientes', cols: [['Código', 'codigo'], ['Nombre fiscal', 'nombre'], ['Nombre comercial', 'nombre_comercial'], ['NIF', 'nif'], ['Domicilio', 'direccion'], ['C.P.', 'codigo_postal'], ['Población', 'localidad'], ['Teléfono', 'telefono'], ['Correo', 'email'], ['Forma de pago', 'forma_pago'], ['Datos para facturar', 'fiscal']],
+      q: async () => ({ data: (await deskClientes()).map(c => Object.assign({}, c, { fiscal: [!c.nif && 'NIF', !c.direccion && 'domicilio', !c.codigo_postal && 'C.P.'].filter(Boolean).length ? '⚠️ Falta ' + [!c.nif && 'NIF', !c.direccion && 'domicilio', !c.codigo_postal && 'C.P.'].filter(Boolean).join(', ') : '✔ Completos' })) }),
+      abre: r => go('cliente', { id: r.id }) },
+    articulos: { t: 'Artículos', cols: [['Código', 'codigo'], ['Descripción', 'nombre'], ['Ud. venta', 'unidad_venta'], ['Ud. precio', 'unidad_precio'], ['Calidad', 'calidad'], ['Calibre', 'calibre'], ['% IVA', 'iva', 'n']],
       q: () => sb.from('productos').select('id,codigo,nombre,unidad_venta,unidad_precio,calidad,calibre,iva,activo').eq('activo', true).order('codigo').range(0, 4999), abre: () => go('catalogo') },
-    cartera: { t: 'Cartera de cobros (Tesorería)', ic: '💰', cols: [['Vencimiento', 'vencimiento', 'f'], ['Serie', 'serie'], ['Factura', 'numero'], ['Fecha fra.', 'fecha_factura', 'f'], ['Cód.', 'codigo'], ['Cliente', 'nombre'], ['Importe', 'total', 'e'], ['A cuenta', 'acuenta', 'e'], ['Pendiente', 'pend', 'e'], ['Forma de pago', 'forma_pago'], ['Observación', 'observacion']],
+    cartera: { t: 'Cartera de cobros (Tesorería)', cols: [['Vencimiento', 'vencimiento', 'f'], ['Días', 'dias', 'n'], ['Serie', 'serie'], ['Factura', 'numero'], ['Fecha fra.', 'fecha_factura', 'f'], ['Cód.', 'codigo'], ['Cliente', 'nombre'], ['Importe', 'total', 'e'], ['A cuenta', 'acuenta', 'e'], ['Pendiente', 'pend', 'e'], ['Forma de pago', 'forma_pago'], ['Observación', 'observacion']],
       q: () => sb.from('golden_tesoreria').select('vencimiento,serie,numero,fecha_factura,codigo,nombre,total,forma_pago,observacion,observacion_partes').eq('tipo', 'C').eq('estado', 'PEN').order('vencimiento').range(0, 4999),
-      prepara: r => { const p = Array.isArray(r.observacion_partes) ? r.observacion_partes : []; r.acuenta = p.reduce((s, x) => s + (Number(x && x.importe) || 0), 0) || null; r.pend = Number(r.total || 0) - (r.acuenta || 0); return r; }, abre: () => go('deudas') } };
-  const T = TABS[tab];
-  const ir = v => () => { cerrarMenus(); go(v); };
-  const MENU = [
-    ['Ficheros', [['Clientes', () => vistaEscritorio('clientes')], ['Artículos', () => vistaEscritorio('articulos')], ].concat(typeof vistaProveedores === 'function' ? [['Proveedores', ir('proveedores')]] : []).concat([['Formatos de venta', ir('formatos')]])],
-    ['Ventas', [['Pedidos entrantes', ir('whatsapp')], ['Apuntar pedido', ir('rapido')], ['Albaranes de venta', () => vistaEscritorio('albaranes')], ['Facturas para Golden', ir('prefacturas')], ['Facturas emitidas', () => vistaEscritorio('facturas')], ['Facturas de clientes', ir('facturascli')]]],
-    ['Compras', [['Facturas de compra', () => { cerrarMenus(); LS.set('fj_compras_modo', 'recib'); go('compras'); }], ['Compras', ir('compras')], ['Precios de compra', ir('precios')]]],
-    ['Tesorería', [['Cartera de cobros', () => vistaEscritorio('cartera')], ['Cobros', ir('cobros')], ['Deudas por cliente', ir('deudas')]].concat(veCobros() ? [['Cobros y pagos (Golden)', ir('goldenmargen')]] : [])],
-    ['Listados', [['Histórico de Golden', ir('golden')]].concat(veCifras() ? [['Informes para Jorge', ir('gestoria')], ['Panel de la empresa', ir('panel')]] : [])],
-    ['Utilidades', [['Chat', ir('chat')], ['Ayuda y guía', ir('ayuda')], ['Mi perfil', ir('perfil')], ['Ver el inicio del móvil', () => { LS.set('fj_desk_no', 1); render(); }]]]];
-  const menu = h('div', { class: 'menu' }, ...MENU.map(([t, its]) => { const d = h('div', {}, h('button', { onclick: e => { e.stopPropagation(); const ab = d.classList.contains('ab'); cerrarMenus(); if (!ab) d.classList.add('ab'); }, onmouseenter: () => { if (menu.querySelector('.ab') && !d.classList.contains('ab')) { cerrarMenus(); d.classList.add('ab'); } } }, t),
-    h('div', { class: 'sub' }, ...its.map(([n, f]) => h('button', { onclick: e => { e.stopPropagation(); cerrarMenus(); f(); } }, n)))); return d; }));
-  function cerrarMenus() { menu.querySelectorAll('.ab').forEach(x => x.classList.remove('ab')); }
-  const barra = h('div', { class: 'barra' }, ...[['albaranes'], ['facturas'], ['clientes'], ['articulos'], ['cartera']].map(([k]) => h('button', { class: k === tab ? 'on' : '', onclick: () => vistaEscritorio(k) }, h('b', {}, TABS[k].ic), TABS[k].t.replace(/ \(.*\)$/, ''))),
-    h('button', { onclick: () => go('whatsapp') }, h('b', {}, '📥'), 'Pedidos entrantes'), h('button', { onclick: () => go('prefacturas') }, h('b', {}, '📤'), 'Facturas para Golden'), h('button', { onclick: () => go('cobros') }, h('b', {}, '💶'), 'Cobros'));
+      prepara: r => { const p = Array.isArray(r.observacion_partes) ? r.observacion_partes : []; r.acuenta = p.reduce((s, x) => s + (Number(x && x.importe) || 0), 0) || null; r.pend = Math.round((Number(r.total || 0) - (r.acuenta || 0)) * 100) / 100; r.dias = r.vencimiento ? Math.round((new Date(hoy()) - new Date(r.vencimiento)) / 864e5) : null; return r; },
+      abre: () => go('deudas'), nota: '«A cuenta» sale de la observación de Golden y ya está restado en «Pendiente». Días = días desde el vencimiento.' } };
+  const T = TABS[tab] || TABS.albaranes;
+  const [menu, barra] = deskCabecera(tab);
   const desde = h('input', { type: 'date', value: LS.get('fj_desk_desde', hoyMas(-30)) }), hasta = h('input', { type: 'date', value: LS.get('fj_desk_hasta', hoy()) });
   const busca = h('input', { type: 'search', placeholder: 'Buscar…', style: 'width:220px' });
   const rej = h('div', { class: 'rejilla' }, h('p', { style: 'padding:10px' }, 'Cargando…'));
   const est = h('div', { class: 'estado' });
-  const vt = h('div', { class: 'vt' }, T.ic + ' ' + T.t, T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca));
-  const raiz = h('div', { class: 'desk', onclick: cerrarMenus },
-    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra, h('div', { class: 'ventana' }, vt, rej), est);
-  $app.replaceChildren(raiz);
-  let filas = [], orden = null, sel = -1;
+  let filas = [], orden = null, vistas = [];
   const val = (r, c) => c[2] === 'f' ? fechaES(r[c[1]]) : c[2] === 'e' ? n2(r[c[1]]) : (r[c[1]] == null ? '' : String(r[c[1]]));
+  /* Exportar lo que se ve (mismo filtro y orden), con totales: Excel y PDF (Tito: «a la hora de exportar PDF Excel, acuérdate») */
+  const tablaExp = () => [T.cols.map(c => c[0] + (c[2] === 'e' ? ' (€)' : '')), ...vistas.map(r => T.cols.map(c => c[2] === 'e' || c[2] === 'n' ? (r[c[1]] == null || r[c[1]] === '' ? '' : Number(r[c[1]])) : c[2] === 'f' ? (r[c[1]] || '') : (r[c[1]] == null ? '' : String(r[c[1]])))),
+    T.cols.map((c, i) => i === 0 ? 'TOTAL (' + vistas.length + ')' : c[2] === 'e' ? Math.round(vistas.reduce((s, r) => s + (Number(r[c[1]]) || 0), 0) * 100) / 100 : '')];
+  const info = () => [(T.fechas ? 'Del ' + fechaES(desde.value) + ' al ' + fechaES(hasta.value) : 'A ' + fechaES(hoy())) + (busca.value.trim() ? ' · buscando «' + busca.value.trim() + '»' : '')];
+  const nom = () => T.t.replace(/ \(.*\)$/, '') + '_' + hoy();
+  const exp = h('span', { class: 'exp' }, h('button', { onclick: () => { const f = tablaExp(); bajarXlsx(nom(), T.t, [[T.t], ...info().map(i => [i]), [], ...f], info().length + 2); } }, '📊 Excel'),
+    h('button', { onclick: () => { const f = tablaExp(); bajarPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '📄 PDF'));
+  const vt = h('div', { class: 'vt' }, T.t, T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
+  $app.replaceChildren(h('div', { class: 'desk' },
+    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra, h('div', { class: 'ventana' }, vt, rej), est));
   function pinta() {
     const q = sinTilde(busca.value.trim()); let fs = q ? filas.filter(r => sinTilde(T.cols.map(c => val(r, c)).join(' ')).includes(q)) : filas.slice();
     if (orden) { const [i, dir] = orden, c = T.cols[i]; fs.sort((a, b) => { const x = a[c[1]], y = b[c[1]]; return (c[2] === 'e' || c[2] === 'n' ? (Number(x) || 0) - (Number(y) || 0) : String(x || '').localeCompare(String(y || ''), 'es', { numeric: true })) * dir; }); }
-    const sum = T.cols.map(c => c[2] === 'e' ? fs.reduce((s, r) => s + (Number(r[c[1]]) || 0), 0) : null);
-    const tb = h('tbody', {}, ...fs.map((r, i) => { const tr = h('tr', { onclick: () => { tb.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); sel = i; }, ondblclick: () => T.abre(r) }, ...T.cols.map(c => h('td', { class: c[2] === 'e' || c[2] === 'n' ? 'n' : '', title: val(r, c) }, val(r, c)))); return tr; }));
+    vistas = fs; const sum = T.cols.map(c => c[2] === 'e' ? fs.reduce((s, r) => s + (Number(r[c[1]]) || 0), 0) : null);
+    const tb = h('tbody', {}, ...fs.map(r => { const tr = h('tr', { onclick: () => { tb.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); }, ondblclick: () => T.abre(r) }, ...T.cols.map(c => h('td', { class: c[2] === 'e' || c[2] === 'n' ? 'n' : '', title: val(r, c) }, val(r, c)))); return tr; }));
     rej.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ...T.cols.map((c, i) => h('th', { class: c[2] === 'e' || c[2] === 'n' ? 'n' : '', onclick: () => { orden = orden && orden[0] === i ? [i, -orden[1]] : [i, 1]; pinta(); } }, c[0] + (orden && orden[0] === i ? (orden[1] > 0 ? ' ▲' : ' ▼') : ''))))), tb,
       h('tfoot', {}, h('tr', {}, ...T.cols.map((c, i) => h('td', { class: sum[i] != null ? 'n' : '' }, i === 0 ? fs.length + ' reg.' : sum[i] != null ? eur(sum[i]) : ''))))));
-    est.replaceChildren(h('span', {}, fs.length + ' registros'), T.nota ? h('span', { class: 'aviso' }, T.nota) : null, h('span', {}, 'Doble clic en una línea para abrirla · clic en una columna para ordenar'));
+    est.replaceChildren(h('span', {}, fs.length + ' registros'), T.nota ? h('span', { class: 'aviso' }, T.nota) : null, h('span', {}, 'Doble clic en una línea para abrirla · clic en una columna para ordenar · 📊 Excel y 📄 PDF sacan lo que se ve'));
   }
   busca.oninput = debounce(pinta, 150);
   async function carga() {
-    LS.set('fj_desk_desde', desde.value); LS.set('fj_desk_hasta', hasta.value);
-    try { const r = await T.q(desde.value, hasta.value); if (r.error) throw r.error; filas = (r.data || []).filter(T.filtra || (() => true)).map(T.prepara || (x => x)); pinta(); }
+    LS.set('fj_desk_desde', desde.value); LS.set('fj_desk_hasta', hasta.value); rej.replaceChildren(h('p', { style: 'padding:10px' }, 'Cargando…'));
+    try { const r = await T.q(desde.value, hasta.value); if (r.error) throw r.error; filas = (r.data || []).map(T.prepara || (x => x)); pinta(); }
     catch (e) { rej.replaceChildren(h('p', { class: 'err', style: 'padding:10px' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
   }
   desde.onchange = carga; hasta.onchange = carga; carga();
 }
+let _deskCli = null;
+async function deskClientes() { if (_deskCli) return _deskCli; const r = await sb.from('clientes').select('id,codigo,nombre,nombre_comercial,nif,direccion,codigo_postal,localidad,telefono,email,forma_pago,activo').eq('activo', true).order('codigo').range(0, 4999); if (r.error) throw r.error; _deskCli = r.data || []; return _deskCli; }
 function vistaMas() {
   state.view = 'inicio'; state.desdeSec = false;
   { const ay = LS.get('fj_ir_ayuda', null); if (ay) { LS.set('fj_ir_ayuda', null); setTimeout(() => abrirAyuda(ay), 0); } }
@@ -17350,13 +17394,13 @@ function render() {
   if (!state.user) return vistaLogin();
   if (!state.perfil) return vistaSinPerfil();
   if (!veCifras() && ['panel', 'resumen', 'gestoria', 'banco', 'pyg', 'personal', 'rentabilidad'].includes(state.view)) { state.view = 'inicio'; state.params = {}; }
-  const v = { facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, whatsapp: vistaWhatsapp, buscar: vistaBuscar }[state.view] || vistaLista;
+  const v = { proveedores: vistaProveedores, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, whatsapp: vistaWhatsapp, buscar: vistaBuscar }[state.view] || vistaLista;
   if (MR.dentro() && mrAutoSi() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
   /* Tito, 2/12/2026: cada móvil apunta solo qué versión tiene y desde qué dirección se abrió (tabla app_vistas, solo la ve el admin). */
   if (!state.verApuntada && !PRACTICA && navigator.onLine) { state.verApuntada = true; sb.from('app_vistas').upsert({ user_id: state.user.id, movil: navigator.userAgent.slice(0, 200), version: APP_VERSION, origen: location.host, visto: new Date().toISOString() }).then(() => { }, () => { }); }
   /* Carmen en el ordenador: su escritorio «como Golden» (se puede volver al inicio del móvil desde Utilidades) */
-  if (state.view === 'inicio' && innerWidth >= 900 && !LS.get('fj_desk_no', 0) && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden') { vistaEscritorio(); return; }
-  v(); pintaFlot(); setTimeout(refrescaPortalPend, 1200); if (state.view === 'inicio') setTimeout(mrAuto, 300); try { conectarSala();  } catch (e) { }
+  if (state.view === 'inicio' && deskActivo()) { vistaEscritorio(); return; }
+  v(); try { deskTira(); } catch (e) { } pintaFlot(); setTimeout(refrescaPortalPend, 1200); if (state.view === 'inicio') setTimeout(mrAuto, 300); try { conectarSala();  } catch (e) { }
   try { if (state.view === 'inicio' && !sinTours() && !LS.get(tourClave(), 0)) mostrarTour(); else mostrarTip(); } catch (e) { }
 }
 function tick() {
