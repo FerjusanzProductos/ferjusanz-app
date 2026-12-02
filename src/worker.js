@@ -147,7 +147,10 @@ export default {
     if (ruta === "/web") return Response.redirect("https://www.ferjusanz-frutas-verduras.es/", 302);
     const archivo = (url.hostname.includes("pruebas") && PRUEBAS[ruta]) || ARCHIVOS[ruta];
     if (!archivo) return new Response("No encontrado", { status: 404 });
-    const [contenido, tipo] = archivo;
+    let [contenido, tipo] = archivo;
+    // Enlace personal sin contraseña (Tito, 2/12/2026): el icono que se instala desde …/?entrar=<clave> abre con esa clave (sobre todo iPhone, que no comparte la sesión de Safari).
+    const e = url.searchParams.get("e");
+    if (ruta === "/manifest.webmanifest" && e && /^[A-Za-z0-9_-]{24,80}$/.test(e)) { const m = JSON.parse(contenido); m.start_url = "./?entrar=" + e; m.id = "./"; contenido = JSON.stringify(m, null, 2); }
     const imagen = tipo.startsWith("image/") || tipo.startsWith("video/");
     const headers = {
       "Content-Type": tipo,
