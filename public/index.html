@@ -3636,7 +3636,7 @@ function vistaHojaCompra() {
   const fi = h('input', { type: 'date', value: fecha, onchange: e => { fecha = e.target.value || fecha; cargar(); } });
   function pintar() {
     if (!datos) return; const t = agrupaCompra(totalesCarga(datos));
-    const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
+    const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos) }, '📲 WhatsApp')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
     { /* Tomate: la variedad se decide en el mercado (precio y calidad); se compra por volumen total */
       const tom = t.filter(g => /tomat/i.test(sinTilde(g.producto)) && !/cherr|frito|triturad|rallad|concentr|seco/i.test(sinTilde(g.producto)));
@@ -4532,7 +4532,8 @@ function vistaCarga() {
     h('div', { class: 'barra' }, fechaInp, h('button', { class: 'ghost', onclick: () => actualizarCarga(true) }, '↻')),
     h('div', { style: 'display:flex;gap:8px;margin:6px 0' },
       h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } imprimir(htmlHoja(state.carga.datos)); } }, '🖨 Imprimir A4'),
-      h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } abrirTermica('carga', state.fecha, state.carga.datos); } }, '🧾 Térmica')),
+      h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } abrirTermica('carga', state.fecha, state.carga.datos); } }, '🧾 Térmica'),
+      h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } enviarHojaWhatsApp('carga', state.fecha, state.carga.datos, state.cargaModo === 'totales' ? 'totales' : 'clientes'); } }, '📲 WhatsApp')),
     h('div', { class: 'chips' }, chips),
     h('input', { id: 'busca-carga', type: 'search', placeholder: '🔍 Buscar cliente o producto', value: state.cargaBusca || '', style: 'margin:6px 0', oninput: debounce(e => { state.cargaBusca = e.target.value; pintarCarga(); }, 250) }),
     h('div', { id: 'carga' }, h('p', { class: 'vacio' }, 'Cargando…')))));
@@ -12975,6 +12976,9 @@ function termCompra(fecha, datos) {
   agrupaCompra(totalesCarga(datos)).forEach(g => { bl.push({ k: 'fila', t: g.producto, d: sumaUnidades(g.items, 'total') || '0' }); const so = sumaUnidades(g.items, 'sobrante'); if (so) bl.push({ k: 'nota', t: '   pedido ' + sumaUnidades(g.items, 'pedido') + ' · sobrante ' + so }); });
   return bl;
 }
+/* Enviar la hoja por WhatsApp como texto (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp) o se copia */
+const textoHoja = bl => bl.map(b => b.k === 'tit' || b.k === 'cli' ? '*' + b.t + '*' : b.k === 'sep' ? '' : b.k === 'fila' ? '• ' + b.t + ': ' + b.d : b.t.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+function enviarHojaWhatsApp(tipo, fecha, datos, que) { if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; } state.fecha = tipo === 'compra' ? state.fecha : fecha; compartirTexto(textoHoja(tipo === 'compra' ? termCompra(fecha, datos) : termCarga(datos, que || 'clientes'))); }
 async function impRapido(tipo) {
   const fecha = LS.get('fj_imp_dia', 'hoy') === 'manana' ? hoy(new Date(Date.now() + 86400000)) : hoy();
   let datos; try { const r = await cargarCarga(fecha); datos = r.datos; } catch (e) { toast(isNetErr(e) ? 'Necesitas conexión.' : msgErr(e), 'err'); return; }
@@ -12983,6 +12987,7 @@ async function impRapido(tipo) {
     hay ? null : h('p', { class: 'err' }, 'No hay pedidos para este día: la hoja saldría vacía.'),
     h('button', { class: 'guardar', style: 'width:100%;min-height:54px', onclick: () => { cerrar(); imprimir(tipo === 'compra' ? htmlHojaCompra(fecha, datos) : htmlHoja(datos)); } }, '🖨 Imprimir en A4'),
     h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); abrirTermica(tipo, fecha, datos); } }, '🧾 Impresora térmica'),
+    h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); enviarHojaWhatsApp(tipo, fecha, datos); } }, '📲 Enviar por WhatsApp'),
     h('button', { class: 'ghost', style: 'width:100%;margin-top:8px', onclick: () => { cerrar(); go(tipo === 'compra' ? 'hojacompra' : 'carga', { fecha }); } }, '👁 Verla en pantalla'),
     ));
 }
