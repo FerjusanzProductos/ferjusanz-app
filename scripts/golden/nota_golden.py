@@ -4,7 +4,7 @@
 import re
 
 KW = r'(?P<kw>paga(?:do)?\s+de\s+mas\s+a\s+cu[ae]n[a-z]a|paga(?:do)?\s+a\s+cu[ae]n[a-z]a|a\s*cu[ae]n[tyo]a|a\s+cuanta|paga(?:do)?|cobro|cobrado)'
-ALB = r'(?P<alb>(?:a?lb|alb\.?)\s*[./]?\s*(?:f\s*[-/]?\s*)?|\bf\s*/\s*)(?P<n>\d{3,6})(?P<mas>(?:\s*(?:y|,)\s*\d{3,6})*)'
+ALB = r'(?P<alb>(?:a?lb|alb\.?)\s*[./:]?\s*(?:f\s*[-/]?\s*)?|\bf\s*/\s*)(?P<n>\d{3,6})(?P<mas>(?:\s*(?:y|,)\s*\d{3,6})*)'
 FEC = r'(?P<fec>\b\d{1,2}/\d{1,2}/\d{2,4}\b)'
 IMP = r'(?P<imp>\(\s*\d+(?:[.,]\d{1,2})?\s*€?\s*\)|\d+[.,]\d{1,2}\s*€?|\d+\s*€|\d+(?=\s*\+)|(?<=\+)\s*\d+)'
 TOK = re.compile('|'.join([KW, ALB, FEC, IMP]), re.I)
@@ -43,7 +43,8 @@ def leer(texto):
         else:
             cerrar(round(float(re.sub(r'[^\d,.]', '', m.group('imp')).replace(',', '.')), 2))
     sobra.append(t[pos:])
-    if albs: cerrar(None)
+    if albs and partes and not partes[-1]['albaranes'] and partes[-1]['importe'] is not None: partes[-1]['albaranes'] = albs  # «a cuenta (507,56€) alb: 8887, 5744…»: los albaranes van detrás del importe
+    elif albs: cerrar(None)
     resto = RELLENO.sub('', ''.join(sobra)).strip()
     aviso = None
     if not partes: aviso = 'No se ha entendido la nota.'
@@ -69,4 +70,6 @@ if __name__ == '__main__':  # comprobación rápida: python3 -I scripts/golden/n
     assert quitar_prefijo('Fra. P/19934,  Javier Rodriguez Lopez PAGA A CUENTA 275.29€', 'P', '19934', ' Javier Rod21riguez Lopez') == 'PAGA A CUENTA 275.29€'
     assert quitar_prefijo('Fra. P/19982, Colegio Santa Maria', 'P', '19982', 'Colegio Santa Maria Las Rozas') == ''
     p, a = leer('A cuenta 91.52+100+100+52.99'); assert [x['importe'] for x in p] == [91.52, 100, 100, 52.99] and a is None, (p, a)
+    p, a = leer('paga a cuenta( 507.56€ )alb: 8887,5744,5701,5628,2929,5862 y 5908')
+    assert a is None and len(p) == 1 and p[0]['importe'] == 507.56 and p[0]['albaranes'] == ['8887', '5744', '5701', '5628', '2929', '5862', '5908'], (p, a)
     print('ok')
