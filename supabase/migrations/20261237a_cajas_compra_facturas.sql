@@ -17,3 +17,9 @@ join public.productos p on p.codigo = f.codigo and p.unidad_venta = 'kg'
 on conflict (producto_id, trae) do update set bulto = excluded.bulto, origen = 'factura', actualizado = now();
 -- 09-F: el saco de 10 kg de la factura es patata de interior; Tito: «cada saco son 25 kg»
 delete from public.cajas_compra c using public.productos p where p.id = c.producto_id and p.codigo = '09-F' and c.trae = 10;
+-- Tito 2/12/2026: «pera conferencia sí que suele ser 12 kilos, pero depende del calibre»
+insert into public.cajas_compra (producto_id, trae, unidad, bulto, veces, origen)
+select id, 12, 'kg', 'caja', 0, 'tito' from public.productos where codigo = '49' and unidad_venta = 'kg'
+on conflict (producto_id, trae) do update set bulto = 'caja', origen = 'tito', actualizado = now();
+-- Fresón: la «caja de 1 kg» sacada de facturas era la tarrina
+delete from public.cajas_compra c using public.productos p where p.id = c.producto_id and p.codigo = '97' and c.origen = 'factura';
