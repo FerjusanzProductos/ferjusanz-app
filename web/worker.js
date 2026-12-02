@@ -1,6 +1,7 @@
 // Sirve la web pública de Ferjusanz (archivos de web/public/, listados en archivos.generado.js).
 import ARCHIVOS from "./archivos.generado.js";
 import REDIRECCIONES from "./redirecciones.json";
+import OFERTAS_PRIVADA from "./ofertas-privada.generado.html";
 
 // La copia de pruebas (*.workers.dev) no la guarda Google; en el dominio sí (desde el 23/11/2026).
 
@@ -79,6 +80,13 @@ export default {
       // El archivo del catálogo de Meta (Tito 23/11/2026) también va en el KV: sin caché larga, para poder rehacerlo.
       if (foto && ruta.endsWith(".csv")) return new Response(foto, { headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "no-cache" } });
       if (foto) return new Response(foto, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000, immutable" } });
+    }
+    // Ofertas con precio (Tito 2/12/2026): solo en /ofertas/<clave>/. La clave está en el KV («ofertas-clave»); al cambiarla, el enlace viejo da 404.
+    if (ruta.startsWith("/ofertas/")) {
+      const clave = await env.FOTOS.get("ofertas-clave");
+      if (clave && clave.length >= 16 && ruta.replace(/\/$/, "") === "/ofertas/" + clave)
+        return new Response(OFERTAS_PRIVADA, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
+          "x-robots-tag": "noindex, nofollow, noarchive", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000" } });
     }
     const nueva = REDIRECCIONES[ruta] || REDIRECCIONES[ruta + "/"];
     if (nueva) return Response.redirect(url.origin + nueva, 301);

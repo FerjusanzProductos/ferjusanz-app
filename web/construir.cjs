@@ -312,7 +312,7 @@ function plantilla({ ruta, titulo, descripcion, imagen, cuerpo, datos = [], tipo
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(tituloSeo(anios(titulo)))}</title>
 <meta name="description" content="${esc(anios(descripcion))}">
-<link rel="canonical" href="${DOMINIO}${ruta}">${['/buscar/', '/tarjeta/', '/super9/'].includes(ruta) ? '\n<meta name="robots" content="noindex, follow">' : ''}
+<link rel="canonical" href="${DOMINIO}${ruta}">${['/buscar/', '/tarjeta/', '/super9/', '/ofertas/'].includes(ruta) ? ruta === '/ofertas/' ? '\n<meta name="robots" content="noindex, nofollow, noarchive">' : '\n<meta name="robots" content="noindex, follow">' : ''}
 <meta property="og:type" content="${tipo}">
 <meta property="og:site_name" content="Ferjusanz">
 <meta property="og:title" content="${esc(tituloSeo(anios(titulo)))}">
@@ -588,17 +588,27 @@ ${bandaResena()}
   });
 }
 
-// Ofertas de la semana: portada y /productos/.
-function bloqueOfertas() {
-  return OFERTAS && OFERTAS.items.length ? `<section class="bloque" id="ofertas">
+// Ofertas de la semana. En la web pública, sin precio (Tito 2/12/2026: «hay clientes que pueden verlos»);
+// con precio, IVA y fechas solo en la página privada /ofertas/<clave>/ (worker.js, clave en el KV).
+function bloqueOfertas(conPrecio = false) {
+  if (!OFERTAS || !OFERTAS.items.length) return '';
+  const btnWA = `<a class="btn btn-wa" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las ofertas de esta semana.')}" rel="nofollow">${I.wa}<span>Pida precios por WhatsApp</span></a>`;
+  return `<section class="bloque" id="ofertas">
   <div class="envoltura">
-    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)} · ${esc(OFERTAS.nota).replace(/ /g, "\u00a0")}</p></div><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería pedir de las ofertas de esta semana.')}" rel="nofollow">Pedir por WhatsApp ${I.flecha}</a></div>
-    <ul class="ofertas">${OFERTAS.items.map(([n, p, u]) => `<li><strong>${esc(n)}</strong><span>${p.toFixed(2).replace('.', ',')} €/${esc(u)}</span></li>`).join('')}</ul>
-    ${OFERTAS.ejemplo ? `<p class="ofertas-iva">${esc(OFERTAS.ejemplo)}</p>` : ''}
-    <p class="ofertas-caja">Precios por caja entera · consultar formato</p>
-    <p class="ofertas-tarifa"><a class="btn btn-wa" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>
+    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)}${conPrecio ? ' · ' + esc(OFERTAS.nota).replace(/ /g, "\u00a0") : ''}</p></div></div>
+    <ul class="ofertas">${OFERTAS.items.map(([n, p, u]) => `<li><strong>${esc(n)}</strong>${conPrecio ? `<span>${p.toFixed(2).replace('.', ',')} €/${esc(u)}</span>` : ''}</li>`).join('')}</ul>
+    ${conPrecio && OFERTAS.ejemplo ? `<p class="ofertas-iva">${esc(OFERTAS.ejemplo)}</p>` : ''}
+    <p class="ofertas-caja">${conPrecio ? 'Precios por caja entera' : 'Por caja entera'} · consultar formato</p>
+    <p class="ofertas-tarifa">${btnWA}</p>
+    ${conPrecio ? '' : `<p class="ofertas-tarifa"><a class="btn btn-borde" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>`}
   </div>
-</section>` : '';
+</section>`;
+}
+
+// Página privada con precios: no va en public/ (no es una ruta), ni en el mapa del sitio; la sirve worker.js solo con la clave.
+function ofertasPrivada() {
+  return plantilla({ ruta: '/ofertas/', titulo: 'Ofertas de la semana | Ferjusanz', descripcion: 'Ofertas de la semana de Ferjusanz.', cuerpo: bloqueOfertas(true) || `<section class="bloque"><div class="envoltura lectura"><h1>Esta semana no hay ofertas</h1>${botonesWA('Hola, quería precio de las ofertas de esta semana.')}</div></section>` })
+    .replace(/<link rel="canonical"[^>]*>\n?/, '').replace(/<meta property="og:url"[^>]*>\n?/, '');
 }
 
 function catalogo(p) {
@@ -1032,7 +1042,7 @@ const NUEVAS = [
 <p>La familia empezó con patatas, cebollas y ajos, y siguen siendo lo nuestro: patata para freír, para cocer y nueva, cebolla de varias clases y ajo. Lo tiene en <a href="/distribucion-y-venta-de-patatas-en-madrid/">venta de patatas al por mayor</a>.</p>
 <h2>Distribuidor para mercados y fruterías: cómo se trabaja</h2>
 <p>Se pide por WhatsApp o por teléfono hasta la tarde anterior, y no hay pedido mínimo, así que una tienda pequeña puede pedir unas pocas cajas y completar lo que le falte. Repartimos en Madrid y Segovia con camiones y furgonetas refrigerados.</p>
-<p>Las ofertas de la semana salen en la portada de la web con precio por caja entera. Son la forma de saber qué está bien de precio en el mercado esos días y qué conviene sacar al mostrador. El resto, sin precio publicado, porque cambia con el mercado: se pide por WhatsApp.</p>
+<p>Las ofertas de la semana salen en la portada de la web, por caja entera. Son la forma de saber qué está bien en el mercado esos días y qué conviene sacar al mostrador. El precio no lo publicamos porque cambia con el mercado: se pide por WhatsApp.</p>
 <h2>Preguntas frecuentes de las fruterías</h2>
 <h3>¿Venden por cajas sueltas?</h3><p>Sí. Se sirve por cajas y no hay pedido mínimo.</p>
 <h3>¿Hasta cuándo se puede hacer el pedido?</h3><p>Hasta la tarde anterior al reparto, por WhatsApp o por teléfono.</p>
@@ -1151,6 +1161,7 @@ escribir('/tarjeta/', tarjeta());
 escribir(TARIFA, calcularTarifa());
 sitemap.push([TARIFA, '2026-11-26']);
 escribir('/super9/', super9()); // tarjeta de socios, fuera del mapa del sitio
+fs.writeFileSync(path.join(DIR, 'ofertas-privada.generado.html'), ofertasPrivada()); // fuera de public/: solo con la clave
 escribir('/novedades/', paginaNovedades());
 sitemap.push(['/novedades/', (ultimasNovedades[0]?.fecha || '').slice(0, 10)]);
 for (const [ruta, titulo, html] of LEGALES) { escribir(ruta, paginaLegal(ruta, titulo, html)); sitemap.push([ruta, '']); }
