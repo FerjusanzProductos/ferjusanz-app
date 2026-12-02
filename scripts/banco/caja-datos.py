@@ -84,7 +84,11 @@ mg = sql("""select upper(f.cliente_codigo) c, max(f.cliente_nombre) n, to_char(c
   sum(l.neto)::float v, coalesce(sum(l.coste) filter (where l.coste>0),0)::float k
   from golden_facturas f join golden_lineas l on l.factura_numero=f.numero
   where not f.borrador and not l.repetida and f.serie <> 'D' group by 1,3""")
-meses_cerrados = sorted({x['m'] for x in mg if x['m'] < (HOY.replace(day=1) - dt.timedelta(1)).strftime('%Y-%m')})  # el mes pasado aún no tiene sus facturas P
+# El mes pasado cuenta en cuanto Golden ya trae sus facturas P de fin de mes (Tito, 2/12/2026: «por qué no me pones noviembre»)
+fin_pasado = HOY.replace(day=1) - dt.timedelta(1)
+p_hechas = sql(f"select count(*)::int n from golden_facturas where serie='P' and not borrador and fecha='{fin_pasado.isoformat()}'")[0]['n']
+tope = HOY.strftime('%Y-%m') if p_hechas >= 50 else fin_pasado.strftime('%Y-%m')
+meses_cerrados = sorted({x['m'] for x in mg if x['m'] < tope})
 margen = collections.defaultdict(dict)
 for x in mg: margen[x['c']][x['m']] = x['v'] - x['k']
 
