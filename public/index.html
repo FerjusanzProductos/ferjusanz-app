@@ -15476,7 +15476,7 @@ function vistaImportar() {
       const kf = fmtFila(l); if (kf) kids.push(kf);
       if (l.producto) kids.push(l._cc = cajaCoste(l.producto.id, () => l.precio, () => l.unidad_precio));
       if (l.precioPend) kids.push(h('div', { class: 'card', style: 'background:#fef9c3;border-color:#eab308' }, h('div', { style: 'font-weight:700' }, '⚠ Has escrito ' + l.precio + ' €: ¿es por kg o por ' + uniStr(l) + '?'), h('div', { style: 'display:flex;gap:6px;margin-top:6px' }, [['kg', 'Por kg'], ['unidad', 'Por ' + uniStr(l)]].map(([v, t]) => h('button', { class: 'chip', onclick: () => { l.unidad_precio = v; l.precioPend = false; pintarLineas(); pintarPie(); } }, t)))));
-      else if (l.precioManual && String(l.precio).trim() !== '' && S.cliente && l.producto && l.unidad_precio === l.producto.unidad_precio) kids.push(h('label', { class: 'sub', style: 'display:block;margin-top:4px' }, h('input', { type: 'checkbox', checked: !!l.guardarTarifa, onchange: e => { l.guardarTarifa = e.target.checked; } }), ' Guardar este precio como el de ' + nombreCli(S.cliente) + ' para ' + l.producto.nombre));
+      else if (l.precioManual && String(l.precio).trim() !== '' && S.cliente && l.producto && l.unidad_precio === l.producto.unidad_precio) kids.push(h('label', { class: 'sub', style: 'display:block;margin-top:4px' }, h('input', { type: 'checkbox', style: 'width:22px;height:22px;min-height:0;vertical-align:middle;accent-color:#16a34a', checked: !!l.guardarTarifa, onchange: e => { l.guardarTarifa = e.target.checked; } }), ' Guardar este precio como el de ' + nombreCli(S.cliente) + ' para ' + l.producto.nombre));
       if (l.unidad_precio === 'kg' && l.precio) kids.push(h('div', { class: 'sub', style: 'font-size:11px' }, 'Facturación: ' + l.precio + ' €/kg × peso real preparado.'));
       return h('div', { class: 'card', id: 'lin-' + l.id }, ...kids);
     }));
@@ -15501,8 +15501,8 @@ function vistaImportar() {
       pr.length ? h('div', { class: 'card', style: 'background:#fee2e2;border-color:#ef4444;margin-top:8px' }, h('div', { class: 'sub' }, 'Toca cada aviso para ir directo al fallo:'), pr.map(x => h('div', { class: 'irfalta', onclick: x.ir }, '• ' + x.t + '  →'))) : null,
       h('div', { class: 'barraG', style: 'margin-top:8px' }, h('button', { class: 'ghost', onclick: () => { try { LS.set('fj_borr_importar', { t: Date.now(), texto: ta.value }); toast('Texto guardado ✔ (no se pierde si sales)', 'ok'); } catch (e) { } } }, '💾 Guardar texto'), h('button', { style: 'flex:2', disabled: pr.length > 0 || S.guardando, onclick: guardar }, 'Confirmar pedido')),
       h('div', { style: 'display:flex;gap:8px;margin-top:8px' },
-        h('button', { class: 'ghost', style: 'flex:1', onclick: () => { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); ta.focus(); } }, 'Editar pedido'),
-        h('button', { class: 'ghost', style: 'flex:1', onclick: async () => { if (S.lineas.length && !await confirmar('¿Cancelar este pedido? Se pierde lo interpretado (no se ha guardado nada).')) return; go('rapido'); } }, 'Cancelar')),
+        S.desdeWa ? null : h('button', { class: 'ghost', style: 'flex:1', onclick: () => { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); ta.focus(); } }, 'Editar pedido'),
+        h('button', { class: 'ghost', style: 'flex:1', onclick: async () => { if (S.lineas.length && !await confirmar('¿Cancelar este pedido? Se pierde lo interpretado (no se ha guardado nada).')) return; if (S.desdeWa) go('whatsapp', { ver: 'revisado' }); else go('rapido'); } }, 'Cancelar')),
       h('div', { class: 'sub', style: 'margin-top:6px' }, 'No se guarda nada hasta que pulses «Confirmar pedido». El texto original se conserva en el pedido.'));
   }
   async function guardar() {
@@ -15547,7 +15547,7 @@ function vistaImportar() {
       await aprenderFormatos();
       await recordarAlias();
       if (S.desdeWa) { const w = await sb.from('whatsapp_pedidos').update({ estado: 'pasado', pedido_id: ped.data.id, revisado_por: state.user.id, revisado_en: new Date().toISOString() }).eq('id', S.desdeWa); if (w.error) toast('Pedido guardado, pero no se pudo marcar en la bandeja: ' + msgErr(w.error), 'err'); }
-      try { LS.set('fj_borr_importar', null); } catch (e) { } toast((sinColumnas ? 'Pedido guardado (falta ejecutar la parte 15 del SQL: el texto original se guardó en las notas)' : 'Pedido guardado') + avisoArch, avisoArch ? 'err' : 'ok'); state.fecha = S.fecha; go('pedido', { id: ped.data.id });
+      try { LS.set('fj_borr_importar', null); } catch (e) { } toast((sinColumnas ? 'Pedido guardado (falta ejecutar la parte 15 del SQL: el texto original se guardó en las notas)' : S.desdeWa ? 'Pedido guardado ✔ Sigue con el siguiente' : 'Pedido guardado') + avisoArch, avisoArch ? 'err' : 'ok'); state.fecha = S.fecha; if (S.desdeWa) go('whatsapp', { ver: 'revisado' }); else go('pedido', { id: ped.data.id });
     } catch (e) { S.guardando = false; pintarPie(); toast(msgErr(e), 'err'); }
   }
   async function guardarAnadir(texto) {
@@ -15560,7 +15560,7 @@ function vistaImportar() {
     const antes = (S.anadirPed && S.anadirPed.mensaje_origen) || ''; await sb.from('pedidos').update({ mensaje_origen: (antes ? antes + '\n--- añadido ---\n' : '') + texto }).eq('id', S.anadir);
     await aprenderFormatos();
     if (S.desdeWa) { const w = await sb.from('whatsapp_pedidos').update({ estado: 'pasado', pedido_id: S.anadir, revisado_por: state.user.id, revisado_en: new Date().toISOString() }).eq('id', S.desdeWa); if (w.error) toast('Añadido, pero no se pudo marcar en la bandeja: ' + msgErr(w.error), 'err'); }
-    await recordarAlias(); toast('Productos añadidos al pedido', 'ok'); go('pedido', { id: S.anadir });
+    await recordarAlias(); toast(S.desdeWa ? 'Añadido a su pedido ✔ Sigue con el siguiente' : 'Productos añadidos al pedido', 'ok'); if (S.desdeWa) go('whatsapp', { ver: 'revisado' }); else go('pedido', { id: S.anadir });
   }
   /* Voz: entre las alternativas que da el móvil, elige la que más se parece a tus productos y clientes */
   let vozVocab = null;
@@ -15731,7 +15731,7 @@ function vistaImportar() {
   const btnInt = h('button', { style: 'width:100%;margin-top:8px', onclick: interpretar }, 'Interpretar pedido');
   const fijoBox = h('div', {}); waMemCargar().then(async () => { try { if (!S.prods) S.prods = await waProductos(); } catch (e) { } });
   $app.replaceChildren(shell(S.anadir ? 'Añadir al pedido' : modo === 'voz' ? 'Dictar pedido' : modo === 'escanear' ? 'Escanear pedido' : 'Escribir pedido', h('div', {}, h('p', { class: 'sub' }, S.anadir ? 'Escribe, dicta o escanea los productos que faltan. Se añadirán a este pedido; no se crea otro.' : 'Escribe, dicta o escanea el pedido. Reviso cliente, fecha, productos y cantidades y tú confirmas. Nada se guarda solo.'), barra, archBox, ta, btnInt,
-    fijoBox, h('div', { style: 'margin-top:12px' }, cliBox), fechaBox, horaBox, avisoBox, iaBox, lineasBox, olvBox, ignBox, pie), { volver: () => S.anadir ? go('pedido', { id: S.anadir }) : S.desdeWa ? go('whatsapp') : go('inicio') })); renderBanner();
+    fijoBox, h('div', { style: 'margin-top:12px' }, cliBox), fechaBox, horaBox, avisoBox, iaBox, lineasBox, olvBox, ignBox, pie), { volver: () => S.anadir ? go('pedido', { id: S.anadir }) : S.desdeWa ? go('whatsapp', { ver: 'revisado' }) : go('inicio') })); renderBanner();
   pintarCliente(); pintarFecha(); pintarHora();
   if (S.anadir) {
     cliBox.style.display = 'none'; fechaBox.style.display = 'none'; horaBox.style.display = 'none';
@@ -15741,7 +15741,26 @@ function vistaImportar() {
       S.cliente = c; S.clienteManual = true; S.clienteEstado = 'ok'; fijoBox.replaceChildren(h('div', { class: 'card' }, '📦 Pedido de ', h('b', {}, nombreCli(c)), ' · entrega ' + fechaES(r.data.fecha_entrega))); ponPrecios(); pintarPie(); cambioCliente();
     });
   }
-  if (ta.value.trim()) interpretar();
+  /* Tito, 2/12/2026: «Pasar a pedido» ya no vuelve a leer el texto (lo leía mal: «Patata nueva esp.» salía Agria). Coge las líneas
+     de la tarjeta tal cual, con su producto, cliente, día y nota; solo hay que revisar precios y confirmar. */
+  async function cargarDesdeWa() {
+    [barra, archBox, ta, btnInt].forEach(e => { e.style.display = 'none'; });
+    fijoBox.replaceChildren(h('div', { class: 'aviso-card' }, '📱 Pedido de WhatsApp ya revisado. Mira cada línea y el precio, y pulsa «Confirmar pedido». Al terminar vuelves a la bandeja para el siguiente.'));
+    try {
+      if (!S.prods) S.prods = await waProductos(); if (!S.clis) S.clis = await waClientes(); await waMemCargar();
+      const r = await sb.from('whatsapp_pedidos').select('*,clientes(*)').eq('id', S.desdeWa).single(); if (r.error) throw r.error; const x = r.data;
+      const c = uno(x.clientes); if (c) { S.cliente = c; S.clienteManual = true; S.clienteEstado = 'ok'; }
+      if (x.fecha_entrega) { S.fecha = x.fecha_entrega; S.fechaOk = true; S.fraseFecha = 'la tarjeta de WhatsApp'; }
+      S.notas = x.nota || ''; notasTa.value = S.notas;
+      S.lineas = (Array.isArray(x.lineas) ? x.lineas : []).map(l => { const pr = l.producto_id ? S.prods.find(q => q.id === l.producto_id) : null;
+        return { id: uuid(), raw: [l.cantidad, l.unidad, l.dijo || l.producto].filter(v => v != null && v !== '').join(' '), nombre: l.producto || '', estado: pr ? 'ok' : 'noenc', estadoOrigen: pr ? 'ok' : 'noenc', producto: pr || null, cand: [],
+          cantidad: l.cantidad != null ? String(l.cantidad).replace('.', ',') : '', unidad: l.unidad || (pr ? pr.unidad_venta : 'pieza'), unidad_precio: pr ? pr.unidad_precio : 'kg', precio: '', detalle: '' }; });
+      S.interpretado = true;
+      if (S.cliente) await waCliCargar(S.cliente.id); aplicaFormatos();
+      pintarCliente(); pintarFecha(); pintarHora(); pintarAviso(); pintarLineas(); pintarIgn(); if (S.cliente) cargarHist(); await ponPrecios(); pintarPie();
+    } catch (e) { toast(msgErr(e), 'err'); }
+  }
+  if (S.desdeWa) cargarDesdeWa(); else if (ta.value.trim()) interpretar();
 }
 async function waMostrarOrigen(cont, pedidoId) {
   if (!esOficina() || !navigator.onLine) return;
