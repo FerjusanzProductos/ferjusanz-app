@@ -4853,7 +4853,7 @@ function htmlPorCliente(datos) {
     out += '<div class="blq"><div class="cb"><span>' + (p.orden_reparto ? esc(p.orden_reparto + '. ') : '') + esc(nombreCli(cli)) + (cli.ruta ? ' · Ruta ' + esc(cli.ruta) : '') + '</span><span>' +
       (alb && alb.estado !== 'anulado' ? 'Albarán ' + esc(alb.serie + ' ' + alb.numero) : 'Sin albarán') + (cli.forma_pago === 'contado' ? ' · CONTADO' : '') + '</span></div><table>' +
       lineasCarga(p).map(l => '<tr><td><span class="caja' + (l._cargado ? ' on' : '') + '"></span>' + esc(nomProd(l)) + (cajaLinea(datos, l) ? '<div style="font-size:10px;color:#9a3412">' + esc(cajaLinea(datos, l)) + '</div>' : '') + '</td><td class="d">' + esc(num(l.cantidad_pedida) + ' ' + l.unidad_pedida) +
-        '</td><td class="d">' + (l.peso_real != null ? esc(num(l.peso_real) + ' ' + udLinea(l)) : '') + '</td><td class="d">falta: ___</td></tr>').join('') + '</table></div>';
+        '</td><td class="d">' + (l.peso_real != null ? esc(num(l.peso_real) + ' ' + udLinea(l)) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td><td class="d">falta: ______</td></tr>').join('') + '</table></div>';
   }
   return out + (repAnt === undefined ? '' : '</div>');
 }
@@ -13278,7 +13278,7 @@ function hojaOps(tipo, fecha, datos, que) {
         repAnt = rid; const delRep = peds.filter(x => (x.repartidor_id || '') === rid), nl = delRep.reduce((a, x) => a + lineasCarga(x).length, 0);
         const b = banda(p, delRep.length + ' cliente' + (delRep.length === 1 ? '' : 's') + ' · ' + nl + ' líneas'); repCab = b;
         if (col === 1) y = Math.max(y, y0); col = 0;   /* la banda va a todo el ancho, debajo de las dos columnas */
-        if (y + 30 + Math.min(altoCli(p), 160) > FIN()) { pags.push([]); cab(false); } else { y += 4; b(); }   /* la banda nunca sola al pie de la hoja */
+        if (y + 30 + Math.min(altoCli(p), FIN() - M - 60) > FIN()) { pags.push([]); cab(false); } else { y += 4; b(); }   /* la banda nunca sola al pie de la hoja */
         top = y0 = y; mitad = null;
       }
       const nom = (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli), der = [cli.ruta ? 'R' + cli.ruta : '', cli.forma_pago === 'contado' ? 'CONTADO' : ''].filter(Boolean);
@@ -13382,7 +13382,7 @@ function tablaOps({ fecha, cols, filas, totales }) {
       ops = []; pags.push(ops);
       T('FERJUSANZ · PRODUCTOS HORTOFRUTÍCOLAS', M, M + 6, 8, { neg: true, col: VERDE });
       T('TABLA DE LA COMPRA', M, M + 26, 18, { neg: true }); T(diaC, W - M, M + 26, 13, { neg: true, al: 'r' });
-      T(filas.length + ' cliente' + (filas.length === 1 ? '' : 's') + ' · ' + cols.length + ' productos' + (nb > 1 ? ' · parte ' + (b + 1) + ' de ' + nb + ' (productos ' + (idx[0] + 1) + ' a ' + (idx[idx.length - 1] + 1) + ')' : '') + (primera ? '' : ' · sigue'), M, M + 40, 9, { col: GRIS });
+      T(filas.length + ' cliente' + (filas.length === 1 ? '' : 's') + ' · ' + cols.length + ' productos' + (nb > 1 ? ' · productos ' + (idx[0] + 1) + ' a ' + (idx[idx.length - 1] + 1) + ' de ' + cols.length : '') + (primera ? '' : ' · sigue'), M, M + 40, 9, { col: GRIS });
       ops.push({ s: 'r', x: M, y: M + 46, w: CW, h: 2, c: VERDE });
       y = M + 54;
       }
