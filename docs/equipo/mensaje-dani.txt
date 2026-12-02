@@ -1,0 +1,16 @@
+Hola Dani, te paso otra vez la app de Ferjusanz para el móvil, ya con todo lo nuevo. Se instala en un minuto, sin tienda de aplicaciones.
+
+1. Abre este enlace: https://ferjusanz-productos.fernandosanzalba.workers.dev
+2. Instálala:
+• Android (Chrome): tres puntos de arriba a la derecha → «Instalar aplicación» o «Añadir a pantalla de inicio».
+• iPhone (en Safari, no en Chrome): botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».
+3. Si tienes un icono viejo de la app, bórralo primero y quédate solo con el nuevo (el del sol naranja).
+4. Si no te acuerdas de la contraseña, pulsa «He olvidado la contraseña», escribe tu correo danicolombiaferjusanz@gmail.com y te llega un correo para poner una nueva. No se la mandes a nadie.
+
+Lo que más vas a usar: Preparar, Hoja de carga, Reparto y el botón 🚚 Modo reparto (la ruta del día, entregar y cobrar desde el móvil), y Sobrante.
+
+Para aprender:
+• En cada pantalla, el botón ❓ de arriba te explica qué hacer.
+• La guía completa, con fotos: https://ferjusanz-productos.fernandosanzalba.workers.dev/guia.html
+
+Importante: de momento seguimos trabajando como siempre. Lo que veas en la app es para practicar hasta que te diga que empezamos. Se actualiza sola, no tienes que hacer nada.
