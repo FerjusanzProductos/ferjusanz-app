@@ -3417,7 +3417,9 @@ async function waPasarDirecto(ids) {
   const pids = [...new Set(r.data.flatMap(x => (Array.isArray(x.lineas) ? x.lineas : []).map(l => l.producto_id).filter(Boolean)))];
   const ps = {}; if (pids.length) { const q = await sb.from('productos').select('id,unidad_venta,unidad_precio').in('id', pids); if (q.error) throw q.error; q.data.forEach(p => { ps[p.id] = p; }); }
   const hechos = [], pend = [];
-  await Promise.all(r.data.map(async x => {   /* todas a la vez: antes iba una detrás de otra y tardaba */
+  /* Clientes distintos a la vez (antes tardaba); las del mismo cliente y día, en orden, para que la segunda se añada al pedido de la primera */
+  const grupos = {}; r.data.forEach(x => { const k = x.cliente_id + '|' + x.fecha_entrega; (grupos[k] = grupos[k] || []).push(x); });
+  const uno1 = async x => {
     const ls = Array.isArray(x.lineas) ? x.lineas : [];
     if (x.estado !== 'revisado' || !x.cliente_id || !x.fecha_entrega || !ls.length || ls.some(l => !ps[l.producto_id] || !(Number(String(l.cantidad == null ? '' : l.cantidad).replace(',', '.')) > 0))) { pend.push(x.id); return; }
     const filas = ls.map(l => { const p = ps[l.producto_id]; const t = sinTilde(String(l.unidad || '').trim()); let u = WA_UNIDADES[t] || t;
@@ -3431,7 +3433,8 @@ async function waPasarDirecto(ids) {
     if (li.error) { if (nuevo) await sb.from('pedidos').delete().eq('id', pid); throw li.error; }
     const w = await sb.from('whatsapp_pedidos').update({ estado: 'pasado', pedido_id: pid, revisado_por: state.user.id, revisado_en: new Date().toISOString() }).eq('id', x.id); if (w.error) throw w.error;
     hechos.push(x.id);
-  }));
+  };
+  await Promise.all(Object.values(grupos).map(async g => { for (const x of g) await uno1(x); }));
   return { hechos, pend };
 }
 const waAvisoPasados = (n, pend) => toast((n ? n + (n === 1 ? ' pedido creado' : ' pedidos creados') + ' (sin precios: se ponen en la carga)' : 'No se ha creado ninguno') + (pend ? '. ' + pend + ' tiene' + (pend === 1 ? '' : 'n') + ' algún producto sin elegir: pulsa «✏️ Elegir producto y pasar» en su tarjeta' : ''), pend ? 'warn' : 'ok');
@@ -8916,11 +8919,11 @@ function vistaCalendario() {
       h('span', { class: 'badge ' + claseEst(p) }, textoEst(p)))); });
     const pasarWa = async (ids, b) => { if (waPasando) return; waPasando = true; if (b) b.disabled = true; try { const r = await waPasarDirecto(ids); waAvisoPasados(r.hechos.length, r.pend.length); } catch (e) { toast(msgErr(e), 'err'); } waPasando = false; cargar(); };
     /* Lo que falta para poder pasarla de un toque: productos sin elegir (❓) o sin cantidad */
-    const faltaWa = x => (Array.isArray(x.lineas) ? x.lineas : []).filter(l => !l.producto_id || !(Number(String(l.cantidad == null ? '' : l.cantidad).replace(',', '.')) > 0)).map(l => (l.producto || 'sin nombre') + (l.producto_id ? ' (sin cantidad)' : ''));
+    const faltaWa = x => (x.clientes ? [] : ['cliente']).concat((Array.isArray(x.lineas) ? x.lineas : []).filter(l => !l.producto_id || !(Number(String(l.cantidad == null ? '' : l.cantidad).replace(',', '.')) > 0)).map(l => (l.producto || 'sin nombre') + (l.producto_id ? ' (sin cantidad)' : '')));
     const abrirForm = x => go('importar', { texto: x.transcripcion || x.texto_original || 'Pedido de WhatsApp', desdeWa: x.id, volverCal: sel });
     const listos = waDia.filter(x => !faltaWa(x).length && (x.lineas || []).length);
     if (listos.length > 1 && esOficina()) kids.push(h('button', { class: 'guardar', style: 'width:100%;position:static;box-shadow:none;margin:6px 0', onclick: e => pasarWa(listos.map(x => x.id), e.currentTarget) }, '📝 Pasar a pedido los ' + listos.length + ' de WhatsApp que están listos'));
-    if (waDia.length > listos.length) kids.push(h('div', { class: 'aviso-card' }, '⚠️ ' + (waDia.length - listos.length) + ' de WhatsApp tienen algún producto sin elegir: pulsa «✏️ Elegir producto y pasar» en su tarjeta.'));
+    if (waDia.length > listos.length) kids.push(h('div', { class: 'aviso-card' }, '⚠️ ' + (waDia.length - listos.length) + ' de WhatsApp tienen algo sin elegir (producto, cantidad o cliente): pulsa «✏️ Elegir producto y pasar» en su tarjeta.'));
     waDia.forEach(x => { const c = uno(x.clientes); const f = faltaWa(x); const vacio = !(x.lineas || []).length;
       kids.push(h('div', { class: 'card tap fila', style: 'border-left:6px solid ' + (f.length || vacio ? '#d97706' : '#16a34a'), onclick: () => go('whatsapp', { ver: 'revisado' }) },
       h('div', {}, h('div', { class: 'nombre ' + (c ? claseIva(c) : '') }, '📱 ' + (c ? nombreCli(c) : (x.cliente_texto || 'Sin cliente'))),
