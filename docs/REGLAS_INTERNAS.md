@@ -12,6 +12,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Patata Monalisa** (COSAN01): aparte. Lavandera y El Rincón Banchero (Peninsular) llevan agria + Monalisa.
 - Hay clientes que en otra época del año pasan de patata nueva a agria: se cambia su pedido fijo.
 - No confundir códigos: 09-F nueva esp. freír · 01-F esp. freír (más adelante) · 01 agria.
+- **Pedidos que dicen solo «patata»** (Tito, 2/12/2026): se pone la **patata general** (ahora 09-F nueva esp. freír), salvo clientes que en Golden piden siempre **Agria** (p. ej. La Figal).
 - Proveedores habituales de patata: sobre todo **Ibérica Patatas Selectas**, también **Hermanos de Diego** y **Copace**.
   La regla del lector de facturas (fcReglaPatata) vale para cualquier proveedor; no dar por hecho el proveedor.
 - La ganancia de cada patata se calcula con SU precio de compra.
