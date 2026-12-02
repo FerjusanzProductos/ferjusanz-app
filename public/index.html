@@ -1630,7 +1630,7 @@ async function cargarPedido(id) {
   const key = 'fj_pedido_' + id;
   if (navigator.onLine) {
     let [p, l, a, en] = await Promise.all([
-      sb.from('pedidos').select('id,cliente_id,estado,fecha_entrega,notas,preparador_id,hash_origen,descuento_base,descuento_iva,descuento_motivo,clientes(codigo,nombre,nombre_comercial,forma_pago,direccion,localidad,recargo_equivalencia,sin_iva,albaran_papel)').eq('id', id).single(),
+      sb.from('pedidos').select('id,cliente_id,estado,fecha_entrega,notas,preparador_id,repartidor_id,hash_origen,descuento_base,descuento_iva,descuento_motivo,clientes(codigo,nombre,nombre_comercial,forma_pago,direccion,localidad,recargo_equivalencia,sin_iva,albaran_papel)').eq('id', id).single(),
       sb.from('lineas_pedido').select('id,producto_id,estado,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,precio,precio_lista,nota_interna,iva,version,notas,formato_peso_kg,peso_estimado,peso_variable,productos(codigo,nombre,nombre_albaran,iva,iva_origen)').eq('pedido_id', id),
       sb.from('albaranes').select('serie,numero,fecha,estado,firma_png,firma_nombre,firma_at').eq('pedido_id', id).maybeSingle(),
       sb.from('entregas').select('entregado_at,entregado_por').eq('pedido_id', id).maybeSingle()]);
@@ -1703,6 +1703,19 @@ function pintarPedido() {
       h('button', { class: 'guardar', style: 'min-height:52px', onclick: () => decidirPrevisto(d.pedido.id, true, () => actualizarPedido()) }, '✅ Confirmar'),
       h('button', { class: 'peligro', style: 'min-height:52px', onclick: () => decidirPrevisto(d.pedido.id, false, () => go('lista')) }, '❌ No se hace'),
       h('button', { style: 'grid-column:1/-1;min-height:52px', onclick: () => abrirMoverDia(d.pedido, () => actualizarPedido()) }, '📆 Pasar a otro día'))));
+  /* Repartidor al preparar (Tito, 2/12/2026); se puede cambiar después aquí o en Reparto */
+  if (estado !== 'anulado' && 'repartidor_id' in d.pedido) {
+    const reps = state.reps || []; if (!reps.length && !state._repsCargando) { state._repsCargando = true; cargaRepartidores().then(() => { if ((state.reps || []).length && state.view === 'pedido') pintarPedido(); }); }
+    const sel = h('select', { style: 'flex:1;min-height:44px', onchange: async e => {
+      const v = e.target.value || null; e.target.disabled = true;
+      const r = await sb.rpc('asignar_reparto', { p_pedidos: [d.pedido.id], p_repartidor: v });
+      e.target.disabled = false;
+      if (r.error) { toast(msgErr(r.error), 'err'); e.target.value = d.pedido.repartidor_id || ''; return; }
+      d.pedido.repartidor_id = v; toast(v ? 'Repartidor puesto: ' + ((reps.find(x => x.id === v) || {}).nombre || '') : 'Sin repartidor', 'ok');
+    } }, [h('option', { value: '' }, '— Sin decidir —')].concat(reps.map(x => h('option', { value: x.id, selected: x.id === d.pedido.repartidor_id }, x.nombre))));
+    kids.push(h('div', { class: 'card', style: 'padding:10px 12px' }, h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('b', {}, '🚚 Repartidor'), sel),
+      h('div', { class: 'sub', style: 'margin-top:4px' }, 'Se puede cambiar después, aquí o en «Reparto».')));
+  }
   if (!cerrado) kids.push(h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px' },
     h('button', { class: 'ghost', style: 'min-height:48px', onclick: () => abrirEdicionPedido(d) }, '✏️ Editar'),
     h('button', { class: 'ghost', style: 'min-height:48px', onclick: () => abrirAnadirProducto(d) }, '➕ Añadir'),
