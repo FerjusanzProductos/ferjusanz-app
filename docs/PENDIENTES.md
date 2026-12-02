@@ -17,7 +17,7 @@ _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 - 🟡 **La Rueda** ha vuelto como cliente, con precio bajo para recuperarlo. **Tito**: decir qué precio o tarifa se le pone (no se cambian precios sin que lo diga).
 
 ## 🌐 LA WEB (nueva, de prueba: https://ferjusanz-web.fernandosanzalba.workers.dev)
-- 🟡 **Lista de ofertas: el envío semanal** (la web y la aprobación ya están, 2/12/2026). **Tito**: aprobar o rechazar las altas en la app (Comercial › ⭐ Recomendaciones) y dar el sí al primer envío (es mandar a clientes). **Claude**: entonces, cada semana, un correo uno por uno a las 7:00 a los aprobados con el enlace privado (revisores antes); WhatsApp y Telegram, después. Ojo: a los marcados «⚠️ ya parece cliente» no mandarles nada sin que Tito lo diga.
+- 🟡 **Lista de ofertas** (web, aprobación y correo de los martes ya están, 2/12/2026). **Tito**: aprobar o rechazar las altas en la app (Comercial › ⭐ Recomendaciones; a quien apruebes le llega el correo del martes a las 8, aunque esté marcado «⚠️ ya parece cliente») y mandar el enlace por WhatsApp a los que solo dejaron móvil. **Claude**, más adelante: envío por WhatsApp y Telegram.
 - **Tito decide qué quitar con precios a la vista** (2/12/2026): en la dirección de la app normal se abren sin entrar `/marca/ofertas-whatsapp.jpg`, `/marca/google-ofertas.jpg` y `/marca/ofertas-A4.pdf` (ofertas con precio, de `marca/disenos/hacer.mjs`). Mirar también si se colgaron en la ficha de Google, Instagram, Facebook o estados de WhatsApp. No borrar nada sin que lo diga.
 Detalle en `web/LEEME.md`, `docs/PLAN_WEB.md` y `docs/LISTA_PARA_ENVIAR.md` (lista para mandar por WhatsApp).
 - 🔴 **Fernando**: revisarla en el móvil y decir qué cambiar.
