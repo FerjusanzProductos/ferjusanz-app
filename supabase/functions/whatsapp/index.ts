@@ -279,7 +279,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
     }
   }
   const escritoCasa = casa && !reenviado; // pedido de un cliente escrito a mano por la casa
-  if (escritoCasa && (tipo !== "text" || !(await pareceProducto(sb, texto)))) return "casa"; // charla de la familia: ni se guarda ni gasta IA
+  // Lo de la casa lo decide siempre la IA (Tito 2/12/2026: el de Papi Chicken no entraba con el filtro de palabras); si no es pedido, no se guarda.
   const cli = casa ? null : await clientePorTelefono(sb, tel);
   if (!cli && !casa) {
     // Desconocido (familia, amigos o cliente con otro móvil): solo texto que parezca pedido; si no, ni se guarda.
