@@ -3595,6 +3595,7 @@ function compraGrupos(datos) {
   return res;
 }
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
+function htmlHojaCompraCli(fecha, datos) { return '<div class="hoja"><h1>HOJA DE COMPRA POR CLIENTE · ' + esc(fechaES(fecha)) + '</h1>' + htmlPorCliente(datos) + '</div>'; }
 function htmlHojaCompra(fecha, datos) {
   const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
   return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + '<table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante</th><th class="d">A comprar</th><th>Proveedor</th><th class="d">Comprado</th></tr>' +
@@ -3699,24 +3700,25 @@ function vistaSobrante() {
 }
 function vistaHojaCompra() {
   state.view = 'hojacompra'; let fecha = (state.params && state.params.fecha) || manana0(); const cont = h('div', {}); let datos = null;
+  const pc = !!(state.params && state.params.porCliente), q = pc ? 'clientes' : '';   /* Tito, 2/12/2026: «Hoja de compra por cliente» con botón propio en el menú */
   const fi = h('input', { type: 'date', value: fecha, onchange: e => { fecha = e.target.value || fecha; cargar(); } });
   function pintar() {
     if (!datos) return; const c = compraGrupos(datos), t = c.comprar.concat(c.cubierto);
-    const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
+    const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(pc ? htmlHojaCompraCli(fecha, datos) : htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), pc ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos, q) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, q, 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, q, 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, (pc ? 'Lo que lleva cada cliente en los pedidos de ' + fechaES(fecha) + '.' : 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior).') + ' Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
-    if (c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
+    if (!pc && c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
     const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
-    c.comprar.forEach(g => kids.push(tarj(g)));
-    if (c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
+    if (!pc) c.comprar.forEach(g => kids.push(tarj(g)));
+    if (!pc && c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
     { const ps = pedidosOrdenados(datos).filter(p => lineasCarga(p).length); if (ps.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '👥 Por cliente (' + ps.length + ')'));
       ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:4px 0' }, h('div', {}, nomProd(l) || 'Sin producto', cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
-    if (c.soloSobrante.length) kids.push(h('div', { class: 'card', style: 'opacity:.7' }, h('b', {}, '♻️ Sobrante que nadie ha pedido (para ofrecer)'), h('div', { class: 'sub' }, c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '))));
+    if (!pc && c.soloSobrante.length) kids.push(h('div', { class: 'card', style: 'opacity:.7' }, h('b', {}, '♻️ Sobrante que nadie ha pedido (para ofrecer)'), h('div', { class: 'sub' }, c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '))));
     kids.push(h('div', { class: 'aviso-card' }, datos.previoFecha ? '♻️ Ya descontado el sobrante del ' + fechaES(datos.previoFecha) + '.' : 'No hay sobrante anotado para descontar.', ' ', h('a', { href: '#', onclick: e => { e.preventDefault(); go('sobrante', { fecha: (() => { const d = new Date(fecha + 'T12:00:00'); d.setDate(d.getDate() - 1); return hoy(d); })() }); } }, 'Anotar el sobrante del día anterior ›')));
-    kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
+    kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('hojacompra', pc ? { fecha } : { fecha, porCliente: true }) }, pc ? 'Hoja de compra' : 'Por cliente'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
     cont.replaceChildren(...kids.filter(Boolean));
   }
   async function cargar() { cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); try { const r = await cargarCarga(fecha); datos = r.datos; pintar(); } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } }
-  $app.replaceChildren(shell('Hoja de compra', h('div', {}, h('div', { class: 'barra' }, fi, h('button', { class: 'ghost', onclick: cargar }, '↻')), cont), { volver: volverIni })); renderBanner(); cargar();
+  $app.replaceChildren(shell(pc ? 'Hoja de compra por cliente' : 'Hoja de compra', h('div', {}, h('div', { class: 'barra' }, fi, h('button', { class: 'ghost', onclick: cargar }, '↻')), cont), { volver: volverIni })); renderBanner(); cargar();
 }
 const manana0 = () => { const d = new Date(); d.setDate(d.getDate() + 1); return hoy(d); };
 /*GUIA_INICIO*/
@@ -6593,7 +6595,7 @@ function vistaMas() {
   if (LS.get('fj_ir', null) === 'pedidos') { LS.set('fj_ir', null); if (esOficina()) { setTimeout(() => go('whatsapp'), 0); return; } }
   { const iv = LS.get('fj_ir_ver', null); if (iv && iv.v) { LS.set('fj_ir_ver', null); setTimeout(() => go(iv.v, iv.p || {}), 0); return; } }
   const c = (ico, t, f, color, badge) => h('button', { class: 'circ', onclick: f }, h('span', { class: 'c', style: '--c:' + color }, ico, badge ? h('span', { class: 'insig' }, badge) : null), h('span', { class: 'l' }, t));
-  const CORTO = { 'Hoja de compra para hoy': 'Hoja compra hoy', 'Precios de compra del día': 'Precios compra del día', 'A quién compramos hoy': 'A quién compramos', 'Facturas de proveedores': 'Facturas proveed.', 'Facturas de clientes': 'Facturas clientes', 'Histórico de Golden': 'Histórico Golden', 'Registro de cambios': 'Registro cambios', 'Copia de seguridad': 'Copia seguridad', 'Lista de pedidos': 'Lista pedidos', 'Escanear pedido': 'Escanear pedido', 'Hoja de carga': 'Hoja de carga', 'Hoja de compra': 'Hoja compra', 'Avisos y ofertas': 'Avisos y ofertas' };
+  const CORTO = { 'Hoja de compra para hoy': 'Hoja compra hoy', 'Hoja de compra por cliente': 'Compra por cliente', 'Precios de compra del día': 'Precios compra del día', 'A quién compramos hoy': 'A quién compramos', 'Facturas de proveedores': 'Facturas proveed.', 'Facturas de clientes': 'Facturas clientes', 'Histórico de Golden': 'Histórico Golden', 'Registro de cambios': 'Registro cambios', 'Copia de seguridad': 'Copia seguridad', 'Lista de pedidos': 'Lista pedidos', 'Escanear pedido': 'Escanear pedido', 'Hoja de carga': 'Hoja de carga', 'Hoja de compra': 'Hoja compra', 'Avisos y ofertas': 'Avisos y ofertas' };
   /* Cada grupo es UN rosco: círculos alrededor de un centro. Si hay muchos, un segundo anillo por dentro. Todo visible y pulsable. */
   const defs = []; const g = (t, ...items) => { defs.push([t, items.filter(Boolean)]); return []; };
   let calUsado = false;
@@ -6627,7 +6629,7 @@ function vistaMas() {
       if (navigator.onLine) albaranesSinPublicar(3650).then(l => { num.textContent = String(l.length); num.className = 'num' + (l.length ? '' : ' cero'); b.classList.toggle('nuevo', l.length > 0); window.__PORTAL_PEND = l.length; document.querySelectorAll('.portalbtn').forEach(x => x.classList.toggle('nuevo', l.length > 0)); }).catch(() => { num.textContent = ''; }); else num.textContent = '';
       return b; })(),
     ...g('Trabajo diario', c('✍️', 'Apuntar pedido', () => go('rapido'), V), c('📋', 'Preparar', () => go('lista'), V), c('🚚', 'Hoja de carga', () => go('carga'), V), c('🧑‍✈️', 'Reparto', () => go('reparto'), V), c('💶', 'Poner precios', () => go('preciosp'), V),
-      c('🧺', 'Hoja de compra para hoy', () => go('hojacompra'), V),
+      c('🧺', 'Hoja de compra para hoy', () => go('hojacompra'), V), c('👥', 'Hoja de compra por cliente', () => go('hojacompra', { porCliente: true }), V),
       puedeCompras() ? c('💲', 'Precios de compra del día', () => { LS.set('fj_precios_modo', 'hoy'); go('precios'); }, V) : null, c('♻️', 'Sobrante', () => go('sobrante'), V)),
     ...g('Entregas y pedidos', c('🚦', 'Camino de los pedidos', () => go('camino'), '#2f7d4a'), c('✅', 'Entregas', () => go('entregas'), '#2f7d4a'), c('🧾', 'Albaranes', () => go('albaranes'), '#2f7d4a'), c('📑', 'Lista de pedidos', () => go('pedidos'), '#2f7d4a'), esOficina() ? c('📥', 'Pedidos entrantes', () => go('whatsapp'), '#2f7d4a') : null, c('🗺️', 'Ruta', () => go('ruta'), '#2f7d4a')),
     ...g('Compras y mercancía', puedeCompras() ? c('📥', 'Facturas de proveedores', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }, A) : null, puedeCompras() ? c('🛒', 'Compras', () => go('compras'), A) : null, c('🔎', 'A quién compramos hoy', () => go('quien'), A), puedeCompras() ? c('🔎', 'Trazabilidad', () => go('traza'), A) : null),
@@ -6637,7 +6639,7 @@ function vistaMas() {
     ...g('Equipo y avisos', c('💬', 'Chat', () => go('chat'), M, state.chatNoLeidos ? String(state.chatNoLeidos) : ''), c('📢', 'Avisos y ofertas', () => go('avisos'), M), c('⚠️', 'Incidencias', () => go('incidencias'), R),
       esOficina() ? c('⏱️', 'Fichajes', () => go('fichajes'), T) : null, c('❓', 'Ayuda y guía', () => go('ayuda'), T), c('👤', 'Mi perfil', () => go('perfil'), T), esOficina() ? c('🗄️', 'Archivo', () => go('archivo'), T) : null, esOficina() ? c('📝', 'Registro de cambios', () => go('registro'), R, '') : null, state.perfil.rol === 'admin' ? c('💾', 'Copia de seguridad', () => go('copia'), T, copiaVieja() ? '!' : '') : null)];
   /* «Ver arriba»: cada uno elige qué círculo quiere primero (se recuerda en este móvil). Los círculos se MUEVEN, no se duplican. */
-  const ESPECIAL = { reparto: ['Preparar y repartir', ['Preparar', 'Camino de los pedidos', 'Hoja de carga', 'Reparto', 'Entregas', 'Albaranes', 'Ruta', 'Cobros']], compra: ['Compra en Mercamadrid', ['Hoja de compra para hoy', 'A quién compramos hoy', 'Compras', 'Facturas de proveedores', 'Precios de compra del día', 'Hoja de carga']] };
+  const ESPECIAL = { reparto: ['Preparar y repartir', ['Preparar', 'Camino de los pedidos', 'Hoja de carga', 'Reparto', 'Entregas', 'Albaranes', 'Ruta', 'Cobros']], compra: ['Compra en Mercamadrid', ['Hoja de compra para hoy', 'Hoja de compra por cliente', 'A quién compramos hoy', 'Compras', 'Facturas de proveedores', 'Precios de compra del día', 'Hoja de carga']] };
   /* Tito, 2/12/2026: Carmen trabaja con Golden Soft; su Inicio sale por defecto «Como Golden» (Ficheros, Ventas, Compras, Tesorería, Listados). */
   const esCarmen = /carmen/i.test(state.perfil.nombre || '');
   const modoV = vistaJorge() ? 'jorge' : LS.get('fj_vista', esCarmen ? 'golden' : state.perfil.rol === 'compras' ? 'compra' : state.perfil.rol === 'preparador' ? 'reparto' : 'todo');
@@ -6654,7 +6656,7 @@ function vistaMas() {
     const TEMAS = golden ? [
       ['Ficheros', ['Clientes', 'Productos', 'Clientes sin datos para facturar', 'Productos sin reconocer', 'Formatos', 'Portal de clientes', 'Tarjetas']],
       ['Ventas', ['Pedidos entrantes', 'Apuntar pedido', 'Lista de pedidos', 'Albaranes', 'Entregas', 'Camino de los pedidos', 'Facturas para Golden', 'Facturas de clientes', 'Facturas (desde la app)', 'Poner precios']],
-      ['Compras', ['Facturas de proveedores', 'Compras', 'Precios de compra del día', 'Hoja de compra para hoy', 'A quién compramos hoy', 'Trazabilidad']],
+      ['Compras', ['Facturas de proveedores', 'Compras', 'Precios de compra del día', 'Hoja de compra para hoy', 'Hoja de compra por cliente', 'A quién compramos hoy', 'Trazabilidad']],
       ['Tesorería', ['Cobros', 'Deudas', 'Cobros y pagos (Golden)', 'Margen y cobros (Golden)', 'Caja (efectivo)', 'Banco', 'Gastos de reparto']],
       ['Listados', ['Histórico de Golden', 'Informes para Jorge', 'Panel de la empresa', 'Resumen y correo', 'Rentabilidad', 'Cuenta de resultados', 'Gastos de personal', 'Datos de la empresa']],
       ['Almacén y reparto', ['Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Sobrante']],
@@ -6693,9 +6695,9 @@ function vistaMas() {
     const PRINC = modoV === 'jorge' ? ['📗 Facturas de clientes', '📕 Facturas de proveedores', 'Facturas (desde la app)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), 'Informes para Jorge', 'Clientes', '🏭 Proveedores', 'Productos', 'Clientes sin datos para facturar', 'Rentabilidad', 'Margen y cobros (Golden)', 'Cobros y pagos (Golden)', 'Chat', 'Ayuda y guía', 'Mi perfil']
       : modoV === 'reparto' ? ['Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Entregas', 'Sobrante', 'Poner precios', 'Cobros', 'Camino de los pedidos', 'Albaranes', 'Calendario']
       : golden ? ['Pedidos entrantes', 'Albaranes', 'Facturas para Golden', 'Clientes', 'Productos', 'Cobros', 'Deudas', 'Cobros y pagos (Golden)', 'Lista de pedidos', 'Histórico de Golden']
-      : modoV === 'compra' ? ['Hoja de compra para hoy', 'Precios de compra del día', 'A quién compramos hoy', 'Sobrante', 'Facturas de proveedores', 'Compras', 'Calendario']
-      : ['Apuntar pedido', 'Pedidos entrantes', 'Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Hoja de compra para hoy', 'Precios de compra del día', 'Sobrante', 'Poner precios', 'Cobros', 'Calendario'];
-    const GRANDE_TXT = { 'Hoja de compra para hoy': 'Compra de hoy', 'Precios de compra del día': 'Precios de compra', 'Camino de los pedidos': 'Camino pedidos', 'Facturas de proveedores': 'Facturas proveedor', 'A quién compramos hoy': 'A quién compramos' };
+      : modoV === 'compra' ? ['Hoja de compra para hoy', 'Hoja de compra por cliente', 'Precios de compra del día', 'A quién compramos hoy', 'Sobrante', 'Facturas de proveedores', 'Compras', 'Calendario']
+      : ['Apuntar pedido', 'Pedidos entrantes', 'Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Hoja de compra para hoy', 'Hoja de compra por cliente', 'Precios de compra del día', 'Sobrante', 'Poner precios', 'Cobros', 'Calendario'];
+    const GRANDE_TXT = { 'Hoja de compra para hoy': 'Compra de hoy', 'Hoja de compra por cliente': 'Compra por cliente', 'Precios de compra del día': 'Precios de compra', 'Camino de los pedidos': 'Camino pedidos', 'Facturas de proveedores': 'Facturas proveedor', 'A quién compramos hoy': 'A quién compramos' };
     const grandes = PRINC.filter(x => pool[x]).map(x => pool[x]);
     /* Tito, 28/11/2026: «Pedidos entrantes» arriba, a la vista, con cuántos quedan por revisar (sigue también en «Entregas y pedidos»). */
     /* Productos provisionales (PA-…) que Carmen tiene que dar de alta: número en rojo y, al pulsar, salen ellos */
@@ -13142,7 +13144,7 @@ function hojaOps(tipo, fecha, datos, que) {
   const CK = (x, yy, sz, hecho) => op({ s: 'k', x, y: yy, z: sz, hecho });
   const LS_ = (t, z, neg, w) => { const l = pdfLineas(t, z, neg, w); return l.length ? l : ['']; };
   const d0 = new Date(fecha + 'T12:00:00'), dia = d0.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const diaC = dia.charAt(0).toUpperCase() + dia.slice(1), titulo = tipo === 'compra' ? 'HOJA DE COMPRA' : 'HOJA DE CARGA';
+  const diaC = dia.charAt(0).toUpperCase() + dia.slice(1), titulo = tipo === 'compra' ? (que === 'clientes' ? 'COMPRA POR CLIENTE' : 'HOJA DE COMPRA') : 'HOJA DE CARGA';
   const ahora = new Date(), hecha = 'Hecha el ' + fechaES(hoy(ahora)) + ' a las ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
   const FIN = () => H - M - PIE;
   let sub = '', repCab = null;
@@ -13159,7 +13161,7 @@ function hojaOps(tipo, fecha, datos, que) {
   const cabe = hh => { if (y + hh > FIN()) { nueva(); return true; } return false; };
   const parrafo = (t, z, o) => { const L = LS_(t, z, o && o.neg, CW); L.forEach(l => { cabe(z * 1.35); T(l, M, y + z, z, o); y += z * 1.35; }); };
 
-  if (tipo === 'compra' || que === 'totales') {
+  if ((tipo === 'compra' && que !== 'clientes') || que === 'totales') {
     const c = compraGrupos(datos), sobD = datos.previoFecha ? ' · sobrante del ' + fechaES(datos.previoFecha) + ' ya descontado' : ' · sin sobrante anotado para descontar';
     const nCli = (datos.pedidos || []).filter(p => (p.lineas_pedido || []).length).length;
     sub = (tipo === 'compra' ? 'Para los pedidos del ' + dia : 'Total a cargar del ' + dia) + ' · ' + nCli + ' cliente' + (nCli === 1 ? '' : 's') + ' · ' + c.comprar.length + ' producto' + (c.comprar.length === 1 ? '' : 's') + (tipo === 'compra' ? ' a comprar' : '') + sobD;
@@ -13350,14 +13352,14 @@ async function descargarHoja(tipo, fecha, datos, que, formato) {
   if (!datos) { toast('Espera a que cargue', 'err'); return; }
   if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; }
   if (tipo !== 'compra') state.fecha = fecha;
-  await bajarOps(hojaOps(tipo, fecha, datos, que), (tipo === 'compra' ? 'Hoja-de-compra-' : 'Hoja-de-carga-') + fecha, formato);
+  await bajarOps(hojaOps(tipo, fecha, datos, que), (tipo === 'compra' ? (que === 'clientes' ? 'Hoja-de-compra-por-cliente-' : 'Hoja-de-compra-') : 'Hoja-de-carga-') + fecha, formato);
 }
 /* Enviar la hoja por WhatsApp en PDF (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp); si no se puede, en texto */
 const textoHoja = bl => bl.map(b => b.k === 'tit' || b.k === 'cli' ? '*' + b.t + '*' : b.k === 'sep' ? '' : b.k === 'fila' ? '• ' + b.t + ': ' + b.d : b.t.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 function enviarHojaWhatsApp(tipo, fecha, datos, que) { if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; } if (tipo !== 'compra') state.fecha = fecha;
   const bl = tipo === 'compra' ? termCompra(fecha, datos) : termCarga(datos, que || 'clientes');
   try {   /* Tito: «obviamente» en PDF; A4 de verdad (hojaPdfA4) */
-    const nom = (tipo === 'compra' ? 'Hoja-de-compra-' : 'Hoja-de-carga-') + fecha + '.pdf', file = new File([hojaPdfA4(tipo, fecha, datos, que || 'clientes').bytes], nom, { type: 'application/pdf' });
+    const nom = (tipo === 'compra' ? (que === 'clientes' ? 'Hoja-de-compra-por-cliente-' : 'Hoja-de-compra-') : 'Hoja-de-carga-') + fecha + '.pdf', file = new File([hojaPdfA4(tipo, fecha, datos, tipo === 'compra' ? que : que || 'clientes').bytes], nom, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: nom }).catch(() => { }); return; }
   } catch (e) { }
   compartirTexto(textoHoja(bl));   /* si el móvil no deja compartir archivos, va como texto */
@@ -17486,6 +17488,7 @@ const BUSCA_PANTALLAS = [
   ['💶', 'Poner precios a los pedidos', 'poner precios precio pedidos sin precio venta', () => go('preciosp')],
   ['⚡', 'Precios por producto', 'precios por producto todos los pedidos de una vez venta', () => go('preciosdia')],
   ['🧺', 'Hoja de compra para hoy', 'hoja compra comprar hay que comprar mercamadrid lista', () => go('hojacompra')],
+  ['👥', 'Hoja de compra por cliente', 'hoja compra por cliente clientes lo que lleva cada cliente', () => go('hojacompra', { porCliente: true })],
   ['📥', 'Facturas de proveedores', 'facturas proveedores proveedor factura compra recibidas llegadas correo', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }, 'c'],
   ['🛒', 'Compras', 'compras compra lotes lote proveedor', () => go('compras'), 'c'],
   ['🔎', 'A quién compramos hoy', 'quien compramos proveedor proveedores a quien', () => go('quien')],
