@@ -36,6 +36,14 @@ srv.listen(0, async () => {
       assert.ok(/Página 1 de \d+/.test(txt), k + ': falta «Página X de N»');
       if (k === 'carga') assert.ok(!/Nota interna/.test(txt), 'las notas de la oficina no van en la hoja de carga');
     }
+    /* JPG: una imagen por hoja, A4 al doble de resolución, y el botón la descarga de verdad */
+    const jp = await pg.evaluate(async d => { const r = []; for (const [t, q] of [['compra', ''], ['carga', 'clientes']]) { const bs = await hojaJpgs(t, '2026-12-03', d, q); r.push({ n: bs.length, b: Array.from(new Uint8Array(await bs[0].arrayBuffer())) }); } return r; }, datos);
+    jp.forEach((j, i) => { assert.ok(j.n >= 1 && j.b[0] === 0xFF && j.b[1] === 0xD8, 'JPG mal hecho'); if (out) fs.writeFileSync(path.join(out, 'prueba-' + i + '.jpg'), Buffer.from(j.b)); });
+    await pg.evaluate(d => { window.__d = d; toast = () => { }; }, datos);
+    const [dl] = await Promise.all([pg.waitForEvent('download'), pg.evaluate(() => descargarHoja('compra', '2026-12-03', window.__d, '', 'jpg'))]);
+    assert.ok(/^Hoja-de-compra-2026-12-03(-hoja1)?\.jpg$/.test(dl.suggestedFilename()), 'nombre del JPG: ' + dl.suggestedFilename());
+    const [dp] = await Promise.all([pg.waitForEvent('download'), pg.evaluate(() => descargarHoja('carga', '2026-12-03', window.__d, 'clientes', 'pdf'))]);
+    assert.strictEqual(dp.suggestedFilename(), 'Hoja-de-carga-2026-12-03.pdf');
     assert.deepStrictEqual(errs, [], 'errores en la página');
     console.log('Todo bien: hojas de compra y de carga en PDF.');
   } catch (e) { console.error('FALLA:', e.message); process.exitCode = 1; } finally { await b.close(); srv.close(); }

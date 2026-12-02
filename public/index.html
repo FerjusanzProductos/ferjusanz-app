@@ -3660,7 +3660,7 @@ function vistaHojaCompra() {
   const fi = h('input', { type: 'date', value: fecha, onchange: e => { fecha = e.target.value || fecha; cargar(); } });
   function pintar() {
     if (!datos) return; const c = compraGrupos(datos), t = c.comprar.concat(c.cubierto);
-    const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos) }, '📲 WhatsApp')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
+    const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
     if (c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
     const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
@@ -4558,6 +4558,7 @@ function vistaCarga() {
       h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } imprimir(htmlHoja(state.carga.datos)); } }, '🖨 Imprimir A4'),
       h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } abrirTermica('carga', state.fecha, state.carga.datos); } }, '🧾 Térmica'),
       h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => { if (!state.carga) { toast('Espera a que cargue', 'err'); return; } enviarHojaWhatsApp('carga', state.fecha, state.carga.datos, state.cargaModo === 'totales' ? 'totales' : 'clientes'); } }, '📲 WhatsApp')),
+    h('div', { style: 'display:flex;gap:8px;margin:6px 0' }, ...[['pdf', '⬇️ Descargar PDF'], ['jpg', '🖼 Descargar JPG']].map(([f, n]) => h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('carga', state.fecha, state.carga && state.carga.datos, state.cargaModo === 'totales' ? 'totales' : 'clientes', f) }, n))),
     h('div', { class: 'chips' }, chips),
     h('input', { id: 'busca-carga', type: 'search', placeholder: '🔍 Buscar cliente o producto', value: state.cargaBusca || '', style: 'margin:6px 0', oninput: debounce(e => { state.cargaBusca = e.target.value; pintarCarga(); }, 250) }),
     h('div', { id: 'carga' }, h('p', { class: 'vacio' }, 'Cargando…')))));
@@ -13006,7 +13007,7 @@ function termCompra(fecha, datos) {
 /* Hojas de compra y de carga en PDF A4 de verdad para WhatsApp (Tito 2/12/2026: «Esto es una mierda. Mejorado vamos por 1000… y con la de carga igual»).
    Antes era el ticket de la térmica estirado. Ahora: cabecera con el día, tabla con columnas, filas alternas, «Página X de N»,
    nada cortado (todo se parte en líneas) y un cliente no se parte entre hojas si cabe entero en una. */
-function hojaPdfA4(tipo, fecha, datos, que) {
+function hojaOps(tipo, fecha, datos, que) {
   const W = 595.28, H = 841.89, M = 30, CW = W - 2 * M, PIE = 26, VERDE = '#1b7f3b', GRIS = '#6b7280', NEGRO = '#111111', NAR = '#b45309';
   const pags = [[]]; let y = 0; const op = o => pags[pags.length - 1].push(o);
   const T = (t, x, yy, z, o) => op(Object.assign({ s: 't', t: String(t), x, y: yy, z }, o || {}));
@@ -13104,20 +13105,57 @@ function hojaPdfA4(tipo, fecha, datos, que) {
     });
     if (!peds.length) parrafo('No hay pedidos para este día.', 12, { neg: true });
   }
-  const doc = pdfNuevo(W, H), n = pags.length;
+  const n = pags.length;   /* pie de cada hoja */
+  pags.forEach((ops, i) => { ops.push({ s: 'l', x1: M, y: H - M - 12, x2: W - M, c: '#d1d5db', g: 0.5 }, { s: 't', t: 'Ferjusanz · ' + (tipo === 'compra' ? 'Hoja de compra' : 'Hoja de carga') + ' · ' + diaC + ' · ' + hecha, x: M, y: H - M, z: 8, col: GRIS }, { s: 't', t: 'Página ' + (i + 1) + ' de ' + n, x: W - M, y: H - M, z: 8.5, al: 'r', col: GRIS, neg: true }); });
+  return { pags, W, H };
+}
+/* La misma hoja en PDF o en JPG (Tito 2/12/2026: «que se pueda descargar así siempre y en jpg»): se dibuja lo mismo en los dos */
+function hojaPdfA4(tipo, fecha, datos, que) {
+  const { pags, W, H } = hojaOps(tipo, fecha, datos, que), doc = pdfNuevo(W, H);
   pags.forEach((ops, i) => {
     if (i) doc.pagina();
     ops.forEach(o => {
-      if (o.s === 't') doc.texto(o.t, o.x, o.y, o.z, { neg: o.neg, align: o.al === 'r' ? 'right' : 'left', color: o.col || NEGRO });
+      if (o.s === 't') doc.texto(o.t, o.x, o.y, o.z, { neg: o.neg, align: o.al === 'r' ? 'right' : 'left', color: o.col || '#111111' });
       else if (o.s === 'r') doc.rect(o.x, o.y, o.w, o.h, o.c);
       else if (o.s === 'l') doc.linea(o.x1, o.y, o.x2, o.y, o.c, o.g);
       else if (o.s === 'k') { doc.caja(o.x, o.y, o.z, o.z, '#ffffff', '#111111'); if (o.hecho) { doc.linea(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, '#1b7f3b', 1.6); doc.linea(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, '#1b7f3b', 1.6); } }
     });
-    doc.linea(M, H - M - 12, W - M, H - M - 12, '#d1d5db', 0.5);
-    doc.texto('Ferjusanz · ' + (tipo === 'compra' ? 'Hoja de compra' : 'Hoja de carga') + ' · ' + diaC + ' · ' + hecha, M, H - M, 8, { color: GRIS });
-    doc.texto('Página ' + (i + 1) + ' de ' + n, W - M, H - M, 8.5, { align: 'right', color: GRIS, neg: true });
   });
-  return { bytes: doc.bytes(), paginas: n };
+  return { bytes: doc.bytes(), paginas: pags.length };
+}
+/* Una imagen JPG por hoja, al doble de resolución para que se lea bien al ampliar */
+async function hojaJpgs(tipo, fecha, datos, que) {
+  const { pags, W, H } = hojaOps(tipo, fecha, datos, que), K = 2, out = [];
+  for (const ops of pags) {
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+    const g = cv.getContext('2d'); g.scale(K, K); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+    const raya = (x1, y1, x2, y2, c, w) => { g.strokeStyle = c; g.lineWidth = w || 0.6; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    ops.forEach(o => {
+      if (o.s === 't') {
+        const t = String(o.t).replace(PDF_INV, ' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu, ''); if (!t.trim()) return;   /* como en el PDF: sin emojis */
+        g.font = (o.neg ? 'bold ' : '') + o.z + 'px Helvetica, Arial, Roboto, sans-serif'; g.fillStyle = o.col || '#111111';
+        const quiero = pdfAncho(t, o.z, o.neg), mide = g.measureText(t).width, k = mide > quiero * 1.01 && quiero > 0 ? quiero / mide : 1;   /* si la letra del móvil es más ancha, se estrecha: nunca se monta */
+        const x = o.al === 'r' ? o.x - mide * k : o.x; g.save(); g.translate(x, o.y); g.scale(k, 1); g.fillText(t, 0, 0); g.restore();
+      } else if (o.s === 'r') { g.fillStyle = o.c; g.fillRect(o.x, o.y, o.w, o.h); }
+      else if (o.s === 'l') raya(o.x1, o.y, o.x2, o.y, o.c, o.g);
+      else if (o.s === 'k') { g.fillStyle = '#ffffff'; g.fillRect(o.x, o.y, o.z, o.z); g.strokeStyle = '#111111'; g.lineWidth = 0.6; g.strokeRect(o.x, o.y, o.z, o.z); if (o.hecho) { raya(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, '#1b7f3b', 1.6); raya(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, '#1b7f3b', 1.6); } }
+    });
+    out.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)));
+  }
+  return out;
+}
+/* Botones «⬇️ PDF» y «🖼 JPG» de las hojas: se bajan al móvil (carpeta Descargas) */
+async function descargarHoja(tipo, fecha, datos, que, formato) {
+  if (!datos) { toast('Espera a que cargue', 'err'); return; }
+  if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; }
+  if (tipo !== 'compra') state.fecha = fecha;
+  const base = (tipo === 'compra' ? 'Hoja-de-compra-' : 'Hoja-de-carga-') + fecha, bajar = (blob, nom) => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: nom }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); };
+  try {
+    if (formato === 'pdf') { bajar(new Blob([hojaPdfA4(tipo, fecha, datos, que).bytes], { type: 'application/pdf' }), base + '.pdf'); toast('PDF descargado (mira en Descargas)', 'ok'); return; }
+    const js = await hojaJpgs(tipo, fecha, datos, que);
+    for (let i = 0; i < js.length; i++) { bajar(js[i], base + (js.length > 1 ? '-hoja' + (i + 1) : '') + '.jpg'); await new Promise(r => setTimeout(r, 400)); }   /* si son varias, Chrome puede preguntar una vez si deja descargar varios archivos */
+    toast(js.length === 1 ? 'Imagen descargada (mira en Descargas o en la Galería)' : js.length + ' imágenes descargadas, una por hoja', 'ok');
+  } catch (e) { toast('No se ha podido descargar: ' + msgErr(e), 'err'); }
 }
 /* Enviar la hoja por WhatsApp en PDF (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp); si no se puede, en texto */
 const textoHoja = bl => bl.map(b => b.k === 'tit' || b.k === 'cli' ? '*' + b.t + '*' : b.k === 'sep' ? '' : b.k === 'fila' ? '• ' + b.t + ': ' + b.d : b.t.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -13138,6 +13176,7 @@ async function impRapido(tipo) {
     h('button', { class: 'guardar', style: 'width:100%;min-height:54px', onclick: () => { cerrar(); imprimir(tipo === 'compra' ? htmlHojaCompra(fecha, datos) : htmlHoja(datos)); } }, '🖨 Imprimir en A4'),
     h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); abrirTermica(tipo, fecha, datos); } }, '🧾 Impresora térmica'),
     h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); enviarHojaWhatsApp(tipo, fecha, datos); } }, '📲 Enviar por WhatsApp'),
+    h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px', onclick: () => { cerrar(); descargarHoja(tipo, fecha, datos, 'clientes', 'pdf'); } }, '⬇️ PDF'), h('button', { style: 'flex:1;min-height:54px', onclick: () => { cerrar(); descargarHoja(tipo, fecha, datos, 'clientes', 'jpg'); } }, '🖼 JPG')),
     h('button', { class: 'ghost', style: 'width:100%;margin-top:8px', onclick: () => { cerrar(); go(tipo === 'compra' ? 'hojacompra' : 'carga', { fecha }); } }, '👁 Verla en pantalla'),
     ));
 }
