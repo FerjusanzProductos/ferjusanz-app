@@ -994,11 +994,11 @@ const LS = {
   set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch (e) { } }
 };
 function irA(el) { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('resalta'); setTimeout(() => el.classList.remove('resalta'), 2400); const f = el.querySelector && el.querySelector('input,select,textarea'); if (f && !f.value) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (e) { } }, 500); }
-function toast(msg, tipo) {
+function toast(msg, tipo, ms) {
   if (tipo === 'err') { try { const L = window.__FJ_ERRS = (window.__FJ_ERRS || []); L.push({ t: new Date().toISOString(), m: String(msg).slice(0, 300), v: state && state.view }); if (L.length > 5) L.shift(); } catch (e) { } }
   const t = document.getElementById('toast');
   const d = h('div', { class: tipo || '' }, msg);
-  t.append(d); setTimeout(() => d.remove(), tipo === 'err' ? 6000 : 3000);
+  t.append(d); setTimeout(() => d.remove(), ms || (tipo === 'err' ? 6000 : 3000));
   
 }
 const ERR = {
@@ -17542,7 +17542,10 @@ async function init() {
         else if (r.error && r.error.context && r.error.context.status === 403) malo = 'Este enlace ya no vale. Pide uno nuevo a Tito.';
       } catch (e) { }
       if (!ses) setTimeout(() => toast(malo, 'err'), 900);
-    } }
+    }
+    /* Tito, 2/12/2026: al abrir el enlace de otra persona en su móvil le salía su propia app y no entendía por qué. */
+    else if (pe && ses) setTimeout(() => toast('Ya estás dentro con tu usuario. Los enlaces de entrada solo sirven en un móvil u ordenador donde no haya entrado nadie: allí entra la persona del enlace.', 'ok', 9000), 1500);
+  }
   if (ses) await cargarPerfil(ses.user);
   else if (!PRACTICA) { const sl = sesionLocal(), pl = LS.get('fj_perfil', null); if (sl && pl && pl.id === sl.user.id) { state.user = sl.user; state.perfil = pl; } }
   aplicarCompartido(); render(); cargarGente(); setTimeout(guardarCatalogoReal, 4000); setTimeout(guardarCompraReal, 9000);
