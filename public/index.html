@@ -3398,6 +3398,33 @@ async function waRevisadosCompra(fecha) {
       // shortcut: lo que no está enlazado al catálogo se suma por el nombre que dijo; se arregla con «✏️ Corregir» en la bandeja
       return { id: 'wa-' + x.id + '-' + i, cantidad_pedida: Number(l.cantidad) || 0, unidad_pedida: l.unidad || (p && p.unidad_venta) || '?', productos: p ? { id: p.id, codigo: p.codigo, nombre: p.nombre } : { id: 'wa:' + String(l.producto || '').toLowerCase().trim(), nombre: '❓ ' + (l.producto || 'Sin producto') } }; }) }));
 }
+/* Tito, 2/12/2026: «Pasar a pedido» de un toque desde el calendario o la bandeja: cliente, día, productos y cantidades.
+   El precio se deja vacío (se pone en la compra o al pesar en la carga). Si el cliente ya tiene pedido ese día, se añade a ese.
+   Devuelve { hechos, pend }: pend = tarjetas que necesitan elegir cliente, día o algún producto (❓). */
+async function waPasarDirecto(ids) {
+  const r = await sb.from('whatsapp_pedidos').select('id,cliente_id,fecha_entrega,lineas,nota,texto_original,transcripcion,estado').in('id', ids);
+  if (r.error) throw r.error;
+  const pids = [...new Set(r.data.flatMap(x => (Array.isArray(x.lineas) ? x.lineas : []).map(l => l.producto_id).filter(Boolean)))];
+  const ps = {}; if (pids.length) { const q = await sb.from('productos').select('id,unidad_venta,unidad_precio').in('id', pids); if (q.error) throw q.error; q.data.forEach(p => { ps[p.id] = p; }); }
+  const hechos = [], pend = [];
+  for (const x of r.data) {
+    const ls = Array.isArray(x.lineas) ? x.lineas : [];
+    if (x.estado !== 'revisado' || !x.cliente_id || !x.fecha_entrega || !ls.length || ls.some(l => !ps[l.producto_id])) { pend.push(x.id); continue; }
+    const filas = ls.map(l => { const p = ps[l.producto_id]; const t = sinTilde(String(l.unidad || '').trim()); let u = WA_UNIDADES[t] || t; if (!UNIDADES.includes(u)) u = p.unidad_venta || 'pieza';
+      let q = Number(String(l.cantidad == null ? 0 : l.cantidad).replace(',', '.')) || 0; if (u === 'docena' && p.unidad_venta !== 'docena') { q *= 12; u = 'pieza'; }
+      return { producto_id: p.id, cantidad_pedida: q, unidad_pedida: u, unidad_precio: p.unidad_precio || 'kg', precio: null, notas: l.dijo ? 'dijo «' + l.dijo + '»' : null }; });
+    const ex = await sb.from('pedidos').select('id').eq('cliente_id', x.cliente_id).eq('fecha_entrega', x.fecha_entrega).neq('estado', 'anulado').neq('archivado', true).limit(1);
+    if (ex.error) throw ex.error;
+    let pid = ex.data.length ? ex.data[0].id : null; const nuevo = !pid;
+    if (nuevo) { const n = await sb.from('pedidos').insert({ cliente_id: x.cliente_id, fecha_entrega: x.fecha_entrega, notas: x.nota || null, mensaje_origen: x.transcripcion || x.texto_original || null, origen: 'texto', hash_origen: 'wa:' + x.id }).select('id').single(); if (n.error) throw n.error; pid = n.data.id; }
+    const li = await sb.from('lineas_pedido').insert(filas.map(f => Object.assign({ pedido_id: pid }, f)));
+    if (li.error) { if (nuevo) await sb.from('pedidos').delete().eq('id', pid); throw li.error; }
+    const w = await sb.from('whatsapp_pedidos').update({ estado: 'pasado', pedido_id: pid, revisado_por: state.user.id, revisado_en: new Date().toISOString() }).eq('id', x.id); if (w.error) throw w.error;
+    hechos.push(x.id);
+  }
+  return { hechos, pend };
+}
+const waAvisoPasados = (n, pend) => toast((n ? n + (n === 1 ? ' pedido creado' : ' pedidos creados') + ' (sin precios: se ponen en la carga)' : 'No se ha creado ninguno') + (pend ? '. ' + pend + ' necesita' + (pend === 1 ? '' : 'n') + ' elegir algún producto o el cliente: ábrelo en la bandeja' : ''), pend ? 'warn' : 'ok');
 function lineasCarga(p) {
   const q = getColaC();
   return (p.lineas_pedido || []).map(l => {
@@ -6210,7 +6237,7 @@ async function vistaWhatsapp() {
             const n = telES(x.telefono); if (!await confirmar('¿Guardar el ' + n + ' en la ficha de ' + nombreCli(c) + '? Así sus próximos mensajes se reconocen solos.')) return;
             const r = await sb.from('clientes').update({ telefono: c.telefono ? c.telefono + ' / ' + n : n }).eq('id', c.id); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast('Número guardado en la ficha', 'ok'); cargar();
           } }, '📱 Guardar este número en su ficha') : null,
-          x.estado === 'pasado' && x.pedido_id ? h('button', { class: 'small', onclick: () => go('pedido', { id: x.pedido_id }) }, '📋 Abrir el pedido') : x.estado !== 'descartado' && (ES_PRUEBAS || x.estado === 'revisado') ? h('button', { class: 'guardar small', onclick: () => pasarAPedido(x, c) }, '📝 Pasar a pedido') : null, /* Tito, 2/12/2026: en la normal, de momento solo los «✔ Revisado» (excepción para la compra del 3/12) */
+          x.estado === 'pasado' && x.pedido_id ? h('button', { class: 'small', onclick: () => go('pedido', { id: x.pedido_id }) }, '📋 Abrir el pedido') : x.estado !== 'descartado' && (ES_PRUEBAS || x.estado === 'revisado') ? h('button', { class: 'guardar small', onclick: async e => { if (x.estado === 'revisado') { e.currentTarget.disabled = true; try { const r = await waPasarDirecto([x.id]); if (r.hechos.length) { waAvisoPasados(1, 0); cargar(); return; } } catch (er) { toast(msgErr(er), 'err'); cargar(); return; } } pasarAPedido(x, c); } }, '📝 Pasar a pedido') : null, /* Tito, 2/12/2026: en la normal, de momento solo los «✔ Revisado» (excepción para la compra del 3/12) */
           x.estado === 'nuevo' ? accion('✔ Revisado', 'ghost', { estado: 'revisado' }) : x.estado !== 'pasado' ? accion('↩️ Por revisar', 'ghost', { estado: 'nuevo' }) : null,
           x.estado === 'nuevo' ? accion('✖ Descartar', 'ghost', { estado: 'descartado' }) : null)));
     });
@@ -8939,9 +8966,11 @@ function vistaCalendario() {
     dia.forEach(p => { const e = uno(p.entregas); kids.push(h('div', { class: 'card tap fila' + (p.estado === 'previsto' ? ' previsto' + (prevRojo(p) ? ' roja' : '') : ''), onclick: () => go('pedido', { id: p.id }) },
       h('div', {}, h('div', { class: 'nombre ' + claseIva(uno(p.clientes)) }, nombreCli(uno(p.clientes))), e ? h('div', { class: 'sub' }, '✔ Entregado a las ' + fmtHora(e.entregado_at)) : null),
       h('span', { class: 'badge ' + claseEst(p) }, textoEst(p)))); });
+    const pasarWa = async (ids, b) => { if (b) b.disabled = true; try { const r = await waPasarDirecto(ids); waAvisoPasados(r.hechos.length, r.pend.length); } catch (e) { toast(msgErr(e), 'err'); } cargar(); };
+    if (waDia.length > 1 && esOficina()) kids.push(h('button', { class: 'guardar', style: 'width:100%;position:static;box-shadow:none;margin:6px 0', onclick: e => pasarWa(waDia.map(x => x.id), e.currentTarget) }, '📝 Pasar a pedido los ' + waDia.length + ' de WhatsApp de este día'));
     waDia.forEach(x => { const c = uno(x.clientes); kids.push(h('div', { class: 'card tap fila', style: 'border-left:6px solid #16a34a', onclick: () => go('whatsapp', { ver: 'revisado' }) },
-      h('div', {}, h('div', { class: 'nombre ' + (c ? claseIva(c) : '') }, '📱 ' + (c ? nombreCli(c) : (x.cliente_texto || 'Sin cliente'))), h('div', { class: 'sub' }, 'WhatsApp · cuenta en «Qué comprar»')),
-      h('span', { class: 'badge' }, '✔ Revisado'))); });
+      h('div', {}, h('div', { class: 'nombre ' + (c ? claseIva(c) : '') }, '📱 ' + (c ? nombreCli(c) : (x.cliente_texto || 'Sin cliente'))), h('div', { class: 'sub' }, 'WhatsApp ✔ Revisado · cuenta en «Qué comprar»')),
+      h('button', { class: 'guardar small', style: 'position:static;box-shadow:none', onclick: e => { e.stopPropagation(); pasarWa([x.id], e.currentTarget); } }, '📝 Pasar a pedido'))); });
     if (!dia.length && !waDia.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos este día.'));
     const bs = [h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = sel; go('lista'); } }, 'Abrir en Preparar'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('pedidos', { desde: mes + '-01', hasta: mover(mes, 1) + '-01' }) }, 'Ver como lista')];
     if (esOficina()) bs.unshift(h('button', { style: 'flex:1', onclick: () => go('nuevo', { fecha: sel }) }, '+ Añadir pedido'));
