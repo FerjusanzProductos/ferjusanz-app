@@ -63,6 +63,7 @@ export default {
     if (ruta === "/resena" || ruta === "/resena/") return Response.redirect("https://search.google.com/local/writereview?placeid=ChIJveByT-wuQg0R0N-q6Xi6yjA", 302);
     if (ruta === "/enviar-contacto") return enviarContacto(request, url, env);
     if (ruta === "/enviar-primer-pedido") return enviarPrimerPedido(request, url, env);
+    if (ruta === "/enviar-lista-ofertas") return enviarListaOfertas(request, url, env);
     // Fotos nuevas (novedades y artículos): en el almacén KV, no dentro del Worker.
     if (ruta.startsWith("/fotos/")) {
       const foto = await env.FOTOS.get(ruta.slice(1), { type: "arrayBuffer", cacheTtl: 86400 });
@@ -81,10 +82,10 @@ export default {
       if (foto && ruta.endsWith(".csv")) return new Response(foto, { headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "no-cache" } });
       if (foto) return new Response(foto, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000, immutable" } });
     }
-    // Ofertas con precio (Tito 2/12/2026): solo en /ofertas/<clave>/. La clave está en el KV («ofertas-clave»); al cambiarla, el enlace viejo da 404.
+    // Ofertas con precio (Tito 2/12/2026): solo en /ofertas/<clave>/. La clave está en Supabase (ajustes_privados «ofertas-clave», la ve la app); al cambiarla, el enlace viejo da 404.
     if (ruta.startsWith("/ofertas/")) {
-      const clave = await env.FOTOS.get("ofertas-clave");
-      if (clave && clave.length >= 16 && ruta.replace(/\/$/, "") === "/ofertas/" + clave)
+      const clave = ruta.slice(9).replace(/\/$/, "");
+      if (/^[A-Za-z0-9_-]{16,64}$/.test(clave) && await rpc(env, "ofertas_clave_ok", { p_clave: clave }).then((r) => r.json()).catch(() => false) === true)
         return new Response(OFERTAS_PRIVADA, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
           "x-robots-tag": "noindex, nofollow, noarchive", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000" } });
     }
@@ -101,6 +102,7 @@ export default {
     // Cabeceras básicas de seguridad.
     Object.assign(headers, { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000", "permissions-policy": "camera=(), microphone=(), geolocation=()" });
     if (ARCHIVOS[ruta] && archivo[1].startsWith("text/html")) { const v = apuntarVisita(request, ruta); if (v) ctx.waitUntil(v); }
+    if (ruta === "/lista-de-ofertas/") return new Response(await tarjetaConProductos(archivo[0], url, env, true), { status: 200, headers });
     if (ruta === "/tarjeta/" || ruta === "/calcular-tarifa/") { headers["permissions-policy"] = "camera=(), microphone=(self), geolocation=()"; return new Response(await tarjetaConProductos(archivo[0], url, env), { status: 200, headers }); }
     return new Response(archivo[0], { status: ARCHIVOS[ruta] ? 200 : 404, headers });
   },
@@ -134,13 +136,13 @@ const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 // Pone en la tarjeta los productos de la tarifa (sin precios) y el contacto del enlace personal (?p=).
 // shortcut: pide la lista a la base en cada visita (pocas visitas); si crecen, guardarla 10 min con caches.default.
-async function tarjetaConProductos(html, url, env) {
+async function tarjetaConProductos(html, url, env, sinCantidad) {
   let filas = "";
   try {
     const r = await rpc(env, "primer_pedido_productos");
     const lista = r.ok ? await r.json() : [];
     // Por familias (desplegables) para que no sea una lista eterna; el buscador abre las que coinciden.
-    const fila = (x) => `<div class="pp-fila"><label class="pp-usa"><input type="checkbox" name="u_${esc(x.id)}" value="1"><span>${esc(x.nombre)}</span></label><input name="c_${esc(x.id)}" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}([.,][0-9]{1,2})?" title="Solo números, por ejemplo 2 o 2,5" placeholder="¿cuánto?" aria-label="${esc(x.nombre)}: cantidad por semana (opcional)"><small>${esc(x.unidad || "")}<em class="pp-cp">mejor<br>calidad-precio</em></small></div>`;
+    const fila = (x) => sinCantidad ? `<div class="pp-fila"><label class="pp-usa"><input type="checkbox" name="u_${esc(x.id)}" value="1"><span>${esc(x.nombre)}</span></label></div>` : `<div class="pp-fila"><label class="pp-usa"><input type="checkbox" name="u_${esc(x.id)}" value="1"><span>${esc(x.nombre)}</span></label><input name="c_${esc(x.id)}" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}([.,][0-9]{1,2})?" title="Solo números, por ejemplo 2 o 2,5" placeholder="¿cuánto?" aria-label="${esc(x.nombre)}: cantidad por semana (opcional)"><small>${esc(x.unidad || "")}<em class="pp-cp">mejor<br>calidad-precio</em></small></div>`;
     // Arriba, los típicos de hostelería (dest); el resto, plegado por familias y con el buscador, para no saturar.
     const dest = lista.filter((x) => x.dest != null).sort((a, b) => a.dest - b.dest), resto = lista.filter((x) => x.dest == null);
     const familias = [];
@@ -152,6 +154,27 @@ async function tarjetaConProductos(html, url, env) {
   } catch (e) { console.log("productos fallo", String(e)); }
   const p = url.searchParams.get("p") || "";
   return html.replace("__PP_PRODUCTOS__", filas).replace("__PP_CONTACTO__", UUID.test(p) ? p : "");
+}
+
+// Alta en la Lista de ofertas (Tito 2/12/2026). Queda pendiente: Tito la aprueba en la app.
+async function enviarListaOfertas(request, url, env) {
+  const volver = (q) => Response.redirect(url.origin + "/lista-de-ofertas/?" + q + "#lista-ofertas", 303);
+  const f = request.method === "POST" ? await request.formData().catch(() => null) : null;
+  if (!f) return volver("");
+  const origen = request.headers.get("origin");
+  if (origen && origen !== "null" && origen !== url.origin) return new Response("Origen no permitido", { status: 403 });
+  const t = (k) => String(f.get(k) || "");
+  const productos = [...f.keys()].filter((k) => k.startsWith("u_") && UUID.test(k.slice(2))).map((k) => k.slice(2)).slice(0, 100);
+  try {
+    const r = await rpc(env, "web_lista_ofertas", { p_persona: t("persona"), p_negocio: t("negocio"), p_email: t("email"), p_telefono: t("telefono"),
+      p_acepta: f.get("acepto") === "1", p_productos: productos, p_otros: t("otros"), p_trampa: t("web") });
+    const j = await r.json().catch(() => ({}));
+    console.log("lista ofertas", r.status, JSON.stringify(j));
+    return volver(j.ok ? "enviado=1" : "error=" + encodeURIComponent(j.error || "envio"));
+  } catch (e) {
+    console.log("lista ofertas fallo", String(e));
+    return volver("error=envio");
+  }
 }
 
 async function enviarPrimerPedido(request, url, env) {

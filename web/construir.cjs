@@ -36,6 +36,7 @@ const WHATSAPP = [ // los dos móviles de la familia
 const ANIOS = 'más de seis décadas'; // Fernando 16/11/2026: «más de 60 años» e «impacta más decir décadas»
 
 const TARIFA = '/calcular-tarifa/';
+const LISTA = '/lista-de-ofertas/';
 // Reseñas en Google (Tito 26/11/2026): enlace oficial «Escribir una reseña» de la ficha (newReviewUri). /resena/ redirige ahí (Worker).
 const RESENA = '/resena/';
 const bandaResena = () => `<section class="resena-banda" aria-label="Reseñas"><div class="envoltura resena-in">
@@ -609,7 +610,7 @@ function bloqueOfertas(conPrecio = false) {
     <div class="precios"><details class="precios-mas"><summary>Descubra más productos (${lista.length}) ${I.flecha}</summary></details>
     <ul class="ofertas precios-lista">${lista.join('')}</ul></div>
     <p class="ofertas-caja">Por caja entera · consultar formato</p>
-    <p class="ofertas-tarifa"><a class="btn btn-grande btn-unase" href="${wa(WHATSAPP[0].num, 'Hola, quiero unirme para ver los precios de las ofertas.')}" rel="nofollow">${I.wa}<span>Únase para ver los precios</span></a></p>
+    <p class="ofertas-tarifa"><a class="btn btn-grande btn-unase" href="${LISTA}">⭐ <span>Únase para ver los precios</span></a></p>
     <p class="ofertas-tarifa"><a class="btn btn-borde" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>
   </div>
 </section>`;
@@ -885,6 +886,36 @@ function calcularTarifa() {
   return plantilla({ ruta: TARIFA, titulo: 'Calcule su tarifa de fruta y verdura | Ferjusanz', descripcion: 'Marque lo que compra ahora (fruta, verdura, patatas, huevos…) y le decimos qué precios le haríamos según lo que gasta. Sin compromiso.', cuerpo, datos: [m.datos, NEGOCIO] });
 }
 
+// Lista de ofertas Ferjusanz (Tito 2/12/2026): alta con «acepto» y, aparte, «Quisiera saber el precio de…». El Worker pone los productos
+// (__PP_PRODUCTOS__, sin cantidades) y guarda con web_lista_ofertas; Tito aprueba cada alta en la app antes de mandar el enlace privado.
+function listaOfertas() {
+  const m = miga(LISTA, 'Lista de ofertas');
+  const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}
+  <h1>Únase a la Lista de ofertas Ferjusanz</h1>
+  <p class="entradilla">Cada semana le enviamos las ofertas con su precio, solo a profesionales: restaurantes, bares, colegios, residencias y tiendas.</p>
+  <form id="lista-ofertas" class="formulario primer-pedido" method="post" action="/enviar-lista-ofertas">
+  <p class="aviso-form ok" hidden data-si="enviado">✔ Recibido, ¡gracias! Revisamos su alta y le mandamos las ofertas de la semana por correo o WhatsApp.</p>
+  <p class="aviso-form mal" hidden data-si="error">No se ha podido enviar. Revise el nombre del negocio y ponga un correo o un móvil, o escríbanos por WhatsApp.</p>
+  <label>Nombre del negocio *<input name="negocio" required maxlength="100" autocomplete="organization"></label>
+  <label>Su nombre<input name="persona" maxlength="80" autocomplete="name"></label>
+  <label>Correo<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+  <label>O móvil para WhatsApp<input name="telefono" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="600 000 000"></label>
+  <p class="nota">Ponga al menos uno de los dos.</p>
+  <details class="pp-productos"><summary><strong>Quisiera saber el precio de…</strong> <small>(opcional)</small></summary>
+  <p class="nota">Marque los productos que le interesan y le decimos su precio.</p>
+  __PP_PRODUCTOS__
+  <label>Otros<textarea name="otros" maxlength="500" rows="2" placeholder="Por ejemplo: patata pelada para freír"></textarea></label>
+  </details>
+  <label class="trampa" aria-hidden="true">No rellenar<input name="web" tabindex="-1" autocomplete="off"></label>
+  <label class="pp-acepto"><input type="checkbox" name="acepto" value="1" required> Acepto recibir las ofertas de Ferjusanz por correo o WhatsApp *</label>
+  <p class="nota">Puede darse de baja cuando quiera contestando «baja». Más información en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
+  <button class="btn btn-wa" type="submit">Unirme a la lista</button>
+  </form>
+  <script>(function(){var q=location.search;document.querySelectorAll('[data-si]').forEach(function(e){if(q.indexOf(e.dataset.si+'=')>-1)e.hidden=false});var f=document.getElementById('lista-ofertas');f.addEventListener('submit',function(e){if(!f.email.value.trim()&&!f.telefono.value.trim()){e.preventDefault();f.email.focus();alert('Ponga un correo o un móvil.')}});var b=document.getElementById('pp-buscar');if(b)b.addEventListener('input',function(){var t=b.value.toLowerCase();document.querySelectorAll('.pp-fila').forEach(function(r){r.hidden=t&&r.textContent.toLowerCase().indexOf(t)<0});document.querySelectorAll('.pp-familia').forEach(function(d){d.open=!!t&&!!d.querySelector('.pp-fila:not([hidden])')});var td=document.getElementById('pp-todos');if(td)td.open=!!t})})()</script>
+</div></section>`;
+  return plantilla({ ruta: LISTA, titulo: 'Lista de ofertas de fruta y verdura | Ferjusanz', descripcion: 'Únase a la lista de ofertas de Ferjusanz: cada semana, las ofertas de fruta, verdura y patatas con su precio, para profesionales de Madrid.', cuerpo, datos: [m.datos, NEGOCIO] });
+}
+
 // Tarjeta virtual (14/11/2026). Tito 23/11/2026: aquí (la abre el QR de la app) sí sale también su 609 567 354.: lo que Fernando manda por WhatsApp o enseña en QR a quien pregunta quiénes somos.
 // Sin precios: el precio se lo pasa Fernando después por WhatsApp. La app la abre en /tarjeta (redirige aquí).
 function tarjeta() {
@@ -1145,6 +1176,7 @@ const LEGALES = [
 <h2>Legislación</h2><p>Esta web se rige por la legislación española.</p>`],
   ['/politica-de-privacidad/', 'Política de privacidad', `<p><strong>Responsable</strong>: ${EMPRESA}, NIF ${NIF}, ${DIRECCION}. Correo: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <h2>Qué datos tratamos y para qué</h2><p>Si nos escribe por WhatsApp, nos llama, nos envía un correo o nos deja un mensaje en el formulario de contacto, usamos su nombre, su teléfono o correo y lo que nos cuente para contestarle, darle precios y, si llega a ser cliente, gestionar sus pedidos, albaranes y facturas.</p>
+<p>Si se apunta a la <a href="/lista-de-ofertas/">Lista de ofertas</a>, usamos su nombre, el de su negocio y su correo o móvil para mandarle cada semana las ofertas con precio. Puede darse de baja cuando quiera contestando «baja».</p>
 <h2>Base legal</h2><p>Su consentimiento al escribirnos y, si es cliente, la relación comercial y las obligaciones legales (facturación y contabilidad).</p>
 <h2>Cuánto tiempo</h2><p>Mientras dure la conversación o la relación comercial y, después, el tiempo que obliguen las leyes fiscales y mercantiles.</p>
 <h2>A quién se comunican</h2><p>A nadie, salvo obligación legal (por ejemplo, a Hacienda) y a quienes nos prestan servicios con las debidas garantías (gestoría, alojamiento de la web). WhatsApp es un servicio de Meta, con su propia política de privacidad.</p>
@@ -1180,6 +1212,8 @@ for (const p of [...paginas, ...NUEVAS]) {
 escribir('/buscar/', paginaBuscar());
 escribir('/tarjeta/', tarjeta());
 escribir(TARIFA, calcularTarifa());
+escribir(LISTA, listaOfertas());
+sitemap.push([LISTA, '2026-12-02']);
 sitemap.push([TARIFA, '2026-11-26']);
 escribir('/super9/', super9()); // tarjeta de socios, fuera del mapa del sitio
 fs.writeFileSync(path.join(DIR, 'ofertas-privada.generado.html'), ofertasPrivada()); // fuera de public/: solo con la clave
