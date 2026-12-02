@@ -803,6 +803,7 @@ function crearSbPractica(){
       if(a.p_cliente)ped.cliente_id=a.p_cliente;if(a.p_fecha)ped.fecha_entrega=a.p_fecha;if(a.p_cambiar_notas)ped.notas=(a.p_notas||'').trim()||null;
       (a.p_lineas||[]).forEach(x=>{const l=DB.lineas_pedido.find(y=>y.id===x.id&&y.pedido_id===a.p_pedido);if(!l)throw new Error('LINEA_NO_ES_DE_ESTE_PEDIDO');
         if(x.quitar){if(l.estado!=='pendiente'||l.peso_real!=null)throw new Error('LINEA_YA_PREPARADA');DB.lineas_pedido=DB.lineas_pedido.filter(y=>y.id!==l.id);return;}
+        if(x.producto&&x.producto!==l.producto_id){if(l.estado!=='pendiente'||l.peso_real!=null)throw new Error('LINEA_YA_PREPARADA');const pr=(DB.productos||[]).find(y=>y.id===x.producto);if(!pr)throw new Error('PRODUCTO_NO_EXISTE');l.producto_id=x.producto;if(pr.iva!=null)l.iva=pr.iva;if(pr.unidad_precio)l.unidad_precio=pr.unidad_precio;l.precio_lista=null;l.formato_peso_kg=null;l.peso_estimado=null;l.peso_variable=false;}
         if(x.cantidad!=null)l.cantidad_pedida=x.cantidad;if(x.unidad)l.unidad_pedida=x.unidad;if(x.cambiar_precio)l.precio=x.precio;});return null;},
     anadir_linea_pedido(a){const ped=DB.pedidos.find(x=>x.id===a.p_pedido);if(!ped)throw new Error('PEDIDO_NO_EXISTE');if(ped.estado==='terminado'||ped.estado==='anulado')throw new Error('PEDIDO_CERRADO');if(!(a.p_cantidad>0))throw new Error('CANTIDAD_NO_VALIDA');const id='ln'+Math.random().toString(36).slice(2,8);DB.lineas_pedido.push({id,pedido_id:a.p_pedido,producto_id:a.p_producto,cantidad_pedida:a.p_cantidad,unidad_pedida:a.p_unidad,unidad_precio:a.p_unidad_precio||'kg',precio:a.p_precio==null?null:a.p_precio,peso_real:null,estado:'pendiente',version:1});return id;},
     corregir_linea(a){const l=DB.lineas_pedido.find(x=>x.id===a.p_linea);if(!l)throw new Error('LINEA_NO_EXISTE');if(a.p_cantidad!=null){if(!(a.p_cantidad>0))throw new Error('CANTIDAD_NO_VALIDA');l.cantidad_pedida=a.p_cantidad;}if(a.p_unidad)l.unidad_pedida=a.p_unidad;if(a.p_peso!=null){l.peso_real=a.p_peso;l.estado='hecha';}l.version=(l.version||1)+1;return null;},
@@ -2192,10 +2193,24 @@ function abrirEdicionPedido(d) {
   function pintaLineas() {
     lineasBox.replaceChildren(...E.lin.map(x => {
       const l = x.l; const prep = !!l._hecha;
-      const cc = cajaCoste(l.producto_id, () => x.precio, () => l.unidad_precio, () => l.unidad_precio === 'kg' ? (l._peso != null ? l._peso : l.peso_real) : parseNum(x.cant));
+      const upL = () => (x.prod && x.prod.unidad_precio) || l.unidad_precio;
+      const cc = cajaCoste(x.prod ? x.prod.id : l.producto_id, () => x.precio, upL, () => upL() === 'kg' ? (l._peso != null ? l._peso : l.peso_real) : parseNum(x.cant));
+      /* Tito, 3/12/2026: cambiar el producto de una línea (solo si aún no está preparada) */
+      let busP = null;
+      if (x.buscando) { const res = h('div', {});
+        const inp = h('input', { placeholder: 'Buscar el producto correcto (nombre o código)…', oninput: debounce(async () => {
+          if (!inp.value.trim()) { res.replaceChildren(); return; }
+          try { const b = await buscar('productos', inp.value, true, 10);
+            res.replaceChildren(b.length ? h('div', { class: 'res' }, b.map(p => h('button', { onclick: async () => { x.buscando = false; x.prod = p.id === l.producto_id ? null : p;
+              if (x.prod) { const pr = await preciosPara((E.cliente || cliActual).id, [p.id]).catch(() => ({})); x.precio = pr[p.id] != null ? String(pr[p.id]).replace('.', ',') : ''; } else x.precio = l.precio != null ? String(l.precio).replace('.', ',') : '';
+              pintaLineas(); } }, p.nombre + '  ·  ' + p.codigo))) : h('p', { class: 'sub' }, 'Sin resultados.'));
+          } catch (e) { res.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } }, 250) });
+        busP = h('div', { style: 'margin-top:6px' }, inp, res); setTimeout(() => inp.focus(), 50); }
       return h('div', { class: 'card', style: x.quitar ? 'opacity:.45' : '' },
-        h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, l.productos ? l.productos.nombre : '—'), prep ? h('div', { class: 'sub' }, '✔ ya preparada' + (l._peso != null ? ' (' + num(l._peso) + ')' : '') + ': si la quitas quedará como «no ha llegado»') : null),
+        h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, x.prod ? x.prod.nombre : (l.productos ? l.productos.nombre : '—')), x.prod ? h('div', { class: 'sub', style: 'color:#b45309;font-weight:700' }, 'CAMBIADO (antes: ' + (l.productos ? l.productos.nombre : '—') + ')') : null, prep ? h('div', { class: 'sub' }, '✔ ya preparada' + (l._peso != null ? ' (' + num(l._peso) + ')' : '') + ': si la quitas quedará como «no ha llegado»') : null),
           h('button', { class: x.quitar ? 'ghost small' : 'peligro small', onclick: () => { x.quitar = !x.quitar; pintaLineas(); } }, x.quitar ? 'Dejar' : (prep ? 'No ha llegado' : 'Quitar'))),
+        x.quitar || prep ? null : h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => { x.buscando = !x.buscando; pintaLineas(); } }, x.buscando ? 'Cancelar' : '🔄 Cambiar producto'),
+        x.quitar ? null : busP,
         x.quitar ? h('div', { class: 'sub' }, prep ? 'Se marcará como «no ha llegado» al guardar.' : 'Se quitará del pedido al guardar.') : h('div', { style: 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px' },
           h('label', { class: 'campo' }, 'Cantidad', h('input', { type: 'text', inputmode: 'decimal', value: x.cant, oninput: e => { x.cant = e.target.value; } })),
           h('label', { class: 'campo' }, 'Unidad', h('select', { onchange: e => { x.unidad = e.target.value; } }, UNIDADES.map(u => h('option', { value: u, selected: u === x.unidad }, u)))),
@@ -2211,7 +2226,7 @@ function abrirEdicionPedido(d) {
       const q = parseNum(x.cant); if (q === null || isNaN(q) || q <= 0) { toast('Cantidad no válida en ' + (x.l.productos ? x.l.productos.nombre : 'una línea'), 'err'); return; }
       const pr = String(x.precio).trim() === '' ? null : parseNum(x.precio); if (pr !== null && (isNaN(pr) || pr < 0)) { toast('Precio no válido en ' + (x.l.productos ? x.l.productos.nombre : 'una línea'), 'err'); return; }
       const antes = x.l.precio != null ? Number(x.l.precio) : null;
-      if (q !== Number(x.l.cantidad_pedida) || x.unidad !== x.l.unidad_pedida || pr !== antes) cambios.push({ tipo: 'upd', x, q, pr });
+      if (x.prod || q !== Number(x.l.cantidad_pedida) || x.unidad !== x.l.unidad_pedida || pr !== antes) cambios.push({ tipo: 'upd', x, q, pr });
     }
     const quitadas = cambios.filter(k => k.tipo === 'del').length;
     if (!E.cliente && E.fecha === ped.fecha_entrega && E.notas.trim() === (ped.notas || '').trim() && !cambios.length) { toast('No has cambiado nada', 'err'); return; }
@@ -2226,7 +2241,7 @@ function abrirEdicionPedido(d) {
         if (x.quitar && x.l._hecha) { aQuitarPrep.push(x.l.id); continue; }
         if (x.quitar) { lineas.push({ id: x.l.id, quitar: true }); continue; }
         const k = cambios.find(z => z.tipo === 'upd' && z.x === x); const o = { id: x.l.id };
-        if (k) { o.cantidad = k.q; o.unidad = x.unidad; o.cambiar_precio = true; o.precio = k.pr; }
+        if (k) { o.cantidad = k.q; o.unidad = x.unidad; o.cambiar_precio = true; o.precio = k.pr; if (x.prod) o.producto = x.prod.id; }
         else if (repreciar && nuevos[x.l.producto_id] != null && Number(nuevos[x.l.producto_id]) !== Number(x.l.precio)) { o.cambiar_precio = true; o.precio = Number(nuevos[x.l.producto_id]); }
         if (Object.keys(o).length > 1) lineas.push(o);
       }
@@ -2240,7 +2255,7 @@ function abrirEdicionPedido(d) {
   const fecha = h('input', { type: 'date', value: E.fecha, onchange: e => { E.fecha = e.target.value; } });
   const notas = h('textarea', { rows: 2, placeholder: 'Notas del pedido (opcional)', oninput: e => { E.notas = e.target.value; } }); notas.value = E.notas;
   const btnG = h('button', { class: 'guardar', style: 'width:100%;margin:10px 0', onclick: () => guardar(btnG) }, 'Guardar cambios');
-  cerrar = hoja('✏️ Editar pedido', h('div', {}, h('p', { class: 'sub' }, 'Cambia lo que haga falta. No se toca nada hasta que pulses «Guardar cambios». Para añadir un producto nuevo usa «➕ Añadir» en la pantalla del pedido.'),
+  cerrar = hoja('✏️ Editar pedido', h('div', {}, h('p', { class: 'sub' }, 'Cambia lo que haga falta (también el producto de una línea, con «🔄 Cambiar producto»). No se toca nada hasta que pulses «Guardar cambios». Para añadir un producto nuevo usa «➕ Añadir» en la pantalla del pedido.'),
     cliBox, h('label', { class: 'campo' }, 'Fecha de entrega', fecha), h('label', { class: 'campo' }, 'Notas', notas), h('h3', {}, 'Productos'), lineasBox, btnG));
 }
 /* Preparar: quitar un producto que no ha llegado (si ya estaba anotado queda como «no ha llegado») */
