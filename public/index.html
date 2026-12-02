@@ -3312,7 +3312,7 @@ function htmlAlbaran(d, formato, opt) {
   /* Nombre del artículo: el cliente ve el «nombre para el albarán» (p. ej. «Patata esp. freír»); la copia ROSA (oficina) ve además el nombre interno y el código, para teclearlo bien en Golden */
   const nomArt = (l, interno) => { const pr = l.productos || {}; const ext = pr.nombre_albaran || pr.nombre || '';
     if (!interno) return esc(ext);
-    return esc(ext) + '<div class="tz">' + (pr.nombre_albaran && pr.nombre_albaran !== pr.nombre ? 'Interno: ' + esc(pr.nombre) + ' · ' : '') + (pr.codigo ? '<span style="display:inline-block;border:2px solid #000;border-radius:4px;padding:0 5px;margin-top:2px;font-weight:700;background:#fff">Golden: cód. ' + esc(pr.codigo) + '</span>' : '') + '</div>'; };
+    return esc(ext) + '<div class="tz">' + (pr.nombre_albaran && pr.nombre_albaran !== pr.nombre ? 'Interno: ' + esc(pr.nombre) + ' · ' : '') + (esProvisional(pr) ? '<span style="font-weight:700">⚠ Provisional, falta código de Golden</span>' : pr.codigo ? '<span style="display:inline-block;border:2px solid #000;border-radius:4px;padding:0 5px;margin-top:2px;font-weight:700;background:#fff">Golden: cód. ' + esc(pr.codigo) + '</span>' : '') + '</div>'; };
   const filasPara = interno => filas.replace(/@@NOM:([^@]+)@@/g, (m, id) => { const l = lineas.find(x => String(x.id) === id); return l ? nomArt(l, interno) : ''; });
   const copia = tipo => {
     const c = COP[tipo]; let pie = '';
@@ -3416,16 +3416,16 @@ const esProvisional = p => /^PA-\d+$/.test((p && p.codigo) || '');
 async function crearProvisional(nombre, uv, up) {
   nombre = String(nombre || '').replace(/\s+/g, ' ').trim(); if (!nombre) throw new Error('Escribe el nombre del producto');
   nombre = nombre.charAt(0).toUpperCase() + nombre.slice(1);
-  const ex = await sb.from('productos').select('codigo').like('codigo', 'PA-%'); if (ex.error) throw ex.error;
+  const ex = await sb.from('productos').select('codigo').ilike('codigo', 'PA-%'); if (ex.error) throw ex.error;
   let n = (ex.data || []).reduce((m, x) => Math.max(m, Number((/^PA-(\d+)$/.exec(x.codigo) || [])[1] || 0)), 0), r;
   for (let i = 0; i < 3; i++) {   // dos a la vez pueden coger el mismo número: se prueba el siguiente
-    const np = { codigo: 'PA-' + String(++n).padStart(3, '0'), nombre, unidad_venta: UNIDADES.includes(uv) ? uv : 'kg', unidad_precio: up === 'unidad' ? 'unidad' : 'kg', iva: 4, iva_origen: 'manual', activo: true };
+    const np = { codigo: 'PA-' + String(++n).padStart(3, '0'), nombre, unidad_venta: UNIDADES.includes(uv) ? uv : 'kg', unidad_precio: up === 'unidad' ? 'unidad' : 'kg', iva: 4, iva_origen: null, activo: true };   // IVA sin definir: Carmen lo elige al darlo de alta
     r = await sb.from('productos').insert(np).select().single();
     if (!r.error || r.error.code !== '23505') break;
   }
   if (r.error) throw r.error;
-  if (state.user) sb.from('mensajes').insert({ autor: state.user.id, texto: '🟠 Carmen: producto nuevo sin dar de alta, «' + r.data.nombre + '» (código provisional ' + r.data.codigo + '). Se ha usado en un pedido. Ponle su código de Golden y el nombre bueno en Productos (sale en naranja).' }).then(() => { }, () => { });
-  try { productosCache = null; localStorage.removeItem('fj_wa_prod'); } catch (e) { }
+  if (state.user) sb.from('mensajes').insert({ autor: state.user.id, texto: '🟠 Carmen: producto nuevo sin dar de alta, «' + r.data.nombre + '» (código provisional ' + r.data.codigo + '). Se ha usado en un pedido. Ponle su código de Golden, el nombre bueno, la unidad y el IVA en Productos (sale en naranja).' }).then(() => { }, () => { });
+  try { productosCache = null; localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { }
   return r.data;
 }
 async function waPasarDirecto(ids) {
@@ -6534,7 +6534,7 @@ function vistaMas() {
     const grandes = PRINC.filter(x => pool[x]).map(x => pool[x]);
     /* Tito, 28/11/2026: «Pedidos entrantes» arriba, a la vista, con cuántos quedan por revisar (sigue también en «Entregas y pedidos»). */
     /* Productos provisionales (PA-…) que Carmen tiene que dar de alta: número en rojo y, al pulsar, salen ellos */
-    if (pool['Productos'] && esOficina() && navigator.onLine) sb.from('productos').select('id', { count: 'exact', head: true }).like('codigo', 'PA-%').then(r => { const cc = pool['Productos'].querySelector('.c'); if (!r.error && r.count && cc) { cc.append(h('span', { class: 'insig' }, String(r.count))); pool['Productos'].onclick = () => go('catalogo', { q: 'PA-' }); } });
+    if (pool['Productos'] && esOficina() && navigator.onLine) sb.from('productos').select('id', { count: 'exact', head: true }).ilike('codigo', 'PA-%').then(r => { const cc = pool['Productos'].querySelector('.c'); if (!r.error && r.count && cc) { cc.append(h('span', { class: 'insig' }, String(r.count))); pool['Productos'].onclick = () => go('catalogo', { q: 'PA-' }); } });
     if (pool['Pedidos entrantes'] && navigator.onLine) sb.from('whatsapp_pedidos').select('id', { count: 'exact', head: true }).eq('estado', 'nuevo').then(r => { const cc = pool['Pedidos entrantes'].querySelector('.c'); if (!r.error && r.count && cc) cc.append(h('span', { class: 'insig' }, r.count > 99 ? '99+' : String(r.count))); });
     grandes.forEach(n => { const l = n.querySelector('.l'); const t = lab(n); if (l && GRANDE_TXT[t]) { n.title = t; l.textContent = GRANDE_TXT[t]; } });
     /* «Como Golden»: los nombres de Golden Soft (Artículos, Albaranes de venta, Cartera…) */
@@ -8026,7 +8026,7 @@ function vistaCatalogo() {
           const nm = prompt('Nombre como debe quedar:', f.nombre); if (nm == null || !nm.trim()) return;
           const u = await sb.from('productos').update({ codigo: c.trim(), nombre: nm.trim() }).eq('id', f.id);
           if (u.error) { toast(u.error.code === '23505' ? 'Ya hay un producto con el código ' + c.trim() + '. Si es el mismo, dímelo y los junto.' : msgErr(u.error), 'err'); return; }
-          toast('Dado de alta: los pedidos que lo llevan ya salen con el código bueno', 'ok'); productosCache = null; try { localStorage.removeItem('fj_wa_prod'); } catch (e) { } cargar();
+          toast('Dado de alta: los pedidos que lo llevan ya salen con el código bueno', 'ok'); productosCache = null; try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } cargar();
         } }, '🟠 Dar de alta: poner código de Golden'));
         return cab.concat([h('div', { class: 'card rowcat', style: tabla === 'productos' && esProvisional(f) ? 'border:2px solid #ea580c;background:#fff7ed' : null }, h('div', {}, h('div', { class: 'nombre' }, tabla === 'clientes' ? nombreCli(f) : f.nombre), h('div', { class: 'sub' }, f.codigo, tabla === 'productos' && ivaEstado(f) === 'sin' ? h('span', { style: 'color:#b45309;font-weight:700' }, ' · ⚠ IVA sin definir') : null, tabla === 'productos' && ivaEstado(f) === 'revisar' ? h('span', { style: 'color:#b45309' }, ' · 🔎 IVA tomado de Golden, pendiente de la gestoría') : null)), h('div', {}), h('div', { class: 'controles' }, ctl))]);
       }).concat(todos.length > tope ? [h('button', { class: 'ghost', style: 'width:100%', onclick: () => { tope += 120; cargar(); } }, 'Mostrar más (' + (todos.length - tope) + ' restantes)')] : []) : [h('p', { class: 'vacio' }, 'Nada que mostrar.')]));
@@ -9691,7 +9691,7 @@ function editorFormato(P, alGuardar) {
     if (!await confirmar('¿Guardar ' + P.nombre + ': se vende por ' + nv + (nc ? ', se compra por ' + nc + (nt ? ' (trae ' + num(nt) + ' ' + nv + ')' : '') : '') + '?')) return;
     const cambios = { unidad_venta: nv, unidad_precio: nv === 'kg' ? 'kg' : 'unidad', unidad_compra: nc, compra_trae: nt };
     const r = await sb.from('productos').update(cambios).eq('id', P.id); if (r.error) { toast(msgErr(r.error), 'err'); return; }
-    const antesV = P.unidad_venta; Object.assign(P, cambios); try { localStorage.removeItem('fj_wa_prod'); } catch (e) { } try { productosCache = null; } catch (e) { }
+    const antesV = P.unidad_venta; Object.assign(P, cambios); try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } try { productosCache = null; } catch (e) { }
     toast('Formato guardado', 'ok');
     /* Corregir lo ya apuntado: solo si es cambio entre unidades que se cuentan (pieza → bote…), porque el precio sigue valiendo */
     try {
