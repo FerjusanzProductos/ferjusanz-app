@@ -3414,7 +3414,8 @@ async function cargarCajas() {
       l.push({ bulto, trae, unidad, et: bulto.charAt(0).toUpperCase() + bulto.slice(1) + ' de ' + num(trae) + ' ' + uniPl(trae, unidad) }); };
     (f.data || []).forEach(x => { const b = String(x.formato || '').toLowerCase().trim(); if (b && b !== 'kg') add(x.producto_id, b, x.peso_estimado_kg, 'kg'); });
     (pr.data || []).forEach(x => add(x.id, x.unidad_compra || 'caja', x.compra_trae, x.unidad_venta));
-    (g.data || []).forEach(x => add(x.producto_id, 'caja', x.trae, x.unidad));
+    const ficha = new Set((pr.data || []).map(x => x.id));   /* Tito 2/12/2026: Gourmet son cajas de 4 bolsas aunque Golden diga 2: lo puesto en la ficha manda sobre lo deducido de Golden */
+    (g.data || []).forEach(x => { if (!ficha.has(x.producto_id)) add(x.producto_id, 'caja', x.trae, x.unidad); });
     return m;
   } catch (e) { return {}; }
 }
