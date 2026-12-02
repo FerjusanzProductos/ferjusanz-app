@@ -1,17 +1,32 @@
-Hola Dani, te paso tu enlace de la app de Ferjusanz. Con él entras sin contraseña.
+Hola Dani, te paso la app de Ferjusanz. Es muy fácil y no necesitas contraseña.
 
-1. Abre tu enlace: (enlace personal: lo da Claude a Tito, no se guarda aquí)
-2. Instálala desde esa misma página:
-• Android (Chrome): tres puntos de arriba a la derecha → «Instalar aplicación» o «Añadir a pantalla de inicio».
-• iPhone (en Safari, no en Chrome): botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».
-3. Abre la app desde el icono nuevo (el del sol naranja). Entras sola, sin contraseña.
+TU ENLACE: (enlace personal: lo da Claude a Tito, no se guarda aquí)
 
-Lo que vas a ver: pedidos, preparar, hoja de carga, reparto y el botón 🚚 Modo reparto (la ruta del día, entregar y cobrar desde el móvil), compras y precios de compra, precios de venta, cobros y lo que debe cada cliente (albaranes y facturas pendientes).
+PARA APRENDER
+• Lo primero: mira la guía con fotos, paso a paso: https://ferjusanz-productos.fernandosanzalba.workers.dev/guia.html
+• La primera vez que entras te sale un recorrido corto de bienvenida.
+• En cada pantalla, el botón ❓ de arriba te explica qué hacer ahí.
 
-Importante: de momento seguimos trabajando como siempre. Lo que veas en pedidos es para practicar hasta que te diga que empezamos.
+CÓMO INSTALARLA (1 minuto, una sola vez)
+1. Toca tu enlace de arriba. Se abre la app y ya entras tú solo.
+2. Déjala en la pantalla del móvil:
+• Android: en Chrome, los tres puntos de arriba a la derecha → «Instalar aplicación» (o «Añadir a pantalla de inicio»).
+• iPhone: ábrelo en Safari → botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».
+3. Desde ahora ábrela siempre desde el icono del sol naranja. Se actualiza sola.
 
-Para aprender:
-• En cada pantalla, el botón ❓ de arriba te explica qué hacer.
-• La guía completa, con fotos: https://ferjusanz-productos.fernandosanzalba.workers.dev/guia.html
+LOS BOTONES QUE MÁS VAS A USAR (en el Inicio)
+• ✍️ Apuntar pedido: para apuntar lo que pide un cliente.
+• 📥 Pedidos entrantes: los pedidos que llegan por WhatsApp, ya escritos.
+• 📋 Preparar: escribes lo que preparas de cada producto y el albarán sale solo.
+• 🚚 Hoja de carga y 🧑‍✈️ Reparto: qué va en cada furgoneta y en qué orden.
+• 🚚 Modo reparto (sale arriba los días que tienes reparto): la ruta del día; entregar y cobrar desde el móvil.
+• 🧺 Compra de hoy y 💲 Precios de compra: qué comprar en Mercamadrid y a cuánto.
+• ♻️ Sobrante: lo que sobra al final del día.
+• 💰 Cobros y 🧮 Deudas: lo que debe cada cliente (albaranes y facturas).
+Abajo del todo siempre tienes: Inicio, Preparar, Carga, Precios y Cobros.
 
-Importante: el enlace es solo tuyo, no se lo pases a nadie (con él se entra como tú). Si tienes un icono viejo de la app, bórralo y quédate con este. Se actualiza sola.
+CONTRASEÑA: NINGUNA. Tu enlace es tu llave: con él entras siempre sin contraseña. Es solo tuyo, no se lo pases a nadie.
+
+Si tienes un icono viejo de la app, bórralo y quédate con el nuevo.
+De momento seguimos trabajando como siempre: la app es para ir practicando hasta que os diga que empezamos.
+Cualquier duda, me dices.

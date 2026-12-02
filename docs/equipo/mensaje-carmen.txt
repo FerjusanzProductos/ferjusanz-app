@@ -1,17 +1,25 @@
-Hola Carmen, te paso tu enlace de la app de Ferjusanz. Con él entras sin contraseña, en el móvil o en el ordenador.
+Hola Carmen, te paso la app de Ferjusanz. Es muy fácil y no necesitas contraseña.
 
-1. Abre tu enlace: (enlace personal: lo da Claude a Tito, no se guarda aquí)
-2. Instálala desde esa misma página (en el ordenador, con Chrome: el icono de instalar a la derecha de la barra de direcciones):
-• Android (Chrome): tres puntos de arriba a la derecha → «Instalar aplicación» o «Añadir a pantalla de inicio».
-• iPhone (en Safari, no en Chrome): botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».
-3. Abre la app desde el icono nuevo (el del sol naranja). Entras sola, sin contraseña.
+TU ENLACE: (enlace personal: lo da Claude a Tito, no se guarda aquí)
 
-La pantalla de inicio te sale ordenada como en Golden Soft: Ficheros (clientes y artículos), Ventas (pedidos, albaranes de venta y facturas), Compras, Tesorería (cobros y lo que debe cada cliente) y Listados. Arriba, en grande, lo que más vas a usar: Pedidos entrantes, Albaranes de venta, Facturas para Golden, Clientes, Artículos, Cobros y la Cartera.
+EN EL ORDENADOR (lo que más vas a usar)
+1. Abre tu enlace en Chrome. Entras tú sola, sin contraseña.
+2. Te he puesto el menú lo más parecido a Golden: arriba Ficheros, Ventas, Compras, Tesorería, Listados y Utilidades, y debajo una barra de botones como la de Golden.
+3. Las listas son como en Golden: Albaranes de venta, Facturas emitidas, Clientes, Artículos y Cartera de cobros.
+• Doble clic en una línea para abrirla.
+• Clic en el nombre de una columna para ordenarla.
+• Arriba a la derecha: buscador y los botones 📊 Excel y 📄 PDF para sacar la lista.
+4. Para no tener que buscar el enlace: en Chrome, el icono de instalar que sale a la derecha de la barra de direcciones → «Instalar». Te queda en el escritorio como un programa.
+Ya te lo explicaré yo también con calma.
 
-Importante: de momento se sigue facturando en Golden como siempre. La app es para ir familiarizándote hasta que te digamos que empezamos.
+EN EL MÓVIL (si quieres)
+Toca el mismo enlace y, en Chrome, los tres puntos → «Instalar aplicación» (en iPhone: Safari → Compartir → «Añadir a pantalla de inicio»).
 
-Para aprender:
-• En cada pantalla, el botón ❓ de arriba te explica qué hacer.
-• La guía completa, con fotos: https://ferjusanz-productos.fernandosanzalba.workers.dev/guia.html
+PARA APRENDER
+• Guía con fotos, paso a paso: https://ferjusanz-productos.fernandosanzalba.workers.dev/guia.html
+• En cada pantalla, el botón ❓ de arriba te explica qué hacer ahí.
 
-Importante: el enlace es solo tuyo, no se lo pases a nadie (con él se entra como tú). Si tienes un icono viejo de la app, bórralo y quédate con este. Se actualiza sola.
+CONTRASEÑA: NINGUNA. Tu enlace es tu llave: con él entras siempre sin contraseña. Es solo tuyo, no se lo pases a nadie.
+
+De momento se sigue facturando en Golden como siempre: la app es para ir cogiéndole el truco hasta que empecemos.
+Cualquier duda, me dices.
