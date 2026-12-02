@@ -44,7 +44,15 @@ srv.listen(0, async () => {
     assert.ok(/^Hoja-de-compra-2026-12-03(-hoja1)?\.jpg$/.test(dl.suggestedFilename()), 'nombre del JPG: ' + dl.suggestedFilename());
     const [dp] = await Promise.all([pg.waitForEvent('download'), pg.evaluate(() => descargarHoja('carga', '2026-12-03', window.__d, 'clientes', 'pdf'))]);
     assert.strictEqual(dp.suggestedFilename(), 'Hoja-de-carga-2026-12-03.pdf');
+    /* Tabla clientes × productos: 60 clientes y 31 productos → varios bloques de columnas y varias hojas; PDF y JPG sanos */
+    const tb = await pg.evaluate(async () => { const cols = Array.from({ length: 31 }, (_, i) => ({ nombre: 'Producto de nombre bastante largo número ' + i, unidad: i % 2 ? 'kg' : 'caja', ini: i % 3 === 0 }));
+      const filas = Array.from({ length: 60 }, (_, i) => ({ nombre: 'Cliente con un nombre larguísimo que no cabe ' + i, ruta: String(i % 4), vals: cols.map((c, j) => (i + j) % 5 ? 0 : 1234.5) }));
+      const maq = tablaOps({ fecha: '2026-12-03', cols, filas, totales: [{ nombre: 'TOTAL PEDIDO', tipo: 'tt', vals: cols.map(() => 9) }, { nombre: '− Sobrante', tipo: 'ts', vals: cols.map(() => 0) }, { nombre: 'A COMPRAR', tipo: 'ta', vals: cols.map(() => 9) }] });
+      const fuera = maq.pags.flat().filter(o => o.s === 't' && (o.y > maq.H - 20 || o.x > maq.W)).length;
+      return { n: maq.pags.length, fuera, pdf: Array.from(opsPdf(maq).bytes), j: (await opsJpgs(maq)).length }; });
+    assert.ok(tb.n >= 6 && tb.j === tb.n && tb.fuera === 0, 'tabla: hojas ' + tb.n + ', jpg ' + tb.j + ', fuera ' + tb.fuera);
+    { const f = path.join(out || require('os').tmpdir(), 'prueba-tabla.pdf'); fs.writeFileSync(f, Buffer.from(tb.pdf)); const txt = execFileSync('pdftotext', ['-layout', f, '-']).toString(); assert.ok(/A COMPRAR/.test(txt) && /- Sobrante/.test(txt) && /Página 1 de/.test(txt), 'tabla: faltan totales o páginas'); }
     assert.deepStrictEqual(errs, [], 'errores en la página');
-    console.log('Todo bien: hojas de compra y de carga en PDF.');
+    console.log('Todo bien: hojas de compra y de carga y tabla de la compra, en PDF y JPG.');
   } catch (e) { console.error('FALLA:', e.message); process.exitCode = 1; } finally { await b.close(); srv.close(); }
 });
