@@ -3409,11 +3409,11 @@ async function waPasarDirecto(ids) {
   const hechos = [], pend = [];
   for (const x of r.data) {
     const ls = Array.isArray(x.lineas) ? x.lineas : [];
-    if (x.estado !== 'revisado' || !x.cliente_id || !x.fecha_entrega || !ls.length || ls.some(l => !ps[l.producto_id])) { pend.push(x.id); continue; }
-    const filas = ls.map(l => { const p = ps[l.producto_id]; const t = sinTilde(String(l.unidad || '').trim()); let u = WA_UNIDADES[t] || t; if (!UNIDADES.includes(u)) u = p.unidad_venta || 'pieza';
-      let q = Number(String(l.cantidad == null ? 0 : l.cantidad).replace(',', '.')) || 0; if (u === 'docena' && p.unidad_venta !== 'docena') { q *= 12; u = 'pieza'; }
+    if (x.estado !== 'revisado' || !x.cliente_id || !x.fecha_entrega || !ls.length || ls.some(l => !ps[l.producto_id] || !(Number(String(l.cantidad == null ? '' : l.cantidad).replace(',', '.')) > 0))) { pend.push(x.id); continue; }
+    const filas = ls.map(l => { const p = ps[l.producto_id]; const t = sinTilde(String(l.unidad || '').trim()); let u = WA_UNIDADES[t] || t;
+      let q = Number(String(l.cantidad == null ? 0 : l.cantidad).replace(',', '.')) || 0; if (u === 'g') { q /= 1000; u = 'kg'; } if (!UNIDADES.includes(u)) u = p.unidad_venta || 'pieza'; if (u === 'docena' && p.unidad_venta !== 'docena') { q *= 12; u = 'pieza'; }
       return { producto_id: p.id, cantidad_pedida: q, unidad_pedida: u, unidad_precio: p.unidad_precio || 'kg', precio: null, notas: l.dijo ? 'dijo «' + l.dijo + '»' : null }; });
-    const ex = await sb.from('pedidos').select('id').eq('cliente_id', x.cliente_id).eq('fecha_entrega', x.fecha_entrega).neq('estado', 'anulado').neq('archivado', true).limit(1);
+    const ex = await sb.from('pedidos').select('id').eq('cliente_id', x.cliente_id).eq('fecha_entrega', x.fecha_entrega).in('estado', ['previsto', 'pendiente', 'en_preparacion']).neq('archivado', true).limit(1);   /* nunca en uno ya terminado */
     if (ex.error) throw ex.error;
     let pid = ex.data.length ? ex.data[0].id : null; const nuevo = !pid;
     if (nuevo) { const n = await sb.from('pedidos').insert({ cliente_id: x.cliente_id, fecha_entrega: x.fecha_entrega, notas: x.nota || null, mensaje_origen: x.transcripcion || x.texto_original || null, origen: 'texto', hash_origen: 'wa:' + x.id }).select('id').single(); if (n.error) throw n.error; pid = n.data.id; }
@@ -8917,7 +8917,7 @@ function vistaPedidos() {
 }
 function vistaCalendario() {
   state.view = 'calendario';
-  let mes = (state.params.mes || state.fecha).slice(0, 7), sel = state.params.dia || state.fecha, datos = [], wa = [], fijos = LS.get('fj_fijos_cal', []);
+  let waPasando = false, mes = (state.params.mes || state.fecha).slice(0, 7), sel = state.params.dia || state.fecha, datos = [], wa = [], fijos = LS.get('fj_fijos_cal', []);
   const siLlamaDe = () => (fijos || []).filter(x => x.tipo === 'si_llama');
   /* Más allá de la ventana de previstos reales (2 semanas), el calendario calcula al momento qué pedidos fijos tocan ese día */
   const LIM_PREV = 14;
@@ -8966,7 +8966,7 @@ function vistaCalendario() {
     dia.forEach(p => { const e = uno(p.entregas); kids.push(h('div', { class: 'card tap fila' + (p.estado === 'previsto' ? ' previsto' + (prevRojo(p) ? ' roja' : '') : ''), onclick: () => go('pedido', { id: p.id }) },
       h('div', {}, h('div', { class: 'nombre ' + claseIva(uno(p.clientes)) }, nombreCli(uno(p.clientes))), e ? h('div', { class: 'sub' }, '✔ Entregado a las ' + fmtHora(e.entregado_at)) : null),
       h('span', { class: 'badge ' + claseEst(p) }, textoEst(p)))); });
-    const pasarWa = async (ids, b) => { if (b) b.disabled = true; try { const r = await waPasarDirecto(ids); waAvisoPasados(r.hechos.length, r.pend.length); } catch (e) { toast(msgErr(e), 'err'); } cargar(); };
+    const pasarWa = async (ids, b) => { if (waPasando) return; waPasando = true; if (b) b.disabled = true; try { const r = await waPasarDirecto(ids); waAvisoPasados(r.hechos.length, r.pend.length); } catch (e) { toast(msgErr(e), 'err'); } waPasando = false; cargar(); };
     if (waDia.length > 1 && esOficina()) kids.push(h('button', { class: 'guardar', style: 'width:100%;position:static;box-shadow:none;margin:6px 0', onclick: e => pasarWa(waDia.map(x => x.id), e.currentTarget) }, '📝 Pasar a pedido los ' + waDia.length + ' de WhatsApp de este día'));
     waDia.forEach(x => { const c = uno(x.clientes); kids.push(h('div', { class: 'card tap fila', style: 'border-left:6px solid #16a34a', onclick: () => go('whatsapp', { ver: 'revisado' }) },
       h('div', {}, h('div', { class: 'nombre ' + (c ? claseIva(c) : '') }, '📱 ' + (c ? nombreCli(c) : (x.cliente_texto || 'Sin cliente'))), h('div', { class: 'sub' }, 'WhatsApp ✔ Revisado · cuenta en «Qué comprar»')),
