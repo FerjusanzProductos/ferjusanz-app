@@ -3472,7 +3472,7 @@ async function waRevisadosCompra(fecha) {
    Devuelve { hechos, pend }: pend = tarjetas que necesitan elegir cliente, día o algún producto (❓). */
 /* Producto provisional (Tito, 2/12/2026): si el producto aún no está dado de alta, se usa con código PA-NNN para poder confirmar el pedido; Carmen le pone luego su código de Golden en Productos (las líneas siguen enlazadas). */
 const esProvisional = p => /^PA-\d+$/.test((p && p.codigo) || '');
-async function crearProvisional(nombre, uv, up) {
+async function crearProvisional(nombre, uv, up, donde) {
   nombre = String(nombre || '').replace(/\s+/g, ' ').trim(); if (!nombre) throw new Error('Escribe el nombre del producto');
   nombre = nombre.charAt(0).toUpperCase() + nombre.slice(1);
   const ex = await sb.from('productos').select('codigo').ilike('codigo', 'PA-%'); if (ex.error) throw ex.error;
@@ -3483,7 +3483,7 @@ async function crearProvisional(nombre, uv, up) {
     if (!r.error || r.error.code !== '23505') break;
   }
   if (r.error) throw r.error;
-  if (state.user) sb.from('mensajes').insert({ autor: state.user.id, texto: '🟠 Carmen: producto nuevo sin dar de alta, «' + r.data.nombre + '» (código provisional ' + r.data.codigo + '). Se ha usado en un pedido. Ponle su código de Golden, el nombre bueno, la unidad y el IVA en Productos (sale en naranja).' }).then(() => { }, () => { });
+  if (state.user) sb.from('mensajes').insert({ autor: state.user.id, texto: '🟠 Carmen: producto nuevo sin dar de alta, «' + r.data.nombre + '» (código provisional ' + r.data.codigo + '). ' + (donde || 'Se ha usado en un pedido.') + ' Ponle su código de Golden, el nombre bueno, la unidad y el IVA en Productos (sale en naranja).' }).then(() => { }, () => { });
   try { productosCache = null; localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { }
   return r.data;
 }
@@ -8178,9 +8178,17 @@ function vistaCatalogo() {
   }
   function nuevoProducto() {
     const f = { codigo: h('input', { placeholder: 'Ej. 105' }), nombre: h('input', { placeholder: 'Nombre del producto' }), uv: h('select', {}, UNIDADES.map(u => h('option', { value: u }, 'Se vende en ' + u))), up: h('select', {}, ['kg', 'unidad'].map(u => h('option', { value: u }, 'Precio por ' + u))), iva: h('select', {}, [h('option', { value: '' }, '— elegir IVA —')].concat([4, 10, 21, 0].map(v => h('option', { value: v }, 'IVA ' + v + ' %')))), precio: h('input', { type: 'text', inputmode: 'decimal', placeholder: 'Opcional' }) }; let cerrar;
-    cerrar = hoja('Nuevo producto', h('div', {}, h('label', { class: 'campo' }, 'Código *', f.codigo), h('label', { class: 'campo' }, 'Nombre *', f.nombre), h('label', { class: 'campo' }, 'Unidad de venta', f.uv), h('label', { class: 'campo' }, 'Precio por', f.up), h('label', { class: 'campo' }, 'IVA', f.iva), h('label', { class: 'campo' }, 'Precio general €', f.precio),
-      h('button', { class: 'guardar', style: 'width:100%', onclick: async () => {
-        if (!f.codigo.value.trim() || !f.nombre.value.trim()) { toast('Escribe código y nombre', 'err'); return; }
+    cerrar = hoja('Nuevo producto', h('div', {}, h('label', { class: 'campo' }, 'Código de Golden (si aún no lo tiene, déjalo vacío: sale en naranja para que Carmen lo dé de alta)', f.codigo), h('label', { class: 'campo' }, 'Nombre *', f.nombre), h('label', { class: 'campo' }, 'Unidad de venta', f.uv), h('label', { class: 'campo' }, 'Precio por', f.up), h('label', { class: 'campo' }, 'IVA', f.iva), h('label', { class: 'campo' }, 'Precio general €', f.precio),
+      h('button', { class: 'guardar', style: 'width:100%', onclick: async ev => {
+        if (!f.nombre.value.trim()) { toast('Escribe el nombre', 'err'); return; }
+        if (!f.codigo.value.trim()) {   /* Tito 2/12/2026: producto nuevo sin código de Golden todavía → provisional PA-NNN, en naranja */
+          const bt = ev.currentTarget; if (bt.disabled) return; bt.disabled = true; bt.textContent = 'Creando…';
+          try { const np = await crearProvisional(f.nombre.value, f.uv.value, f.up.value, 'Lo ha añadido ' + ((state.perfil && state.perfil.nombre) || 'alguien') + ' en Productos.');
+            if (f.iva.value !== '') { const u = await sb.from('productos').update({ iva: Number(f.iva.value), iva_origen: 'manual' }).eq('id', np.id); if (u.error) toast('Creado, pero el IVA no se guardó: ' + msgErr(u.error), 'err'); }
+            const pr = f.precio.value.trim() ? parseNum(f.precio.value) : null; if (pr !== null && pr >= 0) await guardarTarifa(np.id, null, pr);
+            cerrar(); toast('Producto creado en naranja (' + np.codigo + '): falta su código de Golden', 'ok'); inp.value = np.nombre; soloActivos = true; cargar(); } catch (e) { bt.disabled = false; bt.textContent = 'Crear producto'; toast(msgErr(e), 'err'); }
+          return;
+        }
         if (f.iva.value === '') { toast('Elige el IVA del producto', 'err'); return; }
         const nuevoP = { codigo: f.codigo.value.trim(), nombre: f.nombre.value.trim(), unidad_venta: f.uv.value, unidad_precio: f.up.value, iva: Number(f.iva.value), activo: true };
         let r = await sb.from('productos').insert(Object.assign({ iva_origen: 'manual' }, nuevoP)).select().single();
