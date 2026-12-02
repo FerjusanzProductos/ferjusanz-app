@@ -146,8 +146,8 @@ Todas contestadas en corto en la guía grande **`/blog/preguntas-proveedor-fruta
 | P10 | 🍽️ | ⚠️ Saltado el 02/12/2026: ya lo cubre `/blog/cuarta-gama-hosteleria-madrid/` (la cuenta con merma y horas). ¿Compensa la patata pelada? La cuenta con mano de obra, merma y agua | patata pelada hostelería precio compensa |
 | P11 | 🍽️ | ⚠️ Saltado el 02/12/2026: ya lo cubre `/productos/patata-pelada-para-hosteleria/` (todos los cortes). Cortes de patata pelada: bastón, dados, panadera, ensaladilla y al vacío | patata pelada cortada al vacío Madrid |
 | P12 | 🍽️ | ✅ Hecho el 02/12/2026: `/blog/ajo-pelado-cebolla-pelada-hosteleria/` (cuánto duran, cuándo compensan, olores en cámara, ajo en aceite, germen, cuánto pedir; enlazado desde la guía grande). Saltar. Cebolla y ajo pelados para cocinas: cuánto duran y cuándo compensan | ajo pelado y cebolla pelada hostelería |
-| P13 | 🏫 | ¿Qué calibre de manzana y pera para un comedor escolar? El 24 y el 26 explicados | calibre fruta comedor escolar |
-| P14 | 🏫 | Fruta para escuelas infantiles: qué pedir por edades y cómo prepararla | fruta escuela infantil 0-3 años |
+| P13 | 🏫 | ✅ Saltada el 02/12/2026: ya la cubre `/blog/fruta-comedor-escolar-calibre-24-26/`. Saltar. | calibre fruta comedor escolar |
+| P14 | 🏫 | ✅ Hecho el 02/12/2026: `/blog/fruta-escuela-infantil-comedor-0-3-anos/` (por aulas, AEP atragantamientos, plátano fuera de cámara, pedido en dos entregas, FAQ; enlazado desde la guía de preguntas). Saltar. | fruta escuela infantil 0-3 años |
 | P15 | 👵 | Fruta blanda para mayores con problemas para masticar: cuál y cómo servirla | fruta para mayores que no pueden masticar |
 | P16 | 👵 | Cuántos kilos de fruta y verdura gasta una residencia por residente y semana ⚠️ | cantidad fruta verdura residencia por persona |
 | P17 | 🏢 | Cuántos kilos de verdura pedir para 100 menús: cálculo por plato | cantidad verdura por ración comedor |
