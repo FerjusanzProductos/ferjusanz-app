@@ -6655,7 +6655,8 @@ function vistaMas() {
   /* Acceso directo: imprimir la hoja de carga o la de compra sin entrar en menús */
   const tarj = h('div', { class: 'card', style: 'padding:10px;margin:10px 0 6px' });
   { const pintaT = () => { const dd = LS.get('fj_imp_dia', 'hoy'); tarj.replaceChildren(h('div', { class: 'fila' }, h('div', { class: 'nombre' }, '🖨 Imprimir ahora'), h('div', { class: 'chips', style: 'margin:0' }, [['hoy', 'Hoy'], ['manana', 'Mañana']].map(([v, t]) => h('button', { class: 'chip' + (dd === v ? ' on' : ''), onclick: () => { LS.set('fj_imp_dia', v); pintaT(); } }, t)))),
-      h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('carga') }, '🚚 Hoja de carga'), h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('compra') }, '🛒 Hoja de compra'))); }; pintaT(); }
+      h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('carga') }, '🚚 Hoja de carga'), h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('compra') }, '🛒 Hoja de compra')),
+      h('button', { style: 'width:100%;min-height:54px;font-size:16px;margin-top:8px', onclick: () => impRapido('porcliente') }, '👥 Hoja de compra por cliente')); }; pintaT(); }
   const bmr = h('button', { class: 'guardar', style: 'width:100%;min-height:62px;font-size:19px;margin:6px 0;display:none', onclick: mrEntrar }, '🚚 Entrar en MODO REPARTO'); mrReparte().then(v => { if (v) bmr.style.display = ''; }).catch(() => { });
   /* Paneles de control (páginas fijadas de Claude, se actualizan solas cada mañana): solo oficina, llevan cifras de la empresa */
   const paneles = esOficina() && veCifras() ? h('div', { style: 'display:flex;gap:8px;margin:8px 0' },
@@ -13291,16 +13292,17 @@ function enviarHojaWhatsApp(tipo, fecha, datos, que) { if (!totalesCarga(datos).
   compartirTexto(textoHoja(bl));   /* si el móvil no deja compartir archivos, va como texto */
 }
 async function impRapido(tipo) {
+  const pc = tipo === 'porcliente', q = pc ? 'porcliente' : 'clientes'; if (pc) tipo = 'compra';   /* Tito 2/12/2026: «por cliente» también en «Imprimir ahora» */
   const fecha = LS.get('fj_imp_dia', 'hoy') === 'manana' ? hoy(new Date(Date.now() + 86400000)) : hoy();
   let datos; try { const r = await cargarCarga(fecha); datos = r.datos; } catch (e) { toast(isNetErr(e) ? 'Necesitas conexión.' : msgErr(e), 'err'); return; }
   const hay = totalesCarga(datos).length; state.fecha = fecha; let cerrar;
-  cerrar = hoja((tipo === 'compra' ? '🛒 Hoja de compra · ' : '🚚 Hoja de carga · ') + fechaES(fecha), h('div', {},
+  cerrar = hoja((pc ? '👥 Hoja de compra por cliente · ' : tipo === 'compra' ? '🛒 Hoja de compra · ' : '🚚 Hoja de carga · ') + fechaES(fecha), h('div', {},
     hay ? null : h('p', { class: 'err' }, 'No hay pedidos para este día: la hoja saldría vacía.'),
-    h('button', { class: 'guardar', style: 'width:100%;min-height:54px', onclick: () => { cerrar(); imprimir(tipo === 'compra' ? htmlHojaCompra(fecha, datos) : htmlHoja(datos)); } }, '🖨 Imprimir en A4'),
-    h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); abrirTermica(tipo, fecha, datos); } }, '🧾 Impresora térmica'),
-    h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); enviarHojaWhatsApp(tipo, fecha, datos); } }, '📲 Enviar por WhatsApp'),
-    h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px', onclick: () => { cerrar(); descargarHoja(tipo, fecha, datos, 'clientes', 'pdf'); } }, '⬇️ PDF'), h('button', { style: 'flex:1;min-height:54px', onclick: () => { cerrar(); descargarHoja(tipo, fecha, datos, 'clientes', 'jpg'); } }, '🖼 JPG')),
-    h('button', { class: 'ghost', style: 'width:100%;margin-top:8px', onclick: () => { cerrar(); go(tipo === 'compra' ? 'hojacompra' : 'carga', { fecha }); } }, '👁 Verla en pantalla'),
+    h('button', { class: 'guardar', style: 'width:100%;min-height:54px', onclick: () => { cerrar(); imprimir(pc ? htmlHojaCompraCli(fecha, datos) : tipo === 'compra' ? htmlHojaCompra(fecha, datos) : htmlHoja(datos)); } }, '🖨 Imprimir en A4'),
+    pc ? null : h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); abrirTermica(tipo, fecha, datos); } }, '🧾 Impresora térmica'),
+    h('button', { style: 'width:100%;min-height:54px;margin-top:8px', onclick: () => { cerrar(); enviarHojaWhatsApp(tipo, fecha, datos, q); } }, '📲 Enviar por WhatsApp'),
+    h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px', onclick: () => { cerrar(); descargarHoja(tipo, fecha, datos, q, 'pdf'); } }, '⬇️ PDF'), h('button', { style: 'flex:1;min-height:54px', onclick: () => { cerrar(); descargarHoja(tipo, fecha, datos, q, 'jpg'); } }, '🖼 JPG')),
+    h('button', { class: 'ghost', style: 'width:100%;margin-top:8px', onclick: () => { cerrar(); go(tipo === 'compra' ? 'hojacompra' : 'carga', pc ? { fecha, porCliente: true } : { fecha }); } }, '👁 Verla en pantalla'),
     ));
 }
 /* Hoja para sacar la impresión térmica: elige ancho del rollo y qué sale; descarga o comparte con la app de la impresora */
