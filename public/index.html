@@ -8,6 +8,7 @@
 <script>(function(){try{var t=localStorage.getItem("fj_tema")||"auto";var o=t==="oscuro"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-tema",o?"oscuro":"claro")}catch(e){};window.__fjBase=function(){var B=1;try{if(/iPhone|iPod|iPad/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return 1;var iw=window.innerWidth,sw=Math.min(screen.width,screen.height),vv=window.visualViewport,tactil=window.matchMedia&&matchMedia("(pointer:coarse)").matches;if(!tactil||iw<700)return 1;if(vv&&vv.scale>0.2&&vv.scale<0.85)B=1/vv.scale;else if(sw<700)B=iw/sw}catch(e){}return B>1.3?B:1};window.__fjAplicaZ=function(){try{var B=window.__FJ_BASEZ||1;var z=parseFloat(localStorage.getItem("fj_zoom"));if(!(z>1&&z<=1.6)||/[?&](a|c)=/.test(location.search))z=1;document.documentElement.style.zoom=B*z!==1?String(B*z):""}catch(e){}};window.__FJ_BASEZ=1;window.__fjAplicaZ();var fjMide=function(){var B=window.__fjBase();if(B!==window.__FJ_BASEZ){window.__FJ_BASEZ=B;window.__fjAplicaZ()}};addEventListener("load",function(){fjMide();setTimeout(fjMide,600)})})()</script>
 <title>Ferjusanz</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{var fjE=new URLSearchParams(location.search).get("entrar");if(fjE&&/^[A-Za-z0-9_-]{24,80}$/.test(fjE))document.querySelector('link[rel=manifest]').href="manifest.webmanifest?e="+fjE}catch(e){}</script>
 <link rel="icon" href="icon-192.png?v=sol">
 <link rel="apple-touch-icon" href="icon-192.png?v=sol">
 <style>
@@ -1045,6 +1046,8 @@ const veMargenes = () => !!state.perfil && !!state.perfil.ve_margenes;
 /* Cobros y pagos de Golden: los de márgenes y además los de la lista ver_cobros (Fernando, 18/11/2026: «Carmen tiene que ver deudas 100%») */
 /* Nóminas y Seguridad Social: solo la lista ver_sueldos (Tito, 26/11/2026: Jorge, su padre, Juli y él) */
 const veSueldos = () => !!state.perfil && !!state.perfil.ve_sueldos;
+/* Tito, 2/12/2026: Dani y Cristian (tabla sin_cifras) no ven si la empresa gana o pierde: ni paneles, ni Resumen y correo, ni Informes para Jorge, ni Banco. */
+const veCifras = () => !(state.perfil && state.perfil.sin_cifras);
 const veCobros = () => veMargenes() || (!!state.perfil && !!state.perfil.ve_cobros);
 const ESTADO = { pendiente: 'Pendiente', en_preparacion: 'En preparación', terminado: 'Terminado', anulado: 'Anulado' };
 const CLASE_ESTADO = { pendiente: 'pend', en_preparacion: 'prep', terminado: 'fin', anulado: 'pend', previsto: 'prev' };
@@ -1442,7 +1445,7 @@ async function cargarPerfil(user) {
   const { data, error } = await sb.from('perfiles').select('id,nombre,rol,activo').eq('id', user.id).maybeSingle();
   if (error && isNetErr(error)) { const p = LS.get('fj_perfil', null); state.perfil = p && p.id === user.id ? p : null; return; }
   state.perfil = data && data.activo ? data : null;
-  if (state.perfil) { const vm = await sb.from('ver_margenes').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_margenes = !!(vm && vm.data); const vs = await sb.from('ver_sueldos').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_sueldos = !!(vs && vs.data); const vc = await sb.from('ver_cobros').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_cobros = !!(vc && vc.data); }  // margen y rentabilidad: solo los de la lista (Fernando, 18/11/2026)
+  if (state.perfil) { const vm = await sb.from('ver_margenes').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_margenes = !!(vm && vm.data); const vs = await sb.from('ver_sueldos').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_sueldos = !!(vs && vs.data); const vc = await sb.from('ver_cobros').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_cobros = !!(vc && vc.data); const sc = await sb.from('sin_cifras').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.sin_cifras = !!(sc && sc.data); }  // margen y rentabilidad: solo los de la lista (Fernando, 18/11/2026)
   LS.set('fj_perfil', state.perfil);
 }
 function vistaLogin() {
@@ -6326,13 +6329,16 @@ function vistaMas() {
     ...g('Entregas y pedidos', c('🚦', 'Camino de los pedidos', () => go('camino'), '#2f7d4a'), c('✅', 'Entregas', () => go('entregas'), '#2f7d4a'), c('🧾', 'Albaranes', () => go('albaranes'), '#2f7d4a'), c('📑', 'Lista de pedidos', () => go('pedidos'), '#2f7d4a'), esOficina() ? c('📥', 'Pedidos entrantes', () => go('whatsapp'), '#2f7d4a') : null, c('🗺️', 'Ruta', () => go('ruta'), '#2f7d4a')),
     ...g('Compras y mercancía', puedeCompras() ? c('📥', 'Facturas de proveedores', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }, A) : null, puedeCompras() ? c('🛒', 'Compras', () => go('compras'), A) : null, c('🔎', 'A quién compramos hoy', () => go('quien'), A), puedeCompras() ? c('🔎', 'Trazabilidad', () => go('traza'), A) : null),
     ...g('Clientes y productos', c('👥', 'Clientes', () => { window.__cliFiscal = false; go('clientes'); }, Z), c('🥬', 'Productos', () => go('catalogo'), Z), esOficina() ? c('🔎', 'Productos sin reconocer', () => go('sinreconocer'), Z) : null, esOficina() ? c('📐', 'Formatos', () => go('formatos'), Z) : null, c('🌐', 'Portal de clientes', () => go('paginasclientes'), Z), c('📇', 'Tarjetas', () => go('comercial', { tab: 'tarjetas' }), Z)),
-    ...g('Facturas y análisis', esOficina() ? c('📊', 'Panel de la empresa', () => go('panel'), Z) : null, esOficina() ? c('📤', 'Facturas para Golden', () => go('prefacturas'), Z) : null, esOficina() ? c('📄', 'Facturas de clientes', () => go('facturascli'), Z) : null, esOficina() && FACTURAR_APP ? c('🧾', 'Facturas (desde la app)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('facturasapp'), Z) : null, esOficina() ? c('🏢', 'Datos de la empresa', () => go('empresa'), Z) : null, esOficina() ? c('🧾', 'Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }, Z) : null, esOficina() ? c('🗂️', 'Histórico de Golden', () => go('golden'), Z) : null, esOficina() ? c('📊', 'Resumen y correo', () => go('resumen'), Z) : null, veMargenes() ? c('📈', 'Rentabilidad', () => go('rentabilidad'), Z) : null, veCobros() ? c('💶', veMargenes() ? 'Margen y cobros (Golden)' : 'Cobros y pagos (Golden)', () => go('goldenmargen'), Z) : null, esOficina() && CAJA_APP ? c('💵', 'Caja (efectivo)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('caja'), Z) : null, esOficina() ? c('⛽', 'Gastos de reparto', () => go('gastosreparto'), Z) : null, veSueldos() && veMargenes() ? c('📒', 'Cuenta de resultados', () => go('pyg'), Z) : null, veSueldos() ? c('💼', 'Gastos de personal', () => go('personal'), Z) : null, esOficina() && BANCO_APP ? c('🏦', 'Banco' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('banco'), Z) : null, esOficina() ? c('📤', 'Informes para Jorge', () => go('gestoria'), Z) : null, esOficina() ? c('🤝', 'Comercial', () => go('comercial'), Z) : null, esOficina() ? c('💶', 'Tarifas nuevas', () => go('tarifas'), Z) : null),
+    ...g('Facturas y análisis', esOficina() && veCifras() ? c('📊', 'Panel de la empresa', () => go('panel'), Z) : null, esOficina() ? c('📤', 'Facturas para Golden', () => go('prefacturas'), Z) : null, esOficina() ? c('📄', 'Facturas de clientes', () => go('facturascli'), Z) : null, esOficina() && FACTURAR_APP ? c('🧾', 'Facturas (desde la app)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('facturasapp'), Z) : null, esOficina() ? c('🏢', 'Datos de la empresa', () => go('empresa'), Z) : null, esOficina() ? c('🧾', 'Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }, Z) : null, esOficina() ? c('🗂️', 'Histórico de Golden', () => go('golden'), Z) : null, esOficina() && veCifras() ? c('📊', 'Resumen y correo', () => go('resumen'), Z) : null, veMargenes() ? c('📈', 'Rentabilidad', () => go('rentabilidad'), Z) : null, veCobros() ? c('💶', veMargenes() ? 'Margen y cobros (Golden)' : 'Cobros y pagos (Golden)', () => go('goldenmargen'), Z) : null, esOficina() && CAJA_APP ? c('💵', 'Caja (efectivo)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('caja'), Z) : null, esOficina() ? c('⛽', 'Gastos de reparto', () => go('gastosreparto'), Z) : null, veSueldos() && veMargenes() ? c('📒', 'Cuenta de resultados', () => go('pyg'), Z) : null, veSueldos() ? c('💼', 'Gastos de personal', () => go('personal'), Z) : null, esOficina() && veCifras() && BANCO_APP ? c('🏦', 'Banco' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('banco'), Z) : null, esOficina() && veCifras() ? c('📤', 'Informes para Jorge', () => go('gestoria'), Z) : null, esOficina() ? c('🤝', 'Comercial', () => go('comercial'), Z) : null, esOficina() ? c('💶', 'Tarifas nuevas', () => go('tarifas'), Z) : null),
     ...g('Cobros y deudas', c('💰', 'Cobros', () => go('cobros'), '#b7791f'), c('🧮', 'Deudas', () => go('deudas'), '#b7791f')),
     ...g('Equipo y avisos', c('💬', 'Chat', () => go('chat'), M, state.chatNoLeidos ? String(state.chatNoLeidos) : ''), c('📢', 'Avisos y ofertas', () => go('avisos'), M), c('⚠️', 'Incidencias', () => go('incidencias'), R),
       esOficina() ? c('⏱️', 'Fichajes', () => go('fichajes'), T) : null, c('❓', 'Ayuda y guía', () => go('ayuda'), T), c('👤', 'Mi perfil', () => go('perfil'), T), esOficina() ? c('🗄️', 'Archivo', () => go('archivo'), T) : null, esOficina() ? c('📝', 'Registro de cambios', () => go('registro'), R, '') : null, state.perfil.rol === 'admin' ? c('💾', 'Copia de seguridad', () => go('copia'), T, copiaVieja() ? '!' : '') : null)];
   /* «Ver arriba»: cada uno elige qué círculo quiere primero (se recuerda en este móvil). Los círculos se MUEVEN, no se duplican. */
   const ESPECIAL = { reparto: ['Preparar y repartir', ['Preparar', 'Camino de los pedidos', 'Hoja de carga', 'Reparto', 'Entregas', 'Albaranes', 'Ruta', 'Cobros']], compra: ['Compra en Mercamadrid', ['Hoja de compra para hoy', 'A quién compramos hoy', 'Compras', 'Facturas de proveedores', 'Precios de compra del día', 'Hoja de carga']] };
-  const modoV = vistaJorge() ? 'jorge' : LS.get('fj_vista', state.perfil.rol === 'compras' ? 'compra' : state.perfil.rol === 'preparador' ? 'reparto' : 'todo');
+  /* Tito, 2/12/2026: Carmen trabaja con Golden Soft; su Inicio sale por defecto «Como Golden» (Ficheros, Ventas, Compras, Tesorería, Listados). */
+  const esCarmen = /carmen/i.test(state.perfil.nombre || '');
+  const modoV = vistaJorge() ? 'jorge' : LS.get('fj_vista', esCarmen ? 'golden' : state.perfil.rol === 'compras' ? 'compra' : state.perfil.rol === 'preparador' ? 'reparto' : 'todo');
+  const golden = modoV === 'golden';
   const lab = n => { const l = n.querySelector('.l'); return l ? (n.title || l.textContent) : ''; };
   let lista = modoV === 'jorge' ? defs.filter(([t]) => t === 'Facturas y análisis' || t === 'Equipo y avisos' || t === 'Clientes y productos') : defs; const esp = ESPECIAL[modoV];
   if (esp) {
@@ -6342,7 +6348,15 @@ function vistaMas() {
   /* Menús ordenados por tema (Tito, 26/11/2026: «Mejora todos los menús»): «Facturas y análisis» tenía 18 cosas mezcladas y «Cobros y deudas» solo una.
      Nada se quita: cada botón se MUEVE a su grupo. Lo que no está en la lista se queda donde estaba. Jorge tiene su propio menú. */
   if (modoV !== 'jorge') {
-    const TEMAS = [
+    const TEMAS = golden ? [
+      ['Ficheros', ['Clientes', 'Productos', 'Clientes sin datos para facturar', 'Productos sin reconocer', 'Formatos', 'Portal de clientes', 'Tarjetas']],
+      ['Ventas', ['Pedidos entrantes', 'Apuntar pedido', 'Lista de pedidos', 'Albaranes', 'Entregas', 'Camino de los pedidos', 'Facturas para Golden', 'Facturas de clientes', 'Facturas (desde la app)', 'Poner precios']],
+      ['Compras', ['Facturas de proveedores', 'Compras', 'Precios de compra del día', 'Hoja de compra para hoy', 'A quién compramos hoy', 'Trazabilidad']],
+      ['Tesorería', ['Cobros', 'Deudas', 'Cobros y pagos (Golden)', 'Margen y cobros (Golden)', 'Caja (efectivo)', 'Banco', 'Gastos de reparto']],
+      ['Listados', ['Histórico de Golden', 'Informes para Jorge', 'Panel de la empresa', 'Resumen y correo', 'Rentabilidad', 'Cuenta de resultados', 'Gastos de personal', 'Datos de la empresa']],
+      ['Almacén y reparto', ['Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Sobrante']],
+      ['Comercial', ['Comercial', 'Tarifas nuevas']],
+      ['Utilidades', ['Chat', 'Avisos y ofertas', 'Incidencias', 'Fichajes', 'Registro de cambios', 'Archivo', 'Copia de seguridad', 'Mi perfil', 'Ayuda y guía']]] : [
       ['Pedidos y entregas', ['Camino de los pedidos', 'Entregas', 'Albaranes', 'Lista de pedidos', 'Pedidos entrantes']],
       ['Compras', ['Facturas de proveedores', 'Compras', 'A quién compramos hoy', 'Trazabilidad']],
       ['Clientes y ventas', ['Clientes', 'Productos', 'Comercial', 'Tarifas nuevas', 'Portal de clientes', 'Tarjetas', 'Clientes sin datos para facturar', 'Productos sin reconocer', 'Formatos']],
@@ -6354,7 +6368,7 @@ function vistaMas() {
     const base = n => lab(n).replace(/ · PRUEBAS$/, '');
     const tema = {}; TEMAS.forEach(([t, xs]) => xs.forEach(x => { tema[x] = t; }));
     const fijos = esp ? lista.slice(0, 1) : [], resto0 = esp ? lista.slice(1) : lista, nuevos = new Map(TEMAS.map(([t]) => [t, []])), otros = [];
-    resto0.forEach(([t, it]) => it.forEach(n => { const d = tema[base(n)]; if (d && t !== 'Trabajo diario') nuevos.get(d).push(n); else { let o = otros.find(x => x[0] === t); if (!o) otros.push(o = [t, []]); o[1].push(n); } }));
+    resto0.forEach(([t, it]) => it.forEach(n => { const d = tema[base(n)]; if (d && (golden || t !== 'Trabajo diario')) nuevos.get(d).push(n); else { let o = otros.find(x => x[0] === t); if (!o) otros.push(o = [t, []]); o[1].push(n); } }));
     nuevos.forEach((it, t) => it.sort((x, y) => TEMAS.find(z => z[0] === t)[1].indexOf(base(x)) - TEMAS.find(z => z[0] === t)[1].indexOf(base(y))));
     lista = fijos.concat(otros.filter(([t]) => t === 'Trabajo diario'), [...nuevos].filter(([, it]) => it.length), otros.filter(([t]) => t !== 'Trabajo diario'));
   }
@@ -6363,7 +6377,7 @@ function vistaMas() {
   const enCirculos = LS.get('fj_menu_circ', false);
   const cambiaMenu = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:14px', onclick: () => { LS.set('fj_menu_circ', !enCirculos); vistaMas(); } }, enCirculos ? '▦ Ver el menú nuevo, más corto' : '◯ Ver el menú en círculos, como antes');
   /* Elegir qué va arriba en grande: en UNA línea (antes «Compra» se quedaba sola abajo) */
-  const filtro = h('div', { class: 'ini-filtro' }, h('span', { class: 'sub' }, 'Arriba:'), ...[['todo', 'Todo'], ['reparto', '🧑‍✈️ Reparto'], ['compra', '🛒 Compra']].concat(esOficina() ? [['jorge', '🧾 Jorge']] : []).map(([m, n]) => h('button', { class: 'chip' + (modoV === m ? ' on' : ''), title: m === 'jorge' ? 'Solo facturas, análisis y equipo (el menú de Jorge)' : m === 'reparto' ? 'Preparar y repartir' : m === 'compra' ? 'Compra en Mercamadrid' : 'Todo', onclick: () => { LS.set('fj_vista', m); vistaMas(); } }, n)));
+  const filtro = h('div', { class: 'ini-filtro' }, h('span', { class: 'sub' }, 'Arriba:'), ...[['todo', 'Todo'], ['reparto', '🧑‍✈️ Reparto'], ['compra', '🛒 Compra']].concat(esOficina() ? [['jorge', '🧾 Jorge']] : []).concat(esCarmen || state.perfil.rol === 'admin' ? [['golden', '🖥️ Como Golden']] : []).map(([m, n]) => h('button', { class: 'chip' + (modoV === m ? ' on' : ''), title: m === 'jorge' ? 'Solo facturas, análisis y equipo (el menú de Jorge)' : m === 'reparto' ? 'Preparar y repartir' : m === 'compra' ? 'Compra en Mercamadrid' : m === 'golden' ? 'El menú ordenado como Golden Soft' : 'Todo', onclick: () => { LS.set('fj_vista', m); vistaMas(); } }, n)));
   const [saludo, ...banners] = k; const resto = []; let bloqueGrande = null;
   if (enCirculos) lista.forEach(([t, it]) => resto.push(...rosco(t, ...it)));
   else {
@@ -6375,6 +6389,7 @@ function vistaMas() {
       pool['📗 Facturas de clientes'] = c('📗', 'Facturas de clientes', () => go('golden', { tipo: 'ventas' }), Z); pool['📕 Facturas de proveedores'] = c('📕', 'Facturas de proveedores', () => go('golden', { tipo: 'compras' }), A); pool['🏭 Proveedores'] = c('🏭', 'Proveedores', () => go('proveedores'), A); }
     const PRINC = modoV === 'jorge' ? ['📗 Facturas de clientes', '📕 Facturas de proveedores', 'Facturas (desde la app)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), 'Informes para Jorge', 'Clientes', '🏭 Proveedores', 'Productos', 'Clientes sin datos para facturar', 'Rentabilidad', 'Margen y cobros (Golden)', 'Cobros y pagos (Golden)', 'Chat', 'Ayuda y guía', 'Mi perfil']
       : modoV === 'reparto' ? ['Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Entregas', 'Sobrante', 'Poner precios', 'Cobros', 'Camino de los pedidos', 'Albaranes', 'Calendario']
+      : golden ? ['Pedidos entrantes', 'Albaranes', 'Facturas para Golden', 'Clientes', 'Productos', 'Cobros', 'Deudas', 'Cobros y pagos (Golden)', 'Lista de pedidos', 'Histórico de Golden']
       : modoV === 'compra' ? ['Hoja de compra para hoy', 'Precios de compra del día', 'A quién compramos hoy', 'Sobrante', 'Facturas de proveedores', 'Compras', 'Calendario']
       : ['Apuntar pedido', 'Pedidos entrantes', 'Preparar', 'Hoja de carga', 'Reparto', 'Ruta', 'Hoja de compra para hoy', 'Precios de compra del día', 'Sobrante', 'Poner precios', 'Cobros', 'Calendario'];
     const GRANDE_TXT = { 'Hoja de compra para hoy': 'Compra de hoy', 'Precios de compra del día': 'Precios de compra', 'Camino de los pedidos': 'Camino pedidos', 'Facturas de proveedores': 'Facturas proveedor', 'A quién compramos hoy': 'A quién compramos' };
@@ -6382,13 +6397,16 @@ function vistaMas() {
     /* Tito, 28/11/2026: «Pedidos entrantes» arriba, a la vista, con cuántos quedan por revisar (sigue también en «Entregas y pedidos»). */
     if (pool['Pedidos entrantes'] && navigator.onLine) sb.from('whatsapp_pedidos').select('id', { count: 'exact', head: true }).eq('estado', 'nuevo').then(r => { const cc = pool['Pedidos entrantes'].querySelector('.c'); if (!r.error && r.count && cc) cc.append(h('span', { class: 'insig' }, r.count > 99 ? '99+' : String(r.count))); });
     grandes.forEach(n => { const l = n.querySelector('.l'); const t = lab(n); if (l && GRANDE_TXT[t]) { n.title = t; l.textContent = GRANDE_TXT[t]; } });
+    /* «Como Golden»: los nombres de Golden Soft (Artículos, Albaranes de venta, Cartera…) */
+    if (golden) { const GT = { 'Productos': 'Artículos', 'Albaranes': 'Albaranes de venta', 'Lista de pedidos': 'Pedidos de clientes', 'Facturas de clientes': 'Facturas de venta', 'Histórico de Golden': 'Facturas emitidas (Golden)', 'Deudas': 'Cartera: lo que deben', 'Cobros y pagos (Golden)': 'Cobros y pagos (Tesorería)', 'Facturas de proveedores': 'Facturas de compra', 'Compras': 'Albaranes de compra' };
+      Object.keys(pool).forEach(t => { const n = pool[t], l = n.querySelector('.l'); if (l && GT[t]) { n.title = t; l.textContent = GT[t]; } }); }
     if (grandes.length % 2) grandes[grandes.length - 1].classList.add('ancho');
     bloqueGrande = h('div', { class: 'rej grande' }, ...grandes);
     const abiertos = LS.get('fj_ini_abiertos', {});
     const grupos = lista.map(([t, it]) => [t, it.filter(n => !grandes.includes(n))]).filter(([, r]) => r.length);
     if (grupos.length) resto.push(h('div', { class: 'ini-tit' }, 'Todo lo demás'), h('div', { class: 'sub', style: 'margin:0 2px 2px' }, 'Toca un grupo para abrirlo.'));
-    grupos.forEach(([t, r]) => resto.push(h('details', { class: 'ini-grupo', open: !!abiertos[t], ontoggle: e => { const o = LS.get('fj_ini_abiertos', {}); o[t] = e.target.open; LS.set('fj_ini_abiertos', o); } },
-      h('summary', {}, ({ 'Trabajo diario': '🧺 ', 'Entregas y pedidos': '🚚 ', 'Pedidos y entregas': '🚚 ', 'Compras y mercancía': '🛒 ', 'Compras': '🛒 ', 'Clientes y productos': '👥 ', 'Clientes y ventas': '👥 ', 'Facturas y análisis': '🧾 ', 'Facturas': '🧾 ', 'Cobros y deudas': '💰 ', 'Dinero: cobros, banco y caja': '💰 ', 'Cifras de la empresa': '📊 ', 'Equipo y avisos': '💬 ', 'Copias y registros': '🗄️ ' }[t] || '') + t, h('span', { class: 'pend', style: 'display:none' }), h('span', { class: 'n' }, r.length + (r.length === 1 ? ' opción' : ' opciones'))), h('div', { class: 'rej' }, ...r))));
+    grupos.forEach(([t, r]) => resto.push(h('details', { class: 'ini-grupo', open: abiertos[t] !== undefined ? !!abiertos[t] : golden, ontoggle: e => { const o = LS.get('fj_ini_abiertos', {}); o[t] = e.target.open; LS.set('fj_ini_abiertos', o); } },
+      h('summary', {}, ({ 'Trabajo diario': '🧺 ', 'Entregas y pedidos': '🚚 ', 'Pedidos y entregas': '🚚 ', 'Compras y mercancía': '🛒 ', 'Compras': '🛒 ', 'Clientes y productos': '👥 ', 'Clientes y ventas': '👥 ', 'Facturas y análisis': '🧾 ', 'Facturas': '🧾 ', 'Cobros y deudas': '💰 ', 'Dinero: cobros, banco y caja': '💰 ', 'Cifras de la empresa': '📊 ', 'Equipo y avisos': '💬 ', 'Copias y registros': '🗄️ ', 'Ficheros': '📁 ', 'Ventas': '🧾 ', 'Tesorería': '💰 ', 'Listados': '📊 ', 'Almacén y reparto': '🚚 ', 'Comercial': '🤝 ', 'Utilidades': '🛠️ ' }[t] || '') + t, h('span', { class: 'pend', style: 'display:none' }), h('span', { class: 'n' }, r.length + (r.length === 1 ? ' opción' : ' opciones'))), h('div', { class: 'rej' }, ...r))));
   }
   /* Harvey (lo usa solo quien hace de comercial): abajo, con lo comercial, no entre el trabajo de cada día */
   { const i = modoV === 'jorge' ? -1 : banners.findIndex(x => x && x.classList && x.classList.contains('h2ban')); if (i >= 0) resto.push(h('div', { class: 'grupo' }, 'Comercial'), banners.splice(i, 1)[0]); }
@@ -6398,12 +6416,12 @@ function vistaMas() {
       h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('carga') }, '🚚 Hoja de carga'), h('button', { style: 'flex:1;min-height:54px;font-size:16px', onclick: () => impRapido('compra') }, '🛒 Hoja de compra'))); }; pintaT(); }
   const bmr = h('button', { class: 'guardar', style: 'width:100%;min-height:62px;font-size:19px;margin:6px 0;display:none', onclick: mrEntrar }, '🚚 Entrar en MODO REPARTO'); mrReparte().then(v => { if (v) bmr.style.display = ''; }).catch(() => { });
   /* Paneles de control (páginas fijadas de Claude, se actualizan solas cada mañana): solo oficina, llevan cifras de la empresa */
-  const paneles = esOficina() ? h('div', { style: 'display:flex;gap:8px;margin:8px 0' },
+  const paneles = esOficina() && veCifras() ? h('div', { style: 'display:flex;gap:8px;margin:8px 0' },
     h('button', { class: 'ghost', style: 'flex:1;min-height:54px;font-size:15px', onclick: () => go('panel') }, '📊 Panel Ferjusanz'),
     vistaJorge() ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:54px;font-size:15px', onclick: () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank') }, '🤝 Panel comercial')) : null;
   k.length = 0;
   if (modoV === 'jorge') k.push(saludo, paneles, h('div', { class: 'ini-tit' }, '🧾 Facturas y análisis'), filtro, bloqueGrande, ...resto, cambiaMenu);
-  else k.push(saludo, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : 'Lo de cada día'), filtro, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
+  else k.push(saludo, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Como en Golden' : 'Lo de cada día'), filtro, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
   { const ver = h('div', { class: 'sub', style: 'text-align:center;margin-top:18px' }, 'Versión de la app: ' + APP_VERSION.replace('ferjusanz-', ''));
     const bVer = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: async () => { if (await confirmar('Se cargará la última versión de la app. No se pierde ningún dato. ¿Seguir?')) actualizarApp(); } }, '🔄 Buscar versión nueva');
     k.push(ver, bVer);
@@ -8436,8 +8454,8 @@ async function precargarPedidos(ids) {
 const MR = { k: f => 'fj_mr_' + f, dentro: () => LS.get('fj_mr_dentro', null) === hoy() };
 function mrSalir() { LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
 async function mrEntrar(como) { if (como !== 'auto') LS.set('fj_mr_usado', 1); LS.set('fj_mr_dentro', hoy()); go('modoreparto', {}, { replace: true }); }
-/* Tito, 2/12/2026: a su padre (admin) la app le abría sola el Modo reparto. Solo entra sola para preparadores y repartidores, o en el móvil de quien ya lo usó a mano alguna vez. */
-const mrAutoSi = () => ['repartidor', 'preparador'].includes((state.perfil || {}).rol) || !!LS.get('fj_mr_usado', 0);
+/* Tito, 2/12/2026: a su padre (admin) la app le abría sola el Modo reparto. No entra sola a los dueños y Jorge (lista ver_margenes), salvo en el móvil de quien ya lo usó a mano alguna vez. */
+const mrAutoSi = () => !veMargenes() || !!LS.get('fj_mr_usado', 0);
 /* ¿Le toca reparto hoy? Solo se mira al abrir la app (en Inicio) y si no ha salido hoy a mano */
 async function mrAuto() {
   if (state.mrMirado || !state.user || !state.perfil) return; state.mrMirado = true;
@@ -17338,6 +17356,7 @@ function render() {
   clearInterval(state.chatTimer); state.chatTimer = null;
   if (!state.user) return vistaLogin();
   if (!state.perfil) return vistaSinPerfil();
+  if (!veCifras() && ['panel', 'resumen', 'gestoria', 'banco', 'pyg', 'personal', 'rentabilidad'].includes(state.view)) { state.view = 'inicio'; state.params = {}; }
   const v = { proveedores: vistaProveedores, programasif: vistaProgramaSif, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, whatsapp: vistaWhatsapp, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, buscar: vistaBuscar }[state.view] || vistaLista;
   if (MR.dentro() && mrAutoSi() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
   /* Tito, 2/12/2026: cada móvil apunta solo qué versión tiene y desde qué dirección se abrió (tabla app_vistas, solo la ve el admin). */
@@ -17388,6 +17407,16 @@ async function init() {
   { const q = new URLSearchParams(location.search), pa = q.get('a'), pc = q.get('c'); if (pa && /^[a-f0-9]{32}$/.test(pa)) { vistaAlbaranPublico(pa); return; } if (pc && /^[a-f0-9]{32}$/.test(pc)) { vistaPortalCliente(pc); return; } const pr = q.get('recuperar'); if (pr && !PRACTICA && /^[\w-]{20,200}$/.test(pr)) { vistaClaveNueva(pr); return; } }
   let ses = null;
   try { const r = await Promise.race([sb.auth.getSession(), new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 5000))]); ses = r && r.data && r.data.session; } catch (e) { }
+  /* Enlace personal sin contraseña (…/?entrar=…; Tito, 2/12/2026): si este móvil no tiene sesión, entra con el enlace (función «entrar»). */
+  { const pe = new URLSearchParams(location.search).get('entrar');
+    if (pe && !ses && !PRACTICA && navigator.onLine && /^[A-Za-z0-9_-]{24,80}$/.test(pe)) {
+      let malo = 'No se ha podido entrar con tu enlace. Prueba otra vez en un momento.';
+      try { const r = await sb.functions.invoke('entrar', { body: { t: pe } }); const th = r.data && r.data.token_hash;
+        if (th) { const v = await sb.auth.verifyOtp({ type: 'magiclink', token_hash: th }); ses = v.data && v.data.session; }
+        else if (r.error && r.error.context && r.error.context.status === 403) malo = 'Este enlace ya no vale. Pide uno nuevo a Tito.';
+      } catch (e) { }
+      if (!ses) setTimeout(() => toast(malo, 'err'), 900);
+    } }
   if (ses) await cargarPerfil(ses.user);
   else if (!PRACTICA) { const sl = sesionLocal(), pl = LS.get('fj_perfil', null); if (sl && pl && pl.id === sl.user.id) { state.user = sl.user; state.perfil = pl; } }
   aplicarCompartido(); render(); cargarGente(); setTimeout(guardarCatalogoReal, 4000); setTimeout(guardarCompraReal, 9000);
