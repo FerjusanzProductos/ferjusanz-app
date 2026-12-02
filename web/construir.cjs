@@ -590,17 +590,38 @@ ${bandaResena()}
 
 // Ofertas de la semana. En la web pública, sin precio (Tito 2/12/2026: «hay clientes que pueden verlos»);
 // con precio, IVA y fechas solo en la página privada /ofertas/<clave>/ (worker.js, clave en el KV).
+// Más vendidos en Golden (180 días hasta el 2/12/2026, por número de clientes; sin los de las ofertas ni los de verano). En la web, con el precio tapado.
+// shortcut: lista fija; si cambian mucho las ventas, volver a sacarla de golden_lineas.
+const MAS_VENDIDOS = ['Patata agria', 'Tomate Rambo', 'Zanahoria', 'Pimiento rojo', 'Pimiento verde', 'Puerro', 'Ajos', 'Ajo pelado', 'Pepino', 'Cebolla morada',
+  'Piña', 'Pimiento italiano', 'Ensalada gourmet', 'Manzana golden', 'Repollo', 'Tomate en rama', 'Plátano', 'Champiñón', 'Tomate cherry', 'Patata pelada bastón',
+  'Aguacate', 'Pera conferencia', 'Fresón', 'Tomate rosa', 'Espárragos trigueros', 'Tomate RAF', 'Lima', 'Tomate azul', 'Patata pelada brava', 'Patata pelada panadera', 'Kiwi'];
+
 function bloqueOfertas(conPrecio = false) {
   if (!OFERTAS || !OFERTAS.items.length) return '';
-  const btnWA = `<a class="btn btn-wa" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las ofertas de esta semana.')}" rel="nofollow">${I.wa}<span>Pida precios por WhatsApp</span></a>`;
+  if (!conPrecio) {
+    // Sin precio de verdad en el código: «•,••» borroso (Tito 2/12/2026: «que el precio salga tapado… únete para ver»).
+    const fila = (n, oferta) => `<li><strong>${esc(n)}</strong>${oferta ? '<em>Oferta</em>' : ''}<span class="tapado" aria-hidden="true">•,•• €</span></li>`;
+    const nombres = new Set(OFERTAS.items.map(([n]) => n.toLowerCase()));
+    const lista = [...OFERTAS.items.map(([n]) => fila(n, true)), ...MAS_VENDIDOS.filter(n => !nombres.has(n.toLowerCase())).map(n => fila(n, false))];
+    return `<section class="bloque" id="ofertas">
+  <div class="envoltura">
+    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)} · y los más pedidos por nuestros clientes</p></div></div>
+    <div class="precios"><details class="precios-mas"><summary>Descubra más productos (${lista.length}) ${I.flecha}</summary></details>
+    <ul class="ofertas precios-lista">${lista.join('')}</ul></div>
+    <p class="ofertas-caja">Por caja entera · consultar formato</p>
+    <p class="ofertas-tarifa"><a class="btn btn-grande btn-unase" href="${wa(WHATSAPP[0].num, 'Hola, quiero unirme para ver los precios de las ofertas.')}" rel="nofollow">${I.wa}<span>Únase para ver los precios</span></a></p>
+    <p class="ofertas-tarifa"><a class="btn btn-borde" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>
+  </div>
+</section>`;
+  }
+  const btnWA = `<a class="btn btn-wa" href="${wa(WHATSAPP[0].num, 'Hola, quería pedir de las ofertas de esta semana.')}" rel="nofollow">${I.wa}<span>Pedir por WhatsApp</span></a>`;
   return `<section class="bloque" id="ofertas">
   <div class="envoltura">
-    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)}${conPrecio ? ' · ' + esc(OFERTAS.nota).replace(/ /g, "\u00a0") : ''}</p></div></div>
-    <ul class="ofertas">${OFERTAS.items.map(([n, p, u]) => `<li><strong>${esc(n)}</strong>${conPrecio ? `<span>${p.toFixed(2).replace('.', ',')} €/${esc(u)}</span>` : ''}</li>`).join('')}</ul>
-    ${conPrecio && OFERTAS.ejemplo ? `<p class="ofertas-iva">${esc(OFERTAS.ejemplo)}</p>` : ''}
-    <p class="ofertas-caja">${conPrecio ? 'Precios por caja entera' : 'Por caja entera'} · consultar formato</p>
+    <div class="bloque-cabeza"><div><h2>Ofertas de la semana</h2><p>Del ${diaMes(OFERTAS.desde)} al ${diaMes(OFERTAS.hasta)} · ${esc(OFERTAS.nota).replace(/ /g, "\u00a0")}</p></div></div>
+    <ul class="ofertas">${OFERTAS.items.map(([n, p, u]) => `<li><strong>${esc(n)}</strong><span>${p.toFixed(2).replace('.', ',')} €/${esc(u)}</span></li>`).join('')}</ul>
+    ${OFERTAS.ejemplo ? `<p class="ofertas-iva">${esc(OFERTAS.ejemplo)}</p>` : ''}
+    <p class="ofertas-caja">Precios por caja entera · consultar formato</p>
     <p class="ofertas-tarifa">${btnWA}</p>
-    ${conPrecio ? '' : `<p class="ofertas-tarifa"><a class="btn btn-borde" href="${TARIFA}"><span>¿Y lo que usted compra? Calcule su tarifa</span>${I.flecha}</a></p>`}
   </div>
 </section>`;
 }

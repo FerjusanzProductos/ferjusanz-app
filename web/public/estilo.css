@@ -547,6 +547,21 @@ a:active, button:active, summary:active { opacity: .75; }
 .ofertas span { color: var(--granate); font-weight: 700; white-space: nowrap; }
 .ofertas-iva { margin: 16px 0 0; max-width: 60ch; font-size: .95em; }
 .ofertas-tarifa { margin: 20px 0 0; }
+.precios { display: flex; flex-direction: column; }
+.precios-mas { order: 2; margin-top: 12px; }
+.precios-mas summary { list-style: none; cursor: pointer; font-weight: 600; color: var(--sol-1); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.precios-mas summary svg { width: 18px; height: 18px; }
+.precios-mas summary::-webkit-details-marker { display: none; }
+.precios-mas[open] summary { display: none; }
+.precios-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.precios-lista li { flex-wrap: wrap; padding: 9px 2px; gap: 2px 8px; align-items: center; font-size: .92rem; }
+.precios-lista li strong { font-weight: 600; flex: 1 0 100%; }
+.precios-lista em { font-style: normal; font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sol-1); }
+.precios-lista .tapado { filter: blur(5px); opacity: .8; user-select: none; margin-left: auto; }
+.precios-mas:not([open]) ~ .precios-lista li:nth-child(n+7) { display: none; }
+@media (min-width: 640px) { .precios-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } .precios-mas:not([open]) ~ .precios-lista li:nth-child(n+7) { display: flex; } .precios-mas:not([open]) ~ .precios-lista li:nth-child(n+10) { display: none; } }
+@media (min-width: 960px) { .precios-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); } .precios-mas:not([open]) ~ .precios-lista li:nth-child(n+10) { display: flex; } .precios-mas:not([open]) ~ .precios-lista li:nth-child(n+13) { display: none; } }
+.btn-unase { background: #ffd43b; color: #1a1300; font-size: 1.2rem; font-weight: 800; width: 100%; max-width: 520px; box-shadow: 0 8px 28px rgba(255, 212, 59, .35); }
 .ofertas-caja { margin: 10px 0 0; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; opacity: .65; }
 
 /* ── Claro: capas y superficies ── */
