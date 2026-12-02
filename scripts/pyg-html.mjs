@@ -178,7 +178,8 @@ const N = D.meses.length, ult3 = D.meses.slice(-3).map((m, i) => N - 3 + i);
 const PERIODOS = [['ano', 'Año (' + NM(D.meses[0]) + '–' + NM(D.meses[N - 1]) + ')', D.meses.map((m, i) => i)], ['tri', 'Últimos 3 meses', ult3], ...D.meses.map((m, i) => ['m' + i, NM(m), [i]]).reverse()];
 let per = ls.get('pyg_per', 'ano'); if (!PERIODOS.some(p => p[0] === per)) per = 'ano';
 let tab = ls.get('pyg_tab', 'gana');
-const SIMS = [['puesto', 'Puesto o nave en Mercamadrid (no sale en el banco)'], ['autonomos', 'Cuotas de autónomos (tu padre y Juli)'], ['cb', 'Lo que se paga desde la cuenta de la C.B.'], ['seguros', 'Otros seguros (además de AXA)'], ['otros', 'Otros']];
+const SIMS = [// sin puesto en Mercamadrid y con la cuota de autónomo del padre ya en gastos fijos (Tito, 2/12/2026)
+  ['cb', 'Lo que se paga desde la cuenta de la C.B.'], ['seguros', 'Otros seguros (además de AXA)'], ['otros', 'Otros']];
 let sim = ls.get('pyg_sim', {});
 
 function calc(ms) {
