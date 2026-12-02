@@ -408,6 +408,9 @@ Deno.serve(async (req) => {
   const sb = admin();
   const resultados: string[] = [];
   const tarea = (async () => {
+    // Registro corto para saber qué llega y qué se decide (sin texto ni teléfono completo).
+    for (const e of datos?.entry || []) for (const ch of e?.changes || []) { const v = ch?.value || {};
+      console.log("wa entra", JSON.stringify({ field: ch?.field, msgs: (v.messages || []).map((m: any) => ({ t: m.type, de: ultimos9(m.from).slice(-4), fw: !!(m.context?.forwarded || m.context?.frequently_forwarded) })), echoes: (v.message_echoes || []).length, est: (v.statuses || []).length })); }
     for (const e of datos?.entry || []) for (const ch of e?.changes || []) {
       if (ch?.field && ch.field !== "messages") { resultados.push("ignorado: " + ch.field); continue; } // ecos, historial, estados de la app
       const v = ch?.value || {};
@@ -421,7 +424,8 @@ Deno.serve(async (req) => {
   // Contestar a 360dialog al momento y seguir trabajando después (si no, reintenta). En pruebas se puede esperar.
   // deno-lint-ignore no-explicit-any
   const er = (globalThis as any).EdgeRuntime;
-  if (er?.waitUntil && req.headers.get("x-esperar") !== "1") { er.waitUntil(tarea); return new Response("ok"); }
+  const conRegistro = tarea.then(() => console.log("wa resultado", JSON.stringify(resultados)));
+  if (er?.waitUntil && req.headers.get("x-esperar") !== "1") { er.waitUntil(conRegistro); return new Response("ok"); }
   await tarea;
   return new Response(JSON.stringify(resultados), { headers: { "Content-Type": "application/json" } });
 });
