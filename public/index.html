@@ -6128,7 +6128,7 @@ async function vistaWhatsapp() {
       } }, '💾 Guardar')));
   }
   function pintar(filas) {
-    const kids = [h('div', { class: 'aviso-card' }, 'Todos los pedidos que llegan, en un sitio. Los del WhatsApp de Fernando (609 100 690) los apunta solo el asistente: no crea pedidos y solo contesta a números que no son de ningún cliente, para pedirles negocio, dirección y día. ' + (ES_PRUEBAS ? 'Revisa cada uno y pulsa «📝 Pasar a pedido».' : 'Revisa cada uno, apúntalo en Golden y márcalo «✔ Revisado».') + ' Los mensajes personales no se guardan.'),
+    const kids = [h('div', { class: 'aviso-card' }, 'Todos los pedidos que llegan, en un sitio. Los del WhatsApp de Fernando (609 100 690) los apunta solo el asistente: no crea pedidos y solo contesta a números que no son de ningún cliente, para pedirles negocio, dirección y día. ' + (ES_PRUEBAS ? 'Revisa cada uno y pulsa «📝 Pasar a pedido».' : 'Revisa cada uno, apúntalo en Golden y márcalo «✔ Revisado». Los revisados ya se pueden pasar a pedido con «📝 Pasar a pedido».') + ' Los mensajes personales no se guardan.'),
       h('button', { class: 'guardar', style: 'width:100%;position:static;box-shadow:none;margin:6px 0', onclick: () => go('importar') }, '✍️ Apuntar uno que llega por otro sitio (texto, voz, foto, PDF o Excel)'),
       h('div', { class: 'chips' }, [['nuevo', 'Por revisar'], ['revisado', '✔ Revisados'], ['todos', 'Todos']].map(([v, n]) => h('button', { class: 'chip' + (ver === v ? ' on' : ''), onclick: () => { ver = v; cargar(); } }, n)))];
     if (!filas.length) kids.push(h('p', { class: 'vacio' }, { todos: 'Todavía no ha llegado ningún pedido por WhatsApp.', revisado: 'No hay ninguno marcado «✔ Revisado».', nuevo: 'No hay nada por revisar. 👌' }[ver]));
@@ -6154,7 +6154,7 @@ async function vistaWhatsapp() {
             const n = telES(x.telefono); if (!await confirmar('¿Guardar el ' + n + ' en la ficha de ' + nombreCli(c) + '? Así sus próximos mensajes se reconocen solos.')) return;
             const r = await sb.from('clientes').update({ telefono: c.telefono ? c.telefono + ' / ' + n : n }).eq('id', c.id); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast('Número guardado en la ficha', 'ok'); cargar();
           } }, '📱 Guardar este número en su ficha') : null,
-          x.estado === 'pasado' && x.pedido_id ? h('button', { class: 'small', onclick: () => go('pedido', { id: x.pedido_id }) }, '📋 Abrir el pedido') : x.estado !== 'descartado' && ES_PRUEBAS ? h('button', { class: 'guardar small', onclick: () => pasarAPedido(x, c) }, '📝 Pasar a pedido') : null, /* en la normal, no hasta que la app se use de verdad */
+          x.estado === 'pasado' && x.pedido_id ? h('button', { class: 'small', onclick: () => go('pedido', { id: x.pedido_id }) }, '📋 Abrir el pedido') : x.estado !== 'descartado' && (ES_PRUEBAS || x.estado === 'revisado') ? h('button', { class: 'guardar small', onclick: () => pasarAPedido(x, c) }, '📝 Pasar a pedido') : null, /* Tito, 2/12/2026: en la normal, de momento solo los «✔ Revisado» (excepción para la compra del 3/12) */
           x.estado === 'nuevo' ? accion('✔ Revisado', 'ghost', { estado: 'revisado' }) : x.estado !== 'pasado' ? accion('↩️ Por revisar', 'ghost', { estado: 'nuevo' }) : null,
           x.estado === 'nuevo' ? accion('✖ Descartar', 'ghost', { estado: 'descartado' }) : null)));
     });
