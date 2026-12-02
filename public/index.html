@@ -1062,7 +1062,7 @@ const claseEst = p => p.estado === 'previsto' ? (prevRojo(p) ? 'prevroja' : 'pre
 const textoEst = p => p.estado === 'previsto' ? (prevRojo(p) ? '⚠️ Previsto sin confirmar' : '📅 Previsto') : (ESTADO[p.estado] || p.estado);
 async function decidirPrevisto(id, hacer, alTerminar) {
   if (!navigator.onLine) { toast('Necesitas conexión para confirmar.', 'err'); return; }
-  if (!hacer && !await confirmar('¿Este pedido NO se hace? Se quitará de ese día (no se vuelve a crear).')) return;
+  if (!hacer && !await confirmar('¿Este pedido NO se hace? Se quita solo de este día; las demás semanas sigue saliendo.')) return;
   try { const r = await sb.rpc('confirmar_previsto', { p_pedido: id, p_hacer: hacer }); if (r.error) throw r.error; toast(hacer ? '✅ Pedido confirmado' : 'Quitado: ese día no se hace', 'ok'); }
   catch (e) { toast(msgErr(e), 'err'); }
   if (alTerminar) alTerminar();
