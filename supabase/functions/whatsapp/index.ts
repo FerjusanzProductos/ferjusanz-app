@@ -261,15 +261,21 @@ async function procesar(sb: SB, m: any, nombre: string) {
   if (casa && !reenviado) {
     // Nota de Tito justo después de reenviar («es de Donde Valentín»): completa la última propuesta suya.
     if (!texto) return "casa";
+    // Corto y sin saltos de línea = nota para el último pedido; si no, es un pedido escrito a mano (abajo).
+    const corto = texto.length <= 60 && !texto.includes("\n");
     const { data: ult } = await sb.from("whatsapp_pedidos").select("id,cliente_id,nota,lineas,texto_original,transcripcion").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 15 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (!ult) return "casa";
+    // Tito 2/12/2026: «Para mañana Bar Salónica: 2 s agria…» escrito a mano no entraba. Sin pedido reciente o si es largo, sigue como pedido de la casa.
+    if (ult && corto) {
     const cambios: Record<string, unknown> = { nota: [ult.nota, "Nota de la casa: " + texto].filter(Boolean).join("\n").slice(0, 2000) };
     if (!ult.cliente_id) { const r = await clientePorNombre(sb, texto); if (r.cliente) { cambios.cliente_id = r.cliente.id; cambios.cliente_texto = texto.slice(0, 200);
       try { const af = await afinar(sb, r.cliente, Array.isArray(ult.lineas) ? ult.lineas : [], ult.texto_original || ult.transcripcion, new Set((await productos(sb)).map((p) => p.id)));
         if (af) { cambios.lineas = af.lineas; cambios.nota = [cambios.nota, af.nota].join("\n").slice(0, 2000); } } catch (e) { console.error("afinar", e); } } }
     await sb.from("whatsapp_pedidos").update(cambios).eq("id", ult.id);
     return "nota";
+    }
   }
+  const escritoCasa = casa && !reenviado; // pedido de un cliente escrito a mano por la casa
+  if (escritoCasa && (tipo !== "text" || !(await pareceProducto(sb, texto)))) return "casa"; // charla de la familia: ni se guarda ni gasta IA
   const cli = casa ? null : await clientePorTelefono(sb, tel);
   if (!cli && !casa) {
     // Desconocido (familia, amigos o cliente con otro móvil): solo texto que parezca pedido; si no, ni se guarda.
@@ -284,7 +290,8 @@ async function procesar(sb: SB, m: any, nombre: string) {
 
   let medio = null, error: string | null = null;
   if (tipo !== "text") { try { medio = await bajarMedio(m[m.type]?.id); } catch (e) { error = String((e as Error).message || e); } if (!medio && !error) error = "Falta la clave de 360dialog para bajar " + (tipo === "audio" ? "el audio" : "la foto"); }
-  const contexto = (casa ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
+  const contexto = (escritoCasa ? "Este mensaje lo ha ESCRITO alguien de la casa (Tito o su padre) para apuntar el pedido de un cliente; el nombre del cliente viene en el texto. Si pone precios (p. ej. «a 0,70»), ponlos en la nota. Si no es un pedido de un cliente, es_pedido = false."
+    : casa ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
     : cli ? `Lo manda el cliente ${cli.nombre_comercial || cli.nombre} (código ${cli.codigo}).` : `Lo manda un número que no está en nuestra lista de clientes (nombre en WhatsApp: ${nombre || "sin nombre"}).`)
     + (cli?.notas ? `\nNotas de la oficina sobre cómo pide este cliente (mandan): ${cli.notas}` : "")
     + (cli?.codigo ? await habitual(sb, cli.codigo).then((h) => h.length ? `\nLo que este cliente compra en Golden el último año (producto|unidad|veces), úsalo para descifrar: ${h.map((x) => `${x.nombre}|${x.unidad}|${x.veces}`).join("; ")}` : "").catch(() => "") : "")
@@ -293,7 +300,8 @@ async function procesar(sb: SB, m: any, nombre: string) {
   let ia: any = null;
   try { ia = await interpretar(sb, contexto, texto, medio); } catch (e) { error = [error, String((e as Error).message || e)].filter(Boolean).join(" · "); }
   if (!ia && !error && !env("ANTHROPIC_API_KEY") && !env("GEMINI_API_KEY")) error = "Falta la clave de la IA";
-  if (ia && !ia.es_pedido && !casa) {
+  if (ia && !ia.es_pedido && !(casa && reenviado)) {
+    if (escritoCasa) return "casa";
     if (!cli) return "personal";
     // Cliente que escribe algo que no es pedido: se guarda el mensaje (sin propuesta).
     await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cli.id, direccion: "entra", texto: (texto || ia.transcripcion || null)?.slice(0, 4000), tipo, wa_id: m.id });
