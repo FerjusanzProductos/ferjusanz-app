@@ -171,3 +171,4 @@ _Hoja para la reunión (todo lo que hay que preguntarle): https://claude.ai/arti
 - Cambio de temporada de patata (09-F → 01-F) cuando diga «cambio de temporada patata».
 - No se hace: ocultar las ventas «sin IVA» (ilegal, art. 29.2.j y 201 bis LGT).
 - **Cuándo paga cada cliente (Claude)**: cuando Tito mande el Excel «Cuándo paga cada cliente - Carmen», pasarlo a las fichas (`pago_frecuencia`/`pago_dia`/`pago_nota`). Y leer «Dia de Pago 1/2» de `Clientes.csv` de Golden en `fichas-sql.py` cuando Carmen los rellene.
+- 🟡 **Escritorio de Carmen «como Golden»**: Tito manda fotos de las pantallas de Golden que usa Carmen (principal con menú, lista de albaranes, albarán abierto, factura y facturación del mes, cobros/tesorería, ficha de cliente y de artículo) y qué líneas salían mal en Golden; con eso, dejarlo igual (2/12/2026).
