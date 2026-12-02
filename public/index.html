@@ -6058,7 +6058,7 @@ async function vistaWhatsapp() {
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…'));
   $app.replaceChildren(shell('📥 Pedidos entrantes', cont, { volver: volverIni })); renderBanner();
   if (!esOficina()) { cont.replaceChildren(h('p', { class: 'vacio' }, 'Solo la oficina puede ver esto.')); return; }
-  let verTodos = false; const nomCat = {};
+  let ver = state.params.ver || 'nuevo'; const nomCat = {};   /* 'nuevo' · 'revisado' · 'todos' */
   const lineaWa = l => { const cat = l.producto_id && nomCat[l.producto_id]; const nom = cat || l.producto || '';
     const dijo = l.dijo || (cat && l.producto && sinTilde(cat).trim() !== sinTilde(l.producto).trim() ? l.producto : null);
     return (l.cantidad != null ? l.cantidad + ' ' : '¿? ') + (l.unidad ? l.unidad + ' ' : '') + nom + (l.producto_id ? '' : ' ❓') + (dijo ? ' · dijo «' + dijo + '»' : ''); };
@@ -6067,7 +6067,7 @@ async function vistaWhatsapp() {
   async function cargar() {
     try {
       let q = sb.from('whatsapp_pedidos').select('*,clientes(id,codigo,nombre,nombre_comercial,telefono)').order('created_at', { ascending: false }).limit(100);
-      if (!verTodos) q = q.eq('estado', 'nuevo');
+      if (ver !== 'todos') q = q.eq('estado', ver);
       const r = await q; if (r.error) throw r.error;
       /* Tito, 2/12/2026: que todas las tarjetas digan el producto del catálogo (el de Golden) y no lo que escribió el cliente («saco patatas» → Patata Agria). */
       const ids = [...new Set((r.data || []).flatMap(x => Array.isArray(x.lineas) ? x.lineas : []).map(l => l && l.producto_id).filter(Boolean))];
@@ -6130,8 +6130,8 @@ async function vistaWhatsapp() {
   function pintar(filas) {
     const kids = [h('div', { class: 'aviso-card' }, 'Todos los pedidos que llegan, en un sitio. Los del WhatsApp de Fernando (609 100 690) los apunta solo el asistente: no crea pedidos y solo contesta a números que no son de ningún cliente, para pedirles negocio, dirección y día. ' + (ES_PRUEBAS ? 'Revisa cada uno y pulsa «📝 Pasar a pedido».' : 'Revisa cada uno, apúntalo en Golden y márcalo «✔ Revisado».') + ' Los mensajes personales no se guardan.'),
       h('button', { class: 'guardar', style: 'width:100%;position:static;box-shadow:none;margin:6px 0', onclick: () => go('importar') }, '✍️ Apuntar uno que llega por otro sitio (texto, voz, foto, PDF o Excel)'),
-      h('div', { class: 'chips' }, [[false, 'Por revisar'], [true, 'Todos']].map(([v, n]) => h('button', { class: 'chip' + (verTodos === v ? ' on' : ''), onclick: () => { verTodos = v; cargar(); } }, n)))];
-    if (!filas.length) kids.push(h('p', { class: 'vacio' }, verTodos ? 'Todavía no ha llegado ningún pedido por WhatsApp.' : 'No hay nada por revisar. 👌'));
+      h('div', { class: 'chips' }, [['nuevo', 'Por revisar'], ['revisado', '✔ Revisados'], ['todos', 'Todos']].map(([v, n]) => h('button', { class: 'chip' + (ver === v ? ' on' : ''), onclick: () => { ver = v; cargar(); } }, n)))];
+    if (!filas.length) kids.push(h('p', { class: 'vacio' }, { todos: 'Todavía no ha llegado ningún pedido por WhatsApp.', revisado: 'No hay ninguno marcado «✔ Revisado».', nuevo: 'No hay nada por revisar. 👌' }[ver]));
     filas.forEach(x => {
       const c = uno(x.clientes); const lineas = Array.isArray(x.lineas) ? x.lineas : [];
       const est = { nuevo: 'Por revisar', revisado: '✔ Revisado', pasado: '📝 Pasado a pedido', descartado: 'Descartado' }[x.estado] || x.estado;
@@ -8825,7 +8825,7 @@ function vistaPedidos() {
 }
 function vistaCalendario() {
   state.view = 'calendario';
-  let mes = (state.params.mes || state.fecha).slice(0, 7), sel = state.params.dia || state.fecha, datos = [], fijos = LS.get('fj_fijos_cal', []);
+  let mes = (state.params.mes || state.fecha).slice(0, 7), sel = state.params.dia || state.fecha, datos = [], wa = [], fijos = LS.get('fj_fijos_cal', []);
   const siLlamaDe = () => (fijos || []).filter(x => x.tipo === 'si_llama');
   /* Más allá de la ventana de previstos reales (2 semanas), el calendario calcula al momento qué pedidos fijos tocan ese día */
   const LIM_PREV = 14;
@@ -8836,7 +8836,10 @@ function vistaCalendario() {
   sb.from('pedidos_habituales').select('cliente_id,dias_semana,tipo,activo,clientes(nombre,nombre_comercial,activo,sin_iva)').eq('activo', true).then(r => { if (r && !r.error) { fijos = r.data || []; LS.set('fj_fijos_cal', fijos); pintar(); } }).catch(() => { });
   const mover = (m, d) => { const [y, mm] = m.split('-').map(Number); const dt = new Date(y, mm - 1 + d, 1); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); };
   async function cargar() {
-    datos = LS.get('fj_cal_' + mes, []); pintar();
+    datos = LS.get('fj_cal_' + mes, []); wa = LS.get('fj_calwa_' + mes, []); pintar();
+    /* Tito, 2/12/2026: los pedidos de WhatsApp «✔ Revisado» salen en su día (en la normal aún no son pedidos) */
+    if (esOficina()) sb.from('whatsapp_pedidos').select('id,fecha_entrega,cliente_texto,clientes(codigo,nombre,nombre_comercial,sin_iva)').eq('estado', 'revisado').gte('fecha_entrega', mes + '-01').lt('fecha_entrega', mover(mes, 1) + '-01')
+      .then(r => { if (r && !r.error) { wa = r.data || []; LS.set('fj_calwa_' + mes, wa); pintar(); } }).catch(() => { });
     try {
       await generarPrevistos();
       const r = await sb.from('pedidos').select('id,cliente_id,estado,fecha_entrega,clientes(codigo,nombre,nombre_comercial,sin_iva),entregas(entregado_at)').gte('fecha_entrega', mes + '-01').lt('fecha_entrega', mover(mes, 1) + '-01').neq('estado', 'anulado').neq('archivado', true).range(0, 4999);
@@ -8847,20 +8850,21 @@ function vistaCalendario() {
   function pintar() {
     const [y, m] = mes.split('-').map(Number); const primero = (new Date(y, m - 1, 1).getDay() + 6) % 7; const nd = new Date(y, m, 0).getDate();
     const por = {}; datos.forEach(p => (por[p.fecha_entrega] = por[p.fecha_entrega] || []).push(p));
+    const porWa = {}; wa.forEach(x => (porWa[x.fecha_entrega] = porWa[x.fecha_entrega] || []).push(x));
     const cel = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => h('div', { class: 'cal-h' }, x));
     for (let i = 0; i < primero; i++) cel.push(h('div', {}));
     for (let d = 1; d <= nd; d++) {
-      const iso = mes + '-' + String(d).padStart(2, '0'); const nf = fijosDia(iso).length; const n = (por[iso] || []).length + nf; const np = (por[iso] || []).filter(p => p.estado === 'previsto').length + nf;
+      const iso = mes + '-' + String(d).padStart(2, '0'); const nf = fijosDia(iso).length; const n = (por[iso] || []).length + nf + (porWa[iso] || []).length; const np = (por[iso] || []).filter(p => p.estado === 'previsto').length + nf;
       cel.push(h('button', { class: 'cal-d' + (iso === sel ? ' sel' : '') + (iso === hoy() ? ' hoy' : ''), onclick: () => { sel = iso; pintar(); } }, String(d), n ? h('i', { class: np ? 'prev' : '', title: np ? np + ' previstos sin confirmar' : '' }, String(n)) : null));
     }
     const titulo = new Date(y, m - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-    const dia = sel.startsWith(mes) ? (por[sel] || []) : [];
+    const dia = sel.startsWith(mes) ? (por[sel] || []) : []; const waDia = sel.startsWith(mes) ? (porWa[sel] || []) : [];
     const kids = [h('div', { class: 'fila', style: 'margin-bottom:8px' },
       h('button', { class: 'ghost small', onclick: () => { mes = mover(mes, -1); sel = mes + '-01'; cargar(); } }, '←'),
       h('b', { style: 'text-transform:capitalize;font-size:18px' }, titulo),
       h('button', { class: 'ghost small', onclick: () => { mes = mover(mes, 1); sel = mes + '-01'; cargar(); } }, '→')),
       h('div', { class: 'cal' }, ...cel),
-      h('div', { class: 'letra', style: 'text-transform:capitalize' }, fmtDiaLargo(sel + 'T12:00:00') + ' · ' + (dia.length + fijosDia(sel).length) + ' pedidos')];
+      h('div', { class: 'letra', style: 'text-transform:capitalize' }, fmtDiaLargo(sel + 'T12:00:00') + ' · ' + (dia.length + fijosDia(sel).length + waDia.length) + ' pedidos')];
     const pvDia = dia.filter(p => p.estado === 'previsto');
     if (pvDia.length) kids.push(h('div', { class: 'card previsto' + (pvDia.some(prevRojo) ? ' roja' : '') }, h('b', {}, '📅 ' + pvDia.length + ' previstos sin confirmar'), h('div', { class: 'sub' }, 'Salen de los pedidos fijos. Tócalos para confirmar uno a uno, o confírmalos todos.'),
       h('button', { class: 'guardar', style: 'width:100%;margin-top:8px', onclick: () => decidirVarios(pvDia.map(p => p.id), cargar) }, '✅ Confirmar todos los de este día (' + pvDia.length + ')')));
@@ -8870,7 +8874,10 @@ function vistaCalendario() {
     dia.forEach(p => { const e = uno(p.entregas); kids.push(h('div', { class: 'card tap fila' + (p.estado === 'previsto' ? ' previsto' + (prevRojo(p) ? ' roja' : '') : ''), onclick: () => go('pedido', { id: p.id }) },
       h('div', {}, h('div', { class: 'nombre ' + claseIva(uno(p.clientes)) }, nombreCli(uno(p.clientes))), e ? h('div', { class: 'sub' }, '✔ Entregado a las ' + fmtHora(e.entregado_at)) : null),
       h('span', { class: 'badge ' + claseEst(p) }, textoEst(p)))); });
-    if (!dia.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos este día.'));
+    waDia.forEach(x => { const c = uno(x.clientes); kids.push(h('div', { class: 'card tap fila', style: 'border-left:6px solid #16a34a', onclick: () => go('whatsapp', { ver: 'revisado' }) },
+      h('div', {}, h('div', { class: 'nombre ' + (c ? claseIva(c) : '') }, '📱 ' + (c ? nombreCli(c) : (x.cliente_texto || 'Sin cliente'))), h('div', { class: 'sub' }, 'WhatsApp · cuenta en «Qué comprar»')),
+      h('span', { class: 'badge' }, '✔ Revisado'))); });
+    if (!dia.length && !waDia.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos este día.'));
     const bs = [h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = sel; go('lista'); } }, 'Abrir en Preparar'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('pedidos', { desde: mes + '-01', hasta: mover(mes, 1) + '-01' }) }, 'Ver como lista')];
     if (esOficina()) bs.unshift(h('button', { style: 'flex:1', onclick: () => go('nuevo', { fecha: sel }) }, '+ Añadir pedido'));
     if (esOficina()) kids.push(h('button', { class: 'ghost', style: 'width:100%;margin-bottom:8px', onclick: () => crearHabituales(sel, cargar) }, 'Crear pedidos habituales de este día'));
