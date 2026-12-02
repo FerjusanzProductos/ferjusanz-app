@@ -2580,8 +2580,12 @@ function estadoLineaAlb(l) {
   if (l.estado === 'no_disponible') falta(esDespues(l) ? 'se compra después' : 'producto no disponible');
   else if (noServida(l)) motivos.push('no hay: sale como «no servido», sin cobrar');   /* «No hay (0)» es una decisión, no un fallo */
   else {
-    if (l.peso_real == null) falta('falta peso o cantidad real');
-    if (l.precio == null || l.precio === '') falta('falta precio'); else if (!(Number(l.precio) > 0)) fallo('precio en 0');
+    /* La cantidad real (la que multiplica) se pone al pesar o al cargar el coche; vale también la apuntada en este móvil aunque aún no se haya enviado */
+    const c = getCola().find(x => x.linea_id === l.id), loc = (state.hechasLoc || {})[l.id];
+    const peso = l._peso != null ? l._peso : c ? c.peso : loc ? loc.peso : l.peso_real;
+    if (peso == null) falta('falta la cantidad real que se cobra (pedido: ' + num(l.cantidad_pedida) + ' ' + l.unidad_pedida + '); se pone al pesar o al cargar');
+    else if (l.peso_real == null) motivos.push('cantidad real ' + num(peso) + ' apuntada en este móvil, se está enviando');
+    if (l.precio == null || l.precio === '') falta('falta precio (se pone en Mercamadrid o al cargar)'); else if (!(Number(l.precio) > 0)) fallo('precio en 0');
     if ('iva_origen' in pr && pr.iva_origen == null && pr.iva == null) fallo('IVA sin definir');
   }
   return { tipo, motivos };
