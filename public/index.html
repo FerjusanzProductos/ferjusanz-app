@@ -3700,7 +3700,7 @@ function vistaSobrante() {
 }
 function vistaHojaCompra() {
   state.view = 'hojacompra'; let fecha = (state.params && state.params.fecha) || manana0(); const cont = h('div', {}); let datos = null;
-  const pc = !!(state.params && state.params.porCliente), q = pc ? 'clientes' : '';   /* Tito, 2/12/2026: «Hoja de compra por cliente» con botón propio en el menú */
+  const pc = !!(state.params && state.params.porCliente), q = pc ? 'porcliente' : '';   /* Tito, 2/12/2026: «Hoja de compra por cliente» con botón propio en el menú */
   const fi = h('input', { type: 'date', value: fecha, onchange: e => { fecha = e.target.value || fecha; cargar(); } });
   function pintar() {
     if (!datos) return; const c = compraGrupos(datos), t = c.comprar.concat(c.cubierto);
@@ -13144,7 +13144,7 @@ function hojaOps(tipo, fecha, datos, que) {
   const CK = (x, yy, sz, hecho) => op({ s: 'k', x, y: yy, z: sz, hecho });
   const LS_ = (t, z, neg, w) => { const l = pdfLineas(t, z, neg, w); return l.length ? l : ['']; };
   const d0 = new Date(fecha + 'T12:00:00'), dia = d0.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const diaC = dia.charAt(0).toUpperCase() + dia.slice(1), titulo = tipo === 'compra' ? (que === 'clientes' ? 'COMPRA POR CLIENTE' : 'HOJA DE COMPRA') : 'HOJA DE CARGA';
+  const diaC = dia.charAt(0).toUpperCase() + dia.slice(1), titulo = tipo === 'compra' ? (que === 'porcliente' ? 'COMPRA POR CLIENTE' : 'HOJA DE COMPRA') : 'HOJA DE CARGA';
   const ahora = new Date(), hecha = 'Hecha el ' + fechaES(hoy(ahora)) + ' a las ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
   const FIN = () => H - M - PIE;
   let sub = '', repCab = null;
@@ -13161,7 +13161,7 @@ function hojaOps(tipo, fecha, datos, que) {
   const cabe = hh => { if (y + hh > FIN()) { nueva(); return true; } return false; };
   const parrafo = (t, z, o) => { const L = LS_(t, z, o && o.neg, CW); L.forEach(l => { cabe(z * 1.35); T(l, M, y + z, z, o); y += z * 1.35; }); };
 
-  if ((tipo === 'compra' && que !== 'clientes') || que === 'totales') {
+  if ((tipo === 'compra' && que !== 'porcliente') || que === 'totales') {
     const c = compraGrupos(datos), sobD = datos.previoFecha ? ' · sobrante del ' + fechaES(datos.previoFecha) + ' ya descontado' : ' · sin sobrante anotado para descontar';
     const nCli = (datos.pedidos || []).filter(p => (p.lineas_pedido || []).length).length;
     sub = (tipo === 'compra' ? 'Para los pedidos del ' + dia : 'Total a cargar del ' + dia) + ' · ' + nCli + ' cliente' + (nCli === 1 ? '' : 's') + ' · ' + c.comprar.length + ' producto' + (c.comprar.length === 1 ? '' : 's') + (tipo === 'compra' ? ' a comprar' : '') + sobD;
@@ -13352,14 +13352,14 @@ async function descargarHoja(tipo, fecha, datos, que, formato) {
   if (!datos) { toast('Espera a que cargue', 'err'); return; }
   if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; }
   if (tipo !== 'compra') state.fecha = fecha;
-  await bajarOps(hojaOps(tipo, fecha, datos, que), (tipo === 'compra' ? (que === 'clientes' ? 'Hoja-de-compra-por-cliente-' : 'Hoja-de-compra-') : 'Hoja-de-carga-') + fecha, formato);
+  await bajarOps(hojaOps(tipo, fecha, datos, que), (tipo === 'compra' ? (que === 'porcliente' ? 'Hoja-de-compra-por-cliente-' : 'Hoja-de-compra-') : 'Hoja-de-carga-') + fecha, formato);
 }
 /* Enviar la hoja por WhatsApp en PDF (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp); si no se puede, en texto */
 const textoHoja = bl => bl.map(b => b.k === 'tit' || b.k === 'cli' ? '*' + b.t + '*' : b.k === 'sep' ? '' : b.k === 'fila' ? '• ' + b.t + ': ' + b.d : b.t.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 function enviarHojaWhatsApp(tipo, fecha, datos, que) { if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; } if (tipo !== 'compra') state.fecha = fecha;
   const bl = tipo === 'compra' ? termCompra(fecha, datos) : termCarga(datos, que || 'clientes');
   try {   /* Tito: «obviamente» en PDF; A4 de verdad (hojaPdfA4) */
-    const nom = (tipo === 'compra' ? (que === 'clientes' ? 'Hoja-de-compra-por-cliente-' : 'Hoja-de-compra-') : 'Hoja-de-carga-') + fecha + '.pdf', file = new File([hojaPdfA4(tipo, fecha, datos, tipo === 'compra' ? que : que || 'clientes').bytes], nom, { type: 'application/pdf' });
+    const nom = (tipo === 'compra' ? (que === 'porcliente' ? 'Hoja-de-compra-por-cliente-' : 'Hoja-de-compra-') : 'Hoja-de-carga-') + fecha + '.pdf', file = new File([hojaPdfA4(tipo, fecha, datos, que || 'clientes').bytes], nom, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: nom }).catch(() => { }); return; }
   } catch (e) { }
   compartirTexto(textoHoja(bl));   /* si el móvil no deja compartir archivos, va como texto */
