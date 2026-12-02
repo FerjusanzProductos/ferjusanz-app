@@ -705,6 +705,9 @@ Deno.serve(async (req) => {
   if (body.accion === "geocodificar") {
     try { return json(await geocodificarProspectos(sb, 25)); } catch (e) { return json({ error: String((e as Error)?.message || e) }, 502); }
   }
+  // Tito, 2/12/2026: Dani y Cristian (tabla sin_cifras) no pueden preguntar a Jarvis (no deben saber cómo va la empresa). Las coordenadas de la Ruta de visitas (sin IA) sí.
+  const { data: sinCifras } = await sb.from("sin_cifras").select("user_id").eq("user_id", u.user.id).maybeSingle();
+  if (sinCifras) return json({ error: "Jarvis no está disponible para tu usuario." }, 403);
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return json({ error: "Falta el secreto ANTHROPIC_API_KEY en Supabase" }, 500);
 
