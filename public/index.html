@@ -6738,7 +6738,7 @@ function descargarCSV(nombre, filas) {
 function vistaCompras() {
   state.view = 'compras';
   if (!puedeCompras()) { go('lista'); return; }
-  let modo = LS.get('fj_compras_modo', 'lista'), fecha = hoy(); let precarga = null;
+  let modo = LS.get('fj_compras_modo', 'lista'), fecha = new Date().getHours() >= 12 ? manana0() : hoy(); let precarga = null;   /* Tito, 2/12/2026: por la tarde la compra que se mira es la de mañana */
   const cont = h('div', {}); const chips = h('div', { class: 'chips' });
   const pintarChips = () => { if (typeof bandeja !== 'undefined') bandeja.classList.toggle('on', modo === 'recib'); chips.replaceChildren(...[['lista', 'Qué comprar'], ['registrar', 'Añadir factura de compra'], ['lotes', 'Lotes'], ['sinfac', 'Sin factura']].concat(FISCAL_RECIBIDAS ? [['fiscal', '🧾 NIF e IVA']] : []).map(([m, n]) => h('button', { class: 'chip' + (modo === m ? ' on' : ''), onclick: () => { modo = m; LS.set('fj_compras_modo', m); pintarChips(); pintar(); } }, n))); };
   const bandeja = h('button', { class: 'bandeja-fac', onclick: () => { modo = 'recib'; LS.set('fj_compras_modo', 'recib'); pintarChips(); pintar(); } });
@@ -15822,7 +15822,7 @@ function vistaImportar() {
   /* Tito, 2/12/2026: «Pasar a pedido» ya no vuelve a leer el texto (lo leía mal: «Patata nueva esp.» salía Agria). Coge las líneas
      de la tarjeta tal cual, con su producto, cliente, día y nota; solo hay que revisar precios y confirmar. */
   async function cargarDesdeWa() {
-    [barra, archBox, ta, btnInt].forEach(e => { e.style.display = 'none'; });
+    [barra, archBox, ta, btnInt].forEach(e => { e.style.display = 'none'; }); try { LS.set('fj_borr_importar', null); } catch (e) { }   /* que no reaparezca el texto a medias de otro cliente */
     fijoBox.replaceChildren(h('div', { class: 'aviso-card' }, '📱 Pedido de WhatsApp ya revisado. Mira cada línea y el precio, y pulsa «Confirmar pedido». Al terminar vuelves a la bandeja para el siguiente.'));
     try {
       if (!S.prods) S.prods = await waProductos(); if (!S.clis) S.clis = await waClientes(); await waMemCargar();
