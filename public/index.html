@@ -3540,6 +3540,15 @@ const sumaUnidades = (items, campo) => items.filter(i => i[campo] > 0).map(i => 
    la misma unidad se suma junta («5 cajas», no «1 caja + 4 cajas»), el sobrante solo se descuenta en su misma unidad y,
    si viene en otra, se avisa (no hay cómo pasar cajas a kg fiable). Lo que no tiene pedido no sale en la compra.
    Devuelve { comprar, cubierto, soloSobrante, tomate } — lo usan la pantalla, el A4, la térmica y el PDF de WhatsApp. */
+/* Tito 2/12/2026: quién pide cada producto («Bar Rodrigo 1 caja · Vicens 7 sacos»), debajo de cada producto en la compra y en los totales de la carga */
+function quienPide(datos, pids, unidad) {
+  const m = new Map();
+  for (const p of datos.pedidos || []) for (const l of lineasCarga(p)) {
+    if (!pids.has((l.productos && l.productos.id) || l.id) || (unidad && l.unidad_pedida !== unidad)) continue;
+    const n = nombreCli(p.clientes || {}), x = m.get(n) || {}; x[l.unidad_pedida] = (x[l.unidad_pedida] || 0) + (Number(l.cantidad_pedida) || 0); m.set(n, x);
+  }
+  return [...m].sort((a, b) => a[0].localeCompare(b[0], 'es')).map(([n, us]) => n + ' ' + Object.entries(us).map(([u, q]) => num(q) + ' ' + uniPl(q, u)).join(' + ')).join(' · ');
+}
 function compraGrupos(datos) {
   const ORD = ['caja', 'saco', 'bandeja', 'bolsa', 'manojo', 'docena', 'kg', 'pieza'], o = u => { const i = ORD.indexOf(u); return i < 0 ? 99 : i; };
   const r3 = x => Math.round(x * 1000) / 1000;
@@ -3549,7 +3558,7 @@ function compraGrupos(datos) {
     /* el sobrante se descuenta producto a producto (el del calibre 20 no resta del calibre 26); luego se suma por unidad */
     const m = {}; g.items.forEach(i => { const x = m[i.unidad] = m[i.unidad] || { unidad: i.unidad, pedido: 0, sobrante: 0, total: 0 }; x.pedido += Number(i.pedido) || 0; x.sobrante += Number(i.sobrante) || 0; if (i.pedido > 0) x.total += Number(i.total) || 0; });
     const us = Object.values(m).map(x => ({ unidad: x.unidad, pedido: r3(x.pedido), sobrante: r3(x.sobrante), total: r3(x.total) })).sort((a, b) => o(a.unidad) - o(b.unidad));
-    const r = { producto: g.producto, pedido: fmt(us, 'pedido'), sobrante: fmt(us, 'sobrante'), comprar: fmt(us, 'total'), otra: sumaUnidades(g.items.filter(i => !(i.pedido > 0)), 'sobrante'), detalle: '', unidades: us };
+    const r = { producto: g.producto, pedido: fmt(us, 'pedido'), sobrante: fmt(us, 'sobrante'), comprar: fmt(us, 'total'), otra: sumaUnidades(g.items.filter(i => !(i.pedido > 0)), 'sobrante'), detalle: '', unidades: us, clientes: quienPide(datos, new Set(g.items.map(i => i.pid))) };
     if (!r.pedido) { if (r.sobrante) res.soloSobrante.push(r); return; }
     if (g.multi) { const pp = {}, pi = g.items.filter(i => i.pedido > 0); pi.forEach(i => (pp[i.producto] = pp[i.producto] || []).push(i)); const ks = Object.keys(pp); if (ks.length > 1 && new Set(pi.map(i => i.unidad)).size < pi.length) r.detalle = ks.map(k => k + ': ' + sumaUnidades(pp[k], 'pedido')).join(' · '); }
     (r.comprar ? res.comprar : res.cubierto).push(r);
@@ -3562,9 +3571,9 @@ function compraGrupos(datos) {
 }
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
 function htmlHojaCompra(fecha, datos) {
-  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
+  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
   return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + '<table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante</th><th class="d">A comprar</th><th>Proveedor</th><th class="d">Comprado</th></tr>' +
-    c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="6">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '</div>';
+    c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="6">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
 }
 /* ---------- Sobrante: pegar o escribir la lista de lo que sobró y guardarla de una vez. El sobrante del día D se descuenta de la hoja de compra del día D+1 ---------- */
 function vistaSobrante() {
@@ -3671,9 +3680,11 @@ function vistaHojaCompra() {
     const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, '', 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior). Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
     if (c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
-    const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
+    const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
     c.comprar.forEach(g => kids.push(tarj(g)));
     if (c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
+    { const ps = pedidosOrdenados(datos).filter(p => lineasCarga(p).length); if (ps.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '👥 Por cliente (' + ps.length + ')'));
+      ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:4px 0' }, h('div', {}, nomProd(l) || 'Sin producto'), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
     if (c.soloSobrante.length) kids.push(h('div', { class: 'card', style: 'opacity:.7' }, h('b', {}, '♻️ Sobrante que nadie ha pedido (para ofrecer)'), h('div', { class: 'sub' }, c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '))));
     kids.push(h('div', { class: 'aviso-card' }, datos.previoFecha ? '♻️ Ya descontado el sobrante del ' + fechaES(datos.previoFecha) + '.' : 'No hay sobrante anotado para descontar.', ' ', h('a', { href: '#', onclick: e => { e.preventDefault(); go('sobrante', { fecha: (() => { const d = new Date(fecha + 'T12:00:00'); d.setDate(d.getDate() - 1); return hoy(d); })() }); } }, 'Anotar el sobrante del día anterior ›')));
     kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
@@ -4679,7 +4690,8 @@ function pintarCargaTotales(datos, kids) {
       h('div', { class: 'fila' },
         h('div', {}, h('div', { class: 'nombre' }, x.producto),
           h('div', { class: 'sub' }, 'Pedido ' + num(x.pedido) + ' ' + x.unidad + ' · Sobrante anterior ' + num(x.sobrante) + ' ' + x.unidad +
-            (x.kg ? ' · Peso real ' + num(x.kg) + ' kg' : '') + (x.lineas ? ' · cargadas ' + x.cargadas + '/' + x.lineas : ''))),
+            (x.kg ? ' · Peso real ' + num(x.kg) + ' kg' : '') + (x.lineas ? ' · cargadas ' + x.cargadas + '/' + x.lineas : '')),
+          (q2 => q2 ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + q2) : null)(quienPide(datos, new Set([x.pid]), x.unidad))),
         h('div', { class: 'tot-num' }, num(x.total) + ' ' + x.unidad))));
   }
 }
@@ -4753,8 +4765,16 @@ function abrirSobrante(s) {
   document.body.append(ov); pintarProd();
 }
 function htmlHoja(datos) {
-  let out = '<div class="hoja"><h1>HOJA DE CARGA · ' + esc(fechaES(state.fecha)) + '</h1>'; let repAnt;
-  for (const p of pedidosOrdenados(datos)) {
+  let out = '<div class="hoja"><h1>HOJA DE CARGA · ' + esc(fechaES(state.fecha)) + '</h1>' + htmlPorCliente(datos);
+  out += '<h2>Totales por producto</h2><table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante anterior</th><th class="d">A cargar</th></tr>' +
+    totalesCarga(datos).map(t => { const q = quienPide(datos, new Set([t.pid]), t.unidad); return '<tr><td>' + esc(t.producto) + (q ? '<div style="font-size:10px;color:#1d4ed8">' + esc(q) + '</div>' : '') + '</td><td class="d">' + esc(num(t.pedido) + ' ' + t.unidad) + '</td><td class="d">' + (t.sobrante ? esc(num(t.sobrante) + ' ' + t.unidad) : '') +
+      '</td><td class="d"><b>' + esc(num(t.total) + ' ' + t.unidad) + '</b></td></tr>'; }).join('') + '</table></div>';
+  return out;
+}
+/* Bloque «por cliente» (repartidor, cliente y sus productos con casillas): A4 de la carga y de la compra */
+function htmlPorCliente(datos) {
+  let out = '', repAnt;
+  for (const p of pedidosOrdenados(datos).filter(p => lineasCarga(p).length)) {
     const cli = p.clientes || {}; const alb = uno(p.albaranes);
     if ((p.repartidor_id || '') !== repAnt) { repAnt = p.repartidor_id || ''; out += '<h2>' + esc(etqRepCarga(datos, p).replace('🚚 ', '')) + '</h2>'; }
     out += '<div class="blq"><div class="cb"><span>' + (p.orden_reparto ? esc(p.orden_reparto + '. ') : '') + esc(nombreCli(cli)) + (cli.ruta ? ' · Ruta ' + esc(cli.ruta) : '') + '</span><span>' +
@@ -4762,9 +4782,6 @@ function htmlHoja(datos) {
       lineasCarga(p).map(l => '<tr><td><span class="caja' + (l._cargado ? ' on' : '') + '"></span>' + esc(nomProd(l)) + '</td><td class="d">' + esc(num(l.cantidad_pedida) + ' ' + l.unidad_pedida) +
         '</td><td class="d">' + (l.peso_real != null ? esc(num(l.peso_real) + ' ' + udLinea(l)) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td><td class="d">falta: ______</td></tr>').join('') + '</table></div>';
   }
-  out += '<h2>Totales por producto</h2><table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante anterior</th><th class="d">A cargar</th></tr>' +
-    totalesCarga(datos).map(t => '<tr><td>' + esc(t.producto) + '</td><td class="d">' + esc(num(t.pedido) + ' ' + t.unidad) + '</td><td class="d">' + (t.sobrante ? esc(num(t.sobrante) + ' ' + t.unidad) : '') +
-      '</td><td class="d"><b>' + esc(num(t.total) + ' ' + t.unidad) + '</b></td></tr>').join('') + '</table></div>';
   return out;
 }
 
@@ -13073,16 +13090,17 @@ function termPdf(bl, ancho) {
 }
 function termCarga(datos, que) {
   const bl = [{ k: 'tit', t: 'HOJA DE CARGA' }, { k: 'sub', t: fechaES(state.fecha) }, { k: 'sep' }];
-  if (que === 'totales' || que === 'ambas') { bl.push({ k: 'cli', t: 'TOTAL A CARGAR' }); totalesCarga(datos).forEach(t => { bl.push({ k: 'fila', t: t.producto, d: num(t.total) + ' ' + t.unidad }); if (t.sobrante) bl.push({ k: 'nota', t: '   incluye sobrante ' + num(t.sobrante) + ' ' + t.unidad }); }); bl.push({ k: 'sep' }); }
+  if (que === 'totales' || que === 'ambas') { bl.push({ k: 'cli', t: 'TOTAL A CARGAR' }); totalesCarga(datos).forEach(t => { bl.push({ k: 'fila', t: t.producto, d: num(t.total) + ' ' + t.unidad }); const q = quienPide(datos, new Set([t.pid]), t.unidad); if (q) bl.push({ k: 'nota', t: '   ' + q }); if (t.sobrante) bl.push({ k: 'nota', t: '   incluye sobrante ' + num(t.sobrante) + ' ' + t.unidad }); }); bl.push({ k: 'sep' }); }
   let repAnt; if (que === 'clientes' || que === 'ambas') pedidosOrdenados(datos).forEach(p => { const cli = p.clientes || {}; if ((p.repartidor_id || '') !== repAnt) { repAnt = p.repartidor_id || ''; bl.push({ k: 'cli', t: '>> ' + etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase() }, { k: 'sep' }); } bl.push({ k: 'cli', t: (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli) + (cli.ruta ? ' · R' + cli.ruta : '') + (cli.forma_pago === 'contado' ? ' · CONTADO' : '') }); lineasCarga(p).forEach(l => bl.push({ k: 'fila', t: nomProd(l), d: num(l.cantidad_pedida) + ' ' + l.unidad_pedida })); bl.push({ k: 'sep' }); });
   return bl;
 }
 function termCompra(fecha, datos) {
   const bl = [{ k: 'tit', t: 'HOJA DE COMPRA' }, { k: 'sub', t: fechaES(fecha) }, { k: 'sep' }], c = compraGrupos(datos);
   if (c.tomate) bl.push({ k: 'nota', t: 'Tomate en total: ' + num(c.tomate.kg) + ' kg (la variedad se decide en el mercado)' });
-  c.comprar.forEach(g => { bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
+  c.comprar.forEach(g => { bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
   if (c.cubierto.length) { bl.push({ k: 'sep' }, { k: 'cli', t: 'YA CUBIERTO CON EL SOBRANTE' }); c.cubierto.forEach(g => bl.push({ k: 'nota', t: g.producto + ': pedido ' + g.pedido + ' · sobrante ' + g.sobrante })); }
   if (c.soloSobrante.length) bl.push({ k: 'sep' }, { k: 'cli', t: 'SOBRANTE QUE NADIE HA PEDIDO' }, { k: 'nota', t: c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ') });
+  bl.push({ k: 'sep' }, { k: 'cli', t: 'POR CLIENTE' }, ...termCarga(datos, 'clientes').slice(3));
   return bl;
 }
 /* Hojas de compra y de carga en PDF A4 de verdad para WhatsApp (Tito 2/12/2026: «Esto es una mierda. Mejorado vamos por 1000… y con la de carga igual»).
@@ -13125,7 +13143,7 @@ function hojaOps(tipo, fecha, datos, que) {
     const cabT = (txt) => { cabe(24); R(M, y, CW, 20, '#e5e7eb'); T('Producto', X.p, y + 14, 9.5, { neg: true, col: '#374151' }); T('Pedido', X.pe, y + 14, 9.5, { neg: true, col: '#374151' }); T('Sobrante', X.so, y + 14, 9.5, { neg: true, col: '#374151' }); T(txt, X.co, y + 14, 9.5, { neg: true, al: 'r', col: '#374151' }); y += 22; };
     const fila = (g, i, gris) => {
       const Lp = LS_(g.producto, 12, false, wP), Lpe = LS_(g.pedido, 10.5, false, wPe), Lso = LS_(g.sobrante || '—', 10.5, false, wSo), Lco = LS_(gris ? '0' : g.comprar, 12.5, true, wCo);
-      const notas = []; if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
+      const notas = []; if (g.clientes) notas.push([g.clientes, '#1d4ed8']); if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
       const Ln = notas.flatMap(([t, col]) => LS_(t, 9, false, CW - 30).map(l => [l, col]));
       const hh = Math.max(Lp.length * 15, Lpe.length * 13, Lso.length * 13, Lco.length * 15) + Ln.length * 11.5 + 9;
       if (cabe(hh)) cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR');
@@ -13144,12 +13162,16 @@ function hojaOps(tipo, fecha, datos, que) {
     else { cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR'); c.comprar.forEach((g, i) => fila(g, i)); }
     if (c.cubierto.length) { y += 14; cabe(40); parrafo('YA CUBIERTO CON EL SOBRANTE (no hace falta ' + (tipo === 'compra' ? 'comprar' : 'cargar más') + ')', 11, { neg: true, col: VERDE }); y += 2; cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR'); c.cubierto.forEach((g, i) => fila(g, i, true)); }
     if (c.soloSobrante.length) { y += 14; cabe(40); parrafo('SOBRANTE QUE NADIE HA PEDIDO (para ofrecer)', 11, { neg: true, col: GRIS }); y += 2; parrafo(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '), 10, { col: GRIS }); }
+    if (tipo === 'compra' && (datos.pedidos || []).some(p => lineasCarga(p).length)) { y += 14; cabe(60); parrafo('POR CLIENTE (lo que lleva cada uno)', 11, { neg: true, col: VERDE }); y += 4; porCliente(); }
   } else {
-    /* Hoja de carga por cliente: por repartidor y en orden de reparto */
     const peds = pedidosOrdenados(datos).filter(p => lineasCarga(p).length);
     const nLin = peds.reduce((a, p) => a + lineasCarga(p).length, 0), reps = [...new Set(peds.map(p => p.repartidor_id).filter(Boolean))];
     sub = peds.length + ' cliente' + (peds.length === 1 ? '' : 's') + ' · ' + nLin + ' línea' + (nLin === 1 ? '' : 's') + ' · ' + (reps.length ? reps.length + (reps.length === 1 ? ' furgoneta' : ' furgonetas') + ' · en orden de reparto' : 'sin repartidor asignado todavía');
-    cab(true);
+    cab(true); porCliente();
+  }
+  /* Hoja por cliente: por repartidor y en orden de reparto (la carga «Por cliente» y el final de la compra) */
+  function porCliente() {
+    const peds = pedidosOrdenados(datos).filter(p => lineasCarga(p).length);
     let repAnt = null;
     const banda = (p, n) => { const t = etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase(); return () => { R(M, y, CW, 24, VERDE); T(t, M + 10, y + 16.5, 12.5, { neg: true, col: '#ffffff' }); T(n, W - M - 10, y + 16.5, 10, { col: '#ffffff', al: 'r' }); y += 32; }; };
     peds.forEach(p => {
