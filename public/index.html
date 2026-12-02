@@ -14199,12 +14199,39 @@ async function tabListas(el) {
       h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:8px', onclick: () => comPrecargar(() => tabListas(el)) }, '📥 Cargar las listas de colectividades y hostelería'));
   } catch (e) { el.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : /does not exist|schema cache|relation/i.test(e.message || '') ? 'Falta ejecutar en Supabase el archivo «Parte 43» (Comercial).' : msgErr(e))); }
 }
+// Enlace privado de ofertas con precio de la web y altas de la «Lista de ofertas» por aprobar (Tito 2/12/2026). Solo oficina y admin (lo filtra Supabase); si no hay datos, no sale.
+function comOfertasPrivadas(recargar) {
+  const caja = h('div', {});
+  (async () => {
+    const [a, l] = await Promise.all([sb.from('ajustes_privados').select('valor').eq('clave', 'ofertas-clave').maybeSingle(), sb.from('lista_ofertas').select('*').eq('estado', 'pendiente').order('created_at')]);
+    const url = a && !a.error && a.data ? 'https://www.ferjusanz-frutas-verduras.es/ofertas/' + a.data.valor + '/' : null;
+    const pend = l && !l.error ? l.data || [] : [];
+    const admin = state.perfil && state.perfil.rol === 'admin';
+    const decidir = async (x, estado) => { const r = await sb.from('lista_ofertas').update({ estado, decidido_at: new Date().toISOString() }).eq('id', x.id); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast(estado === 'aprobado' ? 'Aprobada' : 'Rechazada', 'ok'); recargar(); };
+    caja.replaceChildren(
+      url ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '🔗 Enlace privado de ofertas'), h('div', { class: 'sub' }, 'Las ofertas de la semana con su precio. Solo para quien quieras: no lo pongas en redes.'),
+        h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
+          h('button', { class: 'small', onclick: () => window.open(url, '_blank') }, '👁️ Abrir'),
+          h('button', { class: 'small ghost', onclick: async () => { try { await navigator.clipboard.writeText(url); toast('Enlace copiado', 'ok'); } catch (e) { prompt('Copia este enlace:', url); } } }, '📋 Copiar'),
+          h('button', { class: 'small ghost', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent('Las ofertas de esta semana de Ferjusanz, con su precio: ' + url), '_blank') }, '📲 Enviar por WhatsApp'))) : null,
+      pend.length ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '⭐ Altas en la Lista de ofertas por aprobar (' + pend.length + ')'),
+        ...pend.map(x => h('div', { style: 'border-top:1px solid #e5e7eb;padding-top:6px;margin-top:6px' },
+          h('div', { style: 'font-weight:700' }, x.negocio + (x.persona ? ' · ' + x.persona : '')),
+          h('div', { class: 'sub' }, [x.email, x.telefono].filter(Boolean).join(' · ') + ' · ' + fechaES(x.created_at.slice(0, 10))),
+          x.cliente_golden ? h('div', { style: 'color:#b91c1c;font-weight:700' }, '⚠️ Ya parece cliente: ' + x.cliente_golden + '. Ojo, vería los precios de oferta.') : null,
+          x.productos && x.productos.length ? h('div', { class: 'sub' }, 'Quiere saber el precio de: ' + x.productos.map(p => p.nombre).join(', ')) : null,
+          x.otros ? h('div', { class: 'sub' }, 'Otros: ' + x.otros) : null,
+          admin ? h('div', { style: 'display:flex;gap:6px;margin-top:4px' }, h('button', { class: 'small', onclick: () => decidir(x, 'aprobado') }, '✅ Aprobar'), h('button', { class: 'small ghost', onclick: () => decidir(x, 'rechazado') }, '✖ Rechazar')) : h('div', { class: 'sub' }, 'La aprueba Fernando.')))) : null);
+  })().catch(() => {});
+  return caja;
+}
 async function tabRecs(el) {
   try {
     const rs = await comCargarRecs(); const dia = hoy();
     const est = r => r.activa === false ? ['Pausada', '#6b7280'] : (r.hasta && r.hasta < dia) ? ['Caducada', '#b91c1c'] : (r.desde && r.desde > dia) ? ['Próxima', '#b45309'] : ['Vigente', '#166534'];
     el.replaceChildren(
       h('p', { class: 'sub' }, 'Lo que recomendamos ahora. Las vigentes (según fechas) salen solas en las listas de precios y en el PDF «solo recomendaciones». Cámbialas cada semana.'),
+      comOfertasPrivadas(() => tabRecs(el)),
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px' }, h('button', { onclick: () => abrirRec(null, () => tabRecs(el)) }, '➕ Nueva'),
         h('button', { class: 'ghost', onclick: async () => { const act = rs.filter(r => r.activa !== false); if (!act.length) { toast('No hay recomendaciones activas.', 'err'); return; } if (!await confirmar('¿Pasar ' + act.length + ' recomendación(es) activa(s) a la semana siguiente (+7 días)?')) return; for (const r of act) { const base = r.hasta && r.hasta >= dia ? r.hasta : dia; await sb.from('recomendaciones').update({ desde: comSumaDias(base, 1), hasta: comSumaDias(base, 7) }).eq('id', r.id); } toast('Renovadas', 'ok'); tabRecs(el); } }, '📆 Renovar una semana')),
       ...(rs.length ? rs.map(r => { const [t, c] = est(r); return h('div', { class: 'card tap', onclick: () => abrirRec(r.id, () => tabRecs(el)) }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, r.titulo), h('span', { style: 'font-weight:700;color:' + c }, t)), h('div', { class: 'sub' }, (r.precio != null ? eur(r.precio) + '\u00a0€/' + r.unidad + ' · ' : '') + (r.desde ? 'desde ' + fechaES(r.desde) : '') + (r.hasta ? ' hasta ' + fechaES(r.hasta) : '')), r.texto ? h('div', { class: 'sub' }, r.texto) : null); }) : [h('p', { class: 'vacio' }, 'Todavía no hay recomendaciones.')]));
