@@ -950,7 +950,10 @@ const num = (n, d) => n == null || n === '' ? '' : Number(n).toLocaleString('es-
 const eur = n => n == null ? '' : Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const parseNum = s => { const n = parseFloat(String(s).trim().replace(',', '.')); return isNaN(n) ? null : n; };
 const fechaES = iso => { if (!iso) return ''; const [y, m, d] = String(iso).slice(0, 10).split('-'); return d + '/' + m + '/' + y; };
-const nombreCli = c => (c && (c.nombre_comercial || c.nombre)) || '';
+const nombreCliDoc = c => (c && (c.nombre_comercial || c.nombre)) || ''; // el que ve el cliente (albaranes, facturas, su página)
+const QUIEN_CLI = {}; // «Quién es» de cada cliente (solo para el equipo), por id y por código
+const nombreCli = c => { const n = nombreCliDoc(c); const q = c && (c.quien || QUIEN_CLI[c.id] || QUIEN_CLI[c.codigo]); return q && !n.toLowerCase().includes(String(q).toLowerCase()) ? n + ' (' + q + ')' : n; };
+async function cargarQuienCli() { try { const r = await sb.from('clientes').select('id,codigo,quien').not('quien', 'is', null).range(0, 4999); (r.data || []).forEach(c => { if (c.quien) { QUIEN_CLI[c.id] = c.quien; if (c.codigo) QUIEN_CLI[c.codigo] = c.quien; } }); } catch (e) { } }
 /* ---- Datos fiscales (fase 1 del plan de facturación) ---- */
 /* NIF español: DNI (8 cifras + letra), NIE (X/Y/Z + 7 cifras + letra) o CIF (letra + 7 cifras + control). Devuelve true si la letra/control cuadra. */
 function nifValido(v) {
@@ -1447,6 +1450,7 @@ async function cargarPerfil(user) {
   state.perfil = data && data.activo ? data : null;
   if (state.perfil) { const vm = await sb.from('ver_margenes').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_margenes = !!(vm && vm.data); const vs = await sb.from('ver_sueldos').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_sueldos = !!(vs && vs.data); const vc = await sb.from('ver_cobros').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_cobros = !!(vc && vc.data); const sc = await sb.from('sin_cifras').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.sin_cifras = !!(sc && sc.data); }  // margen y rentabilidad: solo los de la lista (Fernando, 18/11/2026)
   LS.set('fj_perfil', state.perfil);
+  if (state.perfil) cargarQuienCli();
 }
 function vistaLogin() {
   const email = h('input', { type: 'email', placeholder: 'Correo', autocomplete: 'username', required: true });
@@ -2756,14 +2760,14 @@ async function pdfAlbaran(d) {
   const raya = (yy) => cur.push('0.5 w ' + M + ' ' + yy.toFixed(1) + ' m ' + (W - M) + ' ' + yy.toFixed(1) + ' l S');
   const corta = (t, max, sz, neg) => { t = String(t); if (pdfAncho(t, sz, neg) <= max) return t; while (t.length > 1 && pdfAncho(t + '…', sz, neg) > max) t = t.slice(0, -1); return t + '…'; };
   const cabTabla = () => { txt(M, y, 'Artículo', 9, true); txt(335, y, 'Pedido', 9, true, true); txt(415, y, 'Cantidad', 9, true, true); txt(485, y, 'Precio', 9, true, true); txt(W - M, y, 'Importe', 9, true, true); y -= 4; raya(y); y -= 13; };
-  const nueva = (cabecera) => { cur = []; pages.push(cur); y = H - M; if (cabecera) { txt(M, y, 'Albarán ' + num7 + ' · ' + nombreCli(cli) + ' (continuación)', 9, true); y -= 20; cabTabla(); } };
+  const nueva = (cabecera) => { cur = []; pages.push(cur); y = H - M; if (cabecera) { txt(M, y, 'Albarán ' + num7 + ' · ' + nombreCliDoc(cli) + ' (continuación)', 9, true); y -= 20; cabTabla(); } };
   nueva(false);
   if (ES_PRUEBAS || PRACTICA) { txt(M, y, ES_PRUEBAS ? 'PRUEBA · SIN VALOR FISCAL' : 'SIMULACRO · SIN VALOR', 14, true); y -= 18; }
   txt(M, y, EMPRESA.nombre, 12, true); txt(W - M, y, 'ALBARÁN', 18, true, true); y -= 14;
   txt(M, y, EMPRESA.lema, 8.5); txt(W - M, y, num7, 12, true, true); y -= 11;
   txt(M, y, EMPRESA.telsAlb, 8); txt(W - M, y, 'Fecha: ' + fechaES(a.fecha || p.fecha_entrega), 10, false, true); y -= 10;
   txt(M, y, (EMPRESA.dir || '') + ' · ' + (EMPRESA.email || ''), 8); y -= 14; raya(y); y -= 18;
-  txt(M, y, 'Cliente', 8.5); y -= 13; txt(M, y, nombreCli(cli), 12, true); y -= 13;
+  txt(M, y, 'Cliente', 8.5); y -= 13; txt(M, y, nombreCliDoc(cli), 12, true); y -= 13;
   if (cli.nombre_comercial && cli.nombre) { txt(M, y, cli.nombre, 9); y -= 11; }
   const dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · '); if (dir) { txt(M, y, dir, 9); y -= 11; }
   if (cli.nif) { txt(M, y, 'NIF: ' + cli.nif, 9); y -= 11; }
@@ -3084,7 +3088,7 @@ async function abrirEnvioAlbaran(d) {
     B('ghost', '📤 Compartir en otra app…', async () => { try { recordar('Compartido'); if (navigator.share) await navigator.share({ title: 'Albarán ' + num, text: texto() }); else { await navigator.clipboard.writeText(texto()); toast('Texto copiado', 'ok'); } } catch (e) { } }),
     h('div', { class: 'sub', style: 'font-weight:800;margin-top:16px;border-top:2px solid var(--borde);padding-top:10px' }, '🏢 Página del cliente (todos SUS albaranes, solo los suyos)'),
     h('p', { class: 'sub' }, 'Mejor que mandar cada albarán al móvil de alguien: el cliente guarda su página UNA vez (escanea el QR o la pone en favoritos) y los albaranes de cada entrega aparecen solos, con su total del mes. Nadie ve los de otros clientes.'),
-    B('ghost', '📱 QR de su página (se escanea una vez)', async () => { try { const tk = await sb.rpc('crear_enlace_cliente', { p_cliente: d.pedido.cliente_id, p_nuevo: false }); if (tk.error) throw tk.error; const u = location.origin + location.pathname.replace(/[^\/]*$/, '') + '?c=' + tk.data; const qs = qrDataUrl(u, 8); try { Promise.resolve(sb.rpc('registrar_envio_albaran', { p_pedido: d.pedido.id, p_destino: 'QR página del cliente' })).catch(() => { }); } catch (er) { }; hojaQrEnlace('📱 Página de ' + nombreCli(cli), u, 'Que lo escanee con su móvil y lo guarde en favoritos. Es privado: solo enseña los albaranes de este cliente. Si la cámara no lo lee, copia el enlace de abajo.'); } catch (e) { toast(/does not exist|schema cache|function/i.test(e.message || '') ? 'Falta ejecutar en Supabase el archivo «Parte 57».' : msgErr(e), 'err'); } }),
+    B('ghost', '📱 QR de su página (se escanea una vez)', async () => { try { const tk = await sb.rpc('crear_enlace_cliente', { p_cliente: d.pedido.cliente_id, p_nuevo: false }); if (tk.error) throw tk.error; const u = location.origin + location.pathname.replace(/[^\/]*$/, '') + '?c=' + tk.data; const qs = qrDataUrl(u, 8); try { Promise.resolve(sb.rpc('registrar_envio_albaran', { p_pedido: d.pedido.id, p_destino: 'QR página del cliente' })).catch(() => { }); } catch (er) { }; hojaQrEnlace('📱 Página de ' + nombreCliDoc(cli), u, 'Que lo escanee con su móvil y lo guarde en favoritos. Es privado: solo enseña los albaranes de este cliente. Si la cámara no lo lee, copia el enlace de abajo.'); } catch (e) { toast(/does not exist|schema cache|function/i.test(e.message || '') ? 'Falta ejecutar en Supabase el archivo «Parte 57».' : msgErr(e), 'err'); } }),
     B('ghost', '📲 Mandar su página por WhatsApp (una sola vez)', async () => { try { const tk = await sb.rpc('crear_enlace_cliente', { p_cliente: d.pedido.cliente_id, p_nuevo: false }); if (tk.error) throw tk.error; const u = location.origin + location.pathname.replace(/[^\/]*$/, '') + '?c=' + tk.data; let t = tel.value.replace(/\D/g, ''); if (t.length === 9) t = '34' + t; recordar('WhatsApp (página del cliente)'); window.open('https://wa.me/' + t + '?text=' + encodeURIComponent('Hola' + (nom.value.trim() ? ' ' + nom.value.trim() : '') + ', esta es tu página privada de ' + EMPRESA.nombre + ': aquí verás todos tus albaranes, siempre actualizados. Guárdala en favoritos: ' + u), '_blank'); } catch (e) { toast(msgErr(e), 'err'); } }),
     B('ghost', '🔒 Anular su página y crear otra nueva', async () => { if (!await confirmar('El enlace de la página de este cliente dejará de funcionar y se creará uno nuevo (hay que dárselo otra vez). ¿Seguir?')) return; try { const tk = await sb.rpc('crear_enlace_cliente', { p_cliente: d.pedido.cliente_id, p_nuevo: true }); if (tk.error) throw tk.error; toast('Enlace anterior anulado. Ya puedes darle el QR nuevo.', 'ok'); } catch (e) { toast(msgErr(e), 'err'); } }),
     B('ghost', '🔗 Copiar solo el enlace', async () => { try { await navigator.clipboard.writeText(U()); toast('Enlace copiado', 'ok'); } catch (e) { hoja('Enlace', h('input', { value: U(), readonly: true, style: 'width:100%' })); } })));
@@ -3107,7 +3111,7 @@ function pubAlbaranNodos(x, cargaFirma) {
     const td = (t, d, b) => h('td', { style: 'padding:4px 3px;border-bottom:1px solid #e5e7eb;' + (d ? 'text-align:right;white-space:nowrap;' : '') + (b ? 'font-weight:700' : '') }, t);
     const papel = h('div', { style: 'background:#fff;color:#111;border:1px solid #d1d5db;border-radius:6px;padding:12px;font-size:13px;line-height:1.35;text-align:left' },
       h('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap' }, h('div', {}, h('b', {}, EMPRESA.nombre), h('div', { style: 'font-size:11px' }, EMPRESA.lema), h('div', { style: 'font-size:11px' }, EMPRESA.telsAlb), h('div', { style: 'font-size:11px' }, EMPRESA.dir + ' · ' + EMPRESA.email)), h('div', { style: 'text-align:right' }, h('b', { style: 'font-size:18px' }, 'ALBARÁN'), h('div', { style: 'font-weight:700' }, num), h('div', {}, 'Fecha: ' + fechaES(x.fecha)))),
-      h('div', { style: 'margin:10px 0;padding-top:8px;border-top:2px solid #111' }, h('b', {}, nombreCli(cli)), cli.nombre_comercial && cli.nombre ? h('div', {}, cli.nombre) : null, [cli.direccion, cli.localidad].filter(Boolean).length ? h('div', {}, [cli.direccion, cli.localidad].filter(Boolean).join(' · ')) : null, cli.nif ? h('div', {}, 'NIF: ' + cli.nif) : null),
+      h('div', { style: 'margin:10px 0;padding-top:8px;border-top:2px solid #111' }, h('b', {}, nombreCliDoc(cli)), cli.nombre_comercial && cli.nombre ? h('div', {}, cli.nombre) : null, [cli.direccion, cli.localidad].filter(Boolean).length ? h('div', {}, [cli.direccion, cli.localidad].filter(Boolean).join(' · ')) : null, cli.nif ? h('div', {}, 'NIF: ' + cli.nif) : null),
       h('table', { style: 'width:100%;border-collapse:collapse' }, h('thead', {}, h('tr', {}, ['Artículo', 'Cantidad', 'Precio', 'Importe'].map((t, i) => h('th', { style: 'text-align:' + (i ? 'right' : 'left') + ';border-bottom:2px solid #111;padding:3px;font-size:12px' }, t)))),
         h('tbody', {}, lin.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es')).map(l => h('tr', {}, td(l.nombre), td(noServida(l) ? 'No servido' : l.peso_real != null ? num_(l.peso_real) + ' ' + udLinea(l) : '—', 1, 1), td(!noServida(l) && l.precio != null ? eur(l.precio) : '', 1), td(!noServida(l) && l.imp != null ? eur(l.imp) : '', 1))))),
       T.hay ? h('div', { style: 'margin-top:8px;text-align:right' }, T.desc ? h('div', { style: 'font-size:12px;font-weight:700' }, 'Descuento (' + T.desc.motivo + '): -' + eur(T.desc.base) + '\u00a0€') : null, Object.keys(bases).map(Number).sort((a, b) => a - b).map(t => h('div', { style: 'font-size:12px' }, 'Base ' + num_(t) + ' %: ' + eur(bases[t]) + '\u00a0€ · IVA ' + eur(Math.round(bases[t] * t) / 100) + '\u00a0€')), T.re ? h('div', { style: 'font-size:12px' }, 'Rec. equiv.: ' + eur(T.re) + '\u00a0€') : null, h('div', { style: 'font-size:17px;font-weight:800;margin-top:4px' }, 'TOTAL' + (cli.forma_pago === 'contado' ? ' A COBRAR' : '') + ': ' + eur(T.total) + '\u00a0€ (IVA incl.)')) : h('div', { style: 'margin-top:8px' }, SP ? 'Albarán sin valorar: los importes se facturarán aparte.' : 'Importes pendientes de poner precio.'),
@@ -3115,7 +3119,7 @@ function pubAlbaranNodos(x, cargaFirma) {
       x.firma_png ? h('div', { style: 'margin-top:8px;font-size:12px' }, 'Conforme: Recibí', h('br'), h('img', { src: x.firma_png, style: 'height:60px;border:1px solid #d1d5db;border-radius:6px' }), h('div', {}, 'Firmado' + (x.firma_nombre ? ' por ' + x.firma_nombre : '') + (x.firma_at ? ' el ' + fechaES(String(x.firma_at).slice(0, 10)) + ' ' + fmtHora(x.firma_at) : ''))) : null);
     hoja('👁️ Albarán ' + num, h('div', {}, papel, h('button', { class: 'guardar', style: 'width:100%;min-height:50px;margin:10px 0 6px', onclick: pdf }, '📄 Descargar PDF')));
   };
-  return [h('h2', { style: 'margin:14px 0 2px' }, 'Albarán ' + num), h('div', { class: 'sub' }, fechaES(x.fecha) + ' · ' + nombreCli(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+  return [h('h2', { style: 'margin:14px 0 2px' }, 'Albarán ' + num), h('div', { class: 'sub' }, fechaES(x.fecha) + ' · ' + nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
     h('div', { class: 'pub-lin' }, lin.map(l => h('div', { class: 'pub-l' }, h('div', { style: 'flex:1;min-width:0' }, h('div', { class: 'nombre' }, l.nombre), h('div', { class: 'sub' }, noServida(l) ? 'No servido' : l.peso_real != null ? num_(l.peso_real) + ' ' + udLinea(l) + (l.precio != null ? ' × ' + eur(l.precio) + '\u00a0€' : '') : 'sin pesar / no entregado')), h('b', {}, !noServida(l) && l.imp != null ? eur(l.imp) + '\u00a0€' : '')))),
     T.hay ? h('div', { class: 'pub-tot' }, T.desc ? h('div', { class: 'sub', style: 'font-weight:700' }, 'Descuento (' + T.desc.motivo + '): -' + eur(T.desc.base) + '\u00a0€') : null, h('div', { class: 'sub' }, 'Base ' + eur(T.base) + '\u00a0€ · IVA ' + eur(T.iva) + '\u00a0€' + (T.re ? ' · Rec. equiv. ' + eur(T.re) + '\u00a0€' : '')), h('div', { class: 'pub-total' }, 'TOTAL ' + eur(T.total) + '\u00a0€')) : h('div', { class: 'sub' }, SP ? 'Albarán sin valorar: los importes se facturarán aparte.' : 'Importes pendientes de poner precio.'),
     x.entregado_at ? h('div', { class: 'pub-ent' }, '📦 Entregado el ' + fechaES(String(x.entregado_at).slice(0, 10)) + ' a las ' + fmtHora(x.entregado_at) + (x.entrega_nota ? ' · ' + x.entrega_nota : '')) : null,
@@ -3171,7 +3175,7 @@ async function vistaAlbaranPublico(tok) {
   try {
     const r = await sb.rpc('albaran_publico', { p_token: tok }); if (r.error) throw r.error; const x = r.data;
     if (!x || !x.ok) { caja.replaceChildren(pubCabecera(), h('h2', {}, 'No encontramos este albarán'), h('p', {}, 'El enlace no es válido, está incompleto (si lo copiaste, falta alguna letra al final) o el albarán todavía no está cerrado. Pide a ' + EMPRESA.nombre + ' que te lo vuelva a enviar: ' + EMPRESA.tels), h('p', { class: 'sub' }, 'Código leído: ' + tok.slice(0, 6) + '…' + tok.slice(-4))); return; }
-    caja.replaceChildren(pubCabecera(), ...pubAlbaranNodos(x), pubCajaContacto(tok, nombreCli(x.cliente || {})), h('p', { class: 'sub', style: 'margin-top:12px' }, 'Guarda este mensaje o este enlace: podrás abrir el albarán siempre que lo necesites.'), pubPie());
+    caja.replaceChildren(pubCabecera(), ...pubAlbaranNodos(x), pubCajaContacto(tok, nombreCliDoc(x.cliente || {})), h('p', { class: 'sub', style: 'margin-top:12px' }, 'Guarda este mensaje o este enlace: podrás abrir el albarán siempre que lo necesites.'), pubPie());
   } catch (e) { caja.replaceChildren(pubCabecera(), h('h2', {}, 'No se pudo abrir'), h('p', {}, isNetErr(e) ? 'Comprueba tu conexión a internet y vuelve a abrir el enlace.' : msgErr(e))); }
 }
 /* Página del cliente: todos SUS albaranes y nada más. Se guarda una vez (marcador / pantalla de inicio) y se actualiza sola */
@@ -3188,7 +3192,7 @@ async function vistaPortalCliente(tok) {
     als.forEach(a => (a._L || []).forEach(l => filas.push([fechaES(a.fecha), a.serie + '-' + String(a.numero).padStart(7, '0'), q(l.nombre), f(l.peso_real), udLinea(l), f(l.precio), f(l.imp), f(l.iva != null ? l.iva : l.iva_producto)].join(';')))); return '﻿' + filas.join('\r\n'); };
   const bajar = (contenido, nombre, tipo) => { const u = URL.createObjectURL(new Blob([contenido], { type: tipo })), lk = h('a', { href: u, download: nombre }); document.body.append(lk); lk.click(); lk.remove(); };
   const pdfMes = (als, cli, tot) => { const doc = pdfNuevo(595.28, 841.89), M = 40; let y = 60;
-    const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Resumen de albaranes · ' + MES(mes), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; doc.texto(nombreCli(cli) + (cli.nif ? ' · NIF ' + cli.nif : ''), M, y, 12, { neg: true }); y += 26; doc.texto('Fecha', M, y, 9, { neg: true }); doc.texto('Albarán', M + 80, y, 9, { neg: true }); doc.texto('Base', 400, y, 9, { neg: true, align: 'right' }); doc.texto('IVA', 470, y, 9, { neg: true, align: 'right' }); doc.texto('Total', 555, y, 9, { neg: true, align: 'right' }); y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 16; };
+    const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Resumen de albaranes · ' + MES(mes), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; doc.texto(nombreCliDoc(cli) + (cli.nif ? ' · NIF ' + cli.nif : ''), M, y, 12, { neg: true }); y += 26; doc.texto('Fecha', M, y, 9, { neg: true }); doc.texto('Albarán', M + 80, y, 9, { neg: true }); doc.texto('Base', 400, y, 9, { neg: true, align: 'right' }); doc.texto('IVA', 470, y, 9, { neg: true, align: 'right' }); doc.texto('Total', 555, y, 9, { neg: true, align: 'right' }); y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 16; };
     cab(); als.slice().reverse().forEach(a => { if (y > 790) { doc.pagina(); cab(); } const T = a._T; doc.texto(fechaES(a.fecha), M, y, 10.5); doc.texto(a.serie + ' ' + String(a.numero).padStart(7, '0'), M + 80, y, 10.5); doc.texto(T.hay ? eur(T.base) : '—', 400, y, 10.5, { align: 'right' }); doc.texto(T.hay ? eur(T.iva + T.re) : '—', 470, y, 10.5, { align: 'right' }); doc.texto(T.hay ? eur(T.total) : 'sin precio', 555, y, 10.5, { align: 'right', neg: true }); y += 17; });
     if (y > 760) { doc.pagina(); cab(); } y += 4; doc.linea(M, y, 555, y, '#9ca3af'); y += 20; doc.texto('TOTAL ' + MES(mes) + ' (' + als.length + ' albaranes)', M, y, 12, { neg: true }); doc.texto('Base ' + eur(tot.base) + ' · IVA ' + eur(tot.iva + tot.re), 400, y, 10.5, { align: 'right' }); doc.texto(eur(tot.total) + '\u00a0€', 555, y, 13, { neg: true, align: 'right', color: '#166534' });
     y += 30; doc.texto('Importes con IVA incluido. Resumen informativo de los albaranes entregados; no es una factura.', M, y, 8.5, { color: '#6b7280' }); return doc.bytes(); };
@@ -3203,7 +3207,7 @@ async function vistaPortalCliente(tok) {
       Object.keys(tot).forEach(k => { tot[k] = Math.round(tot[k] * 100) / 100; });
       const sinPrecio = als.filter(a => !a._T.hay).length;
       const filas = als.map(a => h('button', { class: 'pub-fila', onclick: () => detalle(a) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, fechaES(a.fecha) + ' · ' + a.serie + ' ' + String(a.numero).padStart(7, '0')), h('div', { class: 'sub' }, (a.lineas || []).length + ' productos' + (a.entregado_at ? ' · 📦 ' + (a.entrega_nota && a.entrega_nota !== 'En mano' ? a.entrega_nota : 'entregado') : ' · pendiente de entrega') + (a.firma_nombre ? ' · firmado por ' + a.firma_nombre : (a.firma_at ? ' · firmado' : '')))), h('b', {}, a._T.hay ? eur(a._T.total) + '\u00a0€' : 'sin precio')));
-      caja.replaceChildren(...[pubCabecera(), h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCli(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+      caja.replaceChildren(...[pubCabecera(), h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
         cli.direccion ? h('div', { class: 'sub' }, '📍 Dirección de entrega: ' + [cli.direccion, [cli.codigo_postal, cli.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') + ' · ¿No es correcta? Llámanos y la cambiamos.') : null,
         h('p', { class: 'sub', style: 'margin-top:8px' }, 'Cada vez que te entregamos mercancía, el albarán aparece aquí solo. Esta página es privada: solo ves los tuyos. Guárdala en favoritos y no hace falta que nadie te mande nada.'),
         h('div', { class: 'pub-meses' }, meses.filter(k => !LIM || rango(k)[1] >= LIM).map(k => h('button', { class: 'chip' + (k === mes ? ' on' : ''), onclick: () => { mes = k; lista(); } }, MES(k).replace(/ \d{4}$/, '') + (k.slice(0, 4) !== String(hoyD.getFullYear()) ? ' ' + k.slice(2, 4) : '')))),
@@ -3211,7 +3215,7 @@ async function vistaPortalCliente(tok) {
         als.length ? h('div', { class: 'sub' }, 'Base ' + eur(tot.base) + '\u00a0€ · IVA ' + eur(tot.iva + tot.re) + '\u00a0€' + (sinPrecio ? ' · ' + sinPrecio + ' albarán(es) aún sin precio' : '')) : null,
         ...(filas.length ? filas : [h('p', { class: 'vacio' }, 'No hay albaranes en ' + MES(mes) + '.')]),
         als.length ? h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px' }, h('button', { class: 'guardar', style: 'flex:1;min-height:50px', onclick: () => bajar(pdfMes(als, cli, tot), 'Albaranes-' + mes + '.pdf', 'application/pdf') }, '📄 Resumen del mes (PDF)'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px', onclick: () => bajar(csvDe(als, cli), 'Albaranes-' + mes + '.csv', 'text/csv;charset=utf-8') }, '📊 Excel (CSV)')) : null,
-        pubCajaContacto(tok, nombreCli(cli)), pubPie()].filter(Boolean));
+        pubCajaContacto(tok, nombreCliDoc(cli)), pubPie()].filter(Boolean));
     } catch (e) { caja.replaceChildren(pubCabecera(), h('h2', {}, 'No se pudo abrir'), h('p', {}, isNetErr(e) ? 'Comprueba tu conexión a internet y vuelve a abrir el enlace.' : msgErr(e))); }
   };
   const detalle = a => { pubPaso(lista); caja.replaceChildren(pubCabecera(), h('button', { class: 'ghost', style: 'margin-top:10px;width:100%;min-height:52px;font-size:17px;font-weight:700', onclick: () => pubVolver(lista) }, '← Todos mis albaranes'),
@@ -3310,7 +3314,7 @@ function htmlAlbaran(d, formato, opt) {
     return '<div class="copia ' + formato + ' ' + c.cls + '">' +
       '<div class="cab"><div class="emp"><img class="logo-doc" src="pres/logo.png" alt="Ferjusanz"><b>' + esc(EMPRESA.nombre) + (PRACTICA ? ' — SIMULACRO, SIN VALOR' : ES_PRUEBAS ? ' — PRUEBA · SIN VALOR FISCAL' : '') + '</b><div>' + esc(EMPRESA.lema) + '</div><div>' + esc(EMPRESA.telsAlb) + '</div><div>' + esc(EMPRESA.dir) + ' · ' + esc(EMPRESA.email) + '</div></div>' +
       '<div class="num">ALBARÁN<b>' + esc(num7) + '</b>Fecha: ' + esc(fechaES(a.fecha || p.fecha_entrega)) + '<br><span class="tipo">COPIA ' + tipo + ' · ' + c.dest + '</span><div class="tz">' + esc(c.nota) + '</div></div></div>' +
-      '<div class="cli"><b>' + esc(nombreCli(cli)) + '</b>' + (cli.nombre_comercial && cli.nombre ? '<br>' + esc(cli.nombre) : '') +
+      '<div class="cli"><b>' + esc(nombreCliDoc(cli)) + '</b>' + (cli.nombre_comercial && cli.nombre ? '<br>' + esc(cli.nombre) : '') +
       '<br>' + esc([cli.direccion, cli.localidad].filter(Boolean).join(' · ')) + (cli.nif ? '<br>NIF: ' + esc(cli.nif) : '') + '</div>' +
       '<table><thead><tr><th>Artículo</th><th class="d oc-ticket">Pedido</th><th class="d">Cantidad</th><th class="d">Precio</th><th class="d">Importe</th></tr></thead><tbody>' + filasPara(tipo === 'ROSA') + '</tbody></table>' +
       (hayPrecio ? '<div class="tot">' + desgloseIva + '</div>' : '') +
@@ -3999,7 +4003,7 @@ async function consultarDatos(d, elegir) {
     if (esOficina()) {
       try {
         const la = await sb.from('lineas_pedido').select('pedido_id,producto_id,precio,peso_real,cantidad_pedida,unidad_pedida,unidad_precio,updated_at,pedidos(fecha_entrega,estado,clientes(nombre,nombre_comercial,codigo))').in('producto_id', ids).not('precio', 'is', null).order('updated_at', { ascending: false }).limit(8);
-        if (!la.error) (la.data || []).forEach(x => { const pe = uno(x.pedidos) || {}; if (pe.estado === 'anulado') return; vent.push({ pid: x.producto_id, fecha: pe.fecha_entrega, cli: nombreCli(uno(pe.clientes) || {}), precio: Number(x.precio), uni: x.unidad_precio === 'kg' ? 'kg' : (x.unidad_pedida || 'ud'), cant: x.unidad_precio === 'kg' ? x.peso_real : x.cantidad_pedida, origen: 'app', ped: x.pedido_id }); });
+        if (!la.error) (la.data || []).forEach(x => { const pe = uno(x.pedidos) || {}; if (pe.estado === 'anulado') return; vent.push({ pid: x.producto_id, fecha: pe.fecha_entrega, cli: nombreCliDoc(uno(pe.clientes) || {}), precio: Number(x.precio), uni: x.unidad_precio === 'kg' ? 'kg' : (x.unidad_pedida || 'ud'), cant: x.unidad_precio === 'kg' ? x.peso_real : x.cantidad_pedida, origen: 'app', ped: x.pedido_id }); });
       } catch (e) { }
       try {
         const sing = w => w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w, pal = sinTilde(palabra).split(/\s+/).map(sing).filter(Boolean).sort((a, b) => b.length - a.length)[0] || '';
@@ -4756,7 +4760,7 @@ function vistaFacturasCli() {
     cont.replaceChildren(...(r.length ? r.map(f => filaFacturaCli(f, nombres[f.cliente_id] || '', cargar)) : [h('p', { class: 'vacio' }, 'No hay facturas con este filtro.')]));
   }
   async function cargar() {
-    try { fs = await cargarFacturasCli(null); const c = await sb.from('clientes').select('id,codigo,nombre,nombre_comercial').range(0, 4999); nombres = {}; (c.data || []).forEach(x => nombres[x.id] = nombreCli(x)); pintar(); }
+    try { fs = await cargarFacturasCli(null); const c = await sb.from('clientes').select('id,codigo,nombre,nombre_comercial').range(0, 4999); nombres = {}; (c.data || []).forEach(x => nombres[x.id] = nombreCliDoc(x)); pintar(); }
     catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver las facturas.' : msgErr(e))); }
   }
   $app.replaceChildren(shell('Facturas de clientes', h('div', {}, h('button', { style: 'width:100%;margin-bottom:10px', onclick: () => abrirNuevaFacturaCli(null, cargar) }, '+ Añadir factura'), chips, buscar_, info, cont), { volver: volverIni })); renderBanner(); pintar(); cargar();
@@ -5388,7 +5392,7 @@ function vistaClientes() {
     if (soloFiscal) r = r.filter(c => c.activo && faltaFiscal(c).length);
     if (soloNif) r = r.filter(c => nifProp[c.id]);
     if (soloCon) r = r.filter(faltaCon);
-    if (t) r = filtraBusca(r, t, c => [c.nombre, c.nombre_comercial, c.codigo, lectura ? '' : c.nif, c.telefono, c.localidad, Array.isArray(c.alias) ? c.alias.join(' ') : ''].join(' '));
+    if (t) r = filtraBusca(r, t, c => [c.nombre, c.nombre_comercial, QUIEN_CLI[c.id] || '', c.codigo, lectura ? '' : c.nif, c.telefono, c.localidad, Array.isArray(c.alias) ? c.alias.join(' ') : ''].join(' '));
     avFis.replaceChildren(...(soloFiscal ? [h('div', { class: 'aviso-card', style: 'border-color:#fca5a5;background:#fef2f2' },
       h('b', {}, 'Desde el 1/1/2027 se factura con la app. '), 'A estos clientes no se les podrá hacer factura hasta tener ', h('b', {}, 'NIF, dirección, código postal y localidad'), '. Toca cada uno, rellena lo que sale en rojo y «Guardar cambios». Los datos suelen estar en Golden o en sus facturas.',
       h('button', { class: 'ghost small', style: 'display:block;margin-top:8px', onclick: async () => { const txt = r.map(c => [c.codigo, nombreCli(c), 'falta: ' + faltaFiscal(c).join(', ')].join(' · ')).join('\n'); try { await navigator.clipboard.writeText(txt); toast('Lista copiada (' + r.length + ')', 'ok'); } catch (e) { toast('No se pudo copiar', 'err'); } } }, '📋 Copiar la lista'))] : soloNif ? [h('div', { class: 'aviso-card', style: 'border-color:#93c5fd;background:#eff6ff' },
@@ -5510,7 +5514,7 @@ function vistaCliente() {
       let codigo = f.codigo.value.trim();
       if (!codigo) codigo = sinTilde(f.nombre_comercial.value.trim() || nombre).replace(/[^a-z0-9]/g, '').toUpperCase().slice(0, 10);
       const fila = {
-        codigo, nombre, nombre_comercial: f.nombre_comercial.value.trim() || null, alias: f.alias.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 20), nif: f.nif.value.trim().toUpperCase() || null,
+        codigo, nombre, nombre_comercial: f.nombre_comercial.value.trim() || null, quien: f.quien.value.trim() || null, alias: f.alias.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 20), nif: f.nif.value.trim().toUpperCase() || null,
         email: f.email.value.trim() || null, telefono: f.telefono.value.trim() || null, direccion: f.direccion.value.trim() || null,
         codigo_postal: f.codigo_postal.value.trim() || null, localidad: f.localidad.value.trim() || null, ruta: f.ruta.value.trim() || null,
         forma_pago: f.forma_pago.value, activo: f.activo.checked, recargo_equivalencia: f.recargo.checked, albaran_papel: f.papel.checked, notas: f.notas.value.trim() || null,
@@ -5525,7 +5529,7 @@ function vistaCliente() {
       btn.disabled = false;
       if (r.error) { toast(msgErr(r.error), 'err'); return; }
       if (usadas.size) await marcaProp([...usadas])('aceptado');
-      sucio = false; c = r.data; id = c.id; clientesCache = null; toast('✅ Cliente guardado', 'ok'); state.params = { id, tab: 'datos' }; pintar();
+      sucio = false; c = r.data; id = c.id; clientesCache = null; [c.id, c.codigo].forEach(k => { if (k) { if (c.quien) QUIEN_CLI[k] = c.quien; else delete QUIEN_CLI[k]; } }); toast('✅ Cliente guardado', 'ok'); state.params = { id, tab: 'datos' }; pintar();
     }
     /* «Guardar» siempre a la vista, pegado abajo mientras se rellena, y aviso si se sale sin guardar (Tito, 24/11/2026) */
     let sucio = false;
@@ -5564,6 +5568,7 @@ function vistaCliente() {
     })();
     return h('div', { oninput: () => { marca(); revisaF(); }, onchange: marca }, avisoF, propBox,
       campo('nombre', 'Nombre o razón social *'), campo('nombre_comercial', 'Nombre comercial (opcional)'),
+      campo('quien', 'Quién es (solo lo ve el equipo; sale al lado del nombre, nunca en albaranes ni facturas)', { placeholder: 'Ej.: Anuja, el de Coslada, el hijo de Paco' }),
       campo('alias', 'Motes u otros nombres, separados por comas (así lo reconoce en los pedidos)', { value: (Array.isArray(c.alias) ? c.alias : []).join(', '), placeholder: 'Ej.: el de la esquina, Paco, bar de abajo' }),
       campo('nif', 'NIF / CIF', { autocapitalize: 'characters' }), campo('email', 'Correo electrónico', { type: 'email', inputmode: 'email' }),
       campo('telefono', 'Teléfono', { type: 'tel', inputmode: 'tel' }), campo('direccion', 'Dirección'),
@@ -7608,12 +7613,12 @@ function vistaTraza() {
           const dn = [...(denom[co.proveedor_id + '|' + String(co.fecha).slice(0, 10) + '|' + lo.producto_id] || [])]; const base = { fcompra: co.fecha, prov: pv.nombre || '', provCod: pv.codigo || '', doc: co.numero_documento || '', prod: pr.nombre || '', prodCod: pr.codigo || '', denom: dn.join(' / '), revisar: dn.length > 0 && !coincide(pr.nombre || '', dn), lote: lo.codigo_lote || '', origen: lo.origen || '', rec: Number(lo.cantidad_recibida) || 0, un: lo.unidad || '' };
           const sal = asig.filter(a => a.lote_id === lo.id).map(a => { const li = lineas[a.linea_id], pe = li ? peds[li.pedido_id] : null; return pe && pe.estado !== 'anulado' ? { fent: pe.fecha_entrega, cli: uno(pe.clientes) || {}, alb: ((pe.albaranes || [])[0]) || null, cant: Number(a.cantidad) || 0 } : null; }).filter(Boolean).sort((a, b) => String(a.fent).localeCompare(String(b.fent)));
           if (!sal.length) filas.push(Object.assign({}, base, { estado: 'Sin salidas registradas', primera: true }));
-          else sal.forEach((x, i) => filas.push(Object.assign({}, base, { primera: i === 0, estado: 'Entregado', fent: x.fent, cli: nombreCli(x.cli), cliCod: x.cli.codigo || '', nif: x.cli.nif || '', dir: [x.cli.direccion, x.cli.localidad].filter(Boolean).join(', '), alb: x.alb ? x.alb.serie + ' ' + String(x.alb.numero).padStart(7, '0') : '', cant: x.cant })));
+          else sal.forEach((x, i) => filas.push(Object.assign({}, base, { primera: i === 0, estado: 'Entregado', fent: x.fent, cli: nombreCliDoc(x.cli), cliCod: x.cli.codigo || '', nif: x.cli.nif || '', dir: [x.cli.direccion, x.cli.localidad].filter(Boolean).join(', '), alb: x.alb ? x.alb.serie + ' ' + String(x.alb.numero).padStart(7, '0') : '', cant: x.cant })));
         });
         /* entregas del periodo sin lote asignado: la trazabilidad está incompleta */
         const d0 = desde || (compras[0] ? compras[0].fecha : hasta); const sinLote = [];
         try { const r = await sb.from('pedidos').select('id,fecha_entrega,estado,clientes(codigo,nombre,nombre_comercial),albaranes(serie,numero),lineas_pedido(id,estado,peso_real,cantidad_pedida,unidad_pedida,unidad_precio,productos(nombre),asignaciones_lote(id))').eq('estado', 'terminado').gte('fecha_entrega', d0).lte('fecha_entrega', hasta).limit(1500);
-          (r.data || []).forEach(pe => (pe.lineas_pedido || []).filter(l => ['hecha', 'parcial'].includes(l.estado) && cantTz(l) > 0 && !(l.asignaciones_lote || []).length).forEach(l => { const al = (pe.albaranes || [])[0]; sinLote.push({ fent: pe.fecha_entrega, cli: nombreCli(uno(pe.clientes) || {}), alb: al ? al.serie + ' ' + String(al.numero).padStart(7, '0') : '', prod: (uno(l.productos) || {}).nombre || '', cant: cantTz(l) }); })); } catch (e) { }
+          (r.data || []).forEach(pe => (pe.lineas_pedido || []).filter(l => ['hecha', 'parcial'].includes(l.estado) && cantTz(l) > 0 && !(l.asignaciones_lote || []).length).forEach(l => { const al = (pe.albaranes || [])[0]; sinLote.push({ fent: pe.fecha_entrega, cli: nombreCliDoc(uno(pe.clientes) || {}), alb: al ? al.serie + ' ' + String(al.numero).padStart(7, '0') : '', prod: (uno(l.productos) || {}).nombre || '', cant: cantTz(l) }); })); } catch (e) { }
         sinLote.sort((a, b) => String(a.fent).localeCompare(String(b.fent)));
         datos = { desde, hasta, filas, sinLote, nLotes: lotes.length, nCompras: compras.length }; pintaRes();
       } catch (e) { res.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
@@ -7728,7 +7733,7 @@ function vistaTraza() {
       lista.replaceChildren(
         ...(avisoSin ? [avisoSin] : []),
         h('button', { style: 'width:100%;margin-bottom:6px', onclick: async () => { const t = sel().map(textoG).join('\n\n'); if (!t) { toast('Marca algún albarán.', 'err'); return; } try { await navigator.clipboard.writeText(t); toast('Trazabilidad copiada. Pégala en la factura.', 'ok'); } catch (e) { prompt('Copia este texto:', t); } } }, 'Copiar trazabilidad de los marcados'),
-        h('button', { class: 'ghost', style: 'width:100%;margin-bottom:6px', onclick: () => { const q = sel(); if (!q.length) { toast('Marca algún albarán.', 'err'); return; } imprimir('<div class="copia a4"><div class="cab"><div class="emp"><b>' + esc(EMPRESA.nombre) + '</b></div><div class="num">ANEXO DE TRAZABILIDAD<br>' + esc(nombreCli(cli)) + '</div></div>' + q.map(g => '<p><b>Albarán ' + esc(g.k) + '</b> · ' + esc(fechaES(g.fecha)) + '</p><table><tbody>' + g.filas.map(x => '<tr><td>' + esc(x.producto) + '</td><td>Lote ' + esc(x.codigo_lote || 'sin código') + '</td><td>' + esc(x.origen || '') + '</td><td class="d">' + esc(num(x.cantidad_entregada) + ' ' + uTz(x)) + '</td></tr>').join('') + '</tbody></table>').join('') + '</div>'); } }, 'Imprimir anexo de trazabilidad'),
+        h('button', { class: 'ghost', style: 'width:100%;margin-bottom:6px', onclick: () => { const q = sel(); if (!q.length) { toast('Marca algún albarán.', 'err'); return; } imprimir('<div class="copia a4"><div class="cab"><div class="emp"><b>' + esc(EMPRESA.nombre) + '</b></div><div class="num">ANEXO DE TRAZABILIDAD<br>' + esc(nombreCliDoc(cli)) + '</div></div>' + q.map(g => '<p><b>Albarán ' + esc(g.k) + '</b> · ' + esc(fechaES(g.fecha)) + '</p><table><tbody>' + g.filas.map(x => '<tr><td>' + esc(x.producto) + '</td><td>Lote ' + esc(x.codigo_lote || 'sin código') + '</td><td>' + esc(x.origen || '') + '</td><td class="d">' + esc(num(x.cantidad_entregada) + ' ' + uTz(x)) + '</td></tr>').join('') + '</tbody></table>').join('') + '</div>'); } }, 'Imprimir anexo de trazabilidad'),
         h('button', { class: 'ghost', style: 'width:100%;margin-bottom:8px', onclick: () => { const q = sel(); if (!q.length) { toast('Marca algún albarán.', 'err'); return; } descargarCSV('trazabilidad_factura_' + cli.codigo + '.csv', [['Albarán', 'Fecha', 'Producto', 'Lote', 'Origen', 'Proveedor', 'Cantidad', 'Unidad']].concat(q.flatMap(g => g.filas.map(x => [g.k, fechaES(g.fecha), x.producto, x.codigo_lote, x.origen, x.proveedor, x.cantidad_entregada, uTz(x)])))); } }, 'Descargar Excel (CSV) de los marcados'),
         ...tarjetas);
     }
@@ -14936,7 +14941,7 @@ function buscarCliLocal(clis, texto) {
   if (ex.length >= 12) return ex.slice(0, 12);
   let dif = [];
   try {
-    const idx = waIndice(clis.map(c => ({ id: c.id, codigo: c.codigo, activo: c.activo, _c: c, nombre: nombreCli(c), alias: [c.nombre, c.nombre_comercial].concat(Array.isArray(c.alias) ? c.alias : []).filter(Boolean) })));
+    const idx = waIndice(clis.map(c => ({ id: c.id, codigo: c.codigo, activo: c.activo, _c: c, nombre: nombreCli(c), alias: [c.nombre, c.nombre_comercial, QUIEN_CLI[c.id] || QUIEN_CLI[c.codigo]].concat(Array.isArray(c.alias) ? c.alias : []).filter(Boolean) })));
     const qks = waPalabras(texto).map(waLlave).filter(Boolean);
     if (qks.length) dif = idx.map(it => { let m = 0; it.vars.forEach(v => { const x = waPuntua(qks, v); if (x > m) m = x; }); return { c: it.p._c, m }; }).filter(x => x.m >= 0.45 && !ex.includes(x.c)).sort((a, b) => b.m - a.m).map(x => x.c);
   } catch (e) { }
@@ -17460,7 +17465,7 @@ async function init() {
     else if (pe && ses) setTimeout(() => toast('Ya estás dentro con tu usuario. Los enlaces de entrada solo sirven en un móvil u ordenador donde no haya entrado nadie: allí entra la persona del enlace.', 'ok', 9000), 1500);
   }
   if (ses) await cargarPerfil(ses.user);
-  else if (!PRACTICA) { const sl = sesionLocal(), pl = LS.get('fj_perfil', null); if (sl && pl && pl.id === sl.user.id) { state.user = sl.user; state.perfil = pl; } }
+  else if (!PRACTICA) { const sl = sesionLocal(), pl = LS.get('fj_perfil', null); if (sl && pl && pl.id === sl.user.id) { state.user = sl.user; state.perfil = pl; cargarQuienCli(); } }
   aplicarCompartido(); render(); cargarGente(); setTimeout(guardarCatalogoReal, 4000); setTimeout(guardarCompraReal, 9000);
   try { history.replaceState({ guarda: 1 }, ''); history.pushState(navSnap(0), ''); } catch (e) { } NAV.pila = [navClave(state.view, state.params)];
   /* iPhone con la app instalada: no hay botón «atrás» ni deslizar desde el borde; deslizar el dedo desde el borde izquierdo hacia la derecha = volver */
