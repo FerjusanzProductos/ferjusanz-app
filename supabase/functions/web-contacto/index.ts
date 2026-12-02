@@ -5,6 +5,7 @@
 //   Si ya hay un contacto con ese correo o teléfono, solo le añade la nota (sin borrar las anteriores). Si falla, el correo se manda igual.
 // - Campo trampa «web»: si viene relleno es un robot; se contesta «ok» y no se manda nada.
 // - Base de PRUEBAS: no manda correo, solo contesta (para probarlo sin llenar el buzón).
+// - Filtro de spam (esSpam): teléfono no español o mensaje que no parece español → «ok» y no se manda nada.
 // - Límites por contacto y por día (ver apuntarContacto). shortcut: sin límite por IP; si llega spam variando teléfonos, guardar la IP y limitar.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -23,6 +24,12 @@ const TIPOS: [string, RegExp][] = [
   ["bar", /\bbar\b|cafeter|caf[eé]\b|taberna|cervecer/], ["restaurante", /restaurante|asador|meson|mes[oó]n|hotel|cocina|marisquer|pizzer/],
 ];
 export const tipoDe = (t: string) => (TIPOS.find(([, r]) => r.test(t.toLowerCase())) || ["otro"])[0];
+
+// Filtro de spam (Tito, 02/12/2026, tras «Robertves (AliExpress)» en galés con teléfono falso): se descarta en silencio
+// si el teléfono escrito no es español o si el mensaje no parece español (ni tildes/ñ/¿¡ ni ninguna palabra corriente).
+const ES = /[áéíóúñ¿¡]|\b(hola|buen[oa]s?|de|del|la|las|el|los|que|en|y|para|por|con|un[ao]?|me|mi|nos|os|se|es|son|sois|soy|tengo|tenemos|quiero|queremos|quisiera|necesito|necesitamos|precios?|tarifas?|pedidos?|presupuesto|informaci[oó]n|gracias|llam[ae]\w*|contact\w*|restaurante|bar|colegio|fruta\w*|verdura\w*|patatas?|huevos?|saludos|favor|sí|si|no)\b/i;
+export const telEspanol = (t: string) => { const d = t.replace(/\D/g, "").replace(/^(0034|34)(?=\d{9}$)/, ""); return /^[6789]\d{8}$/.test(d); };
+export const esSpam = (telefono: string, mensaje: string) => (!!telefono && !telEspanol(telefono)) || !ES.test(mensaje);
 
 // Límites (auditoría 16/11/2026): las notas que ya tenía el contacto NUNCA se recortan; como mucho 3 mensajes de la web
 // por contacto y día, y 30 contactos nuevos de la web al día. Pasado el límite no se apunta ni se manda correo (devuelve false).
@@ -72,6 +79,7 @@ Deno.serve(async (req) => {
     if (!mailOk && telefono.replace(/\D/g, "").length < 9) return json({ error: "contacto" }, 400);
     if (email && !mailOk) return json({ error: "email" }, 400);
     if (mensaje.length < 3) return json({ error: "mensaje" }, 400);
+    if (esSpam(telefono, mensaje)) return json({ ok: true });   // como el campo trampa: el robot cree que ha salido bien
     const seguir = await apuntarContacto(nombre, negocio, telefono, mailOk ? email : "", mensaje).catch((e) => { console.error("prospecto", e); return true; });
     if (!seguir) return json({ ok: true });   // límite del día: no se apunta ni se manda (el visitante no nota la diferencia)
     if (PRUEBAS) return json({ ok: true, prueba: true });
