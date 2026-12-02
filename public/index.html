@@ -3409,7 +3409,7 @@ const nomProd = l => (l.productos ? l.productos.nombre : '');
    Devuelve { producto_id: [{ bulto, trae, unidad, et }] }. Si algo falla, sin formatos (la hoja sale igual). */
 async function cargarCajas() {
   try {
-    const [g, f, pr] = await Promise.all([sb.from('cajas_compra').select('producto_id,trae,unidad,bulto,origen').order('trae'), sb.from('formatos_producto').select('producto_id,formato,peso_estimado_kg').not('peso_estimado_kg', 'is', null), sb.from('productos').select('id,unidad_venta,unidad_compra,compra_trae').not('compra_trae', 'is', null)]);
+    const [g, f, pr] = await Promise.all([sb.from('cajas_compra').select('producto_id,trae,unidad,bulto,origen').order('trae'), sb.from('formatos_producto').select('producto_id,formato,peso_estimado_kg').not('peso_estimado_kg', 'is', null), sb.from('productos').select('id,unidad_venta,unidad_compra,compra_trae').not('compra_trae', 'is', null)]), pbq = await sb.from('productos').select('id,codigo').in('codigo', ['104', '104-B', '104-C']);
     const m = {}, add = (id, bulto, trae, unidad) => { trae = Number(trae); if (!id || !(trae > 0) || !unidad) return; const l = m[id] = m[id] || []; if (l.some(x => x.unidad === unidad && Math.abs(x.trae - trae) <= trae * 0.03)) return;
       l.push({ bulto, trae, unidad, et: bulto.charAt(0).toUpperCase() + bulto.slice(1) + ' de ' + num(trae) + ' ' + uniPl(trae, unidad) }); };
     (f.data || []).forEach(x => { const b = String(x.formato || '').toLowerCase().trim(); if (b && b !== 'kg') add(x.producto_id, b, x.peso_estimado_kg, 'kg'); });
@@ -3418,6 +3418,9 @@ async function cargarCajas() {
     const gd = g.data || [], manda = new Set((pr.data || []).map(x => x.id).concat(gd.filter(x => x.origen !== 'golden').map(x => x.producto_id)));
     gd.filter(x => x.origen !== 'golden').forEach(x => add(x.producto_id, x.bulto || 'caja', x.trae, x.unidad));
     gd.forEach(x => { if (x.origen === 'golden' && !manda.has(x.producto_id)) add(x.producto_id, x.bulto || 'caja', x.trae, x.unidad); });
+    /* Tito 2/12/2026: plátano o banana pedidos en kilos: formatos de cada uno para recomendar (claves que no son de producto) */
+    const pid = c => ((pbq.data || []).find(x => x.codigo === c) || {}).id, kgs = c => (m[pid(c)] || []).filter(f => f.unidad === 'kg');
+    m['pb:platano'] = kgs('104').concat(kgs('104-B')); m['pb:banana'] = kgs('104-C');
     return m;
   } catch (e) { return {}; }
 }
@@ -3606,13 +3609,19 @@ function compraGrupos(datos) {
   const tom = res.comprar.concat(res.cubierto).filter(g => /tomat/i.test(sinTilde(g.producto)) && !/cherr|frito|triturad|rallad|concentr|seco/i.test(sinTilde(g.producto)));
   const kg = tom.reduce((a, g) => a + g.unidades.filter(u => u.unidad === 'kg').reduce((b, u) => b + u.pedido, 0), 0);   /* kg pedidos, como antes */
   if (tom.length > 1 && kg > 0) res.tomate = { kg: Math.round(kg * 10) / 10, de: tom.map(g => g.producto) };
+  /* Tito 2/12/2026: si piden plátano o banana en kilos, no se sabe cuál se les dejará: se recomienda el que deja menos sobrante con cajas enteras */
+  const pb = res.comprar.filter(g => /platan|banan/i.test(sinTilde(g.producto)) && !/macho/i.test(sinTilde(g.producto)));
+  const kgPb = r3(pb.reduce((a, g) => a + g.unidades.filter(u => u.unidad === 'kg').reduce((b, u) => b + u.total, 0), 0));
+  const ops = !(kgPb > 0) ? [] : [['Plátano', 'pb:platano'], ['Banana', 'pb:banana']].flatMap(([n, k]) => ((datos.cajas || {})[k] || []).map(f => { const c = Math.ceil(kgPb / f.trae - 1e-9), so = Math.round((c * f.trae - kgPb) * 100) / 100;
+    return { s: so, t: n + ' (caja de ' + num(f.trae) + ' kg): ' + c + ' ' + uniPl(c, 'caja') + (so > 0 ? ', sobran ' + num(so) + ' kg' : ', justo') }; })).sort((a, b) => a.s - b.s);
+  if (ops.length) res.platano = { kg: kgPb, t: 'Plátano o banana pedidos en kilos: ' + num(kgPb) + ' kg. Mejor: ' + ops[0].t + (ops.length > 1 ? '. Si no: ' + ops.slice(1).map(o => o.t).join(' · ') : '') + '.' };
   return res;
 }
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
 function htmlHojaCompraCli(fecha, datos) { return '<div class="hoja"><h1>HOJA DE COMPRA POR CLIENTE · ' + esc(fechaES(fecha)) + '</h1>' + htmlPorCliente(datos) + '</div>'; }
 function htmlHojaCompra(fecha, datos) {
   const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
-  return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + '<table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante</th><th class="d">A comprar</th><th>Proveedor</th><th class="d">Comprado</th></tr>' +
+  return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + (c.platano ? '<p><b>🍌 ' + esc(c.platano.t) + '</b></p>' : '') + '<table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante</th><th class="d">A comprar</th><th>Proveedor</th><th class="d">Comprado</th></tr>' +
     c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="6">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
 }
 /* ---------- Sobrante: pegar o escribir la lista de lo que sobró y guardarla de una vez. El sobrante del día D se descuenta de la hoja de compra del día D+1 ---------- */
@@ -3721,6 +3730,7 @@ function vistaHojaCompra() {
     const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(pc ? htmlHojaCompraCli(fecha, datos) : htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), pc ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos, q) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, q, 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, q, 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, (pc ? 'Lo que lleva cada cliente en los pedidos de ' + fechaES(fecha) + '.' : 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior).') + ' Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
     if (!pc && c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
+    if (!pc && c.platano) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #ca8a04' }, h('b', {}, '🍌 ' + c.platano.t)));
     const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
     if (!pc) c.comprar.forEach(g => kids.push(tarj(g)));
     if (!pc && c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
@@ -13069,6 +13079,7 @@ function termCarga(datos, que) {
 function termCompra(fecha, datos) {
   const bl = [{ k: 'tit', t: 'HOJA DE COMPRA' }, { k: 'sub', t: fechaES(fecha) }, { k: 'sep' }], c = compraGrupos(datos);
   if (c.tomate) bl.push({ k: 'nota', t: 'Tomate en total: ' + num(c.tomate.kg) + ' kg (la variedad se decide en el mercado)' });
+  if (c.platano) bl.push({ k: 'nota', t: c.platano.t });
   c.comprar.forEach(g => { bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); (g.cajas || []).forEach(t => bl.push({ k: 'nota', t: '   ' + t })); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
   if (c.cubierto.length) { bl.push({ k: 'sep' }, { k: 'cli', t: 'YA CUBIERTO CON EL SOBRANTE' }); c.cubierto.forEach(g => bl.push({ k: 'nota', t: g.producto + ': pedido ' + g.pedido + ' · sobrante ' + g.sobrante })); }
   if (c.soloSobrante.length) bl.push({ k: 'sep' }, { k: 'cli', t: 'SOBRANTE QUE NADIE HA PEDIDO' }, { k: 'nota', t: c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ') });
@@ -13110,6 +13121,7 @@ function hojaOps(tipo, fecha, datos, que) {
     sub = (tipo === 'compra' ? 'Para los pedidos del ' + dia : 'Total a cargar del ' + dia) + ' · ' + nCli + ' cliente' + (nCli === 1 ? '' : 's') + ' · ' + c.comprar.length + ' producto' + (c.comprar.length === 1 ? '' : 's') + (tipo === 'compra' ? ' a comprar' : '') + sobD;
     cab(true);
     if (c.tomate) { const L = LS_('Tomate en total: ' + num(c.tomate.kg) + ' kg (' + c.tomate.de.join(', ') + '). La variedad se decide en el mercado según precio y calidad.', 10.5, false, CW - 20); const hh = L.length * 14 + 12; cabe(hh); R(M, y, CW, hh, '#fef2f2'); R(M, y, 4, hh, '#dc2626'); L.forEach((l, i) => T(l, M + 12, y + 17 + i * 14, 10.5)); y += hh + 10; }
+    if (c.platano) { const L = LS_(c.platano.t, 10.5, false, CW - 20); const hh = L.length * 14 + 12; cabe(hh); R(M, y, CW, hh, '#fefce8'); R(M, y, 4, hh, '#ca8a04'); L.forEach((l, i) => T(l, M + 12, y + 17 + i * 14, 10.5)); y += hh + 10; }
     /* columnas: casilla · producto · pedido · sobrante · a comprar */
     const X = { k: M + 6, p: M + 24, pe: M + 222, so: M + 326, co: W - M - 6 }, wP = 190, wPe = 96, wSo = 86, wCo = 108;   /* anchos medidos: nada se monta en la columna de al lado */
     const cabT = (txt) => { cabe(24); R(M, y, CW, 20, '#e5e7eb'); T('Producto', X.p, y + 14, 9.5, { neg: true, col: '#374151' }); T('Pedido', X.pe, y + 14, 9.5, { neg: true, col: '#374151' }); T('Sobrante', X.so, y + 14, 9.5, { neg: true, col: '#374151' }); T(txt, X.co, y + 14, 9.5, { neg: true, al: 'r', col: '#374151' }); y += 22; };
