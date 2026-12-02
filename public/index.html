@@ -12976,9 +12976,16 @@ function termCompra(fecha, datos) {
   agrupaCompra(totalesCarga(datos)).forEach(g => { bl.push({ k: 'fila', t: g.producto, d: sumaUnidades(g.items, 'total') || '0' }); const so = sumaUnidades(g.items, 'sobrante'); if (so) bl.push({ k: 'nota', t: '   pedido ' + sumaUnidades(g.items, 'pedido') + ' · sobrante ' + so }); });
   return bl;
 }
-/* Enviar la hoja por WhatsApp como texto (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp) o se copia */
+/* Enviar la hoja por WhatsApp en PDF (Tito 2/12/2026): mismos datos que la térmica; se comparte con el menú del móvil (WhatsApp); si no se puede, en texto */
 const textoHoja = bl => bl.map(b => b.k === 'tit' || b.k === 'cli' ? '*' + b.t + '*' : b.k === 'sep' ? '' : b.k === 'fila' ? '• ' + b.t + ': ' + b.d : b.t.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-function enviarHojaWhatsApp(tipo, fecha, datos, que) { if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; } state.fecha = tipo === 'compra' ? state.fecha : fecha; compartirTexto(textoHoja(tipo === 'compra' ? termCompra(fecha, datos) : termCarga(datos, que || 'clientes'))); }
+function enviarHojaWhatsApp(tipo, fecha, datos, que) { if (!totalesCarga(datos).length) { toast('No hay pedidos para ese día', 'err'); return; } if (tipo !== 'compra') state.fecha = fecha;
+  const bl = tipo === 'compra' ? termCompra(fecha, datos) : termCarga(datos, que || 'clientes');
+  try {   /* Tito: «obviamente» en PDF; ancho de folio (210 mm) para leerlo bien en el móvil */
+    const nom = (tipo === 'compra' ? 'Hoja-de-compra-' : 'Hoja-de-carga-') + fecha + '.pdf', file = new File([termPdf(bl, 210).bytes], nom, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: nom }).catch(() => { }); return; }
+  } catch (e) { }
+  compartirTexto(textoHoja(bl));   /* si el móvil no deja compartir archivos, va como texto */
+}
 async function impRapido(tipo) {
   const fecha = LS.get('fj_imp_dia', 'hoy') === 'manana' ? hoy(new Date(Date.now() + 86400000)) : hoy();
   let datos; try { const r = await cargarCarga(fecha); datos = r.datos; } catch (e) { toast(isNetErr(e) ? 'Necesitas conexión.' : msgErr(e), 'err'); return; }
