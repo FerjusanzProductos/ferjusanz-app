@@ -567,9 +567,9 @@ nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-co
 nav.tabs .ti{font-size:22px;line-height:1}
 nav.tabs button.on{color:var(--verde-osc);border-width:2px}
 /* Inicio: botones grandes de cada día y el resto en grupos que se abren */
-.ini-filtro{display:flex;gap:6px;align-items:center;margin:8px 0 4px;flex-wrap:nowrap}
+.ini-filtro{display:flex;gap:6px;align-items:center;margin:8px 0 4px;flex-wrap:wrap}
 .ini-filtro .sub{white-space:nowrap;font-weight:700}
-.ini-filtro .chip{flex:1 1 0;min-width:0;padding:0 6px;min-height:42px;font-size:15px;font-weight:700}
+.ini-filtro .chip{flex:1 1 auto;min-width:0;padding:0 10px;min-height:42px;font-size:15px;font-weight:700;white-space:nowrap}
 .ini-tit{font-size:17px;font-weight:800;margin:14px 2px 2px;color:var(--txt)}
 .rej.grande .circ{min-height:84px}
 .rej.grande .circ .l{font-size:18px;font-weight:800}
@@ -6314,7 +6314,7 @@ function vistaMas() {
   const enCirculos = LS.get('fj_menu_circ', false);
   const cambiaMenu = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:14px', onclick: () => { LS.set('fj_menu_circ', !enCirculos); vistaMas(); } }, enCirculos ? '▦ Ver el menú nuevo, más corto' : '◯ Ver el menú en círculos, como antes');
   /* Elegir qué va arriba en grande: en UNA línea (antes «Compra» se quedaba sola abajo) */
-  const filtro = h('div', { class: 'ini-filtro' }, h('span', { class: 'sub' }, 'Arriba:'), ...[['todo', 'Todo'], ['reparto', '🧑‍✈️ Reparto'], ['compra', '🛒 Compra']].concat(esOficina() ? [['jorge', '🧾 Jorge']] : []).concat(esCarmen || state.perfil.rol === 'admin' ? [['golden', '🖥️ Como Golden']] : []).map(([m, n]) => h('button', { class: 'chip' + (modoV === m ? ' on' : ''), title: m === 'jorge' ? 'Solo facturas, análisis y equipo (el menú de Jorge)' : m === 'reparto' ? 'Preparar y repartir' : m === 'compra' ? 'Compra en Mercamadrid' : m === 'golden' ? 'El menú ordenado como Golden Soft' : 'Todo', onclick: () => { LS.set('fj_vista', m); vistaMas(); } }, n)));
+  const filtro = h('div', { class: 'ini-filtro' }, h('span', { class: 'sub' }, 'Arriba:'), ...[['todo', 'Todo'], ['reparto', '🧑‍✈️ Reparto'], ['compra', '🛒 Compra']].concat(esOficina() ? [['jorge', '🧾 Jorge']] : []).concat(esCarmen || state.perfil.rol === 'admin' ? [['golden', '🖥️ Carmen']] : []).map(([m, n]) => h('button', { class: 'chip' + (modoV === m ? ' on' : ''), title: m === 'jorge' ? 'Solo facturas, análisis y equipo (el menú de Jorge)' : m === 'reparto' ? 'Preparar y repartir' : m === 'compra' ? 'Compra en Mercamadrid' : m === 'golden' ? 'El inicio de Carmen, ordenado como Golden Soft' : 'Todo', onclick: () => { LS.set('fj_vista', m); vistaMas(); } }, n)));
   const [saludo, ...banners] = k; const resto = []; let bloqueGrande = null;
   if (enCirculos) lista.forEach(([t, it]) => resto.push(...rosco(t, ...it)));
   else {
@@ -6358,7 +6358,7 @@ function vistaMas() {
     vistaJorge() ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:54px;font-size:15px', onclick: () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank') }, '🤝 Panel comercial')) : null;
   k.length = 0;
   if (modoV === 'jorge') k.push(saludo, paneles, h('div', { class: 'ini-tit' }, '🧾 Facturas y análisis'), filtro, bloqueGrande, ...resto, cambiaMenu);
-  else k.push(saludo, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Como en Golden' : 'Lo de cada día'), filtro, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
+  else k.push(saludo, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
   { const ver = h('div', { class: 'sub', style: 'text-align:center;margin-top:18px' }, 'Versión de la app: ' + APP_VERSION.replace('ferjusanz-', ''));
     const bVer = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: async () => { if (await confirmar('Se cargará la última versión de la app. No se pierde ningún dato. ¿Seguir?')) actualizarApp(); } }, '🔄 Buscar versión nueva');
     k.push(ver, bVer);
