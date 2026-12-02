@@ -83,7 +83,10 @@ async function clientePorNombre(sb: SB, texto: string) {
   if (!norm(texto)) return { cliente: null, posibles: [] as string[] };
   const res = (await clientes(sb)).map((c) => ({ c, p: puntuar(texto, c) * (c.activo === false ? 0.85 : 1) })).filter((x) => x.p >= 0.55).sort((x, y) => y.p - x.p).slice(0, 4);
   const clara = res.length > 0 && res[0].p >= 0.9 && (res.length === 1 || res[0].p - res[1].p >= 0.12);
-  return { cliente: clara ? res[0].c : null, posibles: res.map((x) => `${x.c.nombre_comercial || x.c.nombre} (${x.c.codigo})`) };
+  const nom = (c: typeof res[0]["c"]) => `${c.nombre_comercial || c.nombre} (${c.codigo})`;
+  // Tito 2/12/2026: «ante la duda… que ponga que está en duda y ya se confirma después». Sin uno claro, se pone el más parecido marcado EN DUDA.
+  const duda = !clara && res.length ? `⚠️ CLIENTE EN DUDA: he puesto ${nom(res[0].c)}${res.length > 1 ? "; podría ser " + res.slice(1).map((x) => nom(x.c)).join(" o ") : ""}. Confírmalo.` : null;
+  return { cliente: clara ? res[0].c : res[0]?.c ?? null, duda, posibles: res.map((x) => nom(x.c)) };
 }
 
 // ---------- Productos (para que la IA devuelva el producto_id) ----------
@@ -268,6 +271,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
     if (ult && corto) {
     const cambios: Record<string, unknown> = { nota: [ult.nota, "Nota de la casa: " + texto].filter(Boolean).join("\n").slice(0, 2000) };
     if (!ult.cliente_id) { const r = await clientePorNombre(sb, texto); if (r.cliente) { cambios.cliente_id = r.cliente.id; cambios.cliente_texto = texto.slice(0, 200);
+      if (r.duda) cambios.nota = [r.duda, cambios.nota].join("\n").slice(0, 2000);
       try { const af = await afinar(sb, r.cliente, Array.isArray(ult.lineas) ? ult.lineas : [], ult.texto_original || ult.transcripcion, new Set((await productos(sb)).map((p) => p.id)));
         if (af) { cambios.lineas = af.lineas; cambios.nota = [cambios.nota, af.nota].join("\n").slice(0, 2000); } } catch (e) { console.error("afinar", e); } } }
     await sb.from("whatsapp_pedidos").update(cambios).eq("id", ult.id);
@@ -308,11 +312,12 @@ async function procesar(sb: SB, m: any, nombre: string) {
     return "mensaje de cliente";
   }
 
-  let cliente = cli, nota = ia?.nota || null;
+  let cliente = cli, nota = ia?.nota || null, enDuda = false;
   const cliTexto = ia?.cliente ? String(ia.cliente).slice(0, 200) : null;
   if (!cliente && cliTexto) {
     const r = await clientePorNombre(sb, cliTexto);
     cliente = r.cliente;
+    if (r.duda) { enDuda = true; nota = [r.duda, nota].filter(Boolean).join("\n"); }
     if (!cliente) nota = [nota, r.posibles.length ? "¿Qué cliente es? Posibles: " + r.posibles.join(", ") : `No encuentro el cliente «${cliTexto}»`].filter(Boolean).join("\n");
   }
   const ids = new Set((await productos(sb)).map((p) => p.id));
@@ -330,7 +335,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cliente?.id || null, direccion: "entra", texto: (texto || ia?.transcripcion || null)?.slice(0, 4000), tipo, wa_id: m.id });
   // Añadido o cambio de un pedido que ya estaba: se junta en la misma tarjeta y vuelve a «Por revisar».
   // Del cliente: la IA devuelve el pedido completo corregido. Reenviado por la casa: se suman las líneas.
-  const anterior = previo ? (ia?.cambia_pedido ? previo : null) : casa && cliente ? await abierto(cliente.id) : null;
+  const anterior = previo ? (ia?.cambia_pedido ? previo : null) : casa && cliente && !enDuda ? await abierto(cliente.id) : null; // en duda: tarjeta aparte, nunca se junta con el de otro
   if (anterior) {
     const hora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
     const junta = (a: unknown, b: unknown) => [a, b ? `— ${hora}: ${b}` : null].filter(Boolean).join("\n").slice(0, 4000) || null;
