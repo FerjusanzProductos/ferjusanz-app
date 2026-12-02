@@ -6931,8 +6931,8 @@ function descargarCSV(nombre, filas) {
 function vistaCompras() {
   state.view = 'compras';
   if (!puedeCompras()) { go('lista'); return; }
-  let modo = LS.get('fj_compras_modo', 'lista'), fecha = new Date().getHours() >= 12 ? manana0() : hoy(); let precarga = null;
-  if (state.params && state.params.tabla) { modo = 'lista'; LS.set('fj_compras_modo', 'lista'); LS.set('fj_compra_vista', 'tabla'); if (state.params.fecha) fecha = state.params.fecha; }   /* Tito 2/12/2026: desde «Imprimir ahora», directo a la tabla clientes × productos */   /* Tito, 2/12/2026: por la tarde la compra que se mira es la de mañana */
+  let verTabla = false, modo = LS.get('fj_compras_modo', 'lista'), fecha = new Date().getHours() >= 12 ? manana0() : hoy(); let precarga = null;
+  if (state.params && state.params.tabla) { modo = 'lista'; LS.set('fj_compras_modo', 'lista'); verTabla = true; if (state.params.fecha) fecha = state.params.fecha; }   /* Tito 2/12/2026: desde «Imprimir ahora», directo a la tabla clientes × productos */   /* Tito, 2/12/2026: por la tarde la compra que se mira es la de mañana */
   const cont = h('div', {}); const chips = h('div', { class: 'chips' });
   const pintarChips = () => { if (typeof bandeja !== 'undefined') bandeja.classList.toggle('on', modo === 'recib'); chips.replaceChildren(...[['lista', 'Qué comprar'], ['registrar', 'Añadir factura de compra'], ['lotes', 'Lotes'], ['sinfac', 'Sin factura']].concat(FISCAL_RECIBIDAS ? [['fiscal', '🧾 NIF e IVA']] : []).map(([m, n]) => h('button', { class: 'chip' + (modo === m ? ' on' : ''), onclick: () => { modo = m; LS.set('fj_compras_modo', m); pintarChips(); pintar(); } }, n))); };
   const bandeja = h('button', { class: 'bandeja-fac', onclick: () => { modo = 'recib'; LS.set('fj_compras_modo', 'recib'); pintarChips(); pintar(); } });
@@ -6969,7 +6969,7 @@ function vistaCompras() {
   const sumaR = (a, b) => Math.round((a + b) * 1000) / 1000;
 
   async function pLista() {
-    let vista = LS.get('fj_compra_vista', 'lista');
+    let vista = verTabla ? 'tabla' : LS.get('fj_compra_vista', 'lista'); verTabla = false;   /* desde «Imprimir ahora» sale la tabla sin cambiar la vista guardada */
     const inp = h('input', { type: 'date', value: fecha, onchange: e => { fecha = e.target.value || hoy(); pLista(); } });
     const cuerpo = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…'));
     cont.replaceChildren(h('div', { class: 'barra' }, inp), cuerpo);
@@ -7031,10 +7031,10 @@ function vistaCompras() {
           const ov = h('div', { class: 'mxfull' }, h('div', { class: 'mxfull-b' }, h('b', {}, 'Tabla · ' + fechaES(fecha)), barraZoom([w2, wrap]), h('button', { class: 'guardar small', onclick: () => ov.remove() }, 'Cerrar')),
             h('div', { class: 'sub', style: 'padding:0 10px 4px' }, 'Gira el móvil en horizontal para ver más. Toca una casilla para marcar su fila y su columna.'), w2,
             h('button', { class: 'guardar', style: 'flex:none;margin:6px 10px calc(6px + env(safe-area-inset-bottom));min-height:52px', onclick: () => ov.remove() }, '✕ Cerrar'));
-          document.body.append(ov); capaAtras(ov);
-          /* Tito 2/12/2026: que se vea en el móvil «aunque sea horizontal»: pantalla completa y girada si Chrome lo deja */
-          try { const fin = () => { try { screen.orientation.unlock(); } catch (e) { } if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }; const rm = ov.remove.bind(ov); ov.remove = () => { fin(); rm(); };
-            document.documentElement.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => { }); } catch (e) { }
+          /* Tito 2/12/2026: que se vea en el móvil «aunque sea horizontal»: pantalla completa y girada si Chrome lo deja; se deshace al cerrar (botón o flecha atrás) */
+          const fin = () => { try { screen.orientation.unlock(); } catch (e) { } if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); };
+          document.body.append(ov); capaAtras(ov, fin);
+          try { document.documentElement.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => { }); } catch (e) { }
         };
         const nomCol = c => c.producto + (multi[c.producto] > 1 ? ' (' + c.unidad + ')' : '');
         const csv = () => descargarCSV('tabla_compra_' + fecha + '.csv', [['Cliente'].concat(colsL.map(c => nomCol(c) + ' [' + c.unidad + ']')), ...cliL.map(cl => [cl.nombre].concat(colsL.map(c => cl.cel.get(c.k) || ''))), ...rowsTot.map(([nom, fn]) => [nom].concat(colsL.map(c => fn(c))))]);
