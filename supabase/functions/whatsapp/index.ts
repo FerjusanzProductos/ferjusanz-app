@@ -294,7 +294,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
 
   let medio = null, error: string | null = null;
   if (tipo !== "text") { try { medio = await bajarMedio(m[m.type]?.id); } catch (e) { error = String((e as Error).message || e); } if (!medio && !error) error = "Falta la clave de 360dialog para bajar " + (tipo === "audio" ? "el audio" : "la foto"); }
-  const contexto = (escritoCasa ? "Este mensaje lo ha ESCRITO alguien de la casa (Tito o su padre) para apuntar el pedido de un cliente; el nombre del cliente viene en el texto. Si pone precios (p. ej. «a 0,70»), ponlos en la nota. Si no es un pedido de un cliente, es_pedido = false."
+  const contexto = (escritoCasa ? "Este mensaje lo ha ESCRITO alguien de la casa (Tito o su padre) para apuntar el pedido de un cliente; el nombre del cliente viene en el texto. Aunque traiga también los datos del cliente (NIF, cuenta del banco, direcciones, forma de pago), si trae una lista de productos con cantidades ES un pedido: los datos van a la nota. Si pone precios (p. ej. «a 0,70»), ponlos en la nota. Si no es un pedido de un cliente, es_pedido = false."
     : casa ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
     : cli ? `Lo manda el cliente ${cli.nombre_comercial || cli.nombre} (código ${cli.codigo}).` : `Lo manda un número que no está en nuestra lista de clientes (nombre en WhatsApp: ${nombre || "sin nombre"}).`)
     + (cli?.notas ? `\nNotas de la oficina sobre cómo pide este cliente (mandan): ${cli.notas}` : "")
@@ -304,7 +304,10 @@ async function procesar(sb: SB, m: any, nombre: string) {
   let ia: any = null;
   try { ia = await interpretar(sb, contexto, texto, medio); } catch (e) { error = [error, String((e as Error).message || e)].filter(Boolean).join(" · "); }
   if (!ia && !error && !env("ANTHROPIC_API_KEY") && !env("GEMINI_API_KEY")) error = "Falta la clave de la IA";
-  if (ia && !ia.es_pedido && !(casa && reenviado)) {
+  // Tito 2/12/2026: el de Sueños Mágicos (datos del cliente + lista larga) se perdía. Si lo escribe la casa con varias líneas de productos, se guarda para revisar.
+  const listaCasa = escritoCasa && !!texto && texto.split("\n").filter((x) => /\d/.test(x)).length >= 3 && await pareceProducto(sb, texto);
+  if (ia && !ia.es_pedido && listaCasa) ia.nota = ["⚠️ La IA dudaba de que fuera un pedido: revísalo.", ia.nota].filter(Boolean).join("\n");
+  if (ia && !ia.es_pedido && !(casa && reenviado) && !listaCasa) {
     if (escritoCasa) return "casa";
     if (!cli) return "personal";
     // Cliente que escribe algo que no es pedido: se guarda el mensaje (sin propuesta).
@@ -351,7 +354,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   }
   const { error: e2 } = await sb.from("whatsapp_pedidos").insert({
     wa_id: m.id, telefono: tel, nombre_contacto: nombre || null, reenviado: casa, cliente_id: cliente?.id || null, cliente_texto: cliTexto,
-    fecha_entrega: fecha || (ia?.es_pedido ? siguienteReparto() : null), lineas, tipo, texto_original: texto ? texto.slice(0, 4000) : null, transcripcion: ia?.transcripcion ? String(ia.transcripcion).slice(0, 4000) : null,
+    fecha_entrega: fecha || (ia?.es_pedido || listaCasa ? siguienteReparto() : null), lineas, tipo, texto_original: texto ? texto.slice(0, 4000) : null, transcripcion: ia?.transcripcion ? String(ia.transcripcion).slice(0, 4000) : null,
     nota: nota ? String(nota).slice(0, 2000) : (ia ? null : "Sin leer: mira el mensaje original."), error: error ? error.slice(0, 500) : null,
   });
   if (e2 && !/duplicate/i.test(e2.message)) throw e2;
