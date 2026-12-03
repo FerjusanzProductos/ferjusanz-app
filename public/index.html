@@ -9320,7 +9320,8 @@ function vistaModoReparto() {
     if (PRACTICA) kids.push(h('div', { class: 'prac' }, h('span', {}, 'MODO PRÁCTICAS · nada es de verdad')));
     kids.push(h('div', { id: 'banner', class: 'banner' }));
     if (cache) kids.push(h('div', { class: 'aviso-card' }, '📵 Sin cobertura: es lo guardado en este móvil. Lo que hagas se envía solo cuando vuelva la red.'));
-    const quedan = cargado && gs.some(x => !x.hecho);
+    /* En la normal, apagado hasta que Tito avise a los repartidores (la ley pide avisarles antes de ver su ubicación) */
+    const quedan = ES_PRUEBAS && cargado && gs.some(x => !x.hecho);
     GPS.poner(quedan);
     if (quedan) kids.push(GPS.activo()
       ? h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px;background:#eff6ff;border-color:#93c5fd' }, h('span', { style: 'flex:1' }, '📍 Compartiendo tu ubicación con la oficina y con el cliente que espera' + (GPS.est === 'sin señal' ? ' (ahora sin señal de GPS)' : '') + '. Deja la app abierta.'),
