@@ -1,6 +1,8 @@
 # Historial de FERJUSANZ
 _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab (`git log`). Aquí van los cambios importantes, las decisiones y los errores corregidos._
 
+- **💶 Lista de precios para El Sillar de María y Sergio, Collado Villalba (SQL en la real: 1 lista y 8 productos en `listas_precios`/`listas_precios_items`; nota en su prospecto)** (3/12/2026, Tito: «La primera, guárdala… 27 € de beneficio»). Vino de «Calcule su tarifa» en la web (2/12). Reparto **los viernes** con la ruta de Segovia (en Golden, Segovia se sirve martes y viernes; el viernes va más libre), 1 pedido a la semana, mínimo 50 €. Precios fijos: huevos L 2,40 €/doc (caja 15 doc = 36 €), patata agria 0,78 € (lo dijo Tito), naranja zumo y tomate pera 1,25 €, limón 1,70 €, cebolla 1,00 €, ajo 3,20 €, pimiento rojo 2,25 €. Pedido tipo 94,15 € + IVA, coste 62,30 €, deja 31,85 €; la parada cuesta unos 12-15 € (estimación).
+
 - **📨 Buscador de clientes: segundo correo a 7 aperturas (sin app ni SQL)** (3/12/2026, Tito: «Vamos a ese segundo intento» · «Vale»). Respuesta en el mismo hilo, uno por uno y con su nombre, a Mada, Ultramarinos Marín, 5 Gallos, Casa Parole, MECHA, Nero y Píkaro Pozuelo (ofrece lista de la semana o pasar con muestras sin compromiso). Revisor: todo bien. MalaFlama y Bar Mistela no (ya contestaron). Apuntado en `docs/buscador-clientes/ferjusanz-redes/clientes.csv`.
 
 - **💬 Mis Sueños Mágicos: correo para las facturas (SQL en la real: su ficha de `prospectos` pasa a «cliente»)** (3/12/2026, revisión fija de Tito). Raquel contestó el 2/12 a las 16:24: las facturas y todo lo demás, a informacion@missuenosmagicos.es. La ficha de cliente ya tenía ese correo. Se mandó un aviso de Jarvis. No había más respuestas ni rebotes.
