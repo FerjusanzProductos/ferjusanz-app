@@ -13197,10 +13197,12 @@ function hojaOps(tipo, fecha, datos, que) {
     const G = 12, NC = 2, CWc = (CW - G) / NC, wCo = 92; let col = 0, top = y, yMax = y;
     const X = () => M + col * (CWc + G);
     const cabT = () => { const x = X(); T('Producto', x + 13, y + 7, 6.5, { neg: true, col: GRIS }); T(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR', x + CWc - 2, y + 7, 6.5, { neg: true, col: GRIS, al: 'r' }); y += 9; };
-    const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; } cabT(); };
+    /* Tito 3/12/2026 (impreso): en la última hoja de productos, las dos columnas a medias, no una llena y otra en blanco */
+    let total = 0, usado = 0;
+    const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; const resta = total - usado; meta = resta <= NC * (FIN() - top - 9) ? resta / NC : null; } cabT(); };
     const medir = (g, gris) => {
       const Lp = LS_(g.producto, 8.5, false, CWc - 16 - wCo), Lco = LS_(gris ? '0' : g.comprar, 8.5, true, wCo);
-      const notas = []; if (g.sobrante) notas.push(['Pedido ' + g.pedido + ' · sobrante ' + g.sobrante, GRIS]); if (g.clientes) notas.push([g.clientes, '#1d4ed8']); (g.cajas || []).forEach(t => notas.push([t, '#9a3412'])); if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
+      const notas = []; if (g.sobrante) notas.push(['Pedido ' + g.pedido + ' · sobrante ' + g.sobrante, GRIS]); if (g.clientes) notas.push([g.clientes, '#1d4ed8']); if ((g.cajas || []).length) notas.push([g.cajas.join(' · '), '#9a3412']);   /* todas las cajas en un renglón seguido, no una por línea */ if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
       const Ln = notas.flatMap(([t, cc]) => LS_(t, 6.8, false, CWc - 14).map(l => [l, cc]));
       const hP = Math.max(Lp.length, Lco.length) * 9.5, hh = hP + Ln.length * 7.8 + 3;
       return { Lp, Lco, Ln, hP, hh };
@@ -13208,8 +13210,9 @@ function hojaOps(tipo, fecha, datos, que) {
     let meta = null;   /* si todo cabe en lo que queda de hoja, cada columna lleva la mitad (que no quede una vacía) */
     const fila = (g, i, gris) => {
       const { Lp, Lco, Ln, hP, hh } = medir(g, gris);
-      if (meta != null && col < NC - 1 && y > top && (y - top) + hh / 2 > meta) { yMax = Math.max(yMax, y); col++; y = top; cabT(); }
+      if (meta != null && col < NC - 1 && y > top + 9 && (y - top) + hh / 2 > meta) { yMax = Math.max(yMax, y); col++; y = top; cabT(); }
       else if (y + hh > FIN()) { meta = null; otraCol(); }
+      usado += hh;
       const x = X(), cl = gris ? GRIS : NEGRO;
       if (i % 2) R(x, y, CWc, hh, '#f3f5f3');
       if (!gris) CK(x + 2, y + 1.8, 7);
@@ -13222,7 +13225,7 @@ function hojaOps(tipo, fecha, datos, que) {
     if (!c.comprar.length) parrafo(tipo === 'compra' ? 'No hay nada que comprar para este día.' : 'No hay nada que cargar para este día.', 11, { neg: true });
     if (c.comprar.length || c.cubierto.length || c.soloSobrante.length) {
       top = yMax = y;
-      { const tot = c.comprar.concat(c.cubierto).reduce((a, g) => a + medir(g).hh, 0) + (c.cubierto.length ? 16 : 0) + (c.soloSobrante.length ? 30 : 0); if (tot <= NC * (FIN() - top - 9)) meta = tot / NC; }
+      { const tot = c.comprar.concat(c.cubierto).reduce((a, g) => a + medir(g).hh, 0) + (c.cubierto.length ? 16 : 0) + (c.soloSobrante.length ? 30 : 0); total = tot; if (tot <= NC * (FIN() - top - 9)) meta = tot / NC; }
       if (c.comprar.length) { cabT(); c.comprar.forEach((g, i) => fila(g, i)); }
       if (c.cubierto.length) { y += 4; titCol('YA CUBIERTO CON EL SOBRANTE (no hace falta ' + (tipo === 'compra' ? 'comprar' : 'cargar más') + ')', VERDE); c.cubierto.forEach((g, i) => fila(g, i, true)); }
       if (c.soloSobrante.length) { y += 4; titCol('SOBRANTE QUE NADIE HA PEDIDO (para ofrecer)', GRIS); LS_(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '), 7, false, CWc).forEach(l => { if (y + 9 > FIN()) otraCol(); T(l, X(), y + 7, 7, { col: GRIS }); y += 8.5; }); }
