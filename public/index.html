@@ -3552,7 +3552,7 @@ function vistaHoy() {
   /* cómo va cada paso, en segundo plano */
   (async () => {
     const [pe, cd] = await Promise.all([
-      sb.from('pedidos').select('id,estado,archivado,repartidor_id,entregas(id),albaranes(numero),lineas_pedido(estado,precio,peso_real,unidad_precio,carga_lineas(cargado))').eq('fecha_entrega', fecha).neq('estado', 'anulado'),
+      sb.from('pedidos').select('id,estado,archivado,repartidor_id,entregas(pedido_id),albaranes(numero),lineas_pedido(estado,precio,peso_real,unidad_precio,carga_lineas(cargado))').eq('fecha_entrega', fecha).neq('estado', 'anulado'),
       sb.from('compra_dia').select('producto_id').eq('fecha', fecha)]);
     if (pe.error) { vis.forEach(c => { c.est.textContent = ''; }); return; }
     const todosP = (pe.data || []).filter(p => !p.archivado), mios = reparte && !todos ? todosP.filter(p => p.repartidor_id === yo) : todosP;
