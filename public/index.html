@@ -3803,18 +3803,20 @@ function juntaSuelto(datos, pids, us) {
   }));
   return out;
 }
-/* Tito 3/12/2026: la hoja de compra agrupada como se compra, por tipo de puesto: patatas/cebollas/ajos, fruta y verdura, manojos/lechugas/hierbas, huevos.
-   shortcut: los puestos de cada grupo están escritos a mano (los que más salen en las compras de Golden de 2025-2026 y Patatas del Olmo para huevos); si cambian, cambiar «p». */
+/* Tito 3/12/2026: la hoja de compra como la escribe él a mano, de izquierda a derecha:
+   VERDURA (lechugas, tomates, pimientos, padrón, calabacines, berenjenas y el resto) · FRUTA (manzanas, peras, naranjas, piña, banana, aguacate…) ·
+   PATATAS, CEBOLLAS, AJOS, HUEVOS Y LIMONES · y a la derecha lo SUELTO que no va en cajas enteras y se compra en otros puestos (Móstoles, Perichán…).
+   shortcut: los puestos de cada grupo están escritos a mano (los que más salen en las compras de Golden y Patatas del Olmo para huevos); si cambian, cambiar «p». */
 const GRUPOS_COMPRA = [
-  { t: 'PATATAS, CEBOLLAS Y AJOS', p: 'Ibérica Patatas · Comercio de Patatas y Cebollas · peladas y cortadas: El Parleño', re: /patat|cachelo|cebolla(?!t)|cebollita|\bajos?\b|chalota|garbanz|lenteja|alubia|judion|judias? (blanca|pinta|rinon|canela|carilla|roja)|\bfabes?\b|frijol|garrofon|\barroz\b/ },
-  { t: 'FRUTA Y VERDURA', p: 'Madremía · Hnos. Fernández López · Pataleta · Carmen Martínez' },
-  { t: 'MANOJOS, LECHUGAS Y HIERBAS', p: 'F. y V. Móstoles · Hnos. Fernández López · Madremía (iceberg)', re: /lechug|iceberg|icerberg|cogollo|escarol|endivi|canonig|rucula|espinaca|acelga|perejil|cilantro|hierbabuena|menta|albahaca|eneldo|romero|tomillo|cebollin|cebollet|ajete|puerro|rabanit|manojo|berro|\bkale\b|brote|germ[ie]n|\bmicro(?!ondas)|laurel|citronela|estragon|salvia|oregano|mezclu|^ensalada gourmet|grelo|borraja|berza|\bapio(?! nabo)|celery|perifollo|hierba|lollo|hoja de roble|trocadero|fris|achicoria|mejorana|baby mix|mixticanza|pa(c|ck)[- ]?cho|calcot|lemon glass/ },
-  { t: 'SETAS Y CHAMPIÑONES', p: 'Palacios Roca · Sinforoso Ramírez · Hnos. Fernández López', re: /champi|seta|shitak|portobel|boletus|niscalo|hongo|trufa/ },
-  { t: 'HUEVOS', p: 'Patatas del Olmo', re: /huevo/ }
+  { t: 'VERDURA', p: 'Madremía · Hnos. Fernández López · Pataleta · Carmen Martínez', sub: [/lechug|iceberg|icerberg|cogollo|escarol|endivi|lollo|hoja de roble|trocadero|fris|achicoria/, /tomat/, /pimient(?!.*padron)/, /padron/, /calabacin/, /berenjen/] },
+  { t: 'FRUTA', p: 'Madremía · Hnos. Fernández López · José Nadador · Frutas Heredia', re: /manzana|\bperas?\b|naranja|mandarin|clementin|pomelo|\blimas?\b|\bpinas?\b|platan|banana|aguacate|kiwi|mango|papaya|\buvas?\b|fresa|freson|frambues|arandan|\bmoras?\b|cereza|picota|melocoton|nectarin|albaricoq|ciruela|paraguay|melon|sandia|caqui|kaki|granad|chirimo|\bhigos?\b|breva|\bcoco\b|maracuy|lulu|fruta|frutos|papay|physalis|pitahaya|membrillo|datil|carambola|lichi|guayaba|kumquat/, sub: [/manzana/, /\bperas?\b/, /naranja|mandarin|clementin|pomelo/, /\bpinas?\b/, /platan|banana/, /aguacate/] },
+  { t: 'PATATAS, CEBOLLAS, AJOS, HUEVOS Y LIMONES', p: 'Ibérica Patatas · Comercio de Patatas y Cebollas · peladas y cortadas: El Parleño · huevos: Patatas del Olmo', re: /patat|cachelo|cebolla(?!t)|cebollita|\bajos?\b|chalota|huevo|\blimon(es)?\b|garbanz|lenteja|alubia|judion|judias? (blanca|pinta|rinon|canela|carilla|roja)|\bfabes?\b|frijol|garrofon|\barroz\b/, sub: [/patat|cachelo/, /\bajos?\b|chalota/, /huevo/, /ceboll/, /limon/] },
+  { t: 'SUELTO Y MANOJOS (no van en cajas enteras: otros puestos)', p: 'F. y V. Móstoles · Perichán · Manguán · setas: Palacios Roca', re: /perejil|cilantro|hierbabuena|menta|albahaca|eneldo|romero|tomillo|cebollin|cebollet|ajete|rabanit|manojo|berro|brote|germ[ie]n|\bmicro(?!ondas)|laurel|citronela|estragon|salvia|oregano|mezclu|^ensalada gourmet|canonig|rucula|espinaca (baby|bolsa)|perifollo|hierba|mejorana|baby mix|mixticanza|lemon glass|hoja lima|\bflores?\b|mini (puerro|zanahoria|maiz)|maiz mini|champi|seta|shitak|portobel|boletus|niscalo|hongo|trufa/ }
 ];
 const grupoCompra = n => { const s = sinTilde(String(n || '')).toLowerCase();
-  if (/\b1x1\b|baston/.test(s)) return 0;   /* los cortes son de El Parleño */
-  for (const i of [4, 3, 2, 0]) if (GRUPOS_COMPRA[i].re.test(s)) return i; return 1; };
+  if (/\b1x1\b|baston/.test(s)) return 2;   /* los cortes son de El Parleño */
+  if (GRUPOS_COMPRA[3].re.test(s)) return 3; if (GRUPOS_COMPRA[2].re.test(s)) return 2; if (/tomat|pimient/.test(s)) return 0; return GRUPOS_COMPRA[1].re.test(s) ? 1 : 0; };
+const subCompra = (n, gr) => { const s = sinTilde(String(n || '')).toLowerCase(), l = GRUPOS_COMPRA[gr].sub || [], i = l.findIndex(r => r.test(s)); return i < 0 ? l.length : i; };
 function compraGrupos(datos) {
   const ORD = ['caja', 'saco', 'bandeja', 'bolsa', 'manojo', 'docena', 'kg', 'pieza'], o = u => { const i = ORD.indexOf(u); return i < 0 ? 99 : i; };
   const r3 = x => Math.round(x * 1000) / 1000;
@@ -3829,10 +3831,10 @@ function compraGrupos(datos) {
     r.cajas = junta.concat(us.flatMap(u => cuentaCajas(datos, new Set(g.items.map(i => i.pid)), u.unidad, u.total)));
     if (!r.pedido) { if (r.sobrante) res.soloSobrante.push(r); return; }
     if (g.multi) { const pp = {}, pi = g.items.filter(i => i.pedido > 0); pi.forEach(i => (pp[i.producto] = pp[i.producto] || []).push(i)); const ks = Object.keys(pp); if (ks.length > 1 && new Set(pi.map(i => i.unidad)).size < pi.length) r.detalle = ks.map(k => k + ': ' + sumaUnidades(pp[k], 'pedido')).join(' · '); }
-    r.grupo = grupoCompra(g.producto);
+    r.grupo = grupoCompra(g.producto); r.sub = subCompra(g.producto, r.grupo);
     (r.comprar ? res.comprar : res.cubierto).push(r);
   });
-  const porGrupo = (a, b) => a.grupo - b.grupo; res.comprar.sort(porGrupo); res.cubierto.sort(porGrupo);   /* sort estable: dentro del grupo sigue A-Z */
+  const porGrupo = (a, b) => a.grupo - b.grupo || a.sub - b.sub; res.comprar.sort(porGrupo); res.cubierto.sort(porGrupo);   /* sort estable: dentro de cada tipo sigue A-Z */
   /* Tomate: la variedad se decide en el mercado; se compra por volumen total (REGLAS_INTERNAS) */
   const tom = res.comprar.concat(res.cubierto).filter(g => /tomat/i.test(sinTilde(g.producto)) && !/cherr|frito|triturad|rallad|concentr|seco/i.test(sinTilde(g.producto)));
   const kg = tom.reduce((a, g) => a + g.unidades.filter(u => u.unidad === 'kg').reduce((b, u) => b + u.pedido, 0), 0);   /* kg pedidos, como antes */
@@ -13494,7 +13496,15 @@ function termCompra(fecha, datos) {
 /* Hojas de compra y de carga en PDF A4 de verdad para WhatsApp (Tito 2/12/2026: «Esto es una mierda. Mejorado vamos por 1000… y con la de carga igual»).
    Antes era el ticket de la térmica estirado. Ahora: cabecera con el día, tabla con columnas, filas alternas, «Página X de N»,
    nada cortado (todo se parte en líneas) y un cliente no se parte entre hojas si cabe entero en una. */
+/* Tito 3/12/2026: «mi padre deja toda la hoja de carga en una hoja. Que entre todo. Máximo dos. Que cuadre todo el espacio»:
+   si con la letra un poco más pequeña (nunca menos de 6,5) entra en una hoja menos, se usa esa */
 function hojaOps(tipo, fecha, datos, que) {
+  let m = hojaOps1(tipo, fecha, datos, que, 1);
+  if (m.pags.length > 1) for (const K of [0.94, 0.88, 0.85, 0.82]) { const m2 = hojaOps1(tipo, fecha, datos, que, K); if (m2.pags.length < m.pags.length) m = m2; if (m.pags.length === 1) break; }   /* la que menos hojas ocupa; a igualdad, la letra más grande */
+  return m;
+}
+function hojaOps1(tipo, fecha, datos, que, K) {
+  const z = v => Math.max(6.5, Math.round(v * K * 100) / 100), zl = v => Math.round(v * K * 100) / 100;   /* z: letra (mínimo 6,5) · zl: alto de renglón */
   /* Tito 3/12/2026: «que rentabilice mucho mejor el espacio, mucho, mucho más»: márgenes y cabecera pequeños, productos a 2 columnas, por cliente a 3 */
   const W = 595.28, H = 841.89, M = 20, CW = W - 2 * M, PIE = 16, VERDE = '#1b7f3b', GRIS = '#6b7280', NEGRO = '#111111', NAR = '#b45309';
   const pags = [[]]; let y = 0; const op = o => pags[pags.length - 1].push(o);
@@ -13535,10 +13545,10 @@ function hojaOps(tipo, fecha, datos, que) {
     let total = 0, usado = 0;
     const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; const resta = total - usado; meta = resta <= NC * (FIN() - top - 9) ? resta / NC : null; } cabT(); };
     const medir = (g, gris) => {
-      const Lp = LS_(g.producto, 8.5, false, CWc - 16 - wCo), Lco = LS_(gris ? '0' : g.comprar, 8.5, true, wCo);
+      const Lp = LS_(g.producto, z(8.5), false, CWc - 16 - wCo), Lco = LS_(gris ? '0' : g.comprar, z(8.5), true, wCo);
       const notas = []; if (g.sobrante) notas.push(['Pedido ' + g.pedido + ' · sobrante ' + g.sobrante, GRIS]); if (g.clientes) notas.push([g.clientes, '#1d4ed8']); if ((g.cajas || []).length) notas.push([g.cajas.join(' · '), '#9a3412']);   /* todas las cajas en un renglón seguido, no una por línea */ if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
-      const Ln = notas.flatMap(([t, cc]) => LS_(t, 6.8, false, CWc - 14).map(l => [l, cc]));
-      const hP = Math.max(Lp.length, Lco.length) * 9.5, hh = hP + Ln.length * 7.8 + 3;
+      const Ln = notas.flatMap(([t, cc]) => LS_(t, z(6.8), false, CWc - 14).map(l => [l, cc]));
+      const hP = Math.max(Lp.length, Lco.length) * zl(9.5), hh = hP + Ln.length * Math.max(7.6, zl(7.8)) + 3;
       return { Lp, Lco, Ln, hP, hh };
     };
     let meta = null;   /* si todo cabe en lo que queda de hoja, cada columna lleva la mitad (que no quede una vacía) */
@@ -13550,9 +13560,9 @@ function hojaOps(tipo, fecha, datos, que) {
       const x = X(), cl = gris ? GRIS : NEGRO;
       if (i % 2) R(x, y, CWc, hh, '#f3f5f3');
       if (!gris) CK(x + 2, y + 1.8, 7);
-      Lp.forEach((l, j) => T(l, x + 13, y + 8 + j * 9.5, 8.5, { col: cl }));
-      Lco.forEach((l, j) => T(l, x + CWc - 2, y + 8 + j * 9.5, 8.5, { neg: true, al: 'r', col: cl }));
-      Ln.forEach(([l, c2], j) => T(l, x + 13, y + hP + 6 + j * 7.8, 6.8, { col: c2 }));
+      Lp.forEach((l, j) => T(l, x + 13, y + zl(8) + j * zl(9.5), z(8.5), { col: cl }));
+      Lco.forEach((l, j) => T(l, x + CWc - 2, y + zl(8) + j * zl(9.5), z(8.5), { neg: true, al: 'r', col: cl }));
+      Ln.forEach(([l, c2], j) => T(l, x + 13, y + hP + 6 + j * Math.max(7.6, zl(7.8)), z(6.8), { col: c2 }));
       y += hh;
     };
     const titCol = (t, cc) => { if (y + 24 > FIN()) otraCol(); T(t, X(), y + 9, 7.5, { neg: true, col: cc }); y += 12; };
@@ -13577,12 +13587,12 @@ function hojaOps(tipo, fecha, datos, que) {
      Tito 3/12/2026: a 3 columnas y letra pequeña; cada cliente entero en su columna si cabe; las columnas de cada repartidor, a partes iguales */
   function porCliente(tit) {
     const peds = pedidosOrdenados(datos).filter(p => lineasCarga(p).length);
-    const NC = 3, G = 9, CWc = (CW - G * (NC - 1)) / NC, wQ = 50, ZP = 8, LH = 9.5; let col = 0, top = y, yMax = y, repAnt = null, meta = null;
+    const NC = K < 0.9 ? 4 : 3, G = K < 0.9 ? 6 : 9, CWc = (CW - G * (NC - 1)) / NC, wQ = zl(50), ZP = z(8), LH = Math.max(8.3, zl(9.5)), ZN = z(8.5), LN_ = Math.max(8.8, zl(10)); let col = 0, top = y, yMax = y, repAnt = null, meta = null;
     const X = () => M + col * (CWc + G);
     const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; meta = null; } };
     const cabeC = hh => { if (y + hh > FIN()) { otraCol(); return true; } return false; };
     const banda = (p, n) => { const t = etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase(); return () => { R(M, y, CW, 13, VERDE); T(t, M + 6, y + 9.5, 8.5, { neg: true, col: '#ffffff' }); T(n, W - M - 6, y + 9.5, 7.5, { col: '#ffffff', al: 'r' }); y += 16; }; };
-    const altoCli = p => { const ls = lineasCarga(p); return 24 + (p.clientes && (p.clientes.direccion || p.clientes.localidad) ? 7 : 0) + ls.reduce((a, l) => a + LH + 2 + (cajaLinea(datos, l) ? 7 : 0) + (String(nomProd(l) || '').length > 22 ? LH : 0), 0); };   /* alto aproximado, solo para repartir columnas */
+    const altoCli = p => { const ls = lineasCarga(p); return 14 + LN_ + (p.clientes && (p.clientes.direccion || p.clientes.localidad) ? 7 : 0) + ls.reduce((a, l) => a + LH + 2 + (cajaLinea(datos, l) ? 7 : 0) + (String(nomProd(l) || '').length > 22 / K ? LH : 0), 0); };   /* alto aproximado, solo para repartir columnas */
     peds.forEach((p, k) => {
       const cli = p.clientes || {}, ls = lineasCarga(p), rid = p.repartidor_id || '';
       if (rid !== repAnt) {
@@ -13597,27 +13607,27 @@ function hojaOps(tipo, fecha, datos, que) {
       }
       const nom = (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli), der = [cli.ruta ? 'R' + cli.ruta : '', cli.forma_pago === 'contado' ? 'CONTADO' : ''].filter(Boolean);
       const derW = der.length ? pdfAncho(der.join('  '), 6.5, true) + 6 : 0;
-      const Ln = LS_(nom, 8.5, true, CWc - 8 - derW), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
-      const Ld = dir ? LS_(dir, 6.5, false, CWc - 8).slice(0, 2) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
-      const hCab = Ln.length * 10 + Ld.length * 7 + 4;
+      const Ln = LS_(nom, ZN, true, CWc - 8 - derW - pdfAncho(' (sigue)', ZN, true)), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
+      const Ld = dir ? LS_(dir, 6.5, false, CWc - 8).slice(0, K < 1 ? 1 : 2) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
+      const hCab = Ln.length * LN_ + Ld.length * 7 + 4;
       const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = [l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '', cajaLinea(datos, l)].filter(Boolean).join(' · ');
-        const Lq = LS_(q, ZP, true, wQ), Lp = LS_(nomProd(l) || 'Sin producto', ZP, false, CWc - 16 - wQ), Lnt = pes ? LS_(pes, 6.5, false, CWc - 14) : [];
+        const Lq = LS_(q, ZP, true, wQ), Lp = LS_(nomProd(l) || 'Sin producto', ZP, false, CWc - 18 - Math.min(wQ, Math.max(...Lq.map(t => pdfAncho(t, ZP, true))))), Lnt = pes ? LS_(pes, 6.5, false, CWc - 14) : [];
         return { l, Lq, Lp, Lnt, hh: Math.max(Lp.length, Lq.length) * LH + Lnt.length * 7.5 + 2 }; });
       const total = hCab + 1 + filas.reduce((a, f) => a + f.hh, 0) + 4;
       /* columnas de este repartidor a partes iguales, si todo lo suyo cabe en lo que queda de hoja (que no quede una columna vacía) */
-      if (col === 0 && meta == null) { const resto = peds.slice(k).filter(x => (x.repartidor_id || '') === rid).reduce((a, x) => a + altoCli(x), 0) + (y - top); meta = resto <= NC * (FIN() - top) ? resto / NC : null; }
+      if (K === 1 && col === 0 && meta == null) { const resto = peds.slice(k).filter(x => (x.repartidor_id || '') === rid).reduce((a, x) => a + altoCli(x), 0) + (y - top); meta = resto <= NC * (FIN() - top) ? resto / NC : null; }
       if (meta != null && col < NC - 1 && y > top && (y - top) + total / 2 > meta) otraCol();
-      else if (y + total > FIN() && total < FIN() - M - 40 && FIN() - y < 70) { if (col === 0 && y === top && top > M + 40) { pags.push([]); cab(false); top = yMax = y; meta = null; } else otraCol(); }   /* el cliente entero en la misma columna si cabe y si al pie queda poco hueco; si queda mucho, se parte con «(sigue)» para no tirar papel */
+      else if (y + total > FIN() && total < FIN() - M - 40 && FIN() - y < (K === 1 ? 70 : 30)) { if (col === 0 && y === top && top > M + 40) { pags.push([]); cab(false); top = yMax = y; meta = null; } else otraCol(); }   /* el cliente entero en la misma columna si cabe y si al pie queda poco hueco; si queda mucho, se parte con «(sigue)» para no tirar papel */
       const cabCli = sigue => { cabeC(hCab + (filas[0] ? filas[0].hh : 0)); const x = X(); R(x, y, CWc, hCab, '#eef6f0'); R(x, y, 2.5, hCab, VERDE);
-        Ln.forEach((l, j) => T(l + (sigue && j === Ln.length - 1 ? ' (sigue)' : ''), x + 5, y + 8.5 + j * 10, 8.5, { neg: true }));
-        if (der.length) { let xx = x + CWc - 3; der.slice().reverse().forEach(t => { T(t, xx, y + 8.5, 6.5, { neg: true, al: 'r', col: t === 'CONTADO' ? '#dc2626' : '#374151' }); xx -= pdfAncho(t, 6.5, true) + 6; }); }
-        let yy = y + 8.5 + (Ln.length - 1) * 10; Ld.forEach(l => { yy += 7; T(l, x + 5, yy, 6.5, { col: GRIS }); }); y += hCab + 1; };
+        Ln.forEach((l, j) => T(l + (sigue && j === Ln.length - 1 ? ' (sigue)' : ''), x + 5, y + zl(8.5) + j * LN_, ZN, { neg: true }));
+        if (der.length) { let xx = x + CWc - 3; der.slice().reverse().forEach(t => { T(t, xx, y + zl(8.5), 6.5, { neg: true, al: 'r', col: t === 'CONTADO' ? '#dc2626' : '#374151' }); xx -= pdfAncho(t, 6.5, true) + 6; }); }
+        let yy = y + zl(8.5) + (Ln.length - 1) * LN_; Ld.forEach(l => { yy += 7; T(l, x + 5, yy, 6.5, { col: GRIS }); }); y += hCab + 1; };
       cabCli(false);
       filas.forEach(f => {
         if (cabeC(f.hh)) cabCli(true);
         const x = X(); CK(x + 2, y + 1.5, 6.5, f.l._cargado);
-        f.Lp.forEach((l, j) => T(l, x + 12, y + 7.5 + j * LH, ZP));
-        f.Lq.forEach((l, j) => T(l, x + CWc - 2, y + 7.5 + j * LH, ZP, { neg: true, al: 'r' }));
+        f.Lp.forEach((l, j) => T(l, x + 12, y + zl(7.5) + j * LH, ZP));
+        f.Lq.forEach((l, j) => T(l, x + CWc - 2, y + zl(7.5) + j * LH, ZP, { neg: true, al: 'r' }));
         const y2 = y + Math.max(f.Lp.length, f.Lq.length) * LH; f.Lnt.forEach((l, j) => T(l, x + 12, y2 + 5 + j * 7.5, 6.5, { col: GRIS }));
         y += f.hh; LN(x + 11, y, x + CWc, '#e5e7eb', 0.3);
       });
