@@ -148,7 +148,7 @@ Todas contestadas en corto en la guía grande **`/blog/preguntas-proveedor-fruta
 | P12 | 🍽️ | ✅ Hecho el 02/12/2026: `/blog/ajo-pelado-cebolla-pelada-hosteleria/` (cuánto duran, cuándo compensan, olores en cámara, ajo en aceite, germen, cuánto pedir; enlazado desde la guía grande). Saltar. Cebolla y ajo pelados para cocinas: cuánto duran y cuándo compensan | ajo pelado y cebolla pelada hostelería |
 | P13 | 🏫 | ✅ Saltada el 02/12/2026: ya la cubre `/blog/fruta-comedor-escolar-calibre-24-26/`. Saltar. | calibre fruta comedor escolar |
 | P14 | 🏫 | ✅ Hecho el 02/12/2026: `/blog/fruta-escuela-infantil-comedor-0-3-anos/` (por aulas, AEP atragantamientos, plátano fuera de cámara, pedido en dos entregas, FAQ; enlazado desde la guía de preguntas). Saltar. | fruta escuela infantil 0-3 años |
-| P15 | 👵 | Fruta blanda para mayores con problemas para masticar: cuál y cómo servirla | fruta para mayores que no pueden masticar |
+| P15 | 👵 | ✅ Hecho el 03/12/2026: `/blog/fruta-mayores-no-pueden-masticar-residencia/` (cuál pedir para trozo blando y para cocinar, doble textura en disfagia, IDDSI, punto de madurez para triturar, plátano fuera de cámara, pedido en dos partes; enlazado desde la guía de preguntas). Saltar. Fruta blanda para mayores con problemas para masticar: cuál y cómo servirla | fruta para mayores que no pueden masticar |
 | P16 | 👵 | Cuántos kilos de fruta y verdura gasta una residencia por residente y semana ⚠️ | cantidad fruta verdura residencia por persona |
 | P17 | 🏢 | Cuántos kilos de verdura pedir para 100 menús: cálculo por plato | cantidad verdura por ración comedor |
 | P18 | 🏢 | Gramaje por ración de fruta y verdura en comedores colectivos ⚠️ | gramaje ración fruta comedor colectivo |
