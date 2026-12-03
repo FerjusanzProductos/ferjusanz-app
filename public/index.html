@@ -768,7 +768,9 @@ function crearSbPractica(){
       return n;},
     confirmar_previsto(a){const p=DB.pedidos.find(x=>x.id===a.p_pedido);if(!p)throw new Error('PEDIDO_NO_EXISTE');if(p.estado!=='previsto')throw new Error('NO_ES_PREVISTO');p.estado=a.p_hacer?'pendiente':'anulado';return p.estado;},
     empezar_pedido(a){const p=DB.pedidos.find(x=>x.id===a.p_pedido);p.estado='en_preparacion';p.preparador_id='u1';return null;},
-    guardar_peso(a){const l=DB.lineas_pedido.find(x=>x.id===a.p_linea);if(l.version!==a.p_version)throw new Error('CONFLICTO');l.peso_real=a.p_peso;l.estado='hecha';l.version++;return l.version;},
+    guardar_peso(a){const l=DB.lineas_pedido.find(x=>x.id===a.p_linea);if(l.version!==a.p_version)throw new Error('CONFLICTO');l.peso_real=a.p_peso;l.estado='hecha';l.version++;this._albSolo(l.pedido_id);return l.version;},
+    _albSolo(id){const p=DB.pedidos.find(x=>x.id===id);if(!p||!['pendiente','en_preparacion'].includes(p.estado)||p.archivado)return;const ls=DB.lineas_pedido.filter(l=>l.pedido_id===id),sirve=l=>l.estado!=='no_disponible'&&Number(l.peso_real==null?1:l.peso_real)!==0;
+      if(!ls.length||ls.some(l=>l.estado==='pendiente'||(sirve(l)&&(l.precio==null||(l.unidad_precio==='kg'&&l.peso_real==null))))||!ls.some(sirve))return;this.terminar_pedido({p_pedido:id});},
     _vtz(ped,asig){const ls=DB.lineas_pedido.filter(l=>l.pedido_id===ped);const kn=l=>l.unidad_precio==='kg'?(l.peso_real||0):l.cantidad_pedida;
       const seen={};asig.forEach(x=>{const k=x.linea_id+'|'+x.lote_id;if(seen[k])throw new Error('ASIGNACION_DUPLICADA');seen[k]=1;const l=ls.find(y=>y.id===x.linea_id),lo=DB.lotes.find(y=>y.id===x.lote_id);if(!l||!lo||lo.producto_id!==l.producto_id||lo.archivado||!(x.cantidad>0)||!['hecha','parcial'].includes(l.estado))throw new Error('ASIGNACION_NO_VALIDA');});
       ls.filter(l=>['hecha','parcial'].includes(l.estado)&&kn(l)>0).forEach(l=>{const s=asig.filter(x=>x.linea_id===l.id).reduce((t,x)=>t+x.cantidad,0);if(!s)throw new Error('FALTA_TRAZABILIDAD');if(Math.abs(s-kn(l))>0.001)throw new Error('KILOS_NO_COINCIDEN');});
@@ -803,7 +805,7 @@ function crearSbPractica(){
     portal_meses(a){DB.ajustes=DB.ajustes||{portal_meses:6};if(a.p_meses!=null)DB.ajustes.portal_meses=a.p_meses;return DB.ajustes.portal_meses;},
     poner_descuento(a){const ped=DB.pedidos.find(x=>x.id===a.p_pedido);if(!ped)throw new Error('PEDIDO_NO_EXISTE');if(a.p_base>0&&!(a.p_motivo||'').trim())throw new Error('MOTIVO_OBLIGATORIO');const suma=DB.lineas_pedido.filter(l=>l.pedido_id===ped.id&&l.peso_real!=null&&l.precio!=null).reduce((t,l)=>t+Math.round(l.peso_real*l.precio*100)/100,0);if(a.p_base>suma+0.001)throw new Error('DESCUENTO_MAYOR_QUE_EL_PEDIDO');ped.descuento_base=a.p_base;ped.descuento_iva=a.p_iva;ped.descuento_motivo=a.p_base>0?a.p_motivo:null;return null;},
     poner_precios(a){const ped=DB.pedidos.find(x=>x.id===a.p_pedido);if(!ped)throw new Error('PEDIDO_NO_EXISTE');if(ped.estado==='anulado')throw new Error('PEDIDO_ANULADO');
-      (a.p_lineas||[]).forEach(x=>{const l=DB.lineas_pedido.find(y=>y.id===x.id&&y.pedido_id===a.p_pedido);if(!l)throw new Error('LINEA_NO_ES_DE_ESTE_PEDIDO');if('precio' in x)l.precio=x.precio;if(x.unidad_precio)l.unidad_precio=x.unidad_precio;});return (a.p_lineas||[]).length;},
+      (a.p_lineas||[]).forEach(x=>{const l=DB.lineas_pedido.find(y=>y.id===x.id&&y.pedido_id===a.p_pedido);if(!l)throw new Error('LINEA_NO_ES_DE_ESTE_PEDIDO');if('precio' in x)l.precio=x.precio;if(x.unidad_precio)l.unidad_precio=x.unidad_precio;});this._albSolo(a.p_pedido);return (a.p_lineas||[]).length;},
     editar_pedido(a){const ped=DB.pedidos.find(x=>x.id===a.p_pedido);if(!ped)throw new Error('PEDIDO_NO_EXISTE');if(ped.estado==='terminado'||ped.estado==='anulado')throw new Error('PEDIDO_CERRADO');
       if(a.p_cliente)ped.cliente_id=a.p_cliente;if(a.p_fecha)ped.fecha_entrega=a.p_fecha;if(a.p_cambiar_notas)ped.notas=(a.p_notas||'').trim()||null;
       (a.p_lineas||[]).forEach(x=>{const l=DB.lineas_pedido.find(y=>y.id===x.id&&y.pedido_id===a.p_pedido);if(!l)throw new Error('LINEA_NO_ES_DE_ESTE_PEDIDO');
@@ -2053,6 +2055,18 @@ function costeEnUnidad(pid, up, l) {
   if (up === 'kg') { if (!c.unidad || c.unidad === 'kg') return c.precio; if (fk && c.unidad === l.unidad_pedida) return c.precio / fk; return null; }
   if (c.unidad && c.unidad === l.unidad_pedida) return c.precio; if (c.unidad === 'kg' && fk) return c.precio * fk; return null;
 }
+/* Colectivos por el nombre (colegio, residencia, escuela, facultad…); el resto, hostelería. En la ficha del cliente (clientes.tarifa) se puede fijar */
+const tarifaPorNombre = n => /colegio|residen|escuela|infantil|guarder|colectiv|catering|hospital|facultad|universi|instituto|comedor|mayores|centro de d[ií]a/i.test(n || '') ? 'colectivos' : 'hosteleria';
+/* Listas con margen automático (Colegios… +0,20 y Hostelería +0,40): margen, margen por kilo en cajas y precios fijos de cada producto */
+async function cargaTarifas(pids) {
+  const out = { colectivos: { margen: 0.2, kgCaja: 0.3, items: {} }, hosteleria: { margen: 0.4, kgCaja: 0.4, items: {} } };
+  const l = await sb.from('listas_precios').select('id,tipo,margen_auto,margen_kg_caja').not('margen_auto', 'is', null); if (l.error) return out;
+  const porId = {}; (l.data || []).forEach(x => { const o = out[x.tipo]; if (!o || o.id) return; o.id = x.id; o.margen = Number(x.margen_auto); o.kgCaja = x.margen_kg_caja != null ? Number(x.margen_kg_caja) : null; porId[x.id] = o; });
+  const ids = Object.keys(porId); if (!ids.length || !pids.length) return out;
+  const it = await sb.from('listas_precios_items').select('lista_id,producto_id,precio,unidad,precio_fijo').in('lista_id', ids).in('producto_id', pids);
+  (it.data || []).forEach(i => { (porId[i.lista_id].items[i.producto_id] = porId[i.lista_id].items[i.producto_id] || []).push(i); });
+  return out;
+}
 async function vistaPreciosDia() {
   state.view = 'preciosdia';
   const F = Object.assign({ dia: 'hoy', solo: true, q: '' }, LS.get('fj_precios_dia_f', {}), { q: '' }); if (state.params && state.params.dia) F.dia = state.params.dia;
@@ -2067,17 +2081,19 @@ async function vistaPreciosDia() {
     cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…'));
     const [d1, d2] = rango();
     try {
-      const r = await sb.from('pedidos').select('id,fecha_entrega,estado,archivado,cliente_id,clientes(codigo,nombre,nombre_comercial),lineas_pedido(id,producto_id,estado,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,precio,formato_peso_kg,productos(nombre))').gte('fecha_entrega', d1).lte('fecha_entrega', d2).limit(600);
+      let r = await sb.from('pedidos').select('id,fecha_entrega,estado,archivado,cliente_id,clientes(codigo,nombre,nombre_comercial,tarifa),lineas_pedido(id,producto_id,estado,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,precio,formato_peso_kg,productos(nombre))').gte('fecha_entrega', d1).lte('fecha_entrega', d2).limit(600);
+      if (r.error && /tarifa/.test(r.error.message || '')) r = await sb.from('pedidos').select('id,fecha_entrega,estado,archivado,cliente_id,clientes(codigo,nombre,nombre_comercial),lineas_pedido(id,producto_id,estado,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,precio,formato_peso_kg,productos(nombre))').gte('fecha_entrega', d1).lte('fecha_entrega', d2).limit(600);
       if (r.error) throw r.error;
       const por = {};
       (r.data || []).filter(p => p.estado !== 'anulado' && !p.archivado).forEach(p => (p.lineas_pedido || []).filter(l => l.estado !== 'no_disponible').forEach(l => {
         const g = por[l.producto_id] = por[l.producto_id] || { pid: l.producto_id, nombre: (uno(l.productos) || {}).nombre || 'Producto', rows: [], base: '', unidad: l.unidad_pedida };
-        g.rows.push({ id: l.id, ped: p.id, estadoPed: p.estado, fecha: p.fecha_entrega, cli: nombreCli(uno(p.clientes)), cliId: p.cliente_id, pid: l.producto_id, cant: Number(l.cantidad_pedida) || 0, unidad_pedida: l.unidad_pedida, peso: l.peso_real != null ? Number(l.peso_real) : null, fk: l.formato_peso_kg,
+        g.rows.push({ id: l.id, ped: p.id, estadoPed: p.estado, fecha: p.fecha_entrega, cli: nombreCli(uno(p.clientes)), cliId: p.cliente_id, tar: (uno(p.clientes) || {}).tarifa || null, pid: l.producto_id, cant: Number(l.cantidad_pedida) || 0, unidad_pedida: l.unidad_pedida, peso: l.peso_real != null ? Number(l.peso_real) : null, fk: l.formato_peso_kg,
           up0: l.unidad_precio === 'unidad' ? 'unidad' : 'kg', precio0: l.precio != null ? Number(l.precio) : null, precio: l.precio != null ? fmt(l.precio) : '', ult: null, marca: false }); }));
       G = Object.values(por).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
       G.forEach(g => { const conPrecio = g.rows.filter(x => x.precio0 != null); g.up = UNI[g.pid] || (conPrecio.length ? (conPrecio.filter(x => x.up0 === 'unidad').length > conPrecio.length / 2 ? 'unidad' : 'kg') : 'kg'); g.rows.forEach(x => { x.up = x.precio0 != null ? x.up0 : g.up; }); g.rows.sort((a, b) => a.cli.localeCompare(b.cli, 'es')); });
     } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); return; }
     pintar();
+    cargaTarifas(G.map(g => g.pid)).then(t => { TAR = t; G.forEach(g => { g.pinta && g.pinta(); g.rows.forEach(x => x.pintaTar && x.pintaTar()); }); }).catch(() => { });
     /* en segundo plano: precio de compra de cada producto y lo que pagó cada cliente la última vez */
     Promise.all(G.map(g => cargaCoste(g.pid))).then(() => G.forEach(g => g.pinta && g.pinta())).catch(() => { });
     try {
@@ -2096,6 +2112,20 @@ async function vistaPreciosDia() {
     totalBox.textContent = '💶 ' + con + ' de ' + tot + ' líneas con precio' + (cam ? ' · ✏️ ' + cam + ' cambio(s) sin guardar' : '') + (tv > 0 ? '\n📈 Ganancia estimada: ' + (g >= 0 ? '+' : '') + eur(Math.round(g * 100) / 100) + '\u00a0€ (' + num(Math.round(g / tv * 1000) / 10, 1) + ' %)' : '');
     return cam;
   }
+  /* Precio según la compra (Tito, 3/12/2026): colectivos compra + 0,20 · hostelería compra + 0,40 (cajas: + margen por kilo); los precios fijos de la lista mandan */
+  let TAR = null;
+  const tipoTar = x => x.tar || tarifaPorNombre(x.cli);
+  const precioTar = x => {
+    if (!TAR) return null; const L = TAR[tipoTar(x)]; if (!L) return null;
+    const it = (L.items[x.pid] || []).find(i => x.up === 'kg' ? (i.unidad || 'kg') === 'kg' : i.unidad === x.unidad_pedida);
+    if (it && it.precio_fijo && it.precio != null) return Number(it.precio);
+    const c = costeEnUnidad(x.pid, x.up, x), fk = Number(x.fk) > 0 ? Number(x.fk) : null;
+    if (c != null) return Math.round((c + (x.up !== 'kg' && x.unidad_pedida === 'caja' && fk && L.kgCaja != null ? L.kgCaja * fk : L.margen)) * 100) / 100;
+    return it && it.precio != null ? Number(it.precio) : null;
+  };
+  const ponTar = filas => { let n = 0, sin = 0; filas.forEach(x => { if (String(x.precio).trim() !== '') return; const v = precioTar(x); if (v == null) { sin++; return; } x.precio = fmt(v); x.inp.value = x.precio; x.pinta(); n++; }); G.forEach(g => g.pinta && g.pinta()); return { n, sin }; };
+  const listoTar = async () => { if (!TAR) TAR = await cargaTarifas(G.map(g => g.pid)); await Promise.all(G.map(g => cargaCoste(g.pid))); };
+  const avisaTar = ({ n, sin }) => toast(n ? '✔ ' + n + ' precio(s) puestos según la compra' + (sin ? ' · ' + sin + ' sin precio de compra: a mano' : '') + '. Revisa y pulsa «Guardar».' : (sin ? 'No hay precio de compra de esto: ponlo a mano' : 'Ya tienen precio todos'), n ? 'ok' : 'err');
   function grupoCard(g) {
     const rep = g.rows[0]; const card = h('div', { class: 'card', style: 'padding:10px;border-left:7px solid #9ca3af' });
     const est = h('div', { style: 'margin-top:8px;border-radius:10px;padding:7px 9px;font-size:14px;font-weight:600;line-height:1.35;white-space:pre-line' }), chips = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' });
@@ -2116,6 +2146,8 @@ async function vistaPreciosDia() {
     const btn = (t, fn, extra) => h('button', { type: 'button', class: 'ghost small', style: 'flex:1;min-width:46%;min-height:44px;' + (extra || ''), onclick: fn }, t);
     const filasHtml = g.rows.map((x, i) => {
       const imp = h('b', { style: 'white-space:nowrap' }), nota = h('div', { class: 'sub', style: 'margin-top:2px' }), ult = h('div', {});
+      const tarB = h('button', { type: 'button', class: 'ghost small', style: 'margin-top:4px;padding:2px 8px;min-height:30px', title: 'Cambiar la tarifa de este cliente', onpointerdown: e => e.preventDefault(), onclick: () => cambiaTarifa(x) });
+      x.pintaTar = () => { const t = tipoTar(x), v = precioTar(x); tarB.textContent = (t === 'colectivos' ? '🏫 Colectivo' : '🍽 Hostelería') + (x.tar ? '' : ' (por el nombre)') + (v != null ? ' · según compra ' + eur(v) + '\u00a0€' : ''); };
       const row = h('div', { style: 'border-top:1px solid #e5e7eb;padding:8px 0' });
       const inp = h('input', { type: 'text', inputmode: 'decimal', enterkeyhint: 'next', value: x.precio, placeholder: 'precio €', style: 'font-size:19px;font-weight:700;min-height:46px', oninput: e => { x.precio = e.target.value; x.pinta(); g.pinta(); },
         onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); const sig = g.rows[i + 1]; if (sig && sig.inp) sig.inp.focus(); else inp.blur(); } } });
@@ -2132,20 +2164,27 @@ async function vistaPreciosDia() {
         h('label', { style: 'display:flex;gap:8px;align-items:center;min-width:0;flex:1' }, h('input', { type: 'checkbox', checked: x.marca, style: 'width:22px;height:22px;flex-shrink:0', onchange: e => { x.marca = e.target.checked; } }),
           h('div', { style: 'min-width:0' }, h('div', { class: 'nombre', style: 'font-size:16px' }, x.cli), h('div', { style: 'display:inline-block;background:#e0f2fe;color:#075985;border-radius:8px;padding:1px 8px;font-weight:800;font-size:15px' }, (x.peso != null && x.unidad_pedida !== 'kg' ? num(x.cant) + ' ' + x.unidad_pedida + ' · ' + num(x.peso) + ' kg' : num(x.cant) + ' ' + x.unidad_pedida)))),
         h('div', { style: 'width:42%;flex-shrink:0' }, inp)),
-        h('div', { class: 'fila', style: 'margin-top:2px' }, nota, imp), ult);
-      x.pinta(); x.pintaUlt(); return row;
+        h('div', { class: 'fila', style: 'margin-top:2px' }, nota, imp), ult, tarB);
+      x.pinta(); x.pintaUlt(); x.pintaTar(); return row;
     });
     const kgTot = g.rows.reduce((t, x) => t + (x.peso != null ? x.peso : (x.unidad_pedida === 'kg' ? x.cant : 0)), 0); const porU = {}; g.rows.forEach(x => { if (x.unidad_pedida !== 'kg') porU[x.unidad_pedida] = (porU[x.unidad_pedida] || 0) + x.cant; });
     const resTxt = [kgTot > 0 ? num(Math.round(kgTot * 100) / 100) + ' kg' : '', ...Object.keys(porU).map(u => num(porU[u]) + ' ' + u)].filter(Boolean).join(' + ') + ' · ' + g.rows.length + ' cliente(s)';
     card.append(h('div', { class: 'fila', style: 'align-items:flex-start;gap:8px' }, h('div', { style: 'min-width:0' }, h('div', { class: 'nombre', style: 'font-size:18px' }, g.nombre), h('div', { style: 'display:inline-block;margin-top:4px;background:#e0f2fe;color:#075985;border-radius:8px;padding:2px 9px;font-weight:800;font-size:16px' }, resTxt)), unSel),
       h('div', { style: 'margin-top:8px' }, base), est, chips,
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' },
+        btn('🛒 Según la compra (+0,20 colectivos · +0,40 hostelería)', async () => { await listoTar(); avisaTar(ponTar(g.rows)); }, 'min-width:100%;background:#0f766e;color:#fff;border:0'),
         btn('✔ A las que faltan', () => aplica(g.rows, true), 'background:#166534;color:#fff;border:0'),
         btn('A todos', async () => { if (g.rows.some(x => String(x.precio).trim() !== '') && !await confirmar('Algunos ya tienen precio. ¿Cambiarlos TODOS al precio de partida?')) return; aplica(g.rows, false); }),
         btn('A los marcados', () => { const m = g.rows.filter(x => x.marca); if (!m.length) { toast('Marca primero con ☑ a qué clientes', 'err'); return; } aplica(m, false); }),
         btn('Como la última vez', () => { let n = 0; g.rows.forEach(x => { if (String(x.precio).trim() === '' && x.ult) { x.precio = fmt(x.ult.p); x.up = x.ult.up; x.inp.value = x.precio; x.pinta(); n++; } }); g.pinta(); toast(n ? n + ' precio(s) como la última vez' : 'Nadie tiene precio anterior aquí', n ? 'ok' : 'err'); })),
       h('div', { style: 'margin-top:8px' }, ...filasHtml));
     g.pinta(); return card;
+  }
+  async function cambiaTarifa(x) {
+    const nueva = tipoTar(x) === 'colectivos' ? 'hosteleria' : 'colectivos';
+    if (!await confirmar('¿' + x.cli + ' pasa a ' + (nueva === 'colectivos' ? '🏫 COLECTIVOS (compra + 0,20 €)' : '🍽 HOSTELERÍA (compra + 0,40 €)') + '?\n\nSe guarda en su ficha para las próximas veces. No cambia ningún precio ya puesto.')) return;
+    const r = await sb.from('clientes').update({ tarifa: nueva }).eq('id', x.cliId); if (r.error) { toast(msgErr(r.error), 'err'); return; }
+    G.forEach(g => g.rows.forEach(y => { if (y.cliId === x.cliId) { y.tar = nueva; y.pintaTar && y.pintaTar(); } })); toast('✔ Guardado en la ficha', 'ok');
   }
   async function guardar(btn) {
     const por = {}; let existente = false, cerrado = false;
@@ -2155,7 +2194,8 @@ async function vistaPreciosDia() {
     btn.disabled = true; let ok = 0, fallo = 0, ultimo = '';
     for (const pid of peds) { const r = await sb.rpc('poner_precios', { p_pedido: pid, p_lineas: por[pid].map(z => z.l) }); if (r.error) { fallo++; ultimo = msgErr(r.error); } else { ok++; por[pid].forEach(z => { z.x.precio0 = z.l.precio; z.x.up0 = z.l.unidad_precio; z.x.pinta(); }); } }
     btn.disabled = false; G.forEach(g => g.pinta && g.pinta());
-    toast(fallo ? ok + ' pedido(s) guardados · ' + fallo + ' con error: ' + ultimo : '✔ Guardado en ' + ok + ' pedido(s)', fallo ? 'err' : 'ok');
+    let solos = 0; try { const ab = peds.filter(pid => G.some(g => g.rows.some(x => x.ped === pid && x.estadoPed !== 'terminado'))); if (ab.length) { const q = await sb.from('pedidos').select('id,estado').in('id', ab); (q.data || []).forEach(p => { if (p.estado === 'terminado') { solos++; G.forEach(g => g.rows.forEach(x => { if (x.ped === p.id) x.estadoPed = 'terminado'; })); } }); } } catch (e) { }
+    toast((fallo ? ok + ' pedido(s) guardados · ' + fallo + ' con error: ' + ultimo : '✔ Guardado en ' + ok + ' pedido(s)') + (solos ? ' · 🧾 ' + solos + ' albarán(es) hechos solos (todo pesado y con precio)' : ''), fallo ? 'err' : 'ok');
   }
   function pintar() {
     LS.set('fj_precios_dia_f', { dia: F.dia, solo: F.solo });
@@ -2168,6 +2208,8 @@ async function vistaPreciosDia() {
       h('div', { class: 'aviso-card' }, 'Un producto cada vez: pon el precio de partida (por kg o por caja entera) y aplícalo a los clientes que quieras. Después ajusta a cada cliente su precio. No se guarda nada hasta que pulses «Guardar».'),
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin:6px 0' }, [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['manana', 'Mañana'], ['todos', 'Últimos días']].map(([k, t]) => chip(t, F.dia === k, async () => { if (resumen() && !await confirmar('Tienes cambios sin guardar. ¿Descartarlos?')) return; F.dia = k; cargar(); }))),
       h('label', { style: 'display:flex;gap:8px;align-items:center;margin:6px 0;font-size:16px' }, h('input', { type: 'checkbox', checked: F.solo, onchange: e => { F.solo = e.target.checked; dibuja(); } }), 'Solo productos con precios por poner'),
+      h('button', { style: 'width:100%;min-height:52px;margin:6px 0;font-size:17px;background:#0f766e', onclick: async () => { await listoTar(); avisaTar(ponTar(G.flatMap(g => g.rows))); } }, '⚡ Poner TODO lo que falta según la compra'),
+      h('div', { class: 'sub' }, '🏫 Colectivos: compra + 0,20 € · 🍽 Hostelería: compra + 0,40 € (cajas: + 0,30 / + 0,40 por kilo). Los precios fijos de la tarifa mandan. Solo rellena los vacíos; no guarda hasta «Guardar». Cuando un pedido tiene todo pesado y con precio, su albarán se hace solo.'),
       h('input', { placeholder: '🔍 Buscar producto…', oninput: debounce(e => { F.q = e.target.value; dibuja(); }, 200) }),
       totalBox, lista, h('div', { class: 'barraG' }, guardarBtn));
     dibuja();
@@ -7024,6 +7066,8 @@ function vistaCompras() {
       if (navigator.onLine) { try { const q = await sb.from('compra_dia').select('producto_id,unidad,cantidad').eq('fecha', fecha); if (q.error) throw q.error;
         const nuevo = {}; q.data.forEach(x => { nuevo[x.producto_id + '|' + x.unidad] = Number(x.cantidad); }); Object.keys(comp).forEach(k => { if (comp[k] && comp[k].pend) nuevo[k] = comp[k]; }); comp = nuevo; LS.set(claveLS, comp); }
         catch (e) { if (!isNetErr(e)) compErr = msgErr(e); } }
+      /* Precio de compra del día (Tito, 3/12/2026: «precio al comprar»): con él, los precios de venta salen solos en «Precios por producto» */
+      const pcd = {}; if (puedeCompras() && navigator.onLine) { try { const q = await sb.from('precios_compra_dia').select('producto_id,unidad,precio').eq('fecha', fecha); (q.data || []).forEach(x => { pcd[x.producto_id] = { precio: Number(x.precio), unidad: x.unidad }; }); } catch (e) { } }
       const compQ = k => { const v = comp[k]; return v == null ? null : typeof v === 'object' ? v.q : v; };
       const enviaComp = async (k, pid, u, q) => { comp[k] = { q, pend: true }; LS.set(claveLS, comp);
         try { const e = (await sb.rpc('marcar_comprado', { p_fecha: fecha, p_producto: pid, p_unidad: u, p_cantidad: q })).error; if (e) throw e; if (q == null) delete comp[k]; else comp[k] = q; LS.set(claveLS, comp); }
@@ -7133,6 +7177,7 @@ function vistaCompras() {
             return h('div', { class: 'fila tap', style: 'padding:6px 0;border-top:1px solid var(--borde,#eee)' + (hechos[k] ? ';opacity:.55' : ''), onclick: async () => { await enviaComp(k, x.pid, x.unidad, hechos[k] ? null : x.final); refrescar(); } },
               h('div', {}, h('div', { class: 'sub' }, (g.multi ? x.producto + ' · ' : '') + (x.extra ? 'Añadido a mano' : 'Pedido ' + num(x.pedido) + ' ' + x.unidad + (x.sobrante ? ' · sobrante ' + num(x.sobrante) : '') + (x.cambiado ? ' · calculado ' + num(x.calc) : ''))), ...cuentaCajas(r.datos, new Set([x.pid]), x.unidad, x.final).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), x.nota ? h('div', { class: 'nota-c' }, '📝 ' + x.nota) : null),
               h('div', { style: 'display:flex;align-items:center;gap:8px' }, h('div', { class: 'tot-num' + (x.cambiado ? ' cambiado' : '') }, (hechos[k] ? '✔ ' : '') + num(x.final) + ' ' + x.unidad),
+                String(x.pid).startsWith('wa:') || !puedeCompras() ? null : h('button', { class: 'ghost small ed', style: pcd[x.pid] ? 'background:#dcfce7;color:#166534;font-weight:800' : '', 'aria-label': 'Precio de compra de ' + x.producto, onclick: ev => { ev.stopPropagation(); precioCompra(x); } }, pcd[x.pid] ? '💶 ' + eur(pcd[x.pid].precio) : '💶'),
                 String(x.pid).startsWith('wa:') ? null : h('button', { class: 'ghost small ed', 'aria-label': 'Editar ' + x.producto, onclick: ev => { ev.stopPropagation(); editarFila(x); } }, '✎'))); }),
           btnDet, porCli)); });
       pLista_.append(h('button', { class: 'ghost', style: 'width:100%;margin:8px 0', onclick: () => anadirExtra() }, '➕ Añadir un producto a la lista'));
@@ -7151,6 +7196,20 @@ function vistaCompras() {
       cuerpo.replaceChildren(tabs, grid);
 
       /* ---------- Edición ---------- */
+      function precioCompra(x) {
+        const ya = pcd[x.pid]; let cerrar;
+        const pr = h('input', { type: 'text', inputmode: 'decimal', enterkeyhint: 'done', placeholder: 'precio €', value: ya ? String(ya.precio).replace('.', ',') : '', style: 'font-size:24px;font-weight:700;min-height:54px' });
+        const un = h('select', {}, ...[...new Set(['kg', x.unidad])].map(u => h('option', { value: u, selected: (ya ? ya.unidad : x.unidad) === u }, 'por ' + u)));
+        const diaP = fecha === hoy() ? 'hoy' : fecha === hoy(new Date(Date.now() + 86400000)) ? 'manana' : 'todos';
+        const guarda = async v => { const r = await sb.rpc('guardar_precio_compra_dia', { p_fecha: fecha, p_producto: x.pid, p_unidad: un.value, p_precio: v, p_nota: null }); if (r.error) { toast(isNetErr(r.error) ? 'Necesitas conexión para guardar el precio' : msgErr(r.error), 'err'); return false; } delete COSTES[x.pid]; return true; };
+        cerrar = hoja('💶 ' + x.producto + ' · a cuánto se ha comprado', h('div', {},
+          h('p', { class: 'sub' }, 'Con este precio, en «Precios por producto» el botón «🛒 Según la compra» pone solo el de venta: colectivos + 0,20 €, hostelería + 0,40 €.'),
+          h('div', { style: 'display:flex;gap:8px;align-items:center' }, pr, un),
+          h('button', { class: 'guardar', style: 'width:100%;margin-top:10px', onclick: async () => { const v = parseNum(pr.value); if (v === null || isNaN(v) || !(v > 0)) { toast('Escribe el precio', 'err'); return; } if (await guarda(v)) { cerrar(); toast('✔ Precio de compra guardado', 'ok'); refrescar(); } } }, 'Guardar'),
+          h('button', { class: 'ghost', style: 'width:100%;margin-top:6px', onclick: async () => { const v = parseNum(pr.value); if (v != null && !isNaN(v) && v > 0 && !(ya && ya.precio === v && ya.unidad === un.value) && !await guarda(v)) return; cerrar(); go('preciosdia', { dia: diaP }); } }, '💶 Guardar y poner los precios de venta ›'),
+          ya ? h('button', { class: 'ghost', style: 'width:100%;margin-top:6px;color:#b91c1c', onclick: async () => { if (await guarda(null)) { cerrar(); refrescar(); } } }, 'Quitar este precio') : null));
+        setTimeout(() => pr.focus(), 50);
+      }
       function editarFila(x) {
         const cant = h('input', { inputmode: 'decimal', value: num(x.final).replace(/\./g, '') }), nota = h('input', { value: x.nota, placeholder: 'Ej.: pedir cajas de 10 kg · el cliente dijo que mejor 60 kg' });
         const suma = d => { const v = parseNum(cant.value) || 0; cant.value = num(Math.max(0, Math.round((v + d) * 1000) / 1000)).replace(/\./g, ''); };
