@@ -2095,7 +2095,7 @@ async function vistaPreciosDia() {
     pintar();
     cargaTarifas(G.map(g => g.pid)).then(t => { TAR = t; G.forEach(g => { g.pinta && g.pinta(); g.rows.forEach(x => x.pintaTar && x.pintaTar()); }); }).catch(() => { });
     /* en segundo plano: precio de compra de cada producto y lo que pagó cada cliente la última vez */
-    Promise.all(G.map(g => cargaCoste(g.pid))).then(() => G.forEach(g => g.pinta && g.pinta())).catch(() => { });
+    Promise.all(G.map(g => cargaCoste(g.pid))).then(() => G.forEach(g => { g.pinta && g.pinta(); g.rows.forEach(x => x.pintaTar && x.pintaTar()); })).catch(() => { });
     try {
       const ids = G.map(g => g.pid); const q = await sb.from('lineas_pedido').select('producto_id,precio,unidad_precio,pedidos(cliente_id,fecha_entrega,estado)').in('producto_id', ids).not('precio', 'is', null).limit(4000);
       if (!q.error) { const H = {}; (q.data || []).forEach(l => { const p = uno(l.pedidos) || {}; if (p.estado === 'anulado' || !p.cliente_id) return; const k = p.cliente_id + '|' + l.producto_id; (H[k] = H[k] || []).push({ f: String(p.fecha_entrega || ''), p: Number(l.precio), up: l.unidad_precio === 'unidad' ? 'unidad' : 'kg' }); });
