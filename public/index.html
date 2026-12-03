@@ -2050,7 +2050,7 @@ function fcEsBasura(t) {
   t = String(t || '').trim(); if (!t) return true;
   const letras = (t.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || []).length, digitos = (t.match(/\d/g) || []).length;
   if (letras < 4 || digitos > letras) return true;
-  return /b\.?\s*imponible|cred\.|cr[eé]dito|total|\bi\.?v\.?a\b|recargo|vencim|portes|\bbase\b|\bsuma\b|descuento|forma de pago|\bcuenta\b|\biban\b|\bsaldo\b|pendiente|r\.?e\.?\s*:|hoy:/i.test(t);
+  return /b\.?\s*imponible|cred\.|cr[eé]dito|total|\bi\.?v\.?a\b|recargo|vencim|portes|\bbase\b|\bsuma\b|descuento|forma de pago|\bcuenta\b|\biban\b|\bsaldo\b|pendiente|r\.?e\.?\s*:|hoy:|\bnave\b|alquiler/i.test(t);   /* «NAVE D PTOS MERCAMADRID» es el alquiler, no Nabo (Tito, 3/12/2026) */
 }
 function costeEnUnidad(pid, up, l) {
   const c = COSTES[pid]; if (!c || !(c.precio > 0)) return null; const fk = Number(l.fk) > 0 ? Number(l.fk) : null;
