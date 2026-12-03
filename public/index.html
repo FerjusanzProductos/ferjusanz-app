@@ -92,6 +92,7 @@ div[style*="display:grid"]:has(>button:nth-child(3)){grid-template-columns:1fr 1
 .sheet .acciones button{flex:1 1 calc(50% - 10px);min-height:48px}
 .sheet .guardar{min-height:68px;font-size:20px;position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 10px -4px rgba(0,0,0,.18)}
 .barraG{position:sticky;bottom:0;z-index:5;background:var(--bg,#fff);padding:8px 0;display:flex;gap:8px;box-shadow:0 -6px 10px -4px rgba(0,0,0,.15)}.barraG button{flex:1;margin:0;min-height:52px}
+.fichar-fijo{position:sticky;bottom:58px;z-index:6;background:#fff;padding:4px 0}html[data-tema=oscuro] .fichar-fijo{background:#d3dde9}
 /* la barra de «Guardar» se queda justo encima del menú de abajo (antes el menú la tapaba) */
 .shell .barraG{bottom:var(--tabsH,64px)}body:has(.shell .barraG) #fjatras,body:has(.shell .barraG) #fjflot{bottom:calc(var(--tabsH,64px) + 80px)}
 .pres-ov{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#123f27,#06180e 75%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.pres-ov:fullscreen{background:#06180e}
@@ -1464,7 +1465,7 @@ async function salir() {
 /* =====================  ACCESO  ===================== */
 async function cargarPerfil(user) {
   state.user = user;
-  const { data, error } = await sb.from('perfiles').select('id,nombre,rol,activo').eq('id', user.id).maybeSingle();
+  const { data, error } = await sb.from('perfiles').select('id,nombre,rol,activo,reparte').eq('id', user.id).maybeSingle();   /* reparte: Tito, Cristian y Dani reparten aunque sean oficina o admin */
   if (error && isNetErr(error)) { const p = LS.get('fj_perfil', null); state.perfil = p && p.id === user.id ? p : null; return; }
   state.perfil = data && data.activo ? data : null;
   if (state.perfil) { const vm = await sb.from('ver_margenes').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_margenes = !!(vm && vm.data); const vs = await sb.from('ver_sueldos').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_sueldos = !!(vs && vs.data); const vc = await sb.from('ver_cobros').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_cobros = !!(vc && vc.data); const sc = await sb.from('sin_cifras').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.sin_cifras = !!(sc && sc.data); }  // margen y rentabilidad: solo los de la lista (Fernando, 18/11/2026)
@@ -3543,7 +3544,7 @@ function vistaHoy() {
     paso(5, '🚚', reparte && !todos ? 'Mi reparto' : 'Reparto', 'Entregar con su albarán. Si no se puede: «🚫 No se pudo llevar → pasar a mañana».', [
       reparte ? ['🚚 Modo reparto', () => go('modoreparto'), true] : null, ['✅ Entregas', () => go('entregas')], todos ? ['🗺️ Ruta', () => go('ruta')] : null], ['todo', 'reparto']),
     paso(6, '🏁', 'Cerrar el día', 'Sobrante, gastos y fichar la salida, en este orden.', [
-      reparte ? ['🏁 Cerrar mi día', () => ficharSalida(), true] : null, todos ? ['♻️ Sobrante', () => go('sobrante')] : null, todos && esOficina() ? ['⏱️ Fichajes', () => go('fichajes')] : null], ['todo', 'reparto']),
+      reparte ? ['🏁 Cerrar mi día', () => ficharSalida(), true] : null, todos ? ['♻️ Sobrante', () => go('sobrante')] : null, esOficina() ? ['⛽ Gastos', () => go('gastosreparto')] : null, todos && esOficina() ? ['⏱️ Fichajes', () => go('fichajes')] : null], ['todo', 'reparto']),
     paso(7, '🧾', 'Facturas', 'Los albaranes del mes pasan a factura (Golden o la app).', [
       esOficina() ? ['📤 Facturas para Golden', () => go('prefacturas'), true] : null, esOficina() ? ['📄 Facturas de clientes', () => go('facturascli')] : null, ['💰 Cobros', () => go('cobros')]], ['oficina']),
   ];
@@ -11084,7 +11085,7 @@ async function ficharSalida() {
 /* Antes de fichar la salida: sobrante, repostaje (si falta) y otros gastos. Devuelve true si se puede fichar. */
 function antesDeSalida() {
   // shortcut: sin cobertura no se pregunta (no se guarda sin red); si molesta, guardar en cola como los fichajes
-  if (!esReparto() || !navigator.onLine) return Promise.resolve(true);
+  if (!(esReparto() || (state.perfil && state.perfil.reparte)) || !navigator.onLine) return Promise.resolve(true);
   return new Promise(res => {
     let combOk = false, otrosOk = false, sobOk = false, hecho = false;
     const btn = h('button', { class: 'fichar-btn sal', style: 'width:100%;margin-top:12px', onclick: () => { if (!sobOk || !combOk || !otrosOk) { toast('Contesta primero lo del sobrante, lo del repostaje y lo de otros gastos', 'err'); return; } hecho = true; cerrar(); res(true); } }, 'Fichar SALIDA');
@@ -11109,7 +11110,7 @@ function antesDeSalida() {
           o.length || otrosOk ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:52px;font-size:17px', onclick: async () => { try { await guardarGasto({ tipo: 'nada', concepto: 'otros' }); otrosOk = true; pintaOtros(await gastosHoy()); } catch (er) { toast(isNetErr(er) ? 'Necesitas cobertura.' : msgErr(er), 'err'); } } }, 'No, ninguno')),
         otrosOk && !o.length ? h('div', { style: 'font-size:17px;margin-top:6px' }, '✔ Sin otros gastos') : null); };
     const cerrar = hoja('Antes de fichar la salida', h('div', {}, sob, tarjetaRepostaje(ok => { combOk = ok; act(); }), otros,
-      h('div', { class: 'aviso-card', style: 'margin-top:12px;font-size:17px;font-weight:700' }, SOBRE), btn));
+      h('div', { class: 'aviso-card', style: 'margin-top:12px;font-size:17px;font-weight:700' }, SOBRE), h('div', { class: 'fichar-fijo' }, btn)));   /* «Fichar SALIDA» siempre a la vista, encima de «Cerrar» */
     act(); otros.append(h('div', { class: 'sub' }, 'Cargando…'));
     gastosHoy().then(pintaOtros).catch(() => { otrosOk = combOk = true; act(); otros.replaceChildren(h('div', { class: 'sub' }, 'Sin cobertura: apunta los gastos cuando la tengas.')); });
     // Si cierra la hoja sin fichar, no se ficha
