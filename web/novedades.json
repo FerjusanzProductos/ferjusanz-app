@@ -590,10 +590,18 @@
  },
  {
   "fecha": "2026-12-03",
-  "foto": "/fotos/2026/12/novedad-2026-12-03-patata-agata.jpg",
-  "titulo": "Patata agata",
-  "texto": "Patata agata lavada, de piel fina y carne amarilla, en caja. Aguanta bien la cocción y sirve para guisos, cocidas y fritas en la cocina de un restaurante.",
-  "alt": "Patata agata",
+  "foto": "/fotos/2026/12/novedad-2026-12-03-patata-caesar.jpg",
+  "titulo": "Patata Caesar",
+  "texto": "Patata Caesar lavada, en caja, de piel lisa y carne amarilla. Es una variedad que se usa mucho para freír.",
+  "alt": "Patata Caesar",
   "driveId": "1jXgxp5DsbZmhmopesPuiGncaNguLu7JQ"
+ },
+ {
+  "fecha": "2026-12-03",
+  "foto": "/fotos/2026/12/novedad-2026-12-03-patata-agata-cinta.jpg",
+  "titulo": "Patata agata",
+  "texto": "Patata agata con una cinta métrica al lado para ver el tamaño. Piel fina y carne amarilla; va bien para cocer, guisar y freír.",
+  "alt": "Patata agata",
+  "driveId": "1SWu0KwWkz6d3h0c-pZoHaSMQxoa0GS11"
  }
 ]
