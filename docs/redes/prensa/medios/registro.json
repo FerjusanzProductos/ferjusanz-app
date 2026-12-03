@@ -1,0 +1,501 @@
+{
+ "leeme": "Registro de medios para artículos. Lo usa y actualiza la tarea «Artículos para medios» (ver MEDIOS_AUTOMATICO.md). Estados: publica, interesado, sin_respuesta, pausado, rebote, baja.",
+ "medios": [
+  {
+   "medio": "Interempresas Horticultura (Horticultura Market)",
+   "email": "cjlillo@interempresas.net",
+   "hilo": "1a21bdc17043fdb8",
+   "persona": "Carlos Javier Lillo",
+   "tema": "producción, comercialización y distribución hortofrutícola",
+   "estado": "publica",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto».",
+   "enviados": [
+    {
+     "fecha": "2026-11-28",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (PUBLICADO)"
+    }
+   ]
+  },
+  {
+   "medio": "Financial Food",
+   "email": "mgil@financialfood.es",
+   "hilo": "1a21c130b77fcbab",
+   "persona": "María Gil (directora)",
+   "tema": "distribución alimentaria y supermercados",
+   "estado": "interesado",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "Del puesto de Mercamadrid al lineal del supermercado: cómo se abastece la sección de frutas y verduras (prometido). Luego: surtido; frutas que ganan protagonismo cada temporada.",
+   "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas.",
+   "enviados": [
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Siete claves para reducir las mermas en la sección de fruta y verdura"
+    }
+   ]
+  },
+  {
+   "medio": "Revista Mercados",
+   "email": "redaccion@revistamercados.com",
+   "hilo": "1a21a4279983e520",
+   "persona": "",
+   "tema": "hortofrutícola (entrevistas a empresas del sector)",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "Mercamadrid (Comunicación)",
+   "email": "comunicacion@mercamadrid.es",
+   "hilo": "1a21a42f4e42cf23",
+   "persona": "",
+   "tema": "el mercado de Mercamadrid y sus mayoristas",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "Valencia Fruits",
+   "email": "info@valenciafruits.com",
+   "hilo": "1a21a4323345ad03",
+   "persona": "",
+   "tema": "semanario hortofrutícola",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "Hortoinfo",
+   "email": "contacto@hortoinfo.es",
+   "hilo": "1a21a4374d766cac",
+   "persona": "",
+   "tema": "hortalizas y frutas: producción, precios y empresas",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "Agroinformación",
+   "email": "redaccion@agroinformacion.com",
+   "hilo": "1a21a43d033a9066",
+   "persona": "",
+   "tema": "diario agroalimentario",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "PotatoPro (español)",
+   "email": "news@potatopro.com",
+   "hilo": "1a21a45c09994549",
+   "persona": "",
+   "tema": "patata",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "Fruit Today",
+   "email": "carmencabra@fruittoday.com",
+   "hilo": "1a21a4726a5f8e53",
+   "persona": "Carmen Cabra",
+   "tema": "fruta y hortaliza (revista profesional)",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-11-28",
+     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    }
+   ]
+  },
+  {
+   "medio": "Distribución y Consumo (Mercasa)",
+   "email": "contacto@mercasa.es",
+   "hilo": "1a21a478c12b7108",
+   "persona": "",
+   "tema": "red de Mercas y distribución alimentaria",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Revista Alimentaria",
+   "email": "informacion@revistaalimentaria.es",
+   "hilo": "1a21a498aec4cf19",
+   "persona": "",
+   "tema": "alimentación e industria",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Restauración News",
+   "email": "contacto@restauracionnews.com",
+   "hilo": "1a21a49cd900568b",
+   "persona": "",
+   "tema": "restauración organizada y hostelería",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Hostelería Digital",
+   "email": "redaccion@hosteleriadigital.es",
+   "hilo": "1a21a4a1d9267c94",
+   "persona": "",
+   "tema": "hostelería (patronal nacional)",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Revista Horeca",
+   "email": "revistahoreca@stonne.es",
+   "hilo": "1a21a4a3549fdfa5",
+   "persona": "",
+   "tema": "hostelería",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Hostelería Madrid",
+   "email": "comunicacion@hosteleriamadrid.com",
+   "hilo": "1a21a4a456bdba23",
+   "persona": "Marga Míguez",
+   "tema": "hostelería de Madrid",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Restauración Colectiva",
+   "email": "info@restauracioncolectiva.com",
+   "hilo": "1a21a4a5bc8252ee",
+   "persona": "",
+   "tema": "comedores escolares, residencias, hospitales y catering",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Club de Gourmets",
+   "email": "clubdegourmets@gourmets.net",
+   "hilo": "1a21a4acf26daed4",
+   "persona": "",
+   "tema": "gastronomía y producto",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Gastroeconomy",
+   "email": "info@gastroeconomy.com",
+   "hilo": "1a21a4ae3f3335e7",
+   "persona": "",
+   "tema": "economía y negocio de la gastronomía",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Directo al Paladar",
+   "email": "editores@directoalpaladar.com",
+   "hilo": "1a21a4b0c8492ac8",
+   "persona": "",
+   "tema": "cocina para el gran público",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Gastroactitud",
+   "email": "info@gastroactitud.com",
+   "hilo": "1a21a4b3dd0587c5",
+   "persona": "",
+   "tema": "crítica gastronómica",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Gastronomía & Cía",
+   "email": "info@gastronomiaycia.com",
+   "hilo": "1a21a4c059f9c1df",
+   "persona": "",
+   "tema": "alimentación, producto y cocina",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "7 Caníbales",
+   "email": "info@7canibales.com",
+   "hilo": "1a21a4c1cc03c7ee",
+   "persona": "",
+   "tema": "revista gastronómica digital",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Time Out Madrid",
+   "email": "redaccion-madrid@timeout.es",
+   "hilo": "1a21a4c715f95b5e",
+   "persona": "",
+   "tema": "guía de comer y beber en Madrid",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "Cambiaron de correo: escribir a redaccion-madrid@timeout.es (hilo del reenvío).",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Concha Crespo (periodista)",
+   "email": "contacto@conchacrespo.com",
+   "hilo": "1a21a4c3bddba7af",
+   "persona": "Concha Crespo",
+   "tema": "periodismo gastronómico (freelance)",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-04",
+   "pide": "",
+   "notas": "",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Sobremesa",
+   "email": "redaccion@sobremesa.es",
+   "hilo": "1a21a4aad2acabb6",
+   "persona": "",
+   "tema": "vino y gastronomía",
+   "estado": "rebote",
+   "seguimientos": 0,
+   "proximo": "",
+   "pide": "",
+   "notas": "Rebotó el 26/11: no escribir.",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  },
+  {
+   "medio": "Interempresas (general)",
+   "email": "redaccion@interempresas.net",
+   "hilo": "1a21a44d89749a27",
+   "persona": "",
+   "tema": "portal B2B",
+   "estado": "pausado",
+   "seguimientos": 0,
+   "proximo": "",
+   "pide": "",
+   "notas": "Mismo grupo que Interempresas Horticultura, que ya publica: no escribir aparte.",
+   "enviados": [
+    {
+     "fecha": "2026-11-26",
+     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    }
+   ]
+  }
+ ]
+}
