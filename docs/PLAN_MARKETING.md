@@ -149,8 +149,8 @@ Todas contestadas en corto en la guía grande **`/blog/preguntas-proveedor-fruta
 | P13 | 🏫 | ✅ Saltada el 02/12/2026: ya la cubre `/blog/fruta-comedor-escolar-calibre-24-26/`. Saltar. | calibre fruta comedor escolar |
 | P14 | 🏫 | ✅ Hecho el 02/12/2026: `/blog/fruta-escuela-infantil-comedor-0-3-anos/` (por aulas, AEP atragantamientos, plátano fuera de cámara, pedido en dos entregas, FAQ; enlazado desde la guía de preguntas). Saltar. | fruta escuela infantil 0-3 años |
 | P15 | 👵 | ✅ Hecho el 03/12/2026: `/blog/fruta-mayores-no-pueden-masticar-residencia/` (cuál pedir para trozo blando y para cocinar, doble textura en disfagia, IDDSI, punto de madurez para triturar, plátano fuera de cámara, pedido en dos partes; enlazado desde la guía de preguntas). Saltar. Fruta blanda para mayores con problemas para masticar: cuál y cómo servirla | fruta para mayores que no pueden masticar |
-| P16 | 👵 | Cuántos kilos de fruta y verdura gasta una residencia por residente y semana ⚠️ | cantidad fruta verdura residencia por persona |
-| P17 | 🏢 | Cuántos kilos de verdura pedir para 100 menús: cálculo por plato | cantidad verdura por ración comedor |
+| P16 | 👵 | ⏭️ Saltada el 03/12/2026 (⚠️ no se pudo abrir la fuente oficial de AESAN desde la sesión; queda para cuando se pueda comprobar). Cuántos kilos de fruta y verdura gasta una residencia por residente y semana ⚠️ | cantidad fruta verdura residencia por persona |
+| P17 | 🏢 | ✅ Hecho el 03/12/2026: `/blog/kilos-verdura-100-menus-comedor/` (gramos limpios por ración × menús ÷ rendimiento propio, verduras que engañan, de kilos a cajas y entregas, 100 menús no son 100 platos, FAQ; enlazado desde la guía de preguntas). Saltar. Cuántos kilos de verdura pedir para 100 menús: cálculo por plato | cantidad verdura por ración comedor |
 | P18 | 🏢 | Gramaje por ración de fruta y verdura en comedores colectivos ⚠️ | gramaje ración fruta comedor colectivo |
 | P19 | 🍽️ | Fruta de postre barata para el menú del día, semana a semana | postre barato menú del día fruta |
 | P20 | 🍽️ | Qué fruta y verdura aguanta más en la cámara de un bar | fruta que aguanta más en nevera restaurante |
