@@ -3510,6 +3510,70 @@ function cargaFurgo(opts) {
   cargar();
   return box;
 }
+/* 🗓️ HOY (Tito, 3/12/2026, parte 5 del plan del día): los pasos del día en orden, con cómo va cada uno, y por persona:
+   el padre y los admin ven todo; quien reparte (Cristian, Dani) ve apuntar pedidos de su WhatsApp, su furgoneta, su reparto y cerrar el día;
+   Carmen, pedidos, precios, albaranes y facturas. Nada se quita: debajo, «Ver todos los pasos» y el Inicio de siempre. */
+function vistaHoy() {
+  state.view = 'hoy'; const pr = state.params || {};
+  const fecha = pr.fecha || hoy(), manana = hoy(new Date(Date.now() + 86400000));
+  const yo = state.user && state.user.id, admin = state.perfil.rol === 'admin', reparte = !!(state.perfil.reparte || esReparto());
+  const quien = admin ? 'todo' : reparte ? 'reparto' : esOficina() ? 'oficina' : 'todo';
+  const todos = !!pr.todos || quien === 'todo';
+  const cont = h('div', {});
+  $app.replaceChildren(shell('🗓️ Hoy, paso a paso', cont, { volver: volverIni })); renderBanner();
+  const chip = (t, on, f) => h('button', { class: 'chip' + (on ? ' on' : ''), onclick: f }, t);
+  const est = () => h('div', { class: 'sub', style: 'margin-top:4px;font-weight:700' }, navigator.onLine ? '…' : '');
+  const paso = (n, ico, tit, txt, botones, para) => { const e = est(); const card = h('div', { class: 'card', style: 'border-left:7px solid #2f7d4a;padding:12px' },
+      h('div', { style: 'display:flex;gap:10px;align-items:center' }, h('div', { style: 'flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#2f7d4a;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center' }, String(n)),
+        h('div', { style: 'min-width:0' }, h('div', { style: 'font-size:19px;font-weight:800' }, ico + ' ' + tit), h('div', { class: 'sub' }, txt))), e,
+      h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' }, ...botones.filter(Boolean).map(([t, f, prim]) => h('button', { class: prim ? '' : 'ghost', style: 'flex:1;min-width:46%;min-height:50px;font-size:16px', onclick: f }, t))));
+    card.est = e; card.para = para; card.n = n; return card; };
+  const P = [
+    paso(1, '📥', 'Pedidos', 'Lo que llega por WhatsApp, llamadas o a mano. Los previstos se confirman o se quitan.', [
+      ['✍️ Apuntar pedido', () => go('rapido'), true], esOficina() ? ['📥 Pedidos entrantes', () => go('whatsapp')] : null, ['📑 Lista de pedidos', () => go('pedidos')]], ['todo', 'reparto', 'oficina']),
+    paso(2, '🛒', 'Compra en Mercamadrid', 'Qué comprar (lo comprado lo ven todos) y a cuánto se compra cada cosa (💶).', [
+      puedeCompras() ? ['🛒 Qué comprar', () => go('compras'), true] : null, ['🧺 Hoja de compra', () => go('hojacompra')]], ['todo']),
+    paso(3, '⚖️', reparte && !todos ? 'Pesar y cargar mi furgoneta' : 'Pesar y cargar', 'Al revés de la ruta: lo último que se entrega, al fondo. Peso y cargado en un toque.', [
+      ['⚖️ ' + (reparte ? 'Mi furgoneta' : 'Pesar y cargar'), () => go('cargafurgo', { rep: reparte ? yo : undefined, fecha }), true], todos ? ['🧑‍✈️ Repartidores y ruta', () => go('reparto')] : null], ['todo', 'reparto']),
+    paso(4, '💶', 'Precios', 'Según la compra: colectivos + 0,20 €, hostelería + 0,40 €. Con todo pesado y con precio, el albarán se hace solo.', [
+      ['💶 Poner precios', () => go('preciosdia', { dia: fecha === hoy() ? 'hoy' : fecha === manana ? 'manana' : 'todos' }), true], ['🧾 Albaranes', () => go('albaranes')]], ['todo', 'oficina']),
+    paso(5, '🚚', reparte && !todos ? 'Mi reparto' : 'Reparto', 'Entregar con su albarán. Si no se puede: «🚫 No se pudo llevar → pasar a mañana».', [
+      reparte ? ['🚚 Modo reparto', () => go('modoreparto'), true] : null, ['✅ Entregas', () => go('entregas')], todos ? ['🗺️ Ruta', () => go('ruta')] : null], ['todo', 'reparto']),
+    paso(6, '🏁', 'Cerrar el día', 'Sobrante, gastos y fichar la salida, en este orden.', [
+      reparte ? ['🏁 Cerrar mi día', () => ficharSalida(), true] : null, todos ? ['♻️ Sobrante', () => go('sobrante')] : null, todos && esOficina() ? ['⏱️ Fichajes', () => go('fichajes')] : null], ['todo', 'reparto']),
+    paso(7, '🧾', 'Facturas', 'Los albaranes del mes pasan a factura (Golden o la app).', [
+      esOficina() ? ['📤 Facturas para Golden', () => go('prefacturas'), true] : null, esOficina() ? ['📄 Facturas de clientes', () => go('facturascli')] : null, ['💰 Cobros', () => go('cobros')]], ['oficina']),
+  ];
+  const vis = P.filter(c => todos ? c.para.includes('todo') || (quien === 'oficina' && c.para.includes('oficina')) : c.para.includes(quien));
+  cont.replaceChildren(
+    h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px' }, chip('Hoy', fecha === hoy(), () => go('hoy', Object.assign({}, pr, { fecha: hoy() }), { replace: true })), chip('Mañana', fecha === manana, () => go('hoy', Object.assign({}, pr, { fecha: manana }), { replace: true })), h('input', { type: 'date', value: fecha, style: 'flex:1;min-width:140px', onchange: e => go('hoy', Object.assign({}, pr, { fecha: e.target.value || hoy() }), { replace: true }) })),
+    ...vis,
+    quien !== 'todo' ? h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: () => go('hoy', Object.assign({}, pr, { todos: !todos }), { replace: true }) }, todos ? '👤 Ver solo lo mío' : '👀 Ver todos los pasos del día') : null,
+    h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: volverIni }, '🏠 Todo lo demás (Inicio)'));
+  if (!navigator.onLine) return;
+  /* cómo va cada paso, en segundo plano */
+  (async () => {
+    const [pe, cd] = await Promise.all([
+      sb.from('pedidos').select('id,estado,archivado,repartidor_id,entregas(id),albaranes(numero),lineas_pedido(estado,precio,peso_real,unidad_precio,carga_lineas(cargado))').eq('fecha_entrega', fecha).neq('estado', 'anulado'),
+      sb.from('compra_dia').select('producto_id').eq('fecha', fecha)]);
+    if (pe.error) { vis.forEach(c => { c.est.textContent = ''; }); return; }
+    const todosP = (pe.data || []).filter(p => !p.archivado), mios = reparte && !todos ? todosP.filter(p => p.repartidor_id === yo) : todosP;
+    const reales = mios.filter(p => p.estado !== 'previsto'), prev = mios.filter(p => p.estado === 'previsto').length;
+    const ls = reales.flatMap(p => p.lineas_pedido || []), sirve = l => l.estado !== 'no_disponible' && Number(l.peso_real == null ? 1 : l.peso_real) !== 0;
+    const pesadas = ls.filter(l => l.estado !== 'pendiente').length, cargadas = ls.filter(l => (l.carga_lineas || []).some(c => c.cargado) || uno(l.carga_lineas) && uno(l.carga_lineas).cargado).length;
+    const sinPrecio = reales.filter(p => (p.lineas_pedido || []).some(l => sirve(l) && l.precio == null)).length;
+    const conAlb = reales.filter(p => (p.albaranes || []).length || uno(p.albaranes)).length, entreg = reales.filter(p => (p.entregas || []).length || uno(p.entregas)).length;
+    const ok = (c, t, hecho) => { c.est.textContent = (hecho ? '✔ ' : '') + t; c.est.style.color = hecho ? '#166534' : '#b45309'; };
+    const sinRep = todos ? todosP.filter(p => p.estado !== 'previsto' && !p.repartidor_id).length : 0;
+    vis.forEach(c => { const n = c.n;
+      if (n === 1) ok(c, reales.length + ' pedido(s)' + (prev ? ' · ⏳ ' + prev + ' previsto(s) sin confirmar' : ''), !prev);
+      if (n === 2) ok(c, cd.error ? '' : (cd.data || []).length + ' producto(s) marcados como comprados', (cd.data || []).length > 0);
+      if (n === 3) ok(c, pesadas + ' de ' + ls.length + ' pesadas · ' + cargadas + ' cargadas' + (sinRep ? ' · ⚠ ' + sinRep + ' pedido(s) sin repartidor' : ''), ls.length > 0 && pesadas === ls.length && cargadas === ls.length);
+      if (n === 4) ok(c, sinPrecio ? sinPrecio + ' pedido(s) con precios por poner · ' + conAlb + ' albarán(es) hechos' : '🧾 ' + conAlb + ' de ' + reales.length + ' con albarán', !sinPrecio && conAlb === reales.length);
+      if (n === 5) ok(c, entreg + ' de ' + reales.length + ' entregados', reales.length > 0 && entreg === reales.length);
+      if (n === 6 || n === 7) c.est.textContent = ''; });
+  })().catch(() => vis.forEach(c => { c.est.textContent = ''; }));
+}
 function vistaCargaFurgo() {
   state.view = 'cargafurgo'; const pr = state.params || {};
   const fecha = pr.fecha || hoy(); const fi = h('input', { type: 'date', value: fecha, onchange: e => go('cargafurgo', Object.assign({}, pr, { fecha: e.target.value || hoy() }), { replace: true }) });
@@ -6790,6 +6854,7 @@ function vistaMas() {
   const V = '#2f7d4a', A = '#d97706', Z = '#2563eb', M = '#7c3aed', R = '#dc2626', T = '#0d9488';
   const k = [
     h('div', { class: 'saludo' }, h('div', { style: 'font-size:20px;font-weight:800' }, 'Hola, ' + (state.perfil.nombre || '').split(' ')[0]), h('div', { class: 'sub' }, (d => d.charAt(0).toUpperCase() + d.slice(1))(fmtDiaLargo(new Date().toISOString())))),
+    h('button', { class: 'bandeja-fac', style: 'background:#2f7d4a;color:#fff', onclick: () => go('hoy') }, h('span', { class: 'ic' }, '🗓️'), h('span', { class: 'tt' }, 'HOY, paso a paso', h('small', { style: 'color:#e7f5ec' }, (state.perfil.reparte || esReparto()) && state.perfil.rol !== 'admin' ? 'Apuntar pedidos, mi furgoneta, mi reparto y cerrar el día' : 'Pedidos → compra → pesar y cargar → precios → reparto → cerrar'))),
     esOficina() && veCifras() ? h('button', { class: 'bandeja-fac', onclick: () => go('oficina') }, h('span', { class: 'ic' }, '🏢'), h('span', { class: 'tt' }, 'Oficina · Jarvis', h('small', {}, 'Cómo va cada departamento y tu asistente (también en Telegram)'))) : null,
     esOficina() ? h('button', { class: 'bandeja-fac', onclick: () => go('secretaria') }, h('span', { class: 'ic' }, '🗂️'), h('span', { class: 'tt' }, 'Secretaría hoy', h('small', {}, 'Todas las tareas de oficina en una pantalla'))) : null,
     esOficina() ? (() => { const num = h('span', { class: 'num cero' }, HARVEY2 ? '…' : ''); const b = h('button', { class: 'bandeja-fac h2ban', onclick: () => { LS.set('fj_h2_sub', 'hoy'); go('comercial', { tab: 'harvey' }); } }, h('span', { class: 'ic' }, '🤵'), h('span', { class: 'tt' }, 'Harvey · a quién escribir hoy', h('small', {}, HARVEY2 ? 'Clientes para el pedido de mañana · mensajes listos para revisar' : 'Vuestro comercial con IA: mensajes, guiones y ofertas')), num);
@@ -17798,6 +17863,7 @@ const BUSCA_PANTALLAS = [
   ['🚚', 'Hoja de carga', 'hoja carga cargar camion furgoneta imprimir carga', () => go('carga')],
   ['🧑‍✈️', 'Reparto', 'reparto repartir repartidor repartidores asignar furgoneta', () => go('reparto')],
   ['⚖️', 'Pesar y cargar', 'pesar peso cargar carga furgoneta furgo preparar', () => go('cargafurgo')],
+  ['🗓️', 'Hoy, paso a paso', 'hoy dia pasos orden que toca ahora mi dia mi furgoneta mi reparto cerrar', () => go('hoy')],
   ['🗺️', 'Ruta', 'ruta mapa camino orden reparto navegar', () => go('ruta')],
   ['✅', 'Entregas', 'entregas entregado entregar firma firmar', () => go('entregas')],
   ['🧾', 'Albaranes', 'albaran albaranes nota entrega cuadre caja liquidacion datafono efectivo', () => go('albaranes')],
@@ -18286,7 +18352,7 @@ function render() {
   if (!state.user) return vistaLogin();
   if (!state.perfil) return vistaSinPerfil();
   if (!veCifras() && ['panel', 'resumen', 'gestoria', 'banco', 'pyg', 'personal', 'rentabilidad', 'oficina'].includes(state.view)) { state.view = 'inicio'; state.params = {}; }
-  const v = { proveedores: vistaProveedores, programasif: vistaProgramaSif, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, whatsapp: vistaWhatsapp, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, cargafurgo: vistaCargaFurgo, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, buscar: vistaBuscar }[state.view] || vistaLista;
+  const v = { proveedores: vistaProveedores, programasif: vistaProgramaSif, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, whatsapp: vistaWhatsapp, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, cargafurgo: vistaCargaFurgo, hoy: vistaHoy, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, buscar: vistaBuscar }[state.view] || vistaLista;
   if (MR.dentro() && mrAutoSi() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
   /* Tito, 2/12/2026: cada móvil apunta solo qué versión tiene y desde qué dirección se abrió (tabla app_vistas, solo la ve el admin). */
   if (!state.verApuntada && !PRACTICA && navigator.onLine) { state.verApuntada = true; sb.from('app_vistas').upsert({ user_id: state.user.id, movil: navigator.userAgent.slice(0, 200), version: APP_VERSION, origen: location.host, visto: new Date().toISOString() }).then(() => { }, () => { }); }
