@@ -13380,9 +13380,10 @@ function hojaOps(tipo, fecha, datos, que) {
     };
     const titCol = (t, cc) => { if (y + 24 > FIN()) otraCol(); T(t, X(), y + 9, 7.5, { neg: true, col: cc }); y += 12; };
     if (!c.comprar.length) parrafo(tipo === 'compra' ? 'No hay nada que comprar para este día.' : 'No hay nada que cargar para este día.', 11, { neg: true });
-    else {
+    if (c.comprar.length || c.cubierto.length || c.soloSobrante.length) {
+      top = yMax = y;
       { const tot = c.comprar.concat(c.cubierto).reduce((a, g) => a + medir(g).hh, 0) + (c.cubierto.length ? 16 : 0) + (c.soloSobrante.length ? 30 : 0); if (tot <= NC * (FIN() - top - 9)) meta = tot / NC; }
-      cabT(); c.comprar.forEach((g, i) => fila(g, i));
+      if (c.comprar.length) { cabT(); c.comprar.forEach((g, i) => fila(g, i)); }
       if (c.cubierto.length) { y += 4; titCol('YA CUBIERTO CON EL SOBRANTE (no hace falta ' + (tipo === 'compra' ? 'comprar' : 'cargar más') + ')', VERDE); c.cubierto.forEach((g, i) => fila(g, i, true)); }
       if (c.soloSobrante.length) { y += 4; titCol('SOBRANTE QUE NADIE HA PEDIDO (para ofrecer)', GRIS); LS_(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '), 7, false, CWc).forEach(l => { if (y + 9 > FIN()) otraCol(); T(l, X(), y + 7, 7, { col: GRIS }); y += 8.5; }); }
       y = Math.max(y, yMax) + 4;
@@ -13419,7 +13420,7 @@ function hojaOps(tipo, fecha, datos, que) {
       const nom = (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli), der = [cli.ruta ? 'R' + cli.ruta : '', cli.forma_pago === 'contado' ? 'CONTADO' : ''].filter(Boolean);
       const derW = der.length ? pdfAncho(der.join('  '), 6.5, true) + 6 : 0;
       const Ln = LS_(nom, 8.5, true, CWc - 8 - derW), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
-      const Ld = dir ? LS_(dir, 6.5, false, CWc - 8).slice(0, 1) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
+      const Ld = dir ? LS_(dir, 6.5, false, CWc - 8).slice(0, 2) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
       const hCab = Ln.length * 10 + Ld.length * 7 + 4;
       const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = [l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '', cajaLinea(datos, l)].filter(Boolean).join(' · ');
         const Lq = LS_(q, ZP, true, wQ), Lp = LS_(nomProd(l) || 'Sin producto', ZP, false, CWc - 16 - wQ), Lnt = pes ? LS_(pes, 6.5, false, CWc - 14) : [];
@@ -13455,7 +13456,7 @@ function hojaOps(tipo, fecha, datos, que) {
    así que todo el texto va en negro, los fondos claros se quitan y las bandas oscuras quedan en negro con letra blanca */
 function termica(m) {
   const claro = c => { const h = String(c || '').replace('#', ''); if (h.length !== 6) return false; const [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
-  m.pags = m.pags.map(ops => ops.filter(o => !(o.s === 'r' && claro(o.c))).map(o => o.s === 't' ? Object.assign({}, o, { col: o.col === '#ffffff' ? '#ffffff' : '#000000' }) : o.s === 'r' ? Object.assign({}, o, { c: '#000000' }) : o.s === 'l' ? Object.assign({}, o, { c: '#000000', g: Math.min(o.g || 0.5, 0.4) }) : o));
+  m.pags = m.pags.map(ops => ops.filter(o => !(o.s === 'r' && claro(o.c))).map(o => o.s === 't' ? Object.assign({}, o, { col: o.col === '#ffffff' ? '#ffffff' : '#000000' }) : o.s === 'r' ? Object.assign({}, o, { c: '#000000' }) : o.s === 'k' ? Object.assign({}, o, { ck: '#000000' }) : o.s === 'l' ? Object.assign({}, o, { c: '#000000', g: Math.min(o.g || 0.5, 0.4) }) : o));
   return m;
 }
 /* La misma hoja en PDF o en JPG (Tito 2/12/2026: «que se pueda descargar así siempre y en jpg»): se maqueta una vez (ops) y se dibuja igual en los dos.
@@ -13469,7 +13470,7 @@ function opsPdf({ pags, W, H }) {
       else if (o.s === 'r') doc.rect(o.x, o.y, o.w, o.h, o.c);
       else if (o.s === 'l') doc.linea(o.x1, o.y, o.x2, o.y, o.c, o.g);
       else if (o.s === 'v') doc.linea(o.x, o.y1, o.x, o.y2, o.c, o.g);
-      else if (o.s === 'k') { doc.caja(o.x, o.y, o.z, o.z, '#ffffff', '#111111'); if (o.hecho) { doc.linea(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, '#1b7f3b', 1.6); doc.linea(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, '#1b7f3b', 1.6); } }
+      else if (o.s === 'k') { doc.caja(o.x, o.y, o.z, o.z, '#ffffff', '#111111'); if (o.hecho) { doc.linea(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, o.ck || '#1b7f3b', 1.6); doc.linea(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, o.ck || '#1b7f3b', 1.6); } }
     });
   });
   return { bytes: doc.bytes(), paginas: pags.length };
@@ -13490,7 +13491,7 @@ async function opsJpgs({ pags, W, H }) {
       } else if (o.s === 'r') { g.fillStyle = o.c; g.fillRect(o.x, o.y, o.w, o.h); }
       else if (o.s === 'l') raya(o.x1, o.y, o.x2, o.y, o.c, o.g);
       else if (o.s === 'v') raya(o.x, o.y1, o.x, o.y2, o.c, o.g);
-      else if (o.s === 'k') { g.fillStyle = '#ffffff'; g.fillRect(o.x, o.y, o.z, o.z); g.strokeStyle = '#111111'; g.lineWidth = 0.6; g.strokeRect(o.x, o.y, o.z, o.z); if (o.hecho) { raya(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, '#1b7f3b', 1.6); raya(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, '#1b7f3b', 1.6); } }
+      else if (o.s === 'k') { g.fillStyle = '#ffffff'; g.fillRect(o.x, o.y, o.z, o.z); g.strokeStyle = '#111111'; g.lineWidth = 0.6; g.strokeRect(o.x, o.y, o.z, o.z); if (o.hecho) { raya(o.x + 2, o.y + o.z * 0.55, o.x + o.z * 0.42, o.y + o.z - 2, o.ck || '#1b7f3b', 1.6); raya(o.x + o.z * 0.42, o.y + o.z - 2, o.x + o.z - 1.5, o.y + 2, o.ck || '#1b7f3b', 1.6); } }
     });
     out.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)));
   }
