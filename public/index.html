@@ -1464,16 +1464,16 @@ function panelPracticas() {
 async function salir() {
   if (PRACTICA) { salirPracticas(); return; }
   if (totalPendiente()) { toast('Hay cambios sin enviar. Conéctate y espera a que se envíen antes de salir.', 'err'); return; }
-  await sb.auth.signOut(); state.user = null; state.perfil = null; LS.set('fj_perfil', null); render();
+  GPS.reparto = false; GPS.poner(false); await sb.auth.signOut(); state.user = null; state.perfil = null; LS.set('fj_perfil', null); render();
 }
 
 /* =====================  ACCESO  ===================== */
 async function cargarPerfil(user) {
   state.user = user;
   const { data, error } = await sb.from('perfiles').select('id,nombre,rol,activo,reparte,comparte_ubicacion,ve_ubicaciones').eq('id', user.id).maybeSingle();   /* reparte: Tito, Cristian y Dani reparten aunque sean oficina o admin */
+  if (!state.gpsT) { state.gpsT = setInterval(() => GPS.aplicar(), 60000); setTimeout(() => GPS.aplicar(), 3000); }   /* ubicación durante la jornada */
   if (error && isNetErr(error)) { const p = LS.get('fj_perfil', null); state.perfil = p && p.id === user.id ? p : null; return; }
   state.perfil = data && data.activo ? data : null;
-  if (!state.gpsT) { state.gpsT = setInterval(() => GPS.aplicar(), 60000); setTimeout(() => GPS.aplicar(), 3000); }   /* ubicación durante la jornada */
   if (state.perfil) { const vm = await sb.from('ver_margenes').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_margenes = !!(vm && vm.data); const vs = await sb.from('ver_sueldos').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_sueldos = !!(vs && vs.data); const vc = await sb.from('ver_cobros').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_cobros = !!(vc && vc.data); const sc = await sb.from('sin_cifras').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.sin_cifras = !!(sc && sc.data); }  // margen y rentabilidad: solo los de la lista (Fernando, 18/11/2026)
   LS.set('fj_perfil', state.perfil);
   if (state.perfil) cargarQuienCli();
@@ -3568,7 +3568,7 @@ function vistaSeguimiento() {
     if (!cont.isConnected) { clearInterval(t); return; }
     if (fecha === hoy() && state.perfil.ve_ubicaciones) sb.rpc('posiciones_furgonetas').then(r => { if (r.error || !cont.isConnected) return; const fs = r.data || [];
       furgos.replaceChildren(...(fs.length ? [h('h3', { style: 'margin:8px 0 4px' }, '📍 Dónde está el equipo (solo lo veis Tito, tu padre y Julián)')] : []), ...fs.map(f => h('div', { class: 'card', style: 'padding:10px;border-left:7px solid ' + (f.activa ? '#2563eb' : '#9ca3af') },
-        h('b', {}, (f.repartidor || '') + ' · ' + (f.activa ? haceMin(f.en) : '📵 sin señal desde las ' + fmtHora(f.en))),
+        h('b', {}, (f.repartidor || '') + ' · ' + (f.activa ? haceMin(f.en) : '📵 ubicación parada desde las ' + fmtHora(f.en))),
         f.primera_en ? h('div', { class: 'sub' }, '🌅 Primera ubicación de hoy: ', h('a', { href: 'https://www.openstreetmap.org/?mlat=' + f.primera_lat + '&mlon=' + f.primera_lng + '#map=17/' + f.primera_lat + '/' + f.primera_lng, target: '_blank', rel: 'noopener' }, fmtHora(f.primera_en) + ' (ver dónde)')) : null,
         f.activa ? mapaFurgo(f.lat, f.lng, 200) : null))); }, () => { });
     try { const r = await sb.rpc('seguimiento_dia', { p_fecha: fecha }); if (r.error) throw r.error; const xs = r.data || [];
@@ -4218,7 +4218,7 @@ const AQUI = {
     return h('div', { class: 'card', style: 'background:#f0fdf4' }, h('b', {}, '🧺 Hoja de compra'), h('label', { class: 'campo' }, 'Día', f), m,
       h('button', { class: 'small', onclick: async () => { if (!navigator.onLine) { toast('Necesitas conexión.', 'err'); return; } m.textContent = 'Preparando…'; try { const r = await cargarCarga(f.value); m.textContent = ''; if (!totalesCarga(r.datos).length) { m.textContent = 'No hay pedidos para ese día.'; return; } imprimir(htmlHojaCompra(f.value, r.datos)); } catch (e) { m.textContent = msgErr(e); } } }, '🖨️ Imprimir hoja de compra')); },
   fichajes: () => h('div', { class: 'card', style: 'background:#f0fdf4' }, h('b', {}, '⏱️ Fichar'), h('div', { style: 'display:flex;gap:8px;margin-top:6px' },
-    ['entrada', 'salida'].map(ac => h('button', { class: ac === 'salida' ? 'ghost' : '', style: 'flex:1', onclick: async () => { if (!navigator.onLine) { toast('Sin conexión: ficha desde «Mi perfil» para que se guarde y se envíe luego.', 'err'); return; } if (ac === 'salida' && !(await antesDeSalida())) return; const r = await sb.rpc('fichar', { p_accion: ac, p_cuando: new Date().toISOString() }); if (r.error) toast(String(r.error.message).includes('SIN_ENTRADA') ? 'No hay una entrada abierta.' : msgErr(r.error), 'err'); else toast('Fichada la ' + ac, 'ok'); } }, ac === 'entrada' ? 'Fichar ENTRADA' : 'Fichar SALIDA'))))
+    ['entrada', 'salida'].map(ac => h('button', { class: ac === 'salida' ? 'ghost' : '', style: 'flex:1', onclick: async () => { if (!navigator.onLine) { toast('Sin conexión: ficha desde «Mi perfil» para que se guarde y se envíe luego.', 'err'); return; } if (ac === 'salida' && !(await antesDeSalida())) return; const r = await sb.rpc('fichar', { p_accion: ac, p_cuando: new Date().toISOString() }); if (!r.error && ac === 'entrada') { LS.set('fj_salida_fichada', null); GPS.aplicar(); } if (r.error) toast(String(r.error.message).includes('SIN_ENTRADA') ? 'No hay una entrada abierta.' : msgErr(r.error), 'err'); else toast('Fichada la ' + ac, 'ok'); } }, ac === 'entrada' ? 'Fichar ENTRADA' : 'Fichar SALIDA'))))
 };
 AQUI.hojacarga_imp = AQUI.compra;
 /* Guía flotante: se queda encima de la app mientras trabajas, para no tener que memorizar los pasos */
@@ -6501,6 +6501,7 @@ function vistaPerfil() {
     const cuando = new Date().toISOString();
     if (navigator.onLine) {
       const r = await sb.rpc('fichar', { p_accion: accion });
+      if (!r.error && accion === 'entrada') { LS.set('fj_salida_fichada', null); GPS.aplicar(); }
       if (!r.error) { toast(accion === 'entrada' ? 'Entrada fichada' : 'Salida fichada', 'ok'); await cargarFichajes(); return; }
       if (!isNetErr(r.error)) { toast(msgErr(r.error), 'err'); return; }
     }
@@ -9253,7 +9254,7 @@ const GPS = { w: null, ult: 0, est: '', reparto: false,
      de lunes a sábado de 4 a 21 h hasta fichar la salida. Solo la ven Tito, su padre y Julián (perfiles.ve_ubicaciones). */
   jornada() { const p = state.perfil; if (!p || !p.comparte_ubicacion || LS.get('fj_salida_fichada', null) === hoy()) return false;
     const m = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' })); return m.getDay() !== 0 && m.getHours() >= 4 && m.getHours() < 21; },
-  aplicar() { const j = GPS.jornada(); if (j && !GPS.activo() && LS.get('fj_gps_aviso', null) !== hoy()) { LS.set('fj_gps_aviso', hoy()); toast('📍 Durante la jornada la app comparte tu ubicación con la dirección', 'ok'); }
+  aplicar() { const j = GPS.jornada(); if (j && !GPS.activo() && GPS.est !== 'denegada' && LS.get('fj_gps_aviso', null) !== hoy()) { LS.set('fj_gps_aviso', hoy()); toast('📍 Durante la jornada la app comparte tu ubicación con la dirección', 'ok'); }
     GPS.poner(j || (GPS.reparto && !GPS.parada())); },
   parada: () => LS.get('fj_gps_no', null) === hoy(),
   activo: () => GPS.w != null,
