@@ -3,7 +3,7 @@ _Solo lo que **falta**. Regla de Fernando (14/11/2026): «Cada vez que hagamos a
 _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
-- 🔴 **Tito: probar en la naranja** (pruebas v767): «⚖️ Pesar y cargar» (Inicio › Trabajo diario, o en Reparto en cada furgoneta), Modo reparto («🚫 No se pudo llevar → pasar a mañana» y «🏁 Cerrar el día») y Compras › Qué comprar (lo comprado compartido, «🆕 Compra extra», «⏳ Posibles», «🚚 Ya en la furgoneta»). Si vale, se publica en la normal con el SQL `20261239a` y `20261239b` y la función `aviso-oficina` en la real.
+- 🔴 **Tito: probar en la naranja** (pruebas v769): «⚖️ Pesar y cargar» (Inicio › Trabajo diario, o en Reparto en cada furgoneta), Modo reparto («🚫 No se pudo llevar → pasar a mañana» y «🏁 Cerrar el día») y Compras › Qué comprar (lo comprado compartido, «🆕 Compra extra», «⏳ Posibles», «🚚 Ya en la furgoneta»). Si vale, se publica en la normal con el SQL `20261239a` y `20261239b` y la función `aviso-oficina` en la real.
 - 🔴 **Claude, siguiente parte (4)**: precio al comprar (precio de venta con las reglas +0,20/+0,40) y **albarán automático** cuando el pedido tiene todo pesado y con precio. Antes, mirar si un peso cambiado después del albarán lo recalcula.
 - 🟡 **Claude**: pantalla **«🗓️ HOY»** con los 6 pasos y menús por persona (padre: todo; Cristian y Dani: cargar mi furgoneta, mi reparto, cerrar el día, y también **apuntar pedidos** de su WhatsApp; Carmen: pedidos, precios, albaranes y facturas). Juntar pantallas repetidas **sin quitar ninguna opción**. Juntar «Hoja de compra» y «Qué comprar» en una.
 
