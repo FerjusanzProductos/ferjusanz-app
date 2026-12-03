@@ -21,6 +21,9 @@ srv.listen(0, async () => {
   try {
     await pg.goto('http://localhost:' + srv.address().port + '/index.html'); await pg.waitForFunction(() => typeof hojaPdfA4 === 'function');
     const r = await pg.evaluate(d => { const o = { c: compraGrupos(d) }; for (const [k, t, q] of [['compra', 'compra', ''], ['carga', 'carga', 'clientes'], ['totales', 'carga', 'totales']]) o[k] = Array.from(hojaPdfA4(t, '2026-12-03', d, q).bytes); return o; }, datos);
+    /* buscador de la hoja de compra (Tito 3/12/2026): reconoce aunque esté mal escrito, y no confunde */
+    const bus = await pg.evaluate(() => [['manazans', 'Manzana golden calibre 20'], ['manzanas', 'Manzana Golden perlin'], ['patatas agria', 'Patata Agria'], ['limon', 'Limones 1ª'], ['cebolla', 'Cebollas Gordas Calibre 2-3'], ['pera', 'Patata Agria'], ['manzana', 'Naranjas de zumo'], ['ajo', 'Tomate pera'], ['tomtes chery', 'Tomate Cherri'], ['melon', 'Limones 1ª'], ['pera', 'Perejil'], ['melon', 'Melocotón calanda'], ['patata', 'Papaya'], ['pera', 'Perla']].map(([q, n]) => buscaCoincide(q, n)));
+    assert.deepStrictEqual(bus, [true, true, true, true, true, false, false, false, true, false, false, false, false, false], 'buscador de productos: ' + bus);
     const c = r.c, nom = n => c.comprar.find(g => g.producto.startsWith(n));
     assert.ok(c.comprar.every(g => g.pedido && g.comprar && !/(^|\+ )0 /.test(g.comprar)), 'en «a comprar» no puede haber nada sin pedido ni a 0');
     c.comprar.forEach(g => { const us = g.comprar.split(' + ').map(x => x.split(' ').slice(1).join(' ').replace(/s$/, '')); assert.strictEqual(new Set(us).size, us.length, 'unidad repetida en ' + g.producto + ': ' + g.comprar); });
