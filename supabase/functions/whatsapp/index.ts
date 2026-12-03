@@ -245,6 +245,46 @@ Reglas:
   return { lineas: out, nota };
 }
 
+// ---------- Sobrante que reenvía la casa ----------
+// Tito 3/12/2026: «Sobrante de Dani hoy…» reenviado salía como pedido de un cliente (O'Refugio de Daniel, La Escondida…).
+// Si lo manda la casa y dice «sobrante», va a la tabla sobrante con la fecha de hoy y el repartidor que nombre.
+const esSobrante = (t: string | null) => !!t && /\bsobrantes?\b/i.test(t);
+const UNI: Record<string, string> = { kg: "kg", k: "kg", kilo: "kg", kl: "kg", caja: "caja", saco: "saco", pieza: "pieza", bola: "pieza", unidad: "pieza", unidade: "pieza", ud: "pieza", bolsa: "bolsa", manojo: "manojo", bandeja: "bandeja", docena: "docena" };
+// deno-lint-ignore no-explicit-any
+async function apuntarSobrante(sb: SB, m: any, texto: string, tel: string, nombre: string) {
+  const { data: ya } = await sb.from("whatsapp_mensajes").select("id").eq("wa_id", m.id).maybeSingle();
+  if (ya) return "repetido";
+  await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, direccion: "entra", texto: texto.slice(0, 4000), tipo: "text", wa_id: m.id });
+  const hoy = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+  // Repartidor: el nombre de pila que salga en el texto («de Dani» → Daniel). Si no sale o salen varios, sin repartidor.
+  const { data: gente } = await sb.from("perfiles").select("id,nombre").eq("activo", true);
+  const palabras = norm(texto).split(" ").filter((w) => w.length >= 4);
+  const reps = (gente || []).filter((p: { nombre: string }) => { const n = norm(p.nombre).split(" ")[0]; return n.length >= 3 && palabras.some((w) => n.startsWith(w) || w.startsWith(n)); });
+  const rep = reps.length === 1 ? reps[0] : null;
+  // deno-lint-ignore no-explicit-any
+  let ia: any = null, error: string | null = null;
+  try { ia = await interpretar(sb, "Este mensaje NO es un pedido: es el SOBRANTE de hoy de un repartidor (lo que le ha sobrado en la furgoneta), reenviado por la casa. Apunta cada producto en \"lineas\" igual que un pedido y pon es_pedido = true. «malo» o «negativo» = el de 2ª si está en la lista; «bueno» = el extra o de 1ª.", texto, null); }
+  catch (e) { error = String((e as Error).message || e); }
+  const prods = new Map((await productos(sb)).map((p) => [p.id, p]));
+  const filas: Record<string, unknown>[] = [], faltan: Linea[] = [];
+  for (const l of Array.isArray(ia?.lineas) ? ia.lineas.slice(0, 80) : []) {
+    const p = prods.get(l?.producto_id), c = Number(l?.cantidad);
+    const dijo = String(l?.producto || "").slice(0, 120);
+    if (!p || !(c > 0)) { faltan.push({ producto_id: p ? p.id : null, producto: dijo, cantidad: c > 0 ? c : null, unidad: l?.unidad ? String(l.unidad).slice(0, 30) : null }); continue; }
+    const u = UNI[norm(l?.unidad).replace(/s$/, "")] || p.unidad_venta || "kg";
+    filas.push({ fecha: hoy, producto_id: p.id, cantidad: c, unidad: u, nota: dijo && norm(dijo) !== norm(p.nombre) ? dijo : null, repartidor_id: rep?.id || null });
+  }
+  if (filas.length) { const { error: e } = await sb.from("sobrante").insert(filas); if (e) throw e; }
+  // Lo que no se ha podido apuntar no se pierde: tarjeta en «Pedidos entrantes» que dice que es sobrante.
+  if (error || faltan.length || !filas.length) {
+    await sb.from("whatsapp_pedidos").insert({ wa_id: m.id, telefono: tel, nombre_contacto: nombre || null, reenviado: true, cliente_id: null, cliente_texto: null, fecha_entrega: null, lineas: faltan, tipo: "text", texto_original: texto.slice(0, 4000),
+      nota: [`♻️ ES SOBRANTE${rep ? " de " + rep.nombre : ""}, NO un pedido.`, filas.length ? `Ya apuntado en Sobrante: ${filas.length} productos.` : null, `Falta apuntar a mano en Sobrante: ${faltan.length ? faltan.map((l) => l.producto).join(", ") : "todo (no se pudo leer)"}. Después, «Descartar» esta tarjeta.`].filter(Boolean).join("\n").slice(0, 2000),
+      error: error ? error.slice(0, 500) : null });
+  }
+  await avisarPedido(sb, (rep?.nombre || "sin repartidor") + (faltan.length || error ? " · falta algo, mira Pedidos entrantes" : ""), "♻️ Sobrante apuntado", filas.length);
+  return `sobrante ${filas.length}/${filas.length + faltan.length}`;
+}
+
 // Siguiente día de reparto: mañana; si cae en domingo, el lunes.
 function siguienteReparto() {
   const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
@@ -262,6 +302,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   const texto: string | null = m.type === "text" ? m.text?.body : m.type === "button" ? m.button?.text : m.type === "interactive" ? (m.interactive?.button_reply?.title || m.interactive?.list_reply?.title) : (m[m.type]?.caption || null);
   const tipo = ["audio", "voice", "image"].includes(m.type) ? (m.type === "voice" ? "audio" : m.type) : "text";
   if (!["text", "button", "interactive", "audio", "voice", "image"].includes(m.type)) return "tipo ignorado";
+  if (casa && tipo === "text" && texto && esSobrante(texto)) return await apuntarSobrante(sb, m, texto, tel, nombre);
 
   if (casa && !reenviado) {
     // Nota de Tito justo después de reenviar («es de Donde Valentín»): completa la última propuesta suya.
