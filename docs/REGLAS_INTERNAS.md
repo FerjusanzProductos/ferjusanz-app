@@ -93,7 +93,11 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 ## Pedidos
 - Los pedidos fijos generan **previstos** (2 semanas por delante, cada madrugada). Se confirman el día antes (✅) o se quitan (❌).
-  Los previstos ya cuentan en la hoja de compra. Más allá de 2 semanas, el calendario los calcula al momento.
+  Más allá de 2 semanas, el calendario los calcula al momento.
+- **Previstos y compra** (Tito, 3/12/2026): los previstos **sin confirmar NO se suman a la compra**; salen aparte como «⏳ Posibles» en Compras › Qué comprar (con ✅/❌). Cuando entra el **pedido de verdad** de ese cliente para ese día (WhatsApp, a mano, Dani…), **el previsto se descarta solo** (queda anulado con la nota «Descartado solo: llegó el pedido de verdad»); nunca se juntan los dos.
+- **No se pudo llevar → pasar a mañana** (3/12/2026): el pedido va al siguiente día de reparto (salta el domingo), el primero y «URGENTE: llegar pronto». Su género **ya va en la furgoneta: no se vuelve a comprar** (sale en «🚚 Ya en la furgoneta»).
+- **Lo comprado es de todos** (3/12/2026): lo que marca uno en Qué comprar lo ven los demás. Si después de marcarlo entra o sube algo, sale **«🆕 Compra extra»** en rojo y llega un **aviso al móvil de todos** los que tengan «🔔 Avisos» activados.
+- **Albarán** (Tito, 3/12/2026): un pedido no se entrega sin albarán, y el albarán lleva siempre peso y precio.
 - Pantalla **Semana**: mover pedidos de día («solo esta vez» o «siempre») y ordenar el reparto.
 - **📆 Pasar a otro día** (botón en el previsto o deslizar su tarjeta en Preparar): lo mismo que Semana, eligiendo el día de una lista o la fecha.
 - **«Contador a cero»**: mientras la app está en pruebas, ver `supabase/contador_a_cero.sql`.
