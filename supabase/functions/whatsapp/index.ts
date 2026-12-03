@@ -79,9 +79,16 @@ async function clientePorTelefono(sb: SB, tel: string) {
   return (await clientes(sb)).find((c) => String(c.telefono || "").split(/[\/,;]| y /).some((p) => ultimos9(p) === t)) || null;
 }
 // Devuelve el cliente si la coincidencia es clara; si no, null y las posibles para la nota.
-async function clientePorNombre(sb: SB, texto: string) {
+async function clientePorNombre(sb: SB, texto: string, pedidos: string[] = []) {
   if (!norm(texto)) return { cliente: null, posibles: [] as string[] };
   const res = (await clientes(sb)).map((c) => ({ c, p: puntuar(texto, c) * (c.activo === false ? 0.85 : 1) })).filter((x) => x.p >= 0.55).sort((x, y) => y.p - x.p).slice(0, 4);
+  // Tito 3/12/2026 («¿quién suele pedir champiñón o seta?»): ante nombres parecidos, desempata Golden:
+  // sube el que compra de verdad el último año y, más aún, el que suele llevar lo que pide.
+  for (const x of res.filter((x) => x.p >= res[0].p - 0.12)) {
+    const h = await habitual(sb, x.c.codigo).catch(() => []);
+    if (h.length) x.p += 0.15 + 0.05 * Math.min(2, pedidos.filter((id) => h.some((y) => y.id === id)).length);
+  }
+  res.sort((x, y) => y.p - x.p);
   const clara = res.length > 0 && res[0].p >= 0.9 && (res.length === 1 || res[0].p - res[1].p >= 0.12);
   const nom = (c: typeof res[0]["c"]) => `${c.nombre_comercial || c.nombre} (${c.codigo})`;
   // Tito 2/12/2026: «ante la duda… que ponga que está en duda y ya se confirma después». Sin uno claro, se pone el más parecido marcado EN DUDA.
@@ -361,7 +368,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   let cliente = cli, nota = ia?.nota || null, enDuda = false;
   const cliTexto = ia?.cliente ? String(ia.cliente).slice(0, 200) : null;
   if (!cliente && cliTexto) {
-    const r = await clientePorNombre(sb, cliTexto);
+    const r = await clientePorNombre(sb, cliTexto, (Array.isArray(ia?.lineas) ? ia.lineas : []).map((l: { producto_id?: string }) => l?.producto_id).filter(Boolean));
     cliente = r.cliente;
     if (r.duda) { enDuda = true; nota = [r.duda, nota].filter(Boolean).join("\n"); }
     if (!cliente) nota = [nota, r.posibles.length ? "¿Qué cliente es? Posibles: " + r.posibles.join(", ") : `No encuentro el cliente «${cliTexto}»`].filter(Boolean).join("\n");
