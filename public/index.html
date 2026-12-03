@@ -92,6 +92,8 @@ div[style*="display:grid"]:has(>button:nth-child(3)){grid-template-columns:1fr 1
 .sheet .acciones button{flex:1 1 calc(50% - 10px);min-height:48px}
 .sheet .guardar{min-height:68px;font-size:20px;position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 10px -4px rgba(0,0,0,.18)}
 .barraG{position:sticky;bottom:0;z-index:5;background:var(--bg,#fff);padding:8px 0;display:flex;gap:8px;box-shadow:0 -6px 10px -4px rgba(0,0,0,.15)}.barraG button{flex:1;margin:0;min-height:52px}
+/* la barra de «Guardar» se queda justo encima del menú de abajo (antes el menú la tapaba) */
+.shell .barraG{bottom:var(--tabsH,64px)}body:has(.shell .barraG) #fjatras,body:has(.shell .barraG) #fjflot{bottom:calc(var(--tabsH,64px) + 80px)}
 .pres-ov{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#123f27,#06180e 75%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.pres-ov:fullscreen{background:#06180e}
 .pres-carga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
 .pres-sl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(var(--dx,9%)) scale(.94);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}.pres-sl.antes{--dx:-9%}.pres-sl.on{opacity:1;transform:none;pointer-events:auto}.pres-sl.arrastra{transition:none}
@@ -1424,6 +1426,7 @@ function shell(titulo, contenido, opts) {
   opts = opts || {};
   const tabs = tabsRol(); const act = tabActiva(tabs);
   const nav = h('nav', { class: 'tabs' }, tabs.map(([v, t, ic]) => h('button', { class: act === v ? 'on' : '', 'aria-current': act === v ? 'page' : null, onclick: () => { state.desdeSec = false; go(v); } }, h('span', { class: 'ti', 'aria-hidden': 'true' }, ic), t)));
+  requestAnimationFrame(() => { if (nav.isConnected) document.documentElement.style.setProperty('--tabsH', nav.offsetHeight + 'px'); });
   if (VISTAS_HUB.includes(state.view)) contenido = h('div', {}, chipsHub(), contenido);
   return h('div', { class: 'shell' },
     h('header', {},
@@ -3522,7 +3525,7 @@ function vistaHoy() {
   const cont = h('div', {});
   $app.replaceChildren(shell('🗓️ Hoy, paso a paso', cont, { volver: volverIni })); renderBanner();
   const chip = (t, on, f) => h('button', { class: 'chip' + (on ? ' on' : ''), onclick: f }, t);
-  const est = () => h('div', { class: 'sub', style: 'margin-top:4px;font-weight:700' }, navigator.onLine ? '…' : '');
+  const est = () => h('div', { class: 'sub', style: 'margin-top:4px;font-weight:700;min-height:1.4em' }, navigator.onLine ? '…' : '');   /* hueco fijo: la pantalla no salta al llegar el estado */
   const paso = (n, ico, tit, txt, botones, para) => { const e = est(); const card = h('div', { class: 'card', style: 'border-left:7px solid #2f7d4a;padding:12px' },
       h('div', { style: 'display:flex;gap:10px;align-items:center' }, h('div', { style: 'flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#2f7d4a;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center' }, String(n)),
         h('div', { style: 'min-width:0' }, h('div', { style: 'font-size:19px;font-weight:800' }, ico + ' ' + tit), h('div', { class: 'sub' }, txt))), e,
