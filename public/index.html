@@ -4006,6 +4006,18 @@ function vistaSobrante() {
     rsel.replaceChildren(...S.reps.map(r => h('option', { value: r.id, selected: r.id === S.rep }, r.nombre)));
   })();
 }
+/* Tito 3/12/2026: «que se pueda buscar producto y se reconozca» (unas manzanas sueltas: de quién son y dónde se compraron).
+   Cada palabra buscada tiene que parecerse a una del nombre: empieza igual o se diferencia en pocas letras («manazans» → manzana). */
+function distLetras(a, b) {   /* letras cambiadas, de más, de menos o dos seguidas al revés */
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0))); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { const c = a[i - 1] === b[j - 1] ? 0 : 1; d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
+  return d[a.length][b.length];
+}
+function buscaCoincide(q, nombre) {
+  const pal = t => sinTilde(String(t || '')).replace(/[^a-z0-9ñ ]+/g, ' ').split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/s$/, '') : w);
+  const ws = pal(q), ns = pal(nombre); if (!ws.length) return false;
+  return ws.every(w => ns.some(n => n.startsWith(w) || (w.length >= 5 && (distLetras(w, n) <= (w.length >= 7 ? 2 : 1) || (n.length - w.length <= 2 && distLetras(w, n.slice(0, w.length)) <= 1)))));
+}
 function vistaHojaCompra() {
   state.view = 'hojacompra'; let fecha = (state.params && state.params.fecha) || manana0(); const cont = h('div', { class: 'compacta' }); let datos = null;
   const pc = !!(state.params && state.params.porCliente), q = pc ? 'porcliente' : '';   /* Tito, 2/12/2026: «Hoja de compra por cliente» con botón propio en el menú */
@@ -4014,6 +4026,22 @@ function vistaHojaCompra() {
     if (!datos) return; const c = compraGrupos(datos), t = c.comprar.concat(c.cubierto);
     const kids = [t.length ? h('div', { style: 'display:flex;gap:8px' }, h('button', { style: 'flex:1;min-height:50px;font-size:16px', onclick: () => imprimir(pc ? htmlHojaCompraCli(fecha, datos) : htmlHojaCompra(fecha, datos)) }, '🖨 Imprimir A4'), pc ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => abrirTermica('compra', fecha, datos) }, '🧾 Térmica'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => enviarHojaWhatsApp('compra', fecha, datos, q) }, '📲 WhatsApp')) : null, t.length ? h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, q, 'pdf') }, '⬇️ Descargar PDF'), h('button', { class: 'ghost', style: 'flex:1;min-height:50px;font-size:16px', onclick: () => descargarHoja('compra', fecha, datos, q, 'jpg') }, '🖼 Descargar JPG')) : null, h('div', { class: 'aviso-card' }, (pc ? 'Lo que lleva cada cliente en los pedidos de ' + fechaES(fecha) + '.' : 'Lo que hay que comprar para los pedidos de ' + fechaES(fecha) + ' (pedido − sobrante del día anterior).') + ' Elige otra fecha si los pedidos llegaron con días de antelación.')];
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
+    if (busca.trim()) {   /* resultado de la búsqueda: qué es, si se ha comprado y a quién, y qué clientes lo llevan (y en qué furgoneta) */
+      const nomP = {}; (datos.pedidos || []).forEach(p => (p.lineas_pedido || []).forEach(l => { if (l.productos) nomP[l.productos.id] = nomProd(l); }));
+      const gs = t.filter(g => buscaCoincide(busca, g.producto) || (g.its || []).some(i => nomP[i.pid] && buscaCoincide(busca, nomP[i.pid])));
+      kids.push(h('h3', { style: 'margin:10px 0 4px' }, '🔎 ' + (gs.length ? gs.length + (gs.length === 1 ? ' producto' : ' productos') + ' para «' + busca.trim() + '»' : 'Nada para «' + busca.trim() + '» este día')));
+      gs.forEach(g => {
+        const pids = new Set((g.its || []).map(i => i.pid)), A = datos.anot || {};
+        const quien = pedidosOrdenados(datos).flatMap(p => lineasCarga(p).filter(l => pids.has((l.productos && l.productos.id) || l.id)).map(l => ({ p, l })));
+        const ult = (g.its || []).map(i => ULT[i.pid]).find(Boolean);
+        kids.push(h('div', { class: 'card', style: 'border-left:5px solid ' + (g.hecho ? '#15803d' : '#f59e0b') },
+          h('div', { class: 'fila' }, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'tot-num' }, g.comprar || '0')),
+          h('div', { style: 'font-weight:700;margin:4px 0;color:' + (g.hecho ? '#15803d' : '#b45309') }, g.hecho ? '✔ Comprado' + (g.prov ? ' a ' + g.prov : ' (sin anotar a quién)') + (g.precio ? ' · ' + g.precio : '') : '⏳ Aún sin marcar como comprado' + (ult ? ' · la última vez se compró a ' + ult : '')),
+          ...quien.map(({ p, l }) => { const a = A[((l.productos && l.productos.id) || l.id) + '|' + l.unidad_pedida];
+            return h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:3px 0' }, h('div', {}, h('b', {}, nombreCli(p.clientes || {})), h('div', { class: 'sub' }, etqRepCarga(datos, p) + (p.orden_reparto ? ' · parada ' + p.orden_reparto : '') + (nomProd(l) !== g.producto ? ' · ' + nomProd(l) : '') + (a && a.proveedor && a.proveedor !== g.prov ? ' · comprado a ' + a.proveedor : ''))), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))); })));
+      });
+      cont.replaceChildren(...kids.filter(Boolean)); return;
+    }
     if (!pc && c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
     if (!pc && c.platano) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #ca8a04' }, h('b', {}, '🍌 ' + c.platano.t)));
     /* Tito 3/12/2026: «poner un tick si ya se ha comprado y al mismo tiempo anotar a quién y, si se puede, el precio»: se guarda en compra_dia
@@ -4050,14 +4078,15 @@ function vistaHojaCompra() {
     kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('hojacompra', pc ? { fecha } : { fecha, porCliente: true }) }, pc ? 'Hoja de compra' : 'Por cliente'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
     cont.replaceChildren(...kids.filter(Boolean));
   }
-  let PROVS = [], ULT = {}, AJ = {};   /* ULT: a quién se compró la última vez cada producto (memoria) */
+  let PROVS = [], ULT = {}, AJ = {}, busca = '';
+  const bq = h('input', { type: 'search', placeholder: '🔎 Buscar producto (p. ej. manzanas): de quién es y dónde se compró', oninput: debounce(() => { busca = bq.value; pintar(); }, 250) });   /* ULT: a quién se compró la última vez cada producto (memoria) */
   const dl = h('datalist', { id: 'fj-provs' });
   async function cargar() { cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); try { const r = await cargarCarga(fecha); datos = soloCompra(r.datos);
       try { const [pv, ul, aj] = await Promise.all([sb.from('proveedores').select('id,nombre').eq('activo', true).order('nombre'), sb.from('compra_dia').select('producto_id,proveedor,en').not('proveedor', 'is', null).order('en', { ascending: false }).limit(2000), sb.from('compra_ajustes').select('producto_id,unidad,cantidad').eq('fecha', fecha)]);
         AJ = {}; (aj.data || []).forEach(x => { AJ[x.producto_id + '|' + x.unidad] = { cantidad: x.cantidad }; });
         PROVS = pv.data || []; ULT = {}; (ul.data || []).forEach(x => { if (!ULT[x.producto_id]) ULT[x.producto_id] = x.proveedor; }); dl.replaceChildren(...[...new Set(PROVS.map(p => p.nombre).concat(Object.values(ULT)))].map(n => h('option', { value: n }))); } catch (e) { }
       pintar(); } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } }
-  $app.replaceChildren(shell(pc ? 'Hoja de compra por cliente' : 'Hoja de compra', h('div', {}, h('div', { class: 'barra' }, fi, h('button', { class: 'ghost', onclick: cargar }, '↻')), dl, cont), { volver: volverIni })); renderBanner(); cargar();
+  $app.replaceChildren(shell(pc ? 'Hoja de compra por cliente' : 'Hoja de compra', h('div', {}, h('div', { class: 'barra' }, fi, h('button', { class: 'ghost', onclick: cargar }, '↻')), bq, dl, cont), { volver: volverIni })); renderBanner(); cargar();
 }
 const manana0 = () => { const d = new Date(); d.setDate(d.getDate() + 1); return hoy(d); };
 /*GUIA_INICIO*/
