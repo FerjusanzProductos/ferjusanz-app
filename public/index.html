@@ -9363,7 +9363,7 @@ function vistaModoReparto() {
           h('span', { class: 'mr-ck' }, on ? '✔' : ''),
           h('span', { class: 'mr-lt' }, h('span', { class: 'mr-ln' }, nomL(l)), h('span', { class: 'mr-lc' }, num(l.cantidad_pedida) + ' ' + (l.unidad_pedida || '') + ' · ' + peso + (l.precio != null ? ' · ' + eur(l.precio) + '/' + (l.unidad_precio === 'kg' ? 'kg' : 'ud') : ''))));
         /* Tito 3/12/2026: corregir sobre la marcha (p. ej. repartir una caja de limón entre dos clientes) y, si hace falta, el precio */
-        filas.push(!g.hecho || esOficina() ? h('div', { style: 'display:flex;gap:8px;align-items:stretch' }, fila, h('button', { class: 'ghost', style: 'flex:none;width:64px;margin:0;font-size:24px', 'aria-label': 'Corregir ' + nomL(l), onclick: () => corregirRuta(p, l) }, '✏️')) : fila);
+        filas.push(!g.hecho ? h('div', { style: 'display:flex;gap:8px;align-items:stretch' }, fila, h('button', { class: 'ghost', style: 'flex:none;width:64px;margin:0;font-size:24px', 'aria-label': 'Corregir ' + nomL(l), onclick: () => corregirRuta(p, l) }, '✏️')) : fila);
       });
     });
     out.push(h('div', { class: 'mr-sec' }, '📦 Lo que lleva' + (tot ? ' · sacado ' + hechas + ' de ' + tot : '')));
@@ -9401,14 +9401,14 @@ function vistaModoReparto() {
   function corregirRuta(p, l) {
     if (!navigator.onLine) { toast('Necesitas cobertura para corregir', 'err'); return; }
     const kg = (l.unidad_precio || 'kg') === 'kg', ud = kg ? 'kg' : (l.unidad_pedida || 'ud');
-    const ahora = kg ? (l.peso_real != null ? l.peso_real : l.cantidad_pedida) : l.cantidad_pedida;
+    const ahora = kg ? (l.peso_real != null ? l.peso_real : (l.unidad_pedida || 'kg') === 'kg' ? l.cantidad_pedida : '') : l.cantidad_pedida;   /* sin pesar y pedido en sacos o cajas: casilla vacía, que ponga los kilos de verdad */
     const cant = h('input', { type: 'text', inputmode: 'decimal', value: String(ahora).replace('.', ','), style: 'font-size:24px;text-align:center' });
     const prec = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'sin precio', value: l.precio != null ? String(l.precio).replace('.', ',') : '', style: 'font-size:24px;text-align:center' });
     const n = x => { const v = Number(String(x).trim().replace(',', '.')); return String(x).trim() !== '' && isFinite(v) ? v : null; };
     const guardar = async btn => {
       const q = n(cant.value), pr = prec.value.trim() === '' ? null : n(prec.value);
       if (q == null || q < 0) { toast('Pon cuántos ' + ud + ' le dejas (0 si no le dejas nada)', 'err'); return; }
-      if (!kg && q === 0) { toast('Para no dejarle nada de esto pon 0 kilos o avisa a la oficina', 'err'); return; }
+      if (!kg && q === 0) { toast('No se puede dejar en 0: márcalo como «No hay» o avisa a la oficina', 'err'); return; }
       if (prec.value.trim() !== '' && (pr == null || pr < 0)) { toast('El precio no es válido', 'err'); return; }
       btn.disabled = true;
       try {
