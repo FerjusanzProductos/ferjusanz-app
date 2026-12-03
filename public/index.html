@@ -813,6 +813,7 @@ function crearSbPractica(){
     corregir_linea(a){const l=DB.lineas_pedido.find(x=>x.id===a.p_linea);if(!l)throw new Error('LINEA_NO_EXISTE');if(a.p_cantidad!=null){if(!(a.p_cantidad>0))throw new Error('CANTIDAD_NO_VALIDA');l.cantidad_pedida=a.p_cantidad;}if(a.p_unidad)l.unidad_pedida=a.p_unidad;if(a.p_peso!=null){l.peso_real=a.p_peso;l.estado='hecha';}l.version=(l.version||1)+1;return null;},
     guardar_ajuste_compra(a){const n=(a.p_nota||'').trim()||null;const i=DB.compra_ajustes.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);if(a.p_cantidad!=null&&a.p_cantidad<0)throw new Error('CANTIDAD_NO_VALIDA');if(a.p_cantidad==null&&!n&&!a.p_extra){if(i>=0)DB.compra_ajustes.splice(i,1);return null;}const r={id:'ca'+Math.random().toString(36).slice(2,7),fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad==null?null:a.p_cantidad,nota:n,extra:!!a.p_extra};if(i>=0)DB.compra_ajustes[i]=Object.assign(DB.compra_ajustes[i],r,{id:DB.compra_ajustes[i].id});else DB.compra_ajustes.push(r);return null;},
     asignar_reparto(a){const yo='u1',gest=true;const perf=DB.perfiles.find(x=>x.id===a.p_repartidor);if(a.p_repartidor&&!(perf&&perf.reparte))throw new Error('REPARTIDOR_NO_VALIDO');let n=0;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)return;if(DB.entregas.some(e=>e.pedido_id===id))throw new Error('PEDIDO_YA_ENTREGADO');if(a.p_repartidor===null){if(p.repartidor_id&&p.repartidor_id!==yo&&!gest)throw new Error('PEDIDO_DE_OTRO');p.repartidor_id=null;p.orden_reparto=null;}else{if(p.repartidor_id&&p.repartidor_id!==a.p_repartidor&&!gest)throw new Error('PEDIDO_YA_ASIGNADO');if(p.repartidor_id!==a.p_repartidor){p.orden_reparto=Math.max(0,...DB.pedidos.filter(x=>x.fecha_entrega===p.fecha_entrega&&x.repartidor_id===a.p_repartidor).map(x=>x.orden_reparto||0))+1;p.repartidor_id=a.p_repartidor;}}n++;});return n;},
+    pasar_a_manana(a){let d=null;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)throw new Error('PEDIDO_NO_DISPONIBLE');const f=new Date(p.fecha_entrega+'T12:00:00');f.setDate(f.getDate()+(f.getDay()===6?2:1));d=hoy(f);p.fecha_entrega=d;p.orden_reparto=p.repartidor_id?1:null;if(!/^⚠ URGENTE/.test(p.notas||''))p.notas='⚠ URGENTE: llegar pronto'+(p.notas?' · '+p.notas:'');});return d;},
     ordenar_reparto(a){(a.p_pedidos||[]).forEach((id,i)=>{const p=DB.pedidos.find(x=>x.id===id);if(!p||!p.repartidor_id)throw new Error('SIN_PERMISO');p.orden_reparto=i+1;});return (a.p_pedidos||[]).length;},
     configurar_repartidor(a){const p=DB.perfiles.find(x=>x.id===a.p_perfil);if(!p)throw new Error('REPARTIDOR_NO_VALIDO');p.reparte=!!a.p_reparte;if(a.p_color)p.color_reparto=a.p_color;else if(p.reparte&&!p.color_reparto){const pal=['#2563eb','#f97316','#7c3aed','#e11d48','#0d9488','#db2777','#92400e','#4b5563'];p.color_reparto=pal.find(c=>!DB.perfiles.some(x=>x.reparte&&x.color_reparto===c))||pal[0];}if(!p.reparte)DB.pedidos.forEach(x=>{if(x.repartidor_id===p.id&&!DB.entregas.some(e=>e.pedido_id===x.id)){x.repartidor_id=null;x.orden_reparto=null;}});return null;},
     marcar_compra_despues(a){const l=DB.lineas_pedido.find(x=>x.id===a.p_linea);if(!l)throw new Error('LINEA_NO_EXISTE');l.peso_real=0;l.estado='no_disponible';l.notas='Se compra después';l.version=(l.version||1)+1;return null;},
@@ -4784,13 +4785,14 @@ function pintarSobrante(datos, kids) {
           h('button', { class: 'peligro small', onclick: async e => { e.stopPropagation(); if (!await confirmar('¿Eliminar este sobrante (' + (s.productos ? s.productos.nombre : '') + ')?')) return; if (!navigator.onLine) { toast('Necesitas conexión.', 'err'); return; } const r = await sb.from('sobrante').delete().eq('id', s.id); if (r.error) toast(msgErr(r.error), 'err'); else { toast('Sobrante eliminado', 'ok'); actualizarCarga(true); } } }, '🗑')))));
   }
 }
-function abrirSobrante(s) {
-  state.sheetAbierta = true;
+function abrirSobrante(s, fecha, alGuardar) {
+  const yaHoja = state.sheetAbierta; state.sheetAbierta = true;
   let prod = s ? { id: s.producto_id, nombre: s.productos ? s.productos.nombre : '' } : null;
-  const reps = (state.carga && state.carga.datos.repartidores) || [];
+  let reps = (state.carga && state.carga.datos.repartidores) || [];
+  if (!reps.length && state.user && state.perfil) reps = [{ id: state.user.id, nombre: state.perfil.nombre || 'Yo' }];
   const miRep = s ? s.repartidor_id : ((reps.find(r => state.user && r.id === state.user.id) || {}).id || '');
   const rsel = h('select', {}, [h('option', { value: '' }, 'Repartidor…')].concat(reps.map(r => h('option', { value: r.id, selected: r.id === miRep }, r.nombre))));
-  const cerrar = () => { ov.remove(); state.sheetAbierta = false; };
+  const cerrar = () => { ov.remove(); state.sheetAbierta = yaHoja; };
   const prodBox = h('div', {});
   const cant = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'Cantidad', value: s ? String(s.cantidad).replace('.', ',') : '' });
   const uni = h('select', {}, UNIDADES.map(u => h('option', { value: u, selected: !!s && s.unidad === u }, u)));
@@ -4813,9 +4815,9 @@ function abrirSobrante(s) {
     const c = parseNum(cant.value); if (c === null || c <= 0) { toast('Escribe una cantidad válida', 'err'); return; }
     if (!rsel.value) { toast('Elige el repartidor', 'err'); return; }
     const fila = { cantidad: c, unidad: uni.value, nota: nota.value.trim() || null, repartidor_id: rsel.value };
-    const r = s ? await sb.from('sobrante').update(fila).eq('id', s.id) : await sb.from('sobrante').insert(Object.assign({ fecha: state.fecha, producto_id: prod.id }, fila));
+    const r = s ? await sb.from('sobrante').update(fila).eq('id', s.id) : await sb.from('sobrante').insert(Object.assign({ fecha: fecha || state.fecha, producto_id: prod.id }, fila));
     if (r.error) { toast(msgErr(r.error), 'err'); return; }
-    cerrar(); toast('Sobrante guardado', 'ok'); actualizarCarga(true);
+    cerrar(); toast('Sobrante guardado', 'ok'); actualizarCarga(true); if (alGuardar) alGuardar();
   }
   async function quitar() {
     if (!confirm('¿Quitar este sobrante?')) return;
@@ -8962,7 +8964,7 @@ function vistaModoReparto() {
     const pie = h('div', { class: 'mr-pie' });
     if (!g.hecho) pie.append(B('mr-ent', '✔ ENTREGADO', () => confirmarEntrega(g), g.listo ? '' : 'opacity:.45'));
     else pie.append(h('div', { class: 'mr-ok' }, '✔ Entregado' + (() => { const e = g.peds.map(p => uno(p.entregas)).find(Boolean); return e ? ' a las ' + fmtHora(e.entregado_at) : ''; })()),
-      sig ? B('mr-sig', 'SIGUIENTE CLIENTE ›', () => irA(sig.id)) : h('div', {}, h('div', { class: 'mr-fin' }, '🏁 ¡Reparto terminado! Todos entregados.'), tarjetaRepostaje()));
+      sig ? B('mr-sig', 'SIGUIENTE CLIENTE ›', () => irA(sig.id)) : h('div', {}, h('div', { class: 'mr-fin' }, '🏁 ¡Reparto terminado! Todos entregados.'), B('fichar-btn sal', '🏁 Cerrar el día: sobrante, gastos y fichar salida', ficharSalida, 'width:100%;margin-top:10px')));
     out.push(pie);
     out.push(h('div', { class: 'mr-2col', style: 'margin-top:10px' },
       i > 0 ? B('ghost mr-peq', '‹ Anterior', () => irA(gs[i - 1].id)) : h('span', {}),
@@ -8972,7 +8974,16 @@ function vistaModoReparto() {
       h('div', { style: 'font-weight:800;font-size:17px' }, '➕ Venta en ruta'),
       h('div', { class: 'sub', style: 'font-size:16px;margin:4px 0 8px' }, 'Solo si este cliente se queda con algo que NO estaba en su pedido (por ejemplo, algo que llevas de más en la furgoneta). Se añade a su pedido y a su albarán con su precio. Necesita cobertura.'),
       B('ghost', '➕ Añadir venta en ruta', () => ventaRuta(g), 'width:100%;min-height:52px;font-size:17px')));
+    /* Tito 2/12/2026 (lo del Prada): si no se ha podido entregar, pasa solo al siguiente día, el primero y «URGENTE: llegar pronto» */
+    if (!g.hecho) out.push(B('ghost', '🚫 No se pudo llevar → pasar a mañana', () => pasarManana(g), 'width:100%;min-height:52px;margin-top:14px;font-size:17px;color:#b91c1c;border-color:#fca5a5'));
     return out;
+  }
+  async function pasarManana(g) {
+    if (!navigator.onLine) { toast('Necesitas cobertura para pasarlo a mañana', 'err'); return; }
+    if (!(await confirmar('¿No se ha podido llevar el pedido de ' + nombreCli(g.cli) + '?\n\nPasa al siguiente día de reparto, el PRIMERO de la lista y marcado «URGENTE: llegar pronto».'))) return;
+    try { const r = await sb.rpc('pasar_a_manana', { p_pedidos: g.peds.map(p => p.id) }); if (r.error) throw r.error;
+      toast('Pasado al ' + diaSem(r.data) + ' ' + fechaES(r.data) + ', el primero y urgente', 'ok'); await cargar(); }
+    catch (e) { const m = String(e.message || e); toast(/YA_ENTREGADO/.test(m) ? 'Ya está entregado' : /DE_OTRO/.test(m) ? 'Este pedido lo lleva otro repartidor' : msgErr(e), 'err'); await cargar(); }
   }
   async function ventaRuta(g) {
     if (!navigator.onLine) { toast('Necesitas cobertura para añadir una venta en ruta', 'err'); return; }
@@ -10817,14 +10828,34 @@ function tarjetaRepostaje(listo) {
   const cargar = async () => { try { pinta(await gastosHoy()); } catch (e) { caja.replaceChildren(h('div', { class: 'sub' }, '⛽ ' + (isNetErr(e) ? 'Sin cobertura: apunta el repostaje cuando la tengas.' : msgErr(e)))); if (listo) listo(true); } };
   caja.append(h('div', { class: 'sub' }, '⛽ Cargando…')); cargar(); return caja;
 }
-/* Antes de fichar la salida: repostaje (si falta) y otros gastos. Devuelve true si se puede fichar. */
+/* 🏁 Cerrar el día desde el Modo reparto: sobrante → gastos → fichar salida (sin cobertura, el fichaje queda en cola como en «Mi perfil») */
+async function ficharSalida() {
+  if (!(await antesDeSalida())) return;
+  const cuando = new Date().toISOString();
+  if (navigator.onLine) { const r = await sb.rpc('fichar', { p_accion: 'salida', p_cuando: cuando });
+    if (!r.error) { toast('Salida fichada. ¡Buen trabajo!', 'ok'); return; }
+    if (!isNetErr(r.error)) { toast(String(r.error.message).includes('SIN_ENTRADA') ? 'No hay una entrada abierta: ficha desde «Mi perfil» o avisa a la oficina.' : msgErr(r.error), 'err'); return; } }
+  const c = getColaF(); c.push({ id: Date.now() + '' + Math.random().toString(36).slice(2, 6), accion: 'salida', cuando }); setColaF(c);
+  toast('Sin cobertura: la salida se enviará sola al volver la red (hora ' + fmtHora(cuando) + ').', 'ok');
+}
+/* Antes de fichar la salida: sobrante, repostaje (si falta) y otros gastos. Devuelve true si se puede fichar. */
 function antesDeSalida() {
   // shortcut: sin cobertura no se pregunta (no se guarda sin red); si molesta, guardar en cola como los fichajes
   if (!esReparto() || !navigator.onLine) return Promise.resolve(true);
   return new Promise(res => {
-    let combOk = false, otrosOk = false, hecho = false;
-    const btn = h('button', { class: 'fichar-btn sal', style: 'width:100%;margin-top:12px', onclick: () => { if (!combOk || !otrosOk) { toast('Contesta primero lo del repostaje y lo de otros gastos', 'err'); return; } hecho = true; cerrar(); res(true); } }, 'Fichar SALIDA');
-    const act = () => { btn.style.opacity = combOk && otrosOk ? '1' : '.45'; };
+    let combOk = false, otrosOk = false, sobOk = false, hecho = false;
+    const btn = h('button', { class: 'fichar-btn sal', style: 'width:100%;margin-top:12px', onclick: () => { if (!sobOk || !combOk || !otrosOk) { toast('Contesta primero lo del sobrante, lo del repostaje y lo de otros gastos', 'err'); return; } hecho = true; cerrar(); res(true); } }, 'Fichar SALIDA');
+    const act = () => { btn.style.opacity = sobOk && combOk && otrosOk ? '1' : '.45'; };
+    /* Tito 2/12/2026: el cierre siempre en este orden: sobrante → gastos → fichar salida (aunque sea para poner «nada») */
+    const yo = state.user && state.user.id, sob = h('div', { class: 'mr-caja', style: 'margin-top:4px;background:#f0fdf4;border-left:6px solid #16a34a' });
+    const pintaSob = async () => { let ss = [];
+      try { const r = await sb.from('sobrante').select('cantidad,unidad,productos(nombre)').eq('fecha', hoy()).eq('repartidor_id', yo); if (r.error) throw r.error; ss = r.data || []; } catch (e) { sobOk = true; act(); sob.replaceChildren(h('div', { class: 'sub' }, '♻️ Sin cobertura: apunta el sobrante cuando la tengas.')); return; }
+      if (ss.length) sobOk = true; act();
+      sob.replaceChildren(h('div', { style: 'font-weight:800;font-size:18px' }, '♻️ 1. ¿Ha sobrado algo en la furgoneta?'), ...ss.map(x => h('div', { style: 'font-size:17px;margin-top:4px' }, '✔ ' + num(x.cantidad) + ' ' + x.unidad + ' · ' + ((x.productos && x.productos.nombre) || ''))),
+        sobOk && !ss.length ? h('div', { style: 'font-size:17px;margin-top:4px' }, '✔ No ha sobrado nada') : null,
+        h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'guardar', style: 'flex:1;min-height:52px;font-size:17px', onclick: () => abrirSobrante(null, hoy(), pintaSob) }, '+ Apuntar sobrante'),
+          sobOk ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:52px;font-size:17px', onclick: () => { sobOk = true; pintaSob(); } }, 'No ha sobrado nada'))); };
+    sob.append(h('div', { class: 'sub' }, '♻️ Cargando…')); pintaSob();
     const otros = h('div', { class: 'mr-caja', style: 'margin-top:12px;background:#f0f9ff;border-left:6px solid #0284c7' });
     const pintaOtros = ds => { const o = ds.filter(g => g.tipo === 'otro'); otrosOk = otrosOk || o.length > 0 || ds.some(g => g.tipo === 'nada' && g.concepto === 'otros'); act();
       const con = h('input', { placeholder: 'Qué ha sido (parking, peaje, comida…)', style: 'font-size:17px' }), imp = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'Euros', style: 'font-size:20px' });
@@ -10834,12 +10865,12 @@ function antesDeSalida() {
           try { await guardarGasto({ tipo: 'otro', concepto: con.value.trim(), importe: e }); otrosOk = true; toast('Gasto apuntado', 'ok'); pintaOtros(await gastosHoy()); } catch (er) { toast(isNetErr(er) ? 'Necesitas cobertura.' : msgErr(er), 'err'); } } }, '+ Apuntar gasto'),
           o.length || otrosOk ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:52px;font-size:17px', onclick: async () => { try { await guardarGasto({ tipo: 'nada', concepto: 'otros' }); otrosOk = true; pintaOtros(await gastosHoy()); } catch (er) { toast(isNetErr(er) ? 'Necesitas cobertura.' : msgErr(er), 'err'); } } }, 'No, ninguno')),
         otrosOk && !o.length ? h('div', { style: 'font-size:17px;margin-top:6px' }, '✔ Sin otros gastos') : null); };
-    const cerrar = hoja('Antes de fichar la salida', h('div', {}, tarjetaRepostaje(ok => { combOk = ok; act(); }), otros,
+    const cerrar = hoja('Antes de fichar la salida', h('div', {}, sob, tarjetaRepostaje(ok => { combOk = ok; act(); }), otros,
       h('div', { class: 'aviso-card', style: 'margin-top:12px;font-size:17px;font-weight:700' }, SOBRE), btn));
     act(); otros.append(h('div', { class: 'sub' }, 'Cargando…'));
     gastosHoy().then(pintaOtros).catch(() => { otrosOk = combOk = true; act(); otros.replaceChildren(h('div', { class: 'sub' }, 'Sin cobertura: apunta los gastos cuando la tengas.')); });
     // Si cierra la hoja sin fichar, no se ficha
-    const vigila = setInterval(() => { if (!state.sheetAbierta) { clearInterval(vigila); if (!hecho) res(false); } }, 300);
+    const vigila = setInterval(() => { if (!btn.isConnected) { clearInterval(vigila); if (!hecho) res(false); } }, 300);
   });
 }
 /* Oficina: lo apuntado por los repartidores, y marcar el ticket cuando llega en el sobre */

@@ -2,6 +2,9 @@
 _Solo lo que **falta**. Regla de Fernando (14/11/2026): «Cada vez que hagamos algo, quítalo». Al terminar algo: **borrarlo de aquí** (no tacharlo), apuntarlo en `docs/HISTORIAL.md` y volver a publicar la página fijada (ver `CLAUDE.md`). Lo ya hecho hasta el 14/11/2026 está en `docs/HISTORIAL.md`._
 _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
+## 🚚 REPARTO
+- 🔴 **Tito: probar en la naranja el cierre del reparto** (3/12/2026, pruebas v763): Modo reparto → «🚫 No se pudo llevar → pasar a mañana» y, al final, «🏁 Cerrar el día» (sobrante → gastos → fichar). Si vale, se publica en la normal (con el SQL `pasar_a_manana` en la real).
+
 ## 🤝 CLIENTES (Tito, 24/11/2026, dictado conduciendo)
 - 🟡 **Mis Sueños Mágicos (MAGICOS), cliente nuevo 2/12/2026**: <strong>Tito</strong>, confirmar el código postal de facturación (escribió «280027»; puesto 28027) y qué patata llevan (puesta la nueva esp. freír). <strong>Carmen</strong>: darlo de alta en Golden con la domiciliación (cuenta en la ficha, nota de pago). Falta el móvil de quien hace los pedidos para que sus WhatsApp se reconozcan solos.
 - 🟡 **«Quién es» en los clientes dudosos** (Tito, 2/12/2026: «en muchos clientes hay duda… luego es un jaleo saber de quién es cada uno»). Ya está el campo en la ficha (sale al lado del nombre, nunca en albaranes ni facturas) y puesto en TRANSGOURMET (Anuja). Falta que Tito diga quién es en los que se confunden: nombres repetidos (Bar Don Gil: DONGIL y GIL; Jazmín: CAJAZMIN y ELJAZMIN; La Definitiva: DEFI y DEFINITIVA; Bar la Gamba: BAGA y GAMBA; Luso: LUSO y LUSO2; Reggio: REGGIO, C.REGGIO y E.REGGIO) y los que no dicen dónde ni de quién (VODAFONE, LEROY, CLARA, ESTADISTICA, INFORMATICA, DOCU, KABOSER, LOLO, PACO, Las 3 c).
