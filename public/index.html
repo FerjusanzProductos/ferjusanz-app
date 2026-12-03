@@ -1470,9 +1470,10 @@ async function salir() {
 /* =====================  ACCESO  ===================== */
 async function cargarPerfil(user) {
   state.user = user;
-  const { data, error } = await sb.from('perfiles').select('id,nombre,rol,activo,reparte').eq('id', user.id).maybeSingle();   /* reparte: Tito, Cristian y Dani reparten aunque sean oficina o admin */
+  const { data, error } = await sb.from('perfiles').select('id,nombre,rol,activo,reparte,comparte_ubicacion,ve_ubicaciones').eq('id', user.id).maybeSingle();   /* reparte: Tito, Cristian y Dani reparten aunque sean oficina o admin */
   if (error && isNetErr(error)) { const p = LS.get('fj_perfil', null); state.perfil = p && p.id === user.id ? p : null; return; }
   state.perfil = data && data.activo ? data : null;
+  if (!state.gpsT) { state.gpsT = setInterval(() => GPS.aplicar(), 60000); setTimeout(() => GPS.aplicar(), 3000); }   /* ubicación durante la jornada */
   if (state.perfil) { const vm = await sb.from('ver_margenes').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_margenes = !!(vm && vm.data); const vs = await sb.from('ver_sueldos').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_sueldos = !!(vs && vs.data); const vc = await sb.from('ver_cobros').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.ve_cobros = !!(vc && vc.data); const sc = await sb.from('sin_cifras').select('user_id').eq('user_id', user.id).maybeSingle(); state.perfil.sin_cifras = !!(sc && sc.data); }  // margen y rentabilidad: solo los de la lista (Fernando, 18/11/2026)
   LS.set('fj_perfil', state.perfil);
   if (state.perfil) cargarQuienCli();
@@ -3565,8 +3566,11 @@ function vistaSeguimiento() {
     h('div', { class: 'aviso-card' }, 'Por dónde va cada pedido, como lo verá el cliente en su página. Se actualiza solo cada 30 segundos.'), furgos, cab, cont), { volver: volverIni })); renderBanner();
   const pinta = async () => {
     if (!cont.isConnected) { clearInterval(t); return; }
-    if (fecha === hoy()) sb.rpc('posiciones_furgonetas').then(r => { if (r.error || !cont.isConnected) return; const fs = r.data || [];
-      furgos.replaceChildren(...fs.map(f => h('div', { class: 'card', style: 'padding:10px;border-left:7px solid #2563eb' }, h('b', {}, '🚚 ' + (f.repartidor || 'Furgoneta') + ' · ' + haceMin(f.en)), mapaFurgo(f.lat, f.lng, 200)))); }, () => { });
+    if (fecha === hoy() && state.perfil.ve_ubicaciones) sb.rpc('posiciones_furgonetas').then(r => { if (r.error || !cont.isConnected) return; const fs = r.data || [];
+      furgos.replaceChildren(...(fs.length ? [h('h3', { style: 'margin:8px 0 4px' }, '📍 Dónde está el equipo (solo lo veis Tito, tu padre y Julián)')] : []), ...fs.map(f => h('div', { class: 'card', style: 'padding:10px;border-left:7px solid ' + (f.activa ? '#2563eb' : '#9ca3af') },
+        h('b', {}, (f.repartidor || '') + ' · ' + (f.activa ? haceMin(f.en) : '📵 sin señal desde las ' + fmtHora(f.en))),
+        f.primera_en ? h('div', { class: 'sub' }, '🌅 Primera ubicación de hoy: ', h('a', { href: 'https://www.openstreetmap.org/?mlat=' + f.primera_lat + '&mlon=' + f.primera_lng + '#map=17/' + f.primera_lat + '/' + f.primera_lng, target: '_blank', rel: 'noopener' }, fmtHora(f.primera_en) + ' (ver dónde)')) : null,
+        f.activa ? mapaFurgo(f.lat, f.lng, 200) : null))); }, () => { });
     try { const r = await sb.rpc('seguimiento_dia', { p_fecha: fecha }); if (r.error) throw r.error; const xs = r.data || [];
       const ent = xs.filter(x => x.paso === 6).length, cam = xs.filter(x => x.paso === 5).length;
       cab.textContent = xs.length ? '🏁 ' + ent + ' entregados · 📍 ' + cam + ' en camino · ' + (xs.length - ent - cam) + ' por salir · actualizado a las ' + fmtHora(new Date().toISOString()) : '';
@@ -9244,11 +9248,17 @@ async function precargarPedidos(ids) {
 const MR = { k: f => 'fj_mr_' + f, dentro: () => LS.get('fj_mr_dentro', null) === hoy() };
 /* 📍 Furgoneta en el mapa (Tito, 3/12/2026): mientras le quedan entregas, el móvil del repartidor manda su posición como mucho cada minuto.
    Solo la última (nada de recorridos). Se para al terminar, al salir del modo reparto, al fichar la salida o con «Parar». */
-const GPS = { w: null, ult: 0, est: '',
+const GPS = { w: null, ult: 0, est: '', reparto: false,
+  /* Jornada (Tito, 3/12/2026, ya avisados): Cristian, Dani y Carmen (perfiles.comparte_ubicacion) la mandan con la app abierta
+     de lunes a sábado de 4 a 21 h hasta fichar la salida. Solo la ven Tito, su padre y Julián (perfiles.ve_ubicaciones). */
+  jornada() { const p = state.perfil; if (!p || !p.comparte_ubicacion || LS.get('fj_salida_fichada', null) === hoy()) return false;
+    const m = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' })); return m.getDay() !== 0 && m.getHours() >= 4 && m.getHours() < 21; },
+  aplicar() { const j = GPS.jornada(); if (j && !GPS.activo() && LS.get('fj_gps_aviso', null) !== hoy()) { LS.set('fj_gps_aviso', hoy()); toast('📍 Durante la jornada la app comparte tu ubicación con la dirección', 'ok'); }
+    GPS.poner(j || (GPS.reparto && !GPS.parada())); },
   parada: () => LS.get('fj_gps_no', null) === hoy(),
   activo: () => GPS.w != null,
   poner(on) {
-    if (on && GPS.w == null && !GPS.parada() && GPS.est !== 'denegada' && navigator.geolocation) {
+    if (on && GPS.w == null && GPS.est !== 'denegada' && navigator.geolocation) {
       GPS.est = 'buscando';
       GPS.w = navigator.geolocation.watchPosition(p => {
         GPS.est = 'ok'; if (Date.now() - GPS.ult < 60000) return; GPS.ult = Date.now();
@@ -9259,7 +9269,7 @@ const GPS = { w: null, ult: 0, est: '',
       if (navigator.onLine) sb.rpc('guardar_posicion', { p_lat: null, p_lng: null, p_precision: null }).then(() => { }, () => { });
     }
   } };
-function mrSalir() { GPS.poner(false); LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
+function mrSalir() { GPS.reparto = false; GPS.aplicar(); LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
 async function mrEntrar(como) { if (como !== 'auto') LS.set('fj_mr_usado', 1); LS.set('fj_mr_dentro', hoy()); go('modoreparto', {}, { replace: true }); }
 /* Tito, 2/12/2026: a su padre (admin) la app le abría sola el Modo reparto. No entra sola a los dueños y Jorge (lista ver_margenes), salvo en el móvil de quien ya lo usó a mano alguna vez. */
 const mrAutoSi = () => !veMargenes() || !!LS.get('fj_mr_usado', 0);
@@ -9337,14 +9347,13 @@ function vistaModoReparto() {
     if (PRACTICA) kids.push(h('div', { class: 'prac' }, h('span', {}, 'MODO PRÁCTICAS · nada es de verdad')));
     kids.push(h('div', { id: 'banner', class: 'banner' }));
     if (cache) kids.push(h('div', { class: 'aviso-card' }, '📵 Sin cobertura: es lo guardado en este móvil. Lo que hagas se envía solo cuando vuelva la red.'));
-    /* En la normal, apagado hasta que Tito avise a los repartidores (la ley pide avisarles antes de ver su ubicación) */
-    const quedan = ES_PRUEBAS && cargado && gs.some(x => !x.hecho);
-    GPS.poner(quedan);
+    const quedan = cargado && gs.some(x => !x.hecho);   /* Tito avisó a los repartidores el 3/12/2026 */
+    GPS.reparto = quedan; GPS.aplicar();
     if (quedan) kids.push(GPS.activo()
       ? h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px;background:#eff6ff;border-color:#93c5fd' }, h('span', { style: 'flex:1' }, '📍 Compartiendo tu ubicación con la oficina y con el cliente que espera' + (GPS.est === 'sin señal' ? ' (ahora sin señal de GPS)' : '') + '. Deja la app abierta.'),
-        B('ghost', 'Parar', () => { LS.set('fj_gps_no', hoy()); GPS.poner(false); pintar(); }, 'min-height:44px'))
+        GPS.jornada() ? null : B('ghost', 'Parar', () => { LS.set('fj_gps_no', hoy()); GPS.aplicar(); pintar(); }, 'min-height:44px'))
       : h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px' }, h('span', { style: 'flex:1' }, GPS.est === 'denegada' ? '📍 El móvil no deja usar la ubicación: permítela para esta app en los ajustes de Chrome.' : '📍 Ubicación parada: ni la oficina ni los clientes ven por dónde vas.'),
-        GPS.est === 'denegada' ? null : B('ghost', 'Compartir', () => { LS.set('fj_gps_no', null); GPS.poner(true); pintar(); }, 'min-height:44px')));
+        GPS.est === 'denegada' ? null : B('ghost', 'Compartir', () => { LS.set('fj_gps_no', null); GPS.aplicar(); pintar(); }, 'min-height:44px')));
     state.refrescarGPS = () => { if (state.view === 'modoreparto' && !state.sheetAbierta && !document.querySelector('.ent-ov')) pintar(); };
     if (!cargado && !datos) kids.push(h('p', { class: 'vacio' }, 'Cargando tu reparto…'));
     else if (modo === 'lista') kids.push(...pintaLista(gs, i));
@@ -11281,8 +11290,9 @@ async function ficharSalida() {
   toast('Sin cobertura: la salida se enviará sola al volver la red (hora ' + fmtHora(cuando) + ').', 'ok');
 }
 /* Antes de fichar la salida: sobrante, repostaje (si falta) y otros gastos. Devuelve true si se puede fichar. */
-function antesDeSalida() {
-  GPS.poner(false);   /* al fichar la salida deja de compartir la ubicación */
+/* al fichar la salida deja de compartir la ubicación hasta mañana */
+function antesDeSalida() { return antesDeSalida0().then(ok => { if (ok) { LS.set('fj_salida_fichada', hoy()); GPS.reparto = false; GPS.aplicar(); } return ok; }); }
+function antesDeSalida0() {
   // shortcut: sin cobertura no se pregunta (no se guarda sin red); si molesta, guardar en cola como los fichajes
   if (!(esReparto() || (state.perfil && state.perfil.reparte)) || !navigator.onLine) return Promise.resolve(true);
   return new Promise(res => {
@@ -18096,7 +18106,7 @@ const BUSCA_PANTALLAS = [
   ['🧑‍✈️', 'Reparto', 'reparto repartir repartidor repartidores asignar furgoneta', () => go('reparto')],
   ['⚖️', 'Pesar y cargar', 'pesar peso cargar carga furgoneta furgo preparar', () => go('cargafurgo')],
   ['🗓️', 'Hoy, paso a paso', 'hoy dia pasos orden que toca ahora mi dia mi furgoneta mi reparto cerrar', () => go('hoy')],
-  ['📍', 'Así van los pedidos', 'seguimiento donde va por donde va pedido en camino entregado amazon tiempo real', () => go('seguimiento')],
+  ['📍', 'Así van los pedidos', 'seguimiento donde va por donde va pedido en camino entregado amazon tiempo real ubicacion gps donde esta el equipo furgoneta mapa', () => go('seguimiento')],
   ['🗺️', 'Ruta', 'ruta mapa camino orden reparto navegar', () => go('ruta')],
   ['✅', 'Entregas', 'entregas entregado entregar firma firmar', () => go('entregas')],
   ['🧾', 'Albaranes', 'albaran albaranes nota entrega cuadre caja liquidacion datafono efectivo', () => go('albaranes')],
