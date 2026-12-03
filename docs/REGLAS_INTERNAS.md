@@ -128,6 +128,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 ## Imprimir
 - **Lo único que se imprime es la hoja de COMPRA y la hoja de CARGA** (la de carga, con todos los clientes preparados).
+- **Hoja de compra agrupada por puesto** (Tito, 3/12/2026): primero **patatas, cebollas y ajos** (con legumbres y lo pelado o cortado de El Parleño), luego **fruta y verdura**, **manojos, lechugas y hierbas**, **setas y champiñones** y **huevos**; cada grupo con los puestos donde se suele comprar (`GRUPOS_COMPRA` en `public/index.html`).
 
 ## Albaranes: ENVIADOS, no impresos
 - El **90-95 %** de los albaranes **ya no se imprime**: se envían al cliente por su **portal de clientes** (se carga solo al marcar la entrega) o por WhatsApp/correo/QR. Se dice «albarán enviado», no «albarán impreso».

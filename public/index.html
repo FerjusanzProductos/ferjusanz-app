@@ -3803,6 +3803,18 @@ function juntaSuelto(datos, pids, us) {
   }));
   return out;
 }
+/* Tito 3/12/2026: la hoja de compra agrupada como se compra, por tipo de puesto: patatas/cebollas/ajos, fruta y verdura, manojos/lechugas/hierbas, huevos.
+   shortcut: los puestos de cada grupo están escritos a mano (los que más salen en las compras de Golden de 2025-2026 y Patatas del Olmo para huevos); si cambian, cambiar «p». */
+const GRUPOS_COMPRA = [
+  { t: 'PATATAS, CEBOLLAS Y AJOS', p: 'Ibérica Patatas · Comercio de Patatas y Cebollas · peladas y cortadas: El Parleño', re: /patat|cachelo|cebolla(?!t)|cebollita|\bajos?\b|chalota|garbanz|lenteja|alubia|judion|judias? (blanca|pinta|rinon|canela|carilla|roja)|\bfabes?\b|frijol|garrofon|\barroz\b/ },
+  { t: 'FRUTA Y VERDURA', p: 'Madremía · Hnos. Fernández López · Pataleta · Carmen Martínez' },
+  { t: 'MANOJOS, LECHUGAS Y HIERBAS', p: 'F. y V. Móstoles · Hnos. Fernández López · Madremía (iceberg)', re: /lechug|iceberg|icerberg|cogollo|escarol|endivi|canonig|rucula|espinaca|acelga|perejil|cilantro|hierbabuena|menta|albahaca|eneldo|romero|tomillo|cebollin|cebollet|ajete|puerro|rabanit|manojo|berro|\bkale\b|brote|germ[ie]n|\bmicro(?!ondas)|laurel|citronela|estragon|salvia|oregano|mezclu|^ensalada gourmet|grelo|borraja|berza|\bapio(?! nabo)|celery|perifollo|hierba|lollo|hoja de roble|trocadero|fris|achicoria|mejorana|baby mix|mixticanza|pa(c|ck)[- ]?cho|calcot|lemon glass/ },
+  { t: 'SETAS Y CHAMPIÑONES', p: 'Palacios Roca · Sinforoso Ramírez · Hnos. Fernández López', re: /champi|seta|shitak|portobel|boletus|niscalo|hongo|trufa/ },
+  { t: 'HUEVOS', p: 'Patatas del Olmo', re: /huevo/ }
+];
+const grupoCompra = n => { const s = sinTilde(String(n || '')).toLowerCase();
+  if (/\b1x1\b|baston/.test(s)) return 0;   /* los cortes son de El Parleño */
+  for (const i of [4, 3, 2, 0]) if (GRUPOS_COMPRA[i].re.test(s)) return i; return 1; };
 function compraGrupos(datos) {
   const ORD = ['caja', 'saco', 'bandeja', 'bolsa', 'manojo', 'docena', 'kg', 'pieza'], o = u => { const i = ORD.indexOf(u); return i < 0 ? 99 : i; };
   const r3 = x => Math.round(x * 1000) / 1000;
@@ -3817,8 +3829,10 @@ function compraGrupos(datos) {
     r.cajas = junta.concat(us.flatMap(u => cuentaCajas(datos, new Set(g.items.map(i => i.pid)), u.unidad, u.total)));
     if (!r.pedido) { if (r.sobrante) res.soloSobrante.push(r); return; }
     if (g.multi) { const pp = {}, pi = g.items.filter(i => i.pedido > 0); pi.forEach(i => (pp[i.producto] = pp[i.producto] || []).push(i)); const ks = Object.keys(pp); if (ks.length > 1 && new Set(pi.map(i => i.unidad)).size < pi.length) r.detalle = ks.map(k => k + ': ' + sumaUnidades(pp[k], 'pedido')).join(' · '); }
+    r.grupo = grupoCompra(g.producto);
     (r.comprar ? res.comprar : res.cubierto).push(r);
   });
+  const porGrupo = (a, b) => a.grupo - b.grupo; res.comprar.sort(porGrupo); res.cubierto.sort(porGrupo);   /* sort estable: dentro del grupo sigue A-Z */
   /* Tomate: la variedad se decide en el mercado; se compra por volumen total (REGLAS_INTERNAS) */
   const tom = res.comprar.concat(res.cubierto).filter(g => /tomat/i.test(sinTilde(g.producto)) && !/cherr|frito|triturad|rallad|concentr|seco/i.test(sinTilde(g.producto)));
   const kg = tom.reduce((a, g) => a + g.unidades.filter(u => u.unidad === 'kg').reduce((b, u) => b + u.pedido, 0), 0);   /* kg pedidos, como antes */
@@ -3837,7 +3851,7 @@ function htmlHojaCompraCli(fecha, datos) { return '<div class="hoja"><h1>HOJA DE
 function htmlHojaCompra(fecha, datos) {
   const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.sobrante ? '<div style="color:#666">Pedido ' + esc(g.pedido) + ' · sobrante ' + esc(g.sobrante) + '</div>' : '') + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td class="esc"></td><td class="esc"></td></tr>';
   return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + (c.platano ? '<p><b>🍌 ' + esc(c.platano.t) + '</b></p>' : '') + '<div class="pcc"><table><thead><tr><th>Producto</th><th class="d">A comprar</th><th>Proveedor</th><th>Comprado</th></tr></thead>' +   /* Tito 3/12/2026: a dos columnas; pedido y sobrante solo debajo si hay sobrante */
-    c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="4">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table></div>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
+    c.comprar.map((g, i) => (!i || g.grupo !== c.comprar[i - 1].grupo ? '<tr><th colspan="4">' + esc(GRUPOS_COMPRA[g.grupo].t) + ' <span style="font-weight:normal">· ' + esc(GRUPOS_COMPRA[g.grupo].p) + '</span></th></tr>' : '') + fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="4">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table></div>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
 }
 /* ---------- Sobrante: pegar o escribir la lista de lo que sobró y guardarla de una vez. El sobrante del día D se descuenta de la hoja de compra del día D+1 ---------- */
 function vistaSobrante() {
@@ -3947,7 +3961,7 @@ function vistaHojaCompra() {
     if (!pc && c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
     if (!pc && c.platano) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #ca8a04' }, h('b', {}, '🍌 ' + c.platano.t)));
     const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
-    if (!pc) c.comprar.forEach(g => kids.push(tarj(g)));
+    if (!pc) c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) { const G = GRUPOS_COMPRA[g.grupo]; kids.push(h('h3', { style: 'margin:14px 0 2px' }, G.t), h('div', { class: 'sub', style: 'margin-bottom:4px' }, 'Se suele comprar en: ' + G.p)); } kids.push(tarj(g)); });
     if (!pc && c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
     { const ps = pedidosOrdenados(datos).filter(p => lineasCarga(p).length); if (ps.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '👥 Por cliente (' + ps.length + ')'));
       ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:1px 0;font-size:14px' }, h('div', {}, nomProd(l) || 'Sin producto', cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
@@ -13471,7 +13485,7 @@ function termCompra(fecha, datos) {
   const bl = [{ k: 'tit', t: 'HOJA DE COMPRA' }, { k: 'sub', t: fechaES(fecha) }, { k: 'sep' }], c = compraGrupos(datos);
   if (c.tomate) bl.push({ k: 'nota', t: 'Tomate en total: ' + num(c.tomate.kg) + ' kg (la variedad se decide en el mercado)' });
   if (c.platano) bl.push({ k: 'nota', t: c.platano.t });
-  c.comprar.forEach(g => { bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); (g.cajas || []).forEach(t => bl.push({ k: 'nota', t: '   ' + t })); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
+  c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) bl.push({ k: 'cli', t: GRUPOS_COMPRA[g.grupo].t }, { k: 'nota', t: GRUPOS_COMPRA[g.grupo].p }); bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); (g.cajas || []).forEach(t => bl.push({ k: 'nota', t: '   ' + t })); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
   if (c.cubierto.length) { bl.push({ k: 'sep' }, { k: 'cli', t: 'YA CUBIERTO CON EL SOBRANTE' }); c.cubierto.forEach(g => bl.push({ k: 'nota', t: g.producto + ': pedido ' + g.pedido + ' · sobrante ' + g.sobrante })); }
   if (c.soloSobrante.length) bl.push({ k: 'sep' }, { k: 'cli', t: 'SOBRANTE QUE NADIE HA PEDIDO' }, { k: 'nota', t: c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ') });
   bl.push({ k: 'sep' }, { k: 'cli', t: 'POR CLIENTE' }, ...termCarga(datos, 'clientes').slice(3));
@@ -13545,8 +13559,9 @@ function hojaOps(tipo, fecha, datos, que) {
     if (!c.comprar.length) parrafo(tipo === 'compra' ? 'No hay nada que comprar para este día.' : 'No hay nada que cargar para este día.', 11, { neg: true });
     if (c.comprar.length || c.cubierto.length || c.soloSobrante.length) {
       top = yMax = y;
-      { const tot = c.comprar.concat(c.cubierto).reduce((a, g) => a + medir(g).hh, 0) + (c.cubierto.length ? 16 : 0) + (c.soloSobrante.length ? 30 : 0); total = tot; if (tot <= NC * (FIN() - top - 9)) meta = tot / NC; }
-      if (c.comprar.length) { cabT(); c.comprar.forEach((g, i) => fila(g, i)); }
+      const conG = tipo === 'compra', nGr = conG ? new Set(c.comprar.map(g => g.grupo)).size : 0;   /* la hoja de carga (totales) sin títulos de puesto */
+      { const tot = c.comprar.concat(c.cubierto).reduce((a, g) => a + medir(g).hh, 0) + nGr * 19 + (c.cubierto.length ? 16 : 0) + (c.soloSobrante.length ? 30 : 0); total = tot; if (tot <= NC * (FIN() - top - 9)) meta = tot / NC; }
+      if (c.comprar.length) { cabT(); c.comprar.forEach((g, i) => { if (conG && (!i || g.grupo !== c.comprar[i - 1].grupo)) { const G = GRUPOS_COMPRA[g.grupo], h1 = medir(g).hh; if (y + 19 + h1 > FIN()) { meta = null; otraCol(); } else if (meta != null && col < NC - 1 && y > top + 9 && (y - top) + 19 + h1 / 2 > meta) { yMax = Math.max(yMax, y); col++; y = top; cabT(); } T(G.t, X(), y + 9, 8.5, { neg: true }); LS_(G.p, 6.5, false, CWc).slice(0, 1).forEach(l => T(l, X(), y + 16.5, 6.5, { col: GRIS })); y += 19; usado += 19; } fila(g, i); }); }
       if (c.cubierto.length) { y += 4; titCol('YA CUBIERTO CON EL SOBRANTE (no hace falta ' + (tipo === 'compra' ? 'comprar' : 'cargar más') + ')', VERDE); c.cubierto.forEach((g, i) => fila(g, i, true)); }
       if (c.soloSobrante.length) { y += 4; titCol('SOBRANTE QUE NADIE HA PEDIDO (para ofrecer)', GRIS); LS_(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '), 7, false, CWc).forEach(l => { if (y + 9 > FIN()) otraCol(); T(l, X(), y + 7, 7, { col: GRIS }); y += 8.5; }); }
       y = Math.max(y, yMax) + 4;
