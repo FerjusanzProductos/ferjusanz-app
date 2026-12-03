@@ -15,3 +15,9 @@ Buenos días, Carlos: soy Fernando Sanz, de Ferjusanz, mayorista familiar de fru
 
 ## Infoagro: https://www.infoagro.com/agrointernet/prensa.htm
 Buenos días: soy Fernando Sanz, de Ferjusanz, empresa familiar mayorista de frutas, verduras y patatas en Mercamadrid, en su tercera generación. Les ofrezco artículos técnicos inéditos y gratuitos desde el mercado mayorista: calibres que pide cada tipo de cliente, cómo se comprueba una partida de patata antes de comprarla y qué productos ganan peso en cada campaña. Cada artículo sería solo para Infoagro, con fotos nuestras, firmado como Ferjusanz y con enlace a www.ferjusanz-frutas-verduras.es. Si les interesa, díganme a qué correo se lo envío. Un saludo, Fernando Sanz · 609 567 354
+
+## Qué se hizo (3/12/2026)
+La red de Claude no deja abrir estas 5 webs (y el cambio de red fue rechazado), así que no se pueden rellenar los formularios. Se buscaron correos oficiales:
+- **AgroNews CyL**: redaccion@agronewscastillayleon.com (su página de contacto y aviso legal) → correo preparado, sale el 4/12 a las 7:00.
+- **Infoagro**: prensa@infoagro.com (preguntas frecuentes de infoagroexhibition.com, para medios) → correo preparado, sale el 4/12 a las 7:00.
+- **FreshPlaza, DA Retail y FRS Food Retail**: no publican correo de redacción (solo formulario; los de directorios no se usan). Quedan sin contactar. DA Retail: 913 15 98 45; FRS: 913 603 173.
