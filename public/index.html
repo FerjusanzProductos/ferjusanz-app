@@ -821,6 +821,10 @@ function crearSbPractica(){
     asignar_reparto(a){const yo='u1',gest=true;const perf=DB.perfiles.find(x=>x.id===a.p_repartidor);if(a.p_repartidor&&!(perf&&perf.reparte))throw new Error('REPARTIDOR_NO_VALIDO');let n=0;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)return;if(DB.entregas.some(e=>e.pedido_id===id))throw new Error('PEDIDO_YA_ENTREGADO');if(a.p_repartidor===null){if(p.repartidor_id&&p.repartidor_id!==yo&&!gest)throw new Error('PEDIDO_DE_OTRO');p.repartidor_id=null;p.orden_reparto=null;}else{if(p.repartidor_id&&p.repartidor_id!==a.p_repartidor&&!gest)throw new Error('PEDIDO_YA_ASIGNADO');if(p.repartidor_id!==a.p_repartidor){p.orden_reparto=Math.max(0,...DB.pedidos.filter(x=>x.fecha_entrega===p.fecha_entrega&&x.repartidor_id===a.p_repartidor).map(x=>x.orden_reparto||0))+1;p.repartidor_id=a.p_repartidor;}}n++;});return n;},
     anotar_compra(a){const i=DB.compra_dia.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);if(i>=0)DB.compra_dia.splice(i,1);if(a.p_cantidad!=null)DB.compra_dia.push({fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad,proveedor:a.p_proveedor||null,proveedor_id:a.p_proveedor?a.p_proveedor_id:null});return null;},
     marcar_comprado(a){const i=DB.compra_dia.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);const ant=i>=0?DB.compra_dia[i]:{};if(i>=0)DB.compra_dia.splice(i,1);if(a.p_cantidad!=null)DB.compra_dia.push({fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad,proveedor:ant.proveedor||null,proveedor_id:ant.proveedor_id||null});return null;},
+    seguimiento_dia(a){DB.entregas=DB.entregas||[];return DB.pedidos.filter(p=>p.fecha_entrega===a.p_fecha&&!['anulado','previsto'].includes(p.estado)&&!p.archivado).map(p=>{const ls=DB.lineas_pedido.filter(l=>l.pedido_id===p.id),e=DB.entregas.find(x=>x.pedido_id===p.id),pr=ls.filter(l=>l.estado!=='pendiente').length,c=DB.clientes.find(x=>x.id===p.cliente_id)||{};return{pedido:p.id,fecha:p.fecha_entrega,paso:e?6:ls.length&&pr===ls.length?3:pr?2:1,entregado_at:e?e.entregado_at:null,lineas:ls.length,preparadas:pr,cliente:c.nombre_comercial||c.nombre,orden:p.orden_reparto}})},
+    portal_seguimiento(a){return{ok:false}},
+    guardar_posicion(a){return null},
+    posiciones_furgonetas(a){return[]},
     pasar_a_manana(a){let d=null;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)throw new Error('PEDIDO_NO_DISPONIBLE');const f=new Date(p.fecha_entrega+'T12:00:00');f.setDate(f.getDate()+(f.getDay()===6?2:1));d=hoy(f);p.viene_de=p.viene_de||p.fecha_entrega;p.fecha_entrega=d;p.orden_reparto=p.repartidor_id?1:null;if(!/^⚠ URGENTE/.test(p.notas||''))p.notas='⚠ URGENTE: llegar pronto'+(p.notas?' · '+p.notas:'');});return d;},
     ordenar_reparto(a){(a.p_pedidos||[]).forEach((id,i)=>{const p=DB.pedidos.find(x=>x.id===id);if(!p||!p.repartidor_id)throw new Error('SIN_PERMISO');p.orden_reparto=i+1;});return (a.p_pedidos||[]).length;},
     configurar_repartidor(a){const p=DB.perfiles.find(x=>x.id===a.p_perfil);if(!p)throw new Error('REPARTIDOR_NO_VALIDO');p.reparte=!!a.p_reparte;if(a.p_color)p.color_reparto=a.p_color;else if(p.reparte&&!p.color_reparto){const pal=['#2563eb','#f97316','#7c3aed','#e11d48','#0d9488','#db2777','#92400e','#4b5563'];p.color_reparto=pal.find(c=>!DB.perfiles.some(x=>x.reparte&&x.color_reparto===c))||pal[0];}if(!p.reparte)DB.pedidos.forEach(x=>{if(x.repartidor_id===p.id&&!DB.entregas.some(e=>e.pedido_id===x.id)){x.repartidor_id=null;x.orden_reparto=null;}});return null;},
@@ -3291,6 +3295,11 @@ async function vistaPortalCliente(tok) {
   window.__PUBLICA = true; aplicarTema();
   document.title = 'Tus albaranes · ' + EMPRESA.nombre;
   const caja = h('div', { class: 'pub' }, h('p', { class: 'sub' }, 'Cargando…')); $app.replaceChildren(caja);
+  /* 🚚 Así va tu pedido (Tito, 3/12/2026). Solo en pruebas hasta que la app se use de verdad: en la normal los pedidos aún son de prueba. */
+  const segBox = h('div', {});
+  const pintaSeg = async () => { if (!ES_PRUEBAS) return; try { const r = await sb.rpc('portal_seguimiento', { p_token: tok }); if (r.error || !r.data || !r.data.ok) return; const ps = r.data.pedidos || [];
+    segBox.replaceChildren(...(ps.length ? [h('h2', { style: 'margin:14px 0 6px' }, '🚚 Así va tu pedido'), ...ps.map(x => cajaSeguimiento(x, true)), h('div', { class: 'sub' }, 'Se actualiza solo cada minuto.')] : [])); } catch (e) { } };
+  if (ES_PRUEBAS) { pintaSeg(); setInterval(() => { if (document.visibilityState === 'visible') pintaSeg(); }, 60000); }
   const hoyD = new Date(), pad = n => String(n).padStart(2, '0'), MESN = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const claveMes = (y, m) => y + '-' + pad(m + 1), MES = k => { const [y, mm] = k.split('-'); return MESN[Number(mm) - 1] + ' ' + y; };
   const meses = []; for (let i = 0; i < 36; i++) { const d = new Date(hoyD.getFullYear(), hoyD.getMonth() - i, 1); meses.push(claveMes(d.getFullYear(), d.getMonth())); }
@@ -3315,7 +3324,7 @@ async function vistaPortalCliente(tok) {
       Object.keys(tot).forEach(k => { tot[k] = Math.round(tot[k] * 100) / 100; });
       const sinPrecio = als.filter(a => !a._T.hay).length;
       const filas = als.map(a => h('button', { class: 'pub-fila', onclick: () => detalle(a) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, fechaES(a.fecha) + ' · ' + a.serie + ' ' + String(a.numero).padStart(7, '0')), h('div', { class: 'sub' }, (a.lineas || []).length + ' productos' + (a.entregado_at ? ' · 📦 ' + (a.entrega_nota && a.entrega_nota !== 'En mano' ? a.entrega_nota : 'entregado') : ' · pendiente de entrega') + (a.firma_nombre ? ' · firmado por ' + a.firma_nombre : (a.firma_at ? ' · firmado' : '')))), h('b', {}, a._T.hay ? eur(a._T.total) + '\u00a0€' : 'sin precio')));
-      caja.replaceChildren(...[pubCabecera(), h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+      caja.replaceChildren(...[pubCabecera(), segBox, h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
         cli.direccion ? h('div', { class: 'sub' }, '📍 Dirección de entrega: ' + [cli.direccion, [cli.codigo_postal, cli.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') + ' · ¿No es correcta? Llámanos y la cambiamos.') : null,
         h('p', { class: 'sub', style: 'margin-top:8px' }, 'Cada vez que te entregamos mercancía, el albarán aparece aquí solo. Esta página es privada: solo ves los tuyos. Guárdala en favoritos y no hace falta que nadie te mande nada.'),
         h('div', { class: 'pub-meses' }, meses.filter(k => !LIM || rango(k)[1] >= LIM).map(k => h('button', { class: 'chip' + (k === mes ? ' on' : ''), onclick: () => { mes = k; lista(); } }, MES(k).replace(/ \d{4}$/, '') + (k.slice(0, 4) !== String(hoyD.getFullYear()) ? ' ' + k.slice(2, 4) : '')))),
@@ -3516,6 +3525,54 @@ function cargaFurgo(opts) {
 /* 🗓️ HOY (Tito, 3/12/2026, parte 5 del plan del día): los pasos del día en orden, con cómo va cada uno, y por persona:
    el padre y los admin ven todo; quien reparte (Cristian, Dani) ve apuntar pedidos de su WhatsApp, su furgoneta, su reparto y cerrar el día;
    Carmen, pedidos, precios, albaranes y facturas. Nada se quita: debajo, «Ver todos los pasos» y el Inicio de siempre. */
+/* «Así va tu pedido» (Tito, 3/12/2026, «como Amazon»): los 6 pasos de un pedido, para el equipo y para el cliente en su página */
+const PASOS_SEG = [['📝', 'Recibido'], ['🧺', 'Preparando'], ['✅', 'Preparado'], ['🚚', 'En la furgoneta'], ['📍', 'En camino'], ['🏁', 'Entregado']];
+function textoSeguimiento(x, cli) {
+  const n = x.paso;
+  return n === 6 ? '🏁 Entregado' + (x.entregado_at ? ' a las ' + fmtHora(x.entregado_at) : '')
+    : n === 5 ? (x.antes === 0 ? '📍 En camino: ' + (cli ? 'eres el siguiente' : 'es el siguiente') : x.antes > 0 ? '📍 En camino: ' + x.antes + (x.antes === 1 ? ' entrega' : ' entregas') + ' antes' : '📍 En camino')
+    : n === 4 ? '🚚 Ya va en la furgoneta'
+    : n === 3 ? '✅ Preparado'
+    : n === 2 ? '🧺 Preparando (' + x.preparadas + ' de ' + x.lineas + ')'
+    : '📝 ' + (cli ? 'Hemos recibido tu pedido' : 'Recibido') + ' para el ' + fechaES(x.fecha);
+}
+/* Mapa de OpenStreetMap con la furgoneta. Se reutiliza el mismo mapa si no se ha movido (así no parpadea cada 30 s). */
+const MAPAS = new Map();
+function mapaFurgo(lat, lng, alto) {
+  const d = 0.012, src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + [lng - d, lat - d * 0.7, lng + d, lat + d * 0.7].map(n => n.toFixed(5)).join('%2C') + '&layer=mapnik&marker=' + lat + '%2C' + lng;
+  if (!MAPAS.has(src)) { if (MAPAS.size > 20) MAPAS.clear(); MAPAS.set(src, h('iframe', { src, title: 'Mapa con la furgoneta', loading: 'lazy', style: 'width:100%;height:' + (alto || 200) + 'px;border:0;border-radius:10px;margin-top:8px;display:block' })); }
+  return MAPAS.get(src);
+}
+const haceMin = en => { const m = Math.max(0, Math.round((Date.now() - new Date(en).getTime()) / 60000)); return m < 1 ? 'ahora mismo' : 'hace ' + m + ' min'; };
+function cajaSeguimiento(x, cli) {
+  const barra = h('div', { style: 'display:flex;gap:4px;margin-top:8px' }, PASOS_SEG.map(([ic, t], k) => h('div', { style: 'flex:1;text-align:center;min-width:0' },
+    h('div', { style: 'height:8px;border-radius:4px;background:' + (k < x.paso ? '#16a34a' : '#e5e7eb') }),
+    h('div', { style: 'font-size:' + (cli ? '18px' : '16px') + ';margin-top:3px;opacity:' + (k < x.paso ? '1' : '.35'), title: t, 'aria-label': t }, ic))));
+  return h('div', { class: 'card', style: 'border-left:7px solid ' + (x.paso === 6 ? '#16a34a' : x.paso === 5 ? '#2563eb' : '#d97706') + ';padding:12px' },
+    !cli ? h('div', { style: 'display:flex;justify-content:space-between;gap:8px' }, h('b', { style: 'font-size:17px;min-width:0' }, (x.orden != null ? x.orden + '. ' : '') + (x.cliente || '')), x.repartidor ? h('span', { class: 'sub' }, '🚚 ' + x.repartidor) : h('span', { class: 'sub', style: 'color:#b45309' }, 'sin repartidor')) : null,
+    h('div', { style: 'font-weight:800;font-size:' + (cli ? '20px' : '17px') + ';margin-top:2px' }, textoSeguimiento(x, cli)),
+    barra, cli ? h('div', { class: 'sub', style: 'margin-top:6px' }, PASOS_SEG.map(z => z[0] + ' ' + z[1]).join(' · ')) : null,
+    x.furgoneta ? h('div', {}, mapaFurgo(x.furgoneta.lat, x.furgoneta.lng, cli ? 240 : 180), h('div', { class: 'sub', style: 'margin-top:4px' }, '🚚 Aquí va la furgoneta (' + haceMin(x.furgoneta.en) + ')')) : null);
+}
+function vistaSeguimiento() {
+  state.view = 'seguimiento'; const pr = state.params || {}; const fecha = pr.fecha || hoy(), manana = hoy(new Date(Date.now() + 86400000));
+  const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')), cab = h('div', { class: 'sub', style: 'margin:6px 0' }), furgos = h('div', {});
+  const chip = (t, on, f) => h('button', { class: 'chip' + (on ? ' on' : ''), onclick: f }, t);
+  $app.replaceChildren(shell('📍 Así van los pedidos', h('div', {},
+    h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px' }, chip('Hoy', fecha === hoy(), () => go('seguimiento', { fecha: hoy() }, { replace: true })), chip('Mañana', fecha === manana, () => go('seguimiento', { fecha: manana }, { replace: true }))),
+    h('div', { class: 'aviso-card' }, 'Por dónde va cada pedido, como lo verá el cliente en su página. Se actualiza solo cada 30 segundos.'), furgos, cab, cont), { volver: volverIni })); renderBanner();
+  const pinta = async () => {
+    if (!cont.isConnected) { clearInterval(t); return; }
+    if (fecha === hoy()) sb.rpc('posiciones_furgonetas').then(r => { if (r.error || !cont.isConnected) return; const fs = r.data || [];
+      furgos.replaceChildren(...fs.map(f => h('div', { class: 'card', style: 'padding:10px;border-left:7px solid #2563eb' }, h('b', {}, '🚚 ' + (f.repartidor || 'Furgoneta') + ' · ' + haceMin(f.en)), mapaFurgo(f.lat, f.lng, 200)))); }, () => { });
+    try { const r = await sb.rpc('seguimiento_dia', { p_fecha: fecha }); if (r.error) throw r.error; const xs = r.data || [];
+      const ent = xs.filter(x => x.paso === 6).length, cam = xs.filter(x => x.paso === 5).length;
+      cab.textContent = xs.length ? '🏁 ' + ent + ' entregados · 📍 ' + cam + ' en camino · ' + (xs.length - ent - cam) + ' por salir · actualizado a las ' + fmtHora(new Date().toISOString()) : '';
+      cont.replaceChildren(...(xs.length ? xs.map(x => cajaSeguimiento(x, false)) : [h('p', { class: 'vacio' }, 'No hay pedidos para ' + fechaES(fecha) + '.')]));
+    } catch (e) { if (!cont.children.length || cont.querySelector('.vacio')) cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
+  };
+  const t = setInterval(() => { if (document.visibilityState === 'visible') pinta(); }, 30000); pinta();
+}
 function vistaHoy() {
   state.view = 'hoy'; const pr = state.params || {};
   const fecha = pr.fecha || hoy(), manana = hoy(new Date(Date.now() + 86400000));
@@ -3541,7 +3598,7 @@ function vistaHoy() {
     paso(4, '💶', 'Precios', 'Según la compra: colectivos + 0,20 €, hostelería + 0,40 €. Con todo pesado y con precio, el albarán se hace solo.', [
       ['💶 Poner precios', () => go('preciosdia', { dia: fecha === hoy() ? 'hoy' : fecha === manana ? 'manana' : 'todos' }), true], ['🧾 Albaranes', () => go('albaranes')]], ['todo', 'oficina']),
     paso(5, '🚚', reparte && !todos ? 'Mi reparto' : 'Reparto', 'Entregar con su albarán. Si no se puede: «🚫 No se pudo llevar → pasar a mañana».', [
-      reparte ? ['🚚 Modo reparto', () => go('modoreparto'), true] : null, ['✅ Entregas', () => go('entregas')], todos ? ['🗺️ Ruta', () => go('ruta')] : null], ['todo', 'reparto']),
+      reparte ? ['🚚 Modo reparto', () => go('modoreparto'), true] : null, ['📍 Así van los pedidos', () => go('seguimiento', { fecha })], ['✅ Entregas', () => go('entregas')], todos ? ['🗺️ Ruta', () => go('ruta')] : null], ['todo', 'reparto']),
     paso(6, '🏁', 'Cerrar el día', 'Sobrante, gastos y fichar la salida, en este orden.', [
       reparte ? ['🏁 Cerrar mi día', () => ficharSalida(), true] : null, todos ? ['♻️ Sobrante', () => go('sobrante')] : null, esOficina() ? ['⛽ Gastos', () => go('gastosreparto')] : null, todos && esOficina() ? ['⏱️ Fichajes', () => go('fichajes')] : null], ['todo', 'reparto']),
     paso(7, '🧾', 'Facturas', 'Los albaranes del mes pasan a factura (Golden o la app).', [
@@ -9103,7 +9160,24 @@ async function precargarPedidos(ids) {
    lleva (para sacarlo de la furgoneta), ENTREGADO (con confirmación) y SIGUIENTE CLIENTE. Recuerda dónde se quedó.
    Entra solo el día que tiene pedidos asignados por entregar. Usa la entrega, el cobro, la firma y la cola sin conexión de siempre. */
 const MR = { k: f => 'fj_mr_' + f, dentro: () => LS.get('fj_mr_dentro', null) === hoy() };
-function mrSalir() { LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
+/* 📍 Furgoneta en el mapa (Tito, 3/12/2026): mientras le quedan entregas, el móvil del repartidor manda su posición como mucho cada minuto.
+   Solo la última (nada de recorridos). Se para al terminar, al salir del modo reparto, al fichar la salida o con «Parar». */
+const GPS = { w: null, ult: 0, est: '',
+  parada: () => LS.get('fj_gps_no', null) === hoy(),
+  activo: () => GPS.w != null,
+  poner(on) {
+    if (on && GPS.w == null && !GPS.parada() && GPS.est !== 'denegada' && navigator.geolocation) {
+      GPS.est = 'buscando';
+      GPS.w = navigator.geolocation.watchPosition(p => {
+        GPS.est = 'ok'; if (Date.now() - GPS.ult < 60000) return; GPS.ult = Date.now();
+        sb.rpc('guardar_posicion', { p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_precision: Math.round(p.coords.accuracy || 0) }).then(r => { if (r.error) GPS.ult = 0; }, () => { GPS.ult = 0; });
+      }, e => { GPS.est = e.code === 1 ? 'denegada' : 'sin señal'; if (e.code === 1) GPS.poner(false); if (state.refrescarGPS) state.refrescarGPS(); }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 60000 });
+    } else if (!on && GPS.w != null) {
+      navigator.geolocation.clearWatch(GPS.w); GPS.w = null; GPS.ult = 0; if (GPS.est !== 'denegada') GPS.est = '';
+      if (navigator.onLine) sb.rpc('guardar_posicion', { p_lat: null, p_lng: null, p_precision: null }).then(() => { }, () => { });
+    }
+  } };
+function mrSalir() { GPS.poner(false); LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
 async function mrEntrar(como) { if (como !== 'auto') LS.set('fj_mr_usado', 1); LS.set('fj_mr_dentro', hoy()); go('modoreparto', {}, { replace: true }); }
 /* Tito, 2/12/2026: a su padre (admin) la app le abría sola el Modo reparto. No entra sola a los dueños y Jorge (lista ver_margenes), salvo en el móvil de quien ya lo usó a mano alguna vez. */
 const mrAutoSi = () => !veMargenes() || !!LS.get('fj_mr_usado', 0);
@@ -9153,7 +9227,7 @@ function vistaModoReparto() {
     ultCarga = Date.now();
     try {
       if (!navigator.onLine) throw new TypeError('network');
-      const r = await sb.from('pedidos').select('id,estado,cliente_id,repartidor_id,orden_reparto,notas,clientes(id,codigo,nombre,nombre_comercial,direccion,codigo_postal,localidad,telefono,lat,lng,notas_reparto,sin_iva),lineas_pedido(id,estado,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,notas,productos(codigo,nombre,nombre_albaran)),entregas(entregado_at),albaranes(serie,numero)')
+      const r = await sb.from('pedidos').select('id,estado,cliente_id,repartidor_id,orden_reparto,notas,clientes(id,codigo,nombre,nombre_comercial,direccion,codigo_postal,localidad,telefono,lat,lng,notas_reparto,sin_iva),lineas_pedido(id,estado,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,precio,notas,productos(codigo,nombre,nombre_albaran)),entregas(entregado_at),albaranes(serie,numero)')
         .eq('fecha_entrega', fecha).neq('estado', 'anulado').neq('archivado', true);
       if (r.error) throw r.error; datos = aplicarOrdenPendiente(r.data || [], fecha); cache = false; LS.set(MR.k(fecha), datos);
       if (!state.mrHab) { state.mrHab = true; puestosHabituales(yo, fecha); }   /* «orden de siempre» guardado para usarlo sin cobertura */
@@ -9181,6 +9255,15 @@ function vistaModoReparto() {
     if (PRACTICA) kids.push(h('div', { class: 'prac' }, h('span', {}, 'MODO PRÁCTICAS · nada es de verdad')));
     kids.push(h('div', { id: 'banner', class: 'banner' }));
     if (cache) kids.push(h('div', { class: 'aviso-card' }, '📵 Sin cobertura: es lo guardado en este móvil. Lo que hagas se envía solo cuando vuelva la red.'));
+    /* En la normal, apagado hasta que Tito avise a los repartidores (la ley pide avisarles antes de ver su ubicación) */
+    const quedan = ES_PRUEBAS && cargado && gs.some(x => !x.hecho);
+    GPS.poner(quedan);
+    if (quedan) kids.push(GPS.activo()
+      ? h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px;background:#eff6ff;border-color:#93c5fd' }, h('span', { style: 'flex:1' }, '📍 Compartiendo tu ubicación con la oficina y con el cliente que espera' + (GPS.est === 'sin señal' ? ' (ahora sin señal de GPS)' : '') + '. Deja la app abierta.'),
+        B('ghost', 'Parar', () => { LS.set('fj_gps_no', hoy()); GPS.poner(false); pintar(); }, 'min-height:44px'))
+      : h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px' }, h('span', { style: 'flex:1' }, GPS.est === 'denegada' ? '📍 El móvil no deja usar la ubicación: permítela para esta app en los ajustes de Chrome.' : '📍 Ubicación parada: ni la oficina ni los clientes ven por dónde vas.'),
+        GPS.est === 'denegada' ? null : B('ghost', 'Compartir', () => { LS.set('fj_gps_no', null); GPS.poner(true); pintar(); }, 'min-height:44px')));
+    state.refrescarGPS = () => { if (state.view === 'modoreparto' && !state.sheetAbierta && !document.querySelector('.ent-ov')) pintar(); };
     if (!cargado && !datos) kids.push(h('p', { class: 'vacio' }, 'Cargando tu reparto…'));
     else if (modo === 'lista') kids.push(...pintaLista(gs, i));
     else if (modo === 'carga') kids.push(...pintaCarga(gs));
@@ -9211,9 +9294,11 @@ function vistaModoReparto() {
         if (noServida(l)) { noServ.push(nomL(l)); return; }
         const on = s.has(l.id); tot++; if (on) hechas++;
         const peso = l.peso_real != null && l.peso_real !== '' ? num(l.peso_real) + ' ' + udLinea(l) : 'sin pesar';
-        filas.push(h('button', { class: 'mr-lin' + (on ? ' on' : ''), onclick: () => { const ss = new Set(LS.get(kS(p.id), [])); ss.has(l.id) ? ss.delete(l.id) : ss.add(l.id); LS.set(kS(p.id), [...ss]); pintar(); } },
+        const fila = h('button', { class: 'mr-lin' + (on ? ' on' : ''), style: 'flex:1;min-width:0;margin:0', onclick: () => { const ss = new Set(LS.get(kS(p.id), [])); ss.has(l.id) ? ss.delete(l.id) : ss.add(l.id); LS.set(kS(p.id), [...ss]); pintar(); } },
           h('span', { class: 'mr-ck' }, on ? '✔' : ''),
-          h('span', { class: 'mr-lt' }, h('span', { class: 'mr-ln' }, nomL(l)), h('span', { class: 'mr-lc' }, num(l.cantidad_pedida) + ' ' + (l.unidad_pedida || '') + ' · ' + peso))));
+          h('span', { class: 'mr-lt' }, h('span', { class: 'mr-ln' }, nomL(l)), h('span', { class: 'mr-lc' }, num(l.cantidad_pedida) + ' ' + (l.unidad_pedida || '') + ' · ' + peso + (l.precio != null ? ' · ' + eur(l.precio) + '/' + (l.unidad_precio === 'kg' ? 'kg' : 'ud') : ''))));
+        /* Tito 3/12/2026: corregir sobre la marcha (p. ej. repartir una caja de limón entre dos clientes) y, si hace falta, el precio */
+        filas.push(!g.hecho ? h('div', { style: 'display:flex;gap:8px;align-items:stretch' }, fila, h('button', { class: 'ghost', style: 'flex:none;width:64px;margin:0;font-size:24px', 'aria-label': 'Corregir ' + nomL(l), onclick: () => corregirRuta(p, l) }, '✏️')) : fila);
       });
     });
     out.push(h('div', { class: 'mr-sec' }, '📦 Lo que lleva' + (tot ? ' · sacado ' + hechas + ' de ' + tot : '')));
@@ -9246,6 +9331,34 @@ function vistaModoReparto() {
     try { const r = await sb.rpc('pasar_a_manana', { p_pedidos: g.peds.map(p => p.id) }); if (r.error) throw r.error;
       toast('Pasado al ' + diaSem(r.data) + ' ' + fechaES(r.data) + ', el primero y urgente', 'ok'); await cargar(); }
     catch (e) { const m = String(e.message || e); toast(/YA_ENTREGADO/.test(m) ? 'Ya está entregado' : /DE_OTRO/.test(m) ? 'Este pedido lo lleva otro repartidor' : msgErr(e), 'err'); await cargar(); }
+  }
+  /* ✏️ Corregir en ruta: lo que se le deja de verdad (kilos o unidades) y el precio. El precio se mantiene si no se toca. */
+  function corregirRuta(p, l) {
+    if (!navigator.onLine) { toast('Necesitas cobertura para corregir', 'err'); return; }
+    const kg = (l.unidad_precio || 'kg') === 'kg', ud = kg ? 'kg' : (l.unidad_pedida || 'ud');
+    const ahora = kg ? (l.peso_real != null ? l.peso_real : (l.unidad_pedida || 'kg') === 'kg' ? l.cantidad_pedida : '') : l.cantidad_pedida;   /* sin pesar y pedido en sacos o cajas: casilla vacía, que ponga los kilos de verdad */
+    const cant = h('input', { type: 'text', inputmode: 'decimal', value: String(ahora).replace('.', ','), style: 'font-size:24px;text-align:center' });
+    const prec = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'sin precio', value: l.precio != null ? String(l.precio).replace('.', ',') : '', style: 'font-size:24px;text-align:center' });
+    const n = x => { const v = Number(String(x).trim().replace(',', '.')); return String(x).trim() !== '' && isFinite(v) ? v : null; };
+    const guardar = async btn => {
+      const q = n(cant.value), pr = prec.value.trim() === '' ? null : n(prec.value);
+      if (q == null || q < 0) { toast('Pon cuántos ' + ud + ' le dejas (0 si no le dejas nada)', 'err'); return; }
+      if (!kg && q === 0) { toast('No se puede dejar en 0: márcalo como «No hay» o avisa a la oficina', 'err'); return; }
+      if (prec.value.trim() !== '' && (pr == null || pr < 0)) { toast('El precio no es válido', 'err'); return; }
+      btn.disabled = true;
+      try {
+        if (q !== Number(ahora)) { const r = await sb.rpc('corregir_linea', { p_linea: l.id, p_cantidad: kg ? null : q, p_peso: kg ? q : null, p_unidad: null }); if (r.error) throw r.error; }
+        if (pr != null && pr !== Number(l.precio)) { const r = await sb.rpc('poner_precios', { p_pedido: p.id, p_lineas: [{ id: l.id, precio: pr, unidad_precio: l.unidad_precio || 'kg' }] }); if (r.error) throw r.error; }
+        c(); toast('✔ Corregido: ' + nomL(l) + ' · ' + num(q) + ' ' + ud + (pr != null ? ' a ' + eur(pr) : ''), 'ok'); cargar();
+      } catch (e) { btn.disabled = false; toast(String(e.message || '').includes('PEDIDO_ENTREGADO') ? 'Ya está entregado: lo corrige la oficina' : msgErr(e), 'err'); }
+    };
+    const c = hoja('✏️ ' + nomL(l), h('div', {},
+      h('div', { class: 'sub', style: 'font-size:17px' }, 'Pedido: ' + num(l.cantidad_pedida) + ' ' + (l.unidad_pedida || '') + (l.peso_real != null ? ' · pesado: ' + num(l.peso_real) + ' ' + udLinea(l) : '')),
+      h('label', { class: 'campo', style: 'font-size:18px' }, (kg ? 'Kilos' : 'Cantidad (' + ud + ')') + ' que le dejas', cant),
+      h('label', { class: 'campo', style: 'font-size:18px' }, 'Precio (€/' + (kg ? 'kg' : 'ud') + ')', prec),
+      h('div', { class: 'sub', style: 'font-size:16px;margin:6px 0' }, 'Si no tocas el precio, se queda el mismo. Ejemplo: falta limón para el siguiente cliente: aquí pones 5 en vez de 10 y en el siguiente le subes 5 con su ✏️ (o «➕ Venta en ruta» si no lo había pedido). El albarán se cambia solo.'),
+      B('guardar', '💾 Guardar', e => guardar(e.currentTarget), 'width:100%;min-height:64px;font-size:20px')));
+    setTimeout(() => { try { cant.focus(); cant.select(); } catch (e) { } }, 200);
   }
   async function ventaRuta(g) {
     if (!navigator.onLine) { toast('Necesitas cobertura para añadir una venta en ruta', 'err'); return; }
@@ -11087,6 +11200,7 @@ async function ficharSalida() {
 }
 /* Antes de fichar la salida: sobrante, repostaje (si falta) y otros gastos. Devuelve true si se puede fichar. */
 function antesDeSalida() {
+  GPS.poner(false);   /* al fichar la salida deja de compartir la ubicación */
   // shortcut: sin cobertura no se pregunta (no se guarda sin red); si molesta, guardar en cola como los fichajes
   if (!(esReparto() || (state.perfil && state.perfil.reparte)) || !navigator.onLine) return Promise.resolve(true);
   return new Promise(res => {
@@ -17877,6 +17991,7 @@ const BUSCA_PANTALLAS = [
   ['🧑‍✈️', 'Reparto', 'reparto repartir repartidor repartidores asignar furgoneta', () => go('reparto')],
   ['⚖️', 'Pesar y cargar', 'pesar peso cargar carga furgoneta furgo preparar', () => go('cargafurgo')],
   ['🗓️', 'Hoy, paso a paso', 'hoy dia pasos orden que toca ahora mi dia mi furgoneta mi reparto cerrar', () => go('hoy')],
+  ['📍', 'Así van los pedidos', 'seguimiento donde va por donde va pedido en camino entregado amazon tiempo real', () => go('seguimiento')],
   ['🗺️', 'Ruta', 'ruta mapa camino orden reparto navegar', () => go('ruta')],
   ['✅', 'Entregas', 'entregas entregado entregar firma firmar', () => go('entregas')],
   ['🧾', 'Albaranes', 'albaran albaranes nota entrega cuadre caja liquidacion datafono efectivo', () => go('albaranes')],
@@ -18364,7 +18479,7 @@ function render() {
   if (!state.user) return vistaLogin();
   if (!state.perfil) return vistaSinPerfil();
   if (!veCifras() && ['panel', 'resumen', 'gestoria', 'banco', 'pyg', 'personal', 'rentabilidad', 'oficina'].includes(state.view)) { state.view = 'inicio'; state.params = {}; }
-  const v = { proveedores: vistaProveedores, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, cargafurgo: vistaCargaFurgo, hoy: vistaHoy, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, whatsapp: vistaWhatsapp, buscar: vistaBuscar }[state.view] || vistaLista;
+  const v = { proveedores: vistaProveedores, facturasapp: vistaFacturasApp, caja: vistaCaja, banco: vistaBanco, empresa: vistaEmpresa, modoreparto: vistaModoReparto, cargafurgo: vistaCargaFurgo, hoy: vistaHoy, seguimiento: vistaSeguimiento, tarifas: vistaTarifas, formatoscv: () => { LS.set('fj_formatos_tab', 'cv'); vistaFormatos(); }, contactosportal: vistaContactosPortal, ayudas: vistaAyudas, gestoria: vistaGestoria, panel: vistaPanel, reglasprod: vistaReglasProd, semana: vistaSemana, secretaria: vistaSecretaria, sinreconocer: vistaSinReconocer, rapido: vistaRapido, paginasclientes: vistaPaginasClientes, presentaciones: vistaPresentaciones, preciosdia: vistaPreciosDia, sobrante: vistaSobrante, comercial: vistaComercial, preciosp: vistaPreciosPend, formatos: vistaFormatos, copia: vistaCopia, lista: vistaLista, pedido: vistaPedido, nuevo: vistaNuevo, catalogo: vistaCatalogo, albaran: vistaAlbaran, carga: vistaCarga, clientes: vistaClientes, cliente: vistaCliente, chat: vistaChat, perfil: vistaPerfil, fichajes: vistaFichajes, mas: vistaMas, inicio: vistaMas, cobros: vistaCobros, compras: vistaCompras, traza: vistaTraza, quien: vistaQuien, registro: vistaRegistro, albaranes: vistaAlbaranes, entregas: vistaEntregas, calendario: vistaCalendario, incidencias: vistaIncidencias, precios: vistaPrecios, facturascli: vistaFacturasCli, ayuda: vistaAyuda, golden: vistaGolden, pedidos: vistaPedidos, hojacompra: vistaHojaCompra, resumen: vistaResumen, archivo: vistaArchivo, avisos: vistaAvisos, ruta: vistaRuta, reparto: vistaReparto, prefacturas: vistaPrefacturas, camino: vistaCamino, rentabilidad: vistaRentabilidad, goldenmargen: vistaGoldenMargen, gastosreparto: vistaGastosReparto, personal: vistaPersonal, pyg: vistaPyG, oficina: vistaOficina, deudas: vistaDeudas, importar: vistaImportar, whatsapp: vistaWhatsapp, buscar: vistaBuscar }[state.view] || vistaLista;
   if (MR.dentro() && mrAutoSi() && state.view === 'inicio' && !state.mrMirado) { state.mrMirado = true; return vistaModoReparto(); }   /* vuelve al modo reparto si se cerró la app */
   /* Tito, 2/12/2026: cada móvil apunta solo qué versión tiene y desde qué dirección se abrió (tabla app_vistas, solo la ve el admin). */
   if (!state.verApuntada && !PRACTICA && navigator.onLine) { state.verApuntada = true; sb.from('app_vistas').upsert({ user_id: state.user.id, movil: navigator.userAgent.slice(0, 200), version: APP_VERSION, origen: location.host, visto: new Date().toISOString() }).then(() => { }, () => { }); }
