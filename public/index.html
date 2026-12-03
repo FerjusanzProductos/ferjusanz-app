@@ -825,6 +825,8 @@ function crearSbPractica(){
     marcar_comprado(a){const i=DB.compra_dia.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);const ant=i>=0?DB.compra_dia[i]:{};if(i>=0)DB.compra_dia.splice(i,1);if(a.p_cantidad!=null)DB.compra_dia.push({fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad,proveedor:ant.proveedor||null,proveedor_id:ant.proveedor_id||null});return null;},
     seguimiento_dia(a){DB.entregas=DB.entregas||[];return DB.pedidos.filter(p=>p.fecha_entrega===a.p_fecha&&!['anulado','previsto'].includes(p.estado)&&!p.archivado).map(p=>{const ls=DB.lineas_pedido.filter(l=>l.pedido_id===p.id),e=DB.entregas.find(x=>x.pedido_id===p.id),pr=ls.filter(l=>l.estado!=='pendiente').length,c=DB.clientes.find(x=>x.id===p.cliente_id)||{};return{pedido:p.id,fecha:p.fecha_entrega,paso:e?6:ls.length&&pr===ls.length?3:pr?2:1,entregado_at:e?e.entregado_at:null,lineas:ls.length,preparadas:pr,cliente:c.nombre_comercial||c.nombre,orden:p.orden_reparto}})},
     portal_seguimiento(a){return{ok:false}},
+    guardar_posicion(a){return null},
+    posiciones_furgonetas(a){return[]},
     pasar_a_manana(a){let d=null;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)throw new Error('PEDIDO_NO_DISPONIBLE');const f=new Date(p.fecha_entrega+'T12:00:00');f.setDate(f.getDate()+(f.getDay()===6?2:1));d=hoy(f);p.viene_de=p.viene_de||p.fecha_entrega;p.fecha_entrega=d;p.orden_reparto=p.repartidor_id?1:null;if(!/^⚠ URGENTE/.test(p.notas||''))p.notas='⚠ URGENTE: llegar pronto'+(p.notas?' · '+p.notas:'');});return d;},
     ordenar_reparto(a){(a.p_pedidos||[]).forEach((id,i)=>{const p=DB.pedidos.find(x=>x.id===id);if(!p||!p.repartidor_id)throw new Error('SIN_PERMISO');p.orden_reparto=i+1;});return (a.p_pedidos||[]).length;},
     configurar_repartidor(a){const p=DB.perfiles.find(x=>x.id===a.p_perfil);if(!p)throw new Error('REPARTIDOR_NO_VALIDO');p.reparte=!!a.p_reparte;if(a.p_color)p.color_reparto=a.p_color;else if(p.reparte&&!p.color_reparto){const pal=['#2563eb','#f97316','#7c3aed','#e11d48','#0d9488','#db2777','#92400e','#4b5563'];p.color_reparto=pal.find(c=>!DB.perfiles.some(x=>x.reparte&&x.color_reparto===c))||pal[0];}if(!p.reparte)DB.pedidos.forEach(x=>{if(x.repartidor_id===p.id&&!DB.entregas.some(e=>e.pedido_id===x.id)){x.repartidor_id=null;x.orden_reparto=null;}});return null;},
@@ -3536,6 +3538,14 @@ function textoSeguimiento(x, cli) {
     : n === 2 ? '🧺 Preparando (' + x.preparadas + ' de ' + x.lineas + ')'
     : '📝 ' + (cli ? 'Hemos recibido tu pedido' : 'Recibido') + ' para el ' + fechaES(x.fecha);
 }
+/* Mapa de OpenStreetMap con la furgoneta. Se reutiliza el mismo mapa si no se ha movido (así no parpadea cada 30 s). */
+const MAPAS = new Map();
+function mapaFurgo(lat, lng, alto) {
+  const d = 0.012, src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + [lng - d, lat - d * 0.7, lng + d, lat + d * 0.7].map(n => n.toFixed(5)).join('%2C') + '&layer=mapnik&marker=' + lat + '%2C' + lng;
+  if (!MAPAS.has(src)) { if (MAPAS.size > 20) MAPAS.clear(); MAPAS.set(src, h('iframe', { src, title: 'Mapa con la furgoneta', loading: 'lazy', style: 'width:100%;height:' + (alto || 200) + 'px;border:0;border-radius:10px;margin-top:8px;display:block' })); }
+  return MAPAS.get(src);
+}
+const haceMin = en => { const m = Math.max(0, Math.round((Date.now() - new Date(en).getTime()) / 60000)); return m < 1 ? 'ahora mismo' : 'hace ' + m + ' min'; };
 function cajaSeguimiento(x, cli) {
   const barra = h('div', { style: 'display:flex;gap:4px;margin-top:8px' }, PASOS_SEG.map(([ic, t], k) => h('div', { style: 'flex:1;text-align:center;min-width:0' },
     h('div', { style: 'height:8px;border-radius:4px;background:' + (k < x.paso ? '#16a34a' : '#e5e7eb') }),
@@ -3543,17 +3553,20 @@ function cajaSeguimiento(x, cli) {
   return h('div', { class: 'card', style: 'border-left:7px solid ' + (x.paso === 6 ? '#16a34a' : x.paso === 5 ? '#2563eb' : '#d97706') + ';padding:12px' },
     !cli ? h('div', { style: 'display:flex;justify-content:space-between;gap:8px' }, h('b', { style: 'font-size:17px;min-width:0' }, (x.orden != null ? x.orden + '. ' : '') + (x.cliente || '')), x.repartidor ? h('span', { class: 'sub' }, '🚚 ' + x.repartidor) : h('span', { class: 'sub', style: 'color:#b45309' }, 'sin repartidor')) : null,
     h('div', { style: 'font-weight:800;font-size:' + (cli ? '20px' : '17px') + ';margin-top:2px' }, textoSeguimiento(x, cli)),
-    barra, cli ? h('div', { class: 'sub', style: 'margin-top:6px' }, PASOS_SEG.map(z => z[0] + ' ' + z[1]).join(' · ')) : null);
+    barra, cli ? h('div', { class: 'sub', style: 'margin-top:6px' }, PASOS_SEG.map(z => z[0] + ' ' + z[1]).join(' · ')) : null,
+    x.furgoneta ? h('div', {}, mapaFurgo(x.furgoneta.lat, x.furgoneta.lng, cli ? 240 : 180), h('div', { class: 'sub', style: 'margin-top:4px' }, '🚚 Aquí va la furgoneta (' + haceMin(x.furgoneta.en) + ')')) : null);
 }
 function vistaSeguimiento() {
   state.view = 'seguimiento'; const pr = state.params || {}; const fecha = pr.fecha || hoy(), manana = hoy(new Date(Date.now() + 86400000));
-  const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')), cab = h('div', { class: 'sub', style: 'margin:6px 0' });
+  const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')), cab = h('div', { class: 'sub', style: 'margin:6px 0' }), furgos = h('div', {});
   const chip = (t, on, f) => h('button', { class: 'chip' + (on ? ' on' : ''), onclick: f }, t);
   $app.replaceChildren(shell('📍 Así van los pedidos', h('div', {},
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px' }, chip('Hoy', fecha === hoy(), () => go('seguimiento', { fecha: hoy() }, { replace: true })), chip('Mañana', fecha === manana, () => go('seguimiento', { fecha: manana }, { replace: true }))),
-    h('div', { class: 'aviso-card' }, 'Por dónde va cada pedido, como lo verá el cliente en su página. Se actualiza solo cada 30 segundos.'), cab, cont), { volver: volverIni })); renderBanner();
+    h('div', { class: 'aviso-card' }, 'Por dónde va cada pedido, como lo verá el cliente en su página. Se actualiza solo cada 30 segundos.'), furgos, cab, cont), { volver: volverIni })); renderBanner();
   const pinta = async () => {
     if (!cont.isConnected) { clearInterval(t); return; }
+    if (fecha === hoy()) sb.rpc('posiciones_furgonetas').then(r => { if (r.error || !cont.isConnected) return; const fs = r.data || [];
+      furgos.replaceChildren(...fs.map(f => h('div', { class: 'card', style: 'padding:10px;border-left:7px solid #2563eb' }, h('b', {}, '🚚 ' + (f.repartidor || 'Furgoneta') + ' · ' + haceMin(f.en)), mapaFurgo(f.lat, f.lng, 200)))); }, () => { });
     try { const r = await sb.rpc('seguimiento_dia', { p_fecha: fecha }); if (r.error) throw r.error; const xs = r.data || [];
       const ent = xs.filter(x => x.paso === 6).length, cam = xs.filter(x => x.paso === 5).length;
       cab.textContent = xs.length ? '🏁 ' + ent + ' entregados · 📍 ' + cam + ' en camino · ' + (xs.length - ent - cam) + ' por salir · actualizado a las ' + fmtHora(new Date().toISOString()) : '';
@@ -9212,7 +9225,24 @@ async function precargarPedidos(ids) {
    lleva (para sacarlo de la furgoneta), ENTREGADO (con confirmación) y SIGUIENTE CLIENTE. Recuerda dónde se quedó.
    Entra solo el día que tiene pedidos asignados por entregar. Usa la entrega, el cobro, la firma y la cola sin conexión de siempre. */
 const MR = { k: f => 'fj_mr_' + f, dentro: () => LS.get('fj_mr_dentro', null) === hoy() };
-function mrSalir() { LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
+/* 📍 Furgoneta en el mapa (Tito, 3/12/2026): mientras le quedan entregas, el móvil del repartidor manda su posición como mucho cada minuto.
+   Solo la última (nada de recorridos). Se para al terminar, al salir del modo reparto, al fichar la salida o con «Parar». */
+const GPS = { w: null, ult: 0, est: '',
+  parada: () => LS.get('fj_gps_no', null) === hoy(),
+  activo: () => GPS.w != null,
+  poner(on) {
+    if (on && GPS.w == null && !GPS.parada() && GPS.est !== 'denegada' && navigator.geolocation) {
+      GPS.est = 'buscando';
+      GPS.w = navigator.geolocation.watchPosition(p => {
+        GPS.est = 'ok'; if (Date.now() - GPS.ult < 60000) return; GPS.ult = Date.now();
+        sb.rpc('guardar_posicion', { p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_precision: Math.round(p.coords.accuracy || 0) }).then(r => { if (r.error) GPS.ult = 0; }, () => { GPS.ult = 0; });
+      }, e => { GPS.est = e.code === 1 ? 'denegada' : 'sin señal'; if (e.code === 1) GPS.poner(false); if (state.refrescarGPS) state.refrescarGPS(); }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 60000 });
+    } else if (!on && GPS.w != null) {
+      navigator.geolocation.clearWatch(GPS.w); GPS.w = null; GPS.ult = 0; if (GPS.est !== 'denegada') GPS.est = '';
+      if (navigator.onLine) sb.rpc('guardar_posicion', { p_lat: null, p_lng: null, p_precision: null }).then(() => { }, () => { });
+    }
+  } };
+function mrSalir() { GPS.poner(false); LS.set('fj_mr_dentro', null); LS.set('fj_mr_fuera', hoy()); go('inicio', {}, { replace: true }); }
 async function mrEntrar(como) { if (como !== 'auto') LS.set('fj_mr_usado', 1); LS.set('fj_mr_dentro', hoy()); go('modoreparto', {}, { replace: true }); }
 /* Tito, 2/12/2026: a su padre (admin) la app le abría sola el Modo reparto. No entra sola a los dueños y Jorge (lista ver_margenes), salvo en el móvil de quien ya lo usó a mano alguna vez. */
 const mrAutoSi = () => !veMargenes() || !!LS.get('fj_mr_usado', 0);
@@ -9290,6 +9320,14 @@ function vistaModoReparto() {
     if (PRACTICA) kids.push(h('div', { class: 'prac' }, h('span', {}, 'MODO PRÁCTICAS · nada es de verdad')));
     kids.push(h('div', { id: 'banner', class: 'banner' }));
     if (cache) kids.push(h('div', { class: 'aviso-card' }, '📵 Sin cobertura: es lo guardado en este móvil. Lo que hagas se envía solo cuando vuelva la red.'));
+    const quedan = cargado && gs.some(x => !x.hecho);
+    GPS.poner(quedan);
+    if (quedan) kids.push(GPS.activo()
+      ? h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px;background:#eff6ff;border-color:#93c5fd' }, h('span', { style: 'flex:1' }, '📍 Compartiendo tu ubicación con la oficina y con el cliente que espera' + (GPS.est === 'sin señal' ? ' (ahora sin señal de GPS)' : '') + '. Deja la app abierta.'),
+        B('ghost', 'Parar', () => { LS.set('fj_gps_no', hoy()); GPS.poner(false); pintar(); }, 'min-height:44px'))
+      : h('div', { class: 'aviso-card', style: 'display:flex;align-items:center;gap:8px' }, h('span', { style: 'flex:1' }, GPS.est === 'denegada' ? '📍 El móvil no deja usar la ubicación: permítela para esta app en los ajustes de Chrome.' : '📍 Ubicación parada: ni la oficina ni los clientes ven por dónde vas.'),
+        GPS.est === 'denegada' ? null : B('ghost', 'Compartir', () => { LS.set('fj_gps_no', null); GPS.poner(true); pintar(); }, 'min-height:44px')));
+    state.refrescarGPS = () => { if (state.view === 'modoreparto' && !state.sheetAbierta && !document.querySelector('.ent-ov')) pintar(); };
     if (!cargado && !datos) kids.push(h('p', { class: 'vacio' }, 'Cargando tu reparto…'));
     else if (modo === 'lista') kids.push(...pintaLista(gs, i));
     else if (modo === 'carga') kids.push(...pintaCarga(gs));
@@ -11226,6 +11264,7 @@ async function ficharSalida() {
 }
 /* Antes de fichar la salida: sobrante, repostaje (si falta) y otros gastos. Devuelve true si se puede fichar. */
 function antesDeSalida() {
+  GPS.poner(false);   /* al fichar la salida deja de compartir la ubicación */
   // shortcut: sin cobertura no se pregunta (no se guarda sin red); si molesta, guardar en cola como los fichajes
   if (!(esReparto() || (state.perfil && state.perfil.reparte)) || !navigator.onLine) return Promise.resolve(true);
   return new Promise(res => {
