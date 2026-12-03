@@ -262,17 +262,20 @@ header .quien span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .letra{font-weight:800;color:var(--verde-osc);margin:12px 4px 6px}
 /* Hojas de compra y carga en pantalla: más juntas para deslizar menos (Tito 2/12/2026) */
 .compacta .card{padding:6px 10px;margin-bottom:4px}.compacta .nombre{font-size:15px}.compacta .sub{font-size:12.5px;line-height:1.25}.compacta h3{margin:8px 0 2px!important}
-.hoja{background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11px}
-.hoja h1{font-size:16px;margin:0 0 6px}
-.hoja h2{font-size:12.5px;margin:8px 0 3px}
-.hoja .pcc{column-count:2;column-gap:10px}
-.hoja .blq{border:1px solid #000;margin-bottom:5px;break-inside:avoid;page-break-inside:avoid}
-.hoja .cb{display:flex;justify-content:space-between;gap:6px;padding:2px 5px;background:#eee;font-weight:700;border-bottom:1px solid #000}
+.hoja{background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:9.5px;line-height:1.2}   /* Tito 3/12/2026: aprovechar mucho más el papel */
+.hoja h1{font-size:13px;margin:0 0 3px}
+.hoja h2{font-size:10.5px;margin:4px 0 2px}
+.hoja .pcc{column-count:2;column-gap:8px;column-fill:balance}
+.hoja .blq{border:1px solid #000;margin-bottom:3px}   /* un cliente puede seguir en la columna de al lado: no quedan huecos */
+.hoja .cb{display:flex;justify-content:space-between;gap:6px;padding:1px 4px;background:#eee;font-weight:700;border-bottom:1px solid #000;break-after:avoid}
 .hoja table{width:100%;border-collapse:collapse}
-.hoja td,.hoja th{padding:1px 4px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top}
+.hoja td,.hoja th{padding:0 3px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top}
+.hoja tr{break-inside:avoid}
+.hoja td div{font-size:8px!important;line-height:1.15}
 .hoja td.d,.hoja th.d{text-align:right;white-space:nowrap}
-.hoja .caja{display:inline-block;width:12px;height:12px;border:1.5px solid #000;vertical-align:middle;margin-right:6px}
+.hoja .caja{display:inline-block;width:9px;height:9px;border:1.2px solid #000;vertical-align:middle;margin-right:4px}
 .hoja .caja.on{background:#000}
+.hoja td.esc{width:16mm;border-left:1px dotted #bbb}
 .tot-num{font-size:20px;font-weight:800;white-space:nowrap;text-align:right}
 .nota-c{font-size:13px;color:#92400e;background:#fef3c7;border-radius:8px;padding:2px 8px;margin-top:4px;display:inline-block}
 .tot-num.cambiado{color:#b45309}
@@ -3723,9 +3726,9 @@ function compraGrupos(datos) {
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
 function htmlHojaCompraCli(fecha, datos) { return '<div class="hoja"><h1>HOJA DE COMPRA POR CLIENTE · ' + esc(fechaES(fecha)) + '</h1>' + htmlPorCliente(datos) + '</div>'; }
 function htmlHojaCompra(fecha, datos) {
-  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d">' + esc(g.pedido) + '</td><td class="d">' + esc(g.sobrante) + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td></td><td class="d">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
-  return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + (c.platano ? '<p><b>🍌 ' + esc(c.platano.t) + '</b></p>' : '') + '<table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante</th><th class="d">A comprar</th><th>Proveedor</th><th class="d">Comprado</th></tr>' +
-    c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="6">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
+  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.sobrante ? '<div style="color:#666">Pedido ' + esc(g.pedido) + ' · sobrante ' + esc(g.sobrante) + '</div>' : '') + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td class="esc"></td><td class="esc"></td></tr>';
+  return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + (c.platano ? '<p><b>🍌 ' + esc(c.platano.t) + '</b></p>' : '') + '<div class="pcc"><table><thead><tr><th>Producto</th><th class="d">A comprar</th><th>Proveedor</th><th>Comprado</th></tr></thead>' +   /* Tito 3/12/2026: a dos columnas; pedido y sobrante solo debajo si hay sobrante */
+    c.comprar.map(g => fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="4">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table></div>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
 }
 /* ---------- Sobrante: pegar o escribir la lista de lo que sobró y guardarla de una vez. El sobrante del día D se descuenta de la hoja de compra del día D+1 ---------- */
 function vistaSobrante() {
@@ -4922,9 +4925,9 @@ function abrirSobrante(s, fecha, alGuardar) {
 }
 function htmlHoja(datos) {
   let out = '<div class="hoja"><h1>HOJA DE CARGA · ' + esc(fechaES(state.fecha)) + '</h1>' + htmlPorCliente(datos);
-  out += '<h2>Totales por producto</h2><table><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobrante anterior</th><th class="d">A cargar</th></tr>' +
+  out += '<h2>Totales por producto</h2><div class="pcc"><table><thead><tr><th>Producto</th><th class="d">Pedido</th><th class="d">Sobr.</th><th class="d">A cargar</th></tr></thead>' +
     totalesCarga(datos).map(t => { const q = quienPide(datos, new Set([t.pid]), t.unidad); return '<tr><td>' + esc(t.producto) + (q ? '<div style="font-size:10px;color:#1d4ed8">' + esc(q) + '</div>' : '') + cuentaCajas(datos, new Set([t.pid]), t.unidad, t.total).map(x => '<div style="font-size:10px;color:#9a3412">' + esc(x) + '</div>').join('') + '</td><td class="d">' + esc(num(t.pedido) + ' ' + t.unidad) + '</td><td class="d">' + (t.sobrante ? esc(num(t.sobrante) + ' ' + t.unidad) : '') +
-      '</td><td class="d"><b>' + esc(num(t.total) + ' ' + t.unidad) + '</b></td></tr>'; }).join('') + '</table></div>';
+      '</td><td class="d"><b>' + esc(num(t.total) + ' ' + t.unidad) + '</b></td></tr>'; }).join('') + '</table></div></div>';
   return out;
 }
 /* Bloque «por cliente» (repartidor, cliente y sus productos con casillas): A4 de la carga y de la compra */
@@ -13318,7 +13321,8 @@ function termCompra(fecha, datos) {
    Antes era el ticket de la térmica estirado. Ahora: cabecera con el día, tabla con columnas, filas alternas, «Página X de N»,
    nada cortado (todo se parte en líneas) y un cliente no se parte entre hojas si cabe entero en una. */
 function hojaOps(tipo, fecha, datos, que) {
-  const W = 595.28, H = 841.89, M = 30, CW = W - 2 * M, PIE = 26, VERDE = '#1b7f3b', GRIS = '#6b7280', NEGRO = '#111111', NAR = '#b45309';
+  /* Tito 3/12/2026: «que rentabilice mucho mejor el espacio, mucho, mucho más»: márgenes y cabecera pequeños, productos a 2 columnas, por cliente a 3 */
+  const W = 595.28, H = 841.89, M = 20, CW = W - 2 * M, PIE = 16, VERDE = '#1b7f3b', GRIS = '#6b7280', NEGRO = '#111111', NAR = '#b45309';
   const pags = [[]]; let y = 0; const op = o => pags[pags.length - 1].push(o);
   const T = (t, x, yy, z, o) => op(Object.assign({ s: 't', t: String(t), x, y: yy, z }, o || {}));
   const R = (x, yy, w, hh, c) => op({ s: 'r', x, y: yy, w, h: hh, c });
@@ -13332,108 +13336,117 @@ function hojaOps(tipo, fecha, datos, que) {
   let sub = '', repCab = null;
   const cab = primera => {
     if (primera) {
-      T('FERJUSANZ · PRODUCTOS HORTOFRUTÍCOLAS', M, M + 8, 8.5, { neg: true, col: VERDE });
-      T(titulo, M, M + 34, 24, { neg: true });
-      T(diaC, W - M, M + 34, 15, { neg: true, al: 'r' }); T(fechaES(fecha), W - M, M + 8, 9, { col: GRIS, al: 'r' });
-      const L = LS_(sub, 10.5, false, CW); L.forEach((l, i) => T(l, M, M + 52 + i * 13, 10.5, { col: GRIS }));
-      y = M + 52 + (L.length - 1) * 13 + 8; R(M, y, CW, 2.5, VERDE); y += 14;
-    } else { T(titulo + ' · ' + diaC + ' (sigue)', M, M + 10, 10, { neg: true, col: GRIS }); R(M, M + 16, CW, 1.2, VERDE); y = M + 28; if (repCab) repCab(); }
+      T(titulo, M, M + 13, 14, { neg: true }); T(diaC, W - M, M + 13, 11, { neg: true, al: 'r' });
+      const L = LS_('Ferjusanz · ' + sub, 7.5, false, CW); L.forEach((l, i) => T(l, M, M + 24 + i * 9, 7.5, { col: GRIS }));
+      y = M + 24 + (L.length - 1) * 9 + 4; R(M, y, CW, 1.5, VERDE); y += 6;
+    } else { T(titulo + ' · ' + diaC + ' (sigue)', M, M + 8, 8, { neg: true, col: GRIS }); R(M, M + 11, CW, 0.8, VERDE); y = M + 16; if (repCab) repCab(); }
   };
   const nueva = () => { pags.push([]); cab(false); };
   const cabe = hh => { if (y + hh > FIN()) { nueva(); return true; } return false; };
-  const parrafo = (t, z, o) => { const L = LS_(t, z, o && o.neg, CW); L.forEach(l => { cabe(z * 1.35); T(l, M, y + z, z, o); y += z * 1.35; }); };
+  const parrafo = (t, z, o) => { const L = LS_(t, z, o && o.neg, CW); L.forEach(l => { cabe(z * 1.3); T(l, M, y + z, z, o); y += z * 1.3; }); };
 
   if ((tipo === 'compra' && que !== 'porcliente') || que === 'totales') {
     const c = compraGrupos(datos), sobD = datos.previoFecha ? ' · sobrante del ' + fechaES(datos.previoFecha) + ' ya descontado' : ' · sin sobrante anotado para descontar';
     const nCli = (datos.pedidos || []).filter(p => (p.lineas_pedido || []).length).length;
     sub = (tipo === 'compra' ? 'Para los pedidos del ' + dia : 'Total a cargar del ' + dia) + ' · ' + nCli + ' cliente' + (nCli === 1 ? '' : 's') + ' · ' + c.comprar.length + ' producto' + (c.comprar.length === 1 ? '' : 's') + (tipo === 'compra' ? ' a comprar' : '') + sobD;
     cab(true);
-    if (c.tomate) { const L = LS_('Tomate en total: ' + num(c.tomate.kg) + ' kg (' + c.tomate.de.join(', ') + '). La variedad se decide en el mercado según precio y calidad.', 10.5, false, CW - 20); const hh = L.length * 14 + 12; cabe(hh); R(M, y, CW, hh, '#fef2f2'); R(M, y, 4, hh, '#dc2626'); L.forEach((l, i) => T(l, M + 12, y + 17 + i * 14, 10.5)); y += hh + 10; }
-    if (c.platano) { const L = LS_(c.platano.t, 10.5, false, CW - 20); const hh = L.length * 14 + 12; cabe(hh); R(M, y, CW, hh, '#fefce8'); R(M, y, 4, hh, '#ca8a04'); L.forEach((l, i) => T(l, M + 12, y + 17 + i * 14, 10.5)); y += hh + 10; }
-    /* columnas: casilla · producto · pedido · sobrante · a comprar */
-    const X = { k: M + 6, p: M + 24, pe: M + 222, so: M + 326, co: W - M - 6 }, wP = 190, wPe = 96, wSo = 86, wCo = 108;   /* anchos medidos: nada se monta en la columna de al lado */
-    const cabT = (txt) => { cabe(24); R(M, y, CW, 20, '#e5e7eb'); T('Producto', X.p, y + 14, 9.5, { neg: true, col: '#374151' }); T('Pedido', X.pe, y + 14, 9.5, { neg: true, col: '#374151' }); T('Sobrante', X.so, y + 14, 9.5, { neg: true, col: '#374151' }); T(txt, X.co, y + 14, 9.5, { neg: true, al: 'r', col: '#374151' }); y += 22; };
+    const aviso = (t, fondo, borde) => { const L = LS_(t, 8, false, CW - 14); const hh = L.length * 10 + 5; cabe(hh); R(M, y, CW, hh, fondo); R(M, y, 3, hh, borde); L.forEach((l, i) => T(l, M + 8, y + 10 + i * 10, 8)); y += hh + 4; };
+    if (c.tomate) aviso('Tomate en total: ' + num(c.tomate.kg) + ' kg (' + c.tomate.de.join(', ') + '). La variedad se decide en el mercado según precio y calidad.', '#fef2f2', '#dc2626');
+    if (c.platano) aviso(c.platano.t, '#fefce8', '#ca8a04');
+    /* productos a 2 columnas: casilla · producto · A COMPRAR; debajo, en pequeño, pedido/sobrante (solo si hay sobrante), quién lo pide y cajas */
+    const G = 12, NC = 2, CWc = (CW - G) / NC, wCo = 92; let col = 0, top = y, yMax = y;
+    const X = () => M + col * (CWc + G);
+    const cabT = () => { const x = X(); T('Producto', x + 13, y + 7, 6.5, { neg: true, col: GRIS }); T(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR', x + CWc - 2, y + 7, 6.5, { neg: true, col: GRIS, al: 'r' }); y += 9; };
+    const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; } cabT(); };
     const fila = (g, i, gris) => {
-      const Lp = LS_(g.producto, 10.5, false, wP), Lpe = LS_(g.pedido, 9.5, false, wPe), Lso = LS_(g.sobrante || '—', 9.5, false, wSo), Lco = LS_(gris ? '0' : g.comprar, 11, true, wCo);
-      const notas = []; if (g.clientes) notas.push([g.clientes, '#1d4ed8']); (g.cajas || []).forEach(t => notas.push([t, '#9a3412'])); if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
-      const Ln = notas.flatMap(([t, col]) => LS_(t, 8, false, CW - 30).map(l => [l, col]));   /* Tito 2/12/2026: más junta, que quepa en menos hojas */
-      const hh = Math.max(Lp.length * 12.5, Lpe.length * 11, Lso.length * 11, Lco.length * 12.5) + Ln.length * 9.5 + 6;
-      if (cabe(hh)) cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR');
-      if (i % 2) R(M, y, CW, hh, '#f5f7f5');
-      if (!gris) CK(X.k, y + 3, 9);
-      const col = gris ? GRIS : NEGRO;
-      Lp.forEach((l, j) => T(l, X.p, y + 12 + j * 12.5, 10.5, { col }));
-      Lpe.forEach((l, j) => T(l, X.pe, y + 12 + j * 11, 9.5, { col: GRIS }));
-      Lso.forEach((l, j) => T(l, X.so, y + 12 + j * 11, 9.5, { col: GRIS }));
-      Lco.forEach((l, j) => T(l, X.co, y + 12 + j * 12.5, 11, { neg: true, al: 'r', col }));
-      const y2 = y + Math.max(Lp.length * 12.5, Lpe.length * 11, Lso.length * 11, Lco.length * 12.5) + 1;
-      Ln.forEach(([l, c2], j) => T(l, X.p, y2 + 7 + j * 9.5, 8, { col: c2 }));
-      y += hh; LN(M, y, W - M, '#e5e7eb', 0.5);
+      const Lp = LS_(g.producto, 8.5, false, CWc - 16 - wCo), Lco = LS_(gris ? '0' : g.comprar, 8.5, true, wCo);
+      const notas = []; if (g.sobrante) notas.push(['Pedido ' + g.pedido + ' · sobrante ' + g.sobrante, GRIS]); if (g.clientes) notas.push([g.clientes, '#1d4ed8']); (g.cajas || []).forEach(t => notas.push([t, '#9a3412'])); if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
+      const Ln = notas.flatMap(([t, cc]) => LS_(t, 6.8, false, CWc - 14).map(l => [l, cc]));
+      const hP = Math.max(Lp.length, Lco.length) * 9.5, hh = hP + Ln.length * 7.8 + 3;
+      if (y + hh > FIN()) otraCol();
+      const x = X(), cl = gris ? GRIS : NEGRO;
+      if (i % 2) R(x, y, CWc, hh, '#f3f5f3');
+      if (!gris) CK(x + 2, y + 1.8, 7);
+      Lp.forEach((l, j) => T(l, x + 13, y + 8 + j * 9.5, 8.5, { col: cl }));
+      Lco.forEach((l, j) => T(l, x + CWc - 2, y + 8 + j * 9.5, 8.5, { neg: true, al: 'r', col: cl }));
+      Ln.forEach(([l, c2], j) => T(l, x + 13, y + hP + 6 + j * 7.8, 6.8, { col: c2 }));
+      y += hh;
     };
-    if (!c.comprar.length) parrafo(tipo === 'compra' ? 'No hay nada que comprar para este día.' : 'No hay nada que cargar para este día.', 12, { neg: true });
-    else { cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR'); c.comprar.forEach((g, i) => fila(g, i)); }
-    if (c.cubierto.length) { y += 14; cabe(40); parrafo('YA CUBIERTO CON EL SOBRANTE (no hace falta ' + (tipo === 'compra' ? 'comprar' : 'cargar más') + ')', 11, { neg: true, col: VERDE }); y += 2; cabT(tipo === 'compra' ? 'A COMPRAR' : 'A CARGAR'); c.cubierto.forEach((g, i) => fila(g, i, true)); }
-    if (c.soloSobrante.length) { y += 14; cabe(40); parrafo('SOBRANTE QUE NADIE HA PEDIDO (para ofrecer)', 11, { neg: true, col: GRIS }); y += 2; parrafo(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '), 10, { col: GRIS }); }
-    if (tipo === 'compra' && (datos.pedidos || []).some(p => lineasCarga(p).length)) { y += 14; cabe(150); parrafo('POR CLIENTE (lo que lleva cada uno)', 11, { neg: true, col: VERDE }); y += 4; porCliente(); }
+    const titCol = (t, cc) => { if (y + 24 > FIN()) otraCol(); T(t, X(), y + 9, 7.5, { neg: true, col: cc }); y += 12; };
+    if (!c.comprar.length) parrafo(tipo === 'compra' ? 'No hay nada que comprar para este día.' : 'No hay nada que cargar para este día.', 11, { neg: true });
+    else {
+      cabT(); c.comprar.forEach((g, i) => fila(g, i));
+      if (c.cubierto.length) { y += 4; titCol('YA CUBIERTO CON EL SOBRANTE (no hace falta ' + (tipo === 'compra' ? 'comprar' : 'cargar más') + ')', VERDE); c.cubierto.forEach((g, i) => fila(g, i, true)); }
+      if (c.soloSobrante.length) { y += 4; titCol('SOBRANTE QUE NADIE HA PEDIDO (para ofrecer)', GRIS); LS_(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '), 7, false, CWc).forEach(l => { if (y + 9 > FIN()) otraCol(); T(l, X(), y + 7, 7, { col: GRIS }); y += 8.5; }); }
+      y = Math.max(y, yMax) + 4;
+    }
+    if (tipo === 'compra' && (datos.pedidos || []).some(p => lineasCarga(p).length)) { if (y + 60 > FIN()) nueva(); T('POR CLIENTE (lo que lleva cada uno)', M, y + 9, 8.5, { neg: true, col: VERDE }); y += 13; porCliente(); }
   } else {
     const peds = pedidosOrdenados(datos).filter(p => lineasCarga(p).length);
     const nLin = peds.reduce((a, p) => a + lineasCarga(p).length, 0), reps = [...new Set(peds.map(p => p.repartidor_id).filter(Boolean))];
     sub = peds.length + ' cliente' + (peds.length === 1 ? '' : 's') + ' · ' + nLin + ' línea' + (nLin === 1 ? '' : 's') + ' · ' + (reps.length ? reps.length + (reps.length === 1 ? ' furgoneta' : ' furgonetas') + ' · en orden de reparto' : 'sin repartidor asignado todavía');
     cab(true); porCliente();
   }
-  /* Hoja por cliente: por repartidor y en orden de reparto (la carga «Por cliente» y el final de la compra).
-     Tito 2/12/2026: «que ocupe todo en menos, máximo 2-3 hojas»: a dos columnas y letra algo más pequeña; cada cliente entero en su columna si cabe */
+  /* Hoja por cliente: por repartidor y en orden de reparto (la carga, la compra por cliente y el final de la compra).
+     Tito 3/12/2026: a 3 columnas y letra pequeña; cada cliente entero en su columna si cabe; las columnas de cada repartidor, a partes iguales */
   function porCliente() {
     const peds = pedidosOrdenados(datos).filter(p => lineasCarga(p).length);
-    const G = 14, CWc = (CW - G) / 2, wQ = 66; let col = 0, top = y, y0 = y, repAnt = null, mitad = null;
+    const NC = 3, G = 9, CWc = (CW - G * (NC - 1)) / NC, wQ = 50, ZP = 8, LH = 9.5; let col = 0, top = y, yMax = y, repAnt = null, meta = null;
     const X = () => M + col * (CWc + G);
-    const otraCol = () => { if (col === 0) { y0 = y; col = 1; y = top; } else { pags.push([]); cab(false); col = 0; top = y0 = y; mitad = null; } };
+    const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; meta = null; } };
     const cabeC = hh => { if (y + hh > FIN()) { otraCol(); return true; } return false; };
-    const banda = (p, n) => { const t = etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase(); return () => { R(M, y, CW, 20, VERDE); T(t, M + 8, y + 14, 11, { neg: true, col: '#ffffff' }); T(n, W - M - 8, y + 14, 9, { col: '#ffffff', al: 'r' }); y += 26; }; };
-    const altoCli = p => { const ls = lineasCarga(p); return 48 + (p.clientes && (p.clientes.direccion || p.clientes.localidad) ? 10 : 0) + ls.reduce((a, l) => a + 17 + (cajaLinea(datos, l) ? 12 : 0), 0); };   /* alto aproximado, solo para repartir columnas */
+    const banda = (p, n) => { const t = etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase(); return () => { R(M, y, CW, 13, VERDE); T(t, M + 6, y + 9.5, 8.5, { neg: true, col: '#ffffff' }); T(n, W - M - 6, y + 9.5, 7.5, { col: '#ffffff', al: 'r' }); y += 16; }; };
+    const altoCli = p => { const ls = lineasCarga(p); return 24 + (p.clientes && (p.clientes.direccion || p.clientes.localidad) ? 7 : 0) + ls.reduce((a, l) => a + LH + 2 + (cajaLinea(datos, l) ? 7 : 0) + (String(nomProd(l) || '').length > 22 ? LH : 0), 0); };   /* alto aproximado, solo para repartir columnas */
     peds.forEach((p, k) => {
       const cli = p.clientes || {}, ls = lineasCarga(p), rid = p.repartidor_id || '';
       if (rid !== repAnt) {
         repAnt = rid; const delRep = peds.filter(x => (x.repartidor_id || '') === rid), nl = delRep.reduce((a, x) => a + lineasCarga(x).length, 0);
         const b = banda(p, delRep.length + ' cliente' + (delRep.length === 1 ? '' : 's') + ' · ' + nl + ' líneas'); repCab = b;
-        if (col === 1) y = Math.max(y, y0); col = 0;   /* la banda va a todo el ancho, debajo de las dos columnas */
-        if (y + 30 + Math.min(altoCli(p), FIN() - M - 60) > FIN()) { pags.push([]); cab(false); } else { y += 4; b(); }   /* la banda nunca sola al pie de la hoja */
-        top = y0 = y; mitad = null;
+        y = Math.max(y, yMax); col = 0;   /* la banda va a todo el ancho, debajo de las columnas */
+        if (y + 20 + Math.min(altoCli(p), FIN() - M - 40) > FIN()) { pags.push([]); cab(false); } else { y += 3; b(); }   /* la banda nunca sola al pie de la hoja */
+        top = yMax = y; meta = null;
       }
       const nom = (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli), der = [cli.ruta ? 'R' + cli.ruta : '', cli.forma_pago === 'contado' ? 'CONTADO' : ''].filter(Boolean);
-      const derW = der.length ? pdfAncho(der.join('  '), 8.5, true) + 8 : 0;
-      const Ln = LS_(nom, 11, true, CWc - 14 - derW), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
-      const Ld = dir ? LS_(dir, 8, false, CWc - 14) : [];   /* las notas del pedido son de la oficina (lo que entendió la app): no van a la hoja de carga, como antes */
-      const hCab = Ln.length * 13 + Ld.length * 10 + 8;
+      const derW = der.length ? pdfAncho(der.join('  '), 6.5, true) + 6 : 0;
+      const Ln = LS_(nom, 8.5, true, CWc - 8 - derW), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
+      const Ld = dir ? LS_(dir, 6.5, false, CWc - 8).slice(0, 1) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
+      const hCab = Ln.length * 10 + Ld.length * 7 + 4;
       const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = [l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '', cajaLinea(datos, l)].filter(Boolean).join(' · ');
-        const Lq = LS_(q, 10, true, wQ), Lp = LS_(nomProd(l) || 'Sin producto', 10, false, CWc - 24 - wQ), Lnt = pes ? LS_(pes, 7.5, false, CWc - 24) : [];
-        return { l, Lq, Lp, Lnt, hh: Math.max(Lp.length, Lq.length) * 12 + Lnt.length * 9 + (Lnt.length ? 8 : 5) }; });
-      const total = hCab + 2 + filas.reduce((a, f) => a + f.hh, 0) + 7;
-      /* en la columna izquierda: si lo que queda de este repartidor cabe en las dos columnas, se reparte a medias (que no quede una columna vacía) */
-      if (col === 0 && mitad == null) { const resto = (y - top) + peds.slice(k).filter(x => (x.repartidor_id || '') === rid).reduce((a, x) => a + altoCli(x), 0); mitad = resto <= 2 * (FIN() - top) ? top + resto / 2 : null; }
-      if (col === 0 && mitad != null && y > top && y + total / 2 > mitad) otraCol();
-      else if (y + total > FIN() && total < FIN() - M - 60) { if (col === 0 && y === top) { pags.push([]); cab(false); top = y0 = y; mitad = null; } else otraCol(); }   /* el cliente entero en la misma columna si cabe (si tampoco cabe en la de al lado, a la hoja siguiente) */
-      const cabCli = sigue => { cabeC(hCab + (filas[0] ? filas[0].hh : 0)); const x = X(); R(x, y, CWc, hCab, '#eef6f0'); R(x, y, 3, hCab, VERDE);
-        Ln.forEach((l, j) => T(l + (sigue && j === Ln.length - 1 ? ' (sigue)' : ''), x + 8, y + 12 + j * 13, 11, { neg: true }));
-        if (der.length) { let xx = x + CWc - 5; der.slice().reverse().forEach(t => { T(t, xx, y + 12, 8.5, { neg: true, al: 'r', col: t === 'CONTADO' ? '#dc2626' : '#374151' }); xx -= pdfAncho(t, 8.5, true) + 8; }); }
-        let yy = y + 12 + (Ln.length - 1) * 13; Ld.forEach(l => { yy += 10; T(l, x + 8, yy, 8, { col: GRIS }); }); y += hCab + 2; };
+        const Lq = LS_(q, ZP, true, wQ), Lp = LS_(nomProd(l) || 'Sin producto', ZP, false, CWc - 16 - wQ), Lnt = pes ? LS_(pes, 6.5, false, CWc - 14) : [];
+        return { l, Lq, Lp, Lnt, hh: Math.max(Lp.length, Lq.length) * LH + Lnt.length * 7.5 + 2 }; });
+      const total = hCab + 1 + filas.reduce((a, f) => a + f.hh, 0) + 4;
+      /* columnas de este repartidor a partes iguales, si todo lo suyo cabe en lo que queda de hoja (que no quede una columna vacía) */
+      if (col === 0 && meta == null) { const resto = peds.slice(k).filter(x => (x.repartidor_id || '') === rid).reduce((a, x) => a + altoCli(x), 0) + (y - top); meta = resto <= NC * (FIN() - top) ? resto / NC : null; }
+      if (meta != null && col < NC - 1 && y > top && (y - top) + total / 2 > meta) otraCol();
+      else if (y + total > FIN() && total < FIN() - M - 40 && FIN() - y < 70) { if (col === 0 && y === top && top > M + 40) { pags.push([]); cab(false); top = yMax = y; meta = null; } else otraCol(); }   /* el cliente entero en la misma columna si cabe y si al pie queda poco hueco; si queda mucho, se parte con «(sigue)» para no tirar papel */
+      const cabCli = sigue => { cabeC(hCab + (filas[0] ? filas[0].hh : 0)); const x = X(); R(x, y, CWc, hCab, '#eef6f0'); R(x, y, 2.5, hCab, VERDE);
+        Ln.forEach((l, j) => T(l + (sigue && j === Ln.length - 1 ? ' (sigue)' : ''), x + 5, y + 8.5 + j * 10, 8.5, { neg: true }));
+        if (der.length) { let xx = x + CWc - 3; der.slice().reverse().forEach(t => { T(t, xx, y + 8.5, 6.5, { neg: true, al: 'r', col: t === 'CONTADO' ? '#dc2626' : '#374151' }); xx -= pdfAncho(t, 6.5, true) + 6; }); }
+        let yy = y + 8.5 + (Ln.length - 1) * 10; Ld.forEach(l => { yy += 7; T(l, x + 5, yy, 6.5, { col: GRIS }); }); y += hCab + 1; };
       cabCli(false);
       filas.forEach(f => {
         if (cabeC(f.hh)) cabCli(true);
-        const x = X(); CK(x + 5, y + 3, 8, f.l._cargado);
-        f.Lp.forEach((l, j) => T(l, x + 18, y + 11 + j * 12, 10));
-        f.Lq.forEach((l, j) => T(l, x + CWc - 4, y + 11 + j * 12, 10, { neg: true, al: 'r' }));
-        const y2 = y + Math.max(f.Lp.length, f.Lq.length) * 12; f.Lnt.forEach((l, j) => T(l, x + 18, y2 + 9 + j * 9, 7.5, { col: GRIS }));
-        y += f.hh; LN(x + 15, y, x + CWc, '#e5e7eb', 0.4);
+        const x = X(); CK(x + 2, y + 1.5, 6.5, f.l._cargado);
+        f.Lp.forEach((l, j) => T(l, x + 12, y + 7.5 + j * LH, ZP));
+        f.Lq.forEach((l, j) => T(l, x + CWc - 2, y + 7.5 + j * LH, ZP, { neg: true, al: 'r' }));
+        const y2 = y + Math.max(f.Lp.length, f.Lq.length) * LH; f.Lnt.forEach((l, j) => T(l, x + 12, y2 + 5 + j * 7.5, 6.5, { col: GRIS }));
+        y += f.hh; LN(x + 11, y, x + CWc, '#e5e7eb', 0.3);
       });
-      y += 7;
+      y += 4;
     });
-    if (col === 1) y = Math.max(y, y0);
-    if (!peds.length) parrafo('No hay pedidos para este día.', 12, { neg: true });
+    y = Math.max(y, yMax);
+    if (!peds.length) parrafo('No hay pedidos para este día.', 11, { neg: true });
   }
   const n = pags.length;   /* pie de cada hoja */
-  pags.forEach((ops, i) => { ops.push({ s: 'l', x1: M, y: H - M - 12, x2: W - M, c: '#d1d5db', g: 0.5 }, { s: 't', t: 'Ferjusanz · ' + (tipo === 'compra' ? 'Hoja de compra' : 'Hoja de carga') + ' · ' + diaC + ' · ' + hecha, x: M, y: H - M, z: 8, col: GRIS }, { s: 't', t: 'Página ' + (i + 1) + ' de ' + n, x: W - M, y: H - M, z: 8.5, al: 'r', col: GRIS, neg: true }); });
-  return { pags, W, H };
+  pags.forEach((ops, i) => { ops.push({ s: 'l', x1: M, y: H - M - 9, x2: W - M, c: '#d1d5db', g: 0.4 }, { s: 't', t: 'Ferjusanz · ' + (tipo === 'compra' ? 'Hoja de compra' : 'Hoja de carga') + ' · ' + diaC + ' · ' + hecha, x: M, y: H - M, z: 6.5, col: GRIS }, { s: 't', t: 'Página ' + (i + 1) + ' de ' + n, x: W - M, y: H - M, z: 7, al: 'r', col: GRIS, neg: true }); });
+  return termica({ pags, W, H });
+}
+/* Tito 3/12/2026: imprime en la térmica A10a (Labelnize): solo negro puro. Los grises y colores salen a puntitos y borrosos,
+   así que todo el texto va en negro, los fondos claros se quitan y las bandas oscuras quedan en negro con letra blanca */
+function termica(m) {
+  const claro = c => { const h = String(c || '').replace('#', ''); if (h.length !== 6) return false; const [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
+  m.pags = m.pags.map(ops => ops.filter(o => !(o.s === 'r' && claro(o.c))).map(o => o.s === 't' ? Object.assign({}, o, { col: o.col === '#ffffff' ? '#ffffff' : '#000000' }) : o.s === 'r' ? Object.assign({}, o, { c: '#000000' }) : o.s === 'l' ? Object.assign({}, o, { c: '#000000', g: Math.min(o.g || 0.5, 0.4) }) : o));
+  return m;
 }
 /* La misma hoja en PDF o en JPG (Tito 2/12/2026: «que se pueda descargar así siempre y en jpg»): se maqueta una vez (ops) y se dibuja igual en los dos.
    ops: t = texto (y = línea base), r = rectángulo, l = raya horizontal, v = raya vertical, k = casilla */
