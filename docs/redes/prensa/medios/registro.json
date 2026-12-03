@@ -9,13 +9,18 @@
    "tema": "producción, comercialización y distribución hortofrutícola",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "proximo": "2026-12-10",
    "pide": "",
    "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto».",
    "enviados": [
     {
      "fecha": "2026-11-28",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (PUBLICADO)"
+    },
+    {
+     "fecha": "2026-12-03",
+     "titulo": "Lo que pide la cocina profesional al sector hortofrutícola, visto desde un puesto de Mercamadrid",
+     "archivo": "medios/2026-12-03-interempresas-horticultura.md"
     }
    ]
   },
@@ -27,13 +32,18 @@
    "tema": "distribución alimentaria y supermercados",
    "estado": "interesado",
    "seguimientos": 0,
-   "proximo": "2026-12-04",
-   "pide": "Del puesto de Mercamadrid al lineal del supermercado: cómo se abastece la sección de frutas y verduras (prometido). Luego: surtido; frutas que ganan protagonismo cada temporada.",
+   "proximo": "2026-12-10",
+   "pide": "Siguientes posibles (los que propuso ella): cómo elegir el surtido de frutas y verduras de un supermercado; qué frutas y verduras ganan protagonismo cada temporada.",
    "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas.",
    "enviados": [
     {
      "fecha": "2026-11-28",
      "titulo": "Siete claves para reducir las mermas en la sección de fruta y verdura"
+    },
+    {
+     "fecha": "2026-12-03",
+     "titulo": "Del puesto de Mercamadrid al lineal: cómo se abastece la sección de frutas y verduras",
+     "archivo": "medios/2026-12-03-financial-food.md"
     }
    ]
   },
