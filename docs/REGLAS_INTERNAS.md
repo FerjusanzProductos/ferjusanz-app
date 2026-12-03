@@ -129,7 +129,8 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 ## Imprimir
 - **Lo único que se imprime es la hoja de COMPRA y la hoja de CARGA** (la de carga, con todos los clientes preparados).
 - **Hoja de compra en el orden en que la escribe Tito** (3/12/2026): **verdura** (lechugas primero, luego todos los tomates, pimientos, padrón, calabacines, berenjenas y el resto: zanahoria, calabaza, pepino…), **fruta** (manzanas, peras, naranjas, piña, banana, aguacate…), **patatas, cebollas, ajos, huevos y limones** (con legumbres y lo pelado o cortado de El Parleño) y, al final, lo **suelto** que no va en cajas enteras y se compra en otros puestos (Móstoles, Perichán…: hierbas, manojos, mezclum, micro, setas de bandeja, champiñón). Código: `GRUPOS_COMPRA` en `public/index.html`.
-- **Hoja de carga en una hoja** (Tito, 3/12/2026: «mi padre deja toda la hoja de carga en una hoja… máximo dos»): si no entra, la letra baja (nunca de 6,5 pt) y van 4 columnas.
+- **Hoja de compra en PDF: una hoja, máximo dos** (Tito, 3/12/2026; la de **carga puede ocupar varias**, con letra normal, para que se lea bien). Si no entra, la compra baja algo la letra (nunca de 6,5 pt) y quita lo repetido (dirección de clientes, «quién lo pide» en cada producto, que ya va en «Por cliente»).
+- **Tick de comprado** (Tito, 3/12/2026, a petición de Fernando padre): en la Hoja de compra se marca lo comprado, a quién y, si se sabe, el precio. Se guarda en `compra_dia` (lo mismo que Compras › Qué comprar) y el precio en el precio de compra del día. Sale también en «Por cliente» y en el PDF. La app recuerda a quién se compró la última vez cada producto.
 
 ## Albaranes: ENVIADOS, no impresos
 - El **90-95 %** de los albaranes **ya no se imprime**: se envían al cliente por su **portal de clientes** (se carga solo al marcar la entrega) o por WhatsApp/correo/QR. Se dice «albarán enviado», no «albarán impreso».

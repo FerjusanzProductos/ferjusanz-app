@@ -821,7 +821,8 @@ function crearSbPractica(){
     corregir_linea(a){const l=DB.lineas_pedido.find(x=>x.id===a.p_linea);if(!l)throw new Error('LINEA_NO_EXISTE');if(a.p_cantidad!=null){if(!(a.p_cantidad>0))throw new Error('CANTIDAD_NO_VALIDA');l.cantidad_pedida=a.p_cantidad;}if(a.p_unidad)l.unidad_pedida=a.p_unidad;if(a.p_peso!=null){l.peso_real=a.p_peso;l.estado='hecha';}l.version=(l.version||1)+1;return null;},
     guardar_ajuste_compra(a){const n=(a.p_nota||'').trim()||null;const i=DB.compra_ajustes.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);if(a.p_cantidad!=null&&a.p_cantidad<0)throw new Error('CANTIDAD_NO_VALIDA');if(a.p_cantidad==null&&!n&&!a.p_extra){if(i>=0)DB.compra_ajustes.splice(i,1);return null;}const r={id:'ca'+Math.random().toString(36).slice(2,7),fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad==null?null:a.p_cantidad,nota:n,extra:!!a.p_extra};if(i>=0)DB.compra_ajustes[i]=Object.assign(DB.compra_ajustes[i],r,{id:DB.compra_ajustes[i].id});else DB.compra_ajustes.push(r);return null;},
     asignar_reparto(a){const yo='u1',gest=true;const perf=DB.perfiles.find(x=>x.id===a.p_repartidor);if(a.p_repartidor&&!(perf&&perf.reparte))throw new Error('REPARTIDOR_NO_VALIDO');let n=0;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)return;if(DB.entregas.some(e=>e.pedido_id===id))throw new Error('PEDIDO_YA_ENTREGADO');if(a.p_repartidor===null){if(p.repartidor_id&&p.repartidor_id!==yo&&!gest)throw new Error('PEDIDO_DE_OTRO');p.repartidor_id=null;p.orden_reparto=null;}else{if(p.repartidor_id&&p.repartidor_id!==a.p_repartidor&&!gest)throw new Error('PEDIDO_YA_ASIGNADO');if(p.repartidor_id!==a.p_repartidor){p.orden_reparto=Math.max(0,...DB.pedidos.filter(x=>x.fecha_entrega===p.fecha_entrega&&x.repartidor_id===a.p_repartidor).map(x=>x.orden_reparto||0))+1;p.repartidor_id=a.p_repartidor;}}n++;});return n;},
-    marcar_comprado(a){const i=DB.compra_dia.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);if(i>=0)DB.compra_dia.splice(i,1);if(a.p_cantidad!=null)DB.compra_dia.push({fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad});return null;},
+    anotar_compra(a){const i=DB.compra_dia.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);if(i>=0)DB.compra_dia.splice(i,1);if(a.p_cantidad!=null)DB.compra_dia.push({fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad,proveedor:a.p_proveedor||null,proveedor_id:a.p_proveedor?a.p_proveedor_id:null});return null;},
+    marcar_comprado(a){const i=DB.compra_dia.findIndex(x=>x.fecha===a.p_fecha&&x.producto_id===a.p_producto&&x.unidad===a.p_unidad);const ant=i>=0?DB.compra_dia[i]:{};if(i>=0)DB.compra_dia.splice(i,1);if(a.p_cantidad!=null)DB.compra_dia.push({fecha:a.p_fecha,producto_id:a.p_producto,unidad:a.p_unidad,cantidad:a.p_cantidad,proveedor:ant.proveedor||null,proveedor_id:ant.proveedor_id||null});return null;},
     pasar_a_manana(a){let d=null;(a.p_pedidos||[]).forEach(id=>{const p=DB.pedidos.find(x=>x.id===id);if(!p)throw new Error('PEDIDO_NO_DISPONIBLE');const f=new Date(p.fecha_entrega+'T12:00:00');f.setDate(f.getDate()+(f.getDay()===6?2:1));d=hoy(f);p.viene_de=p.viene_de||p.fecha_entrega;p.fecha_entrega=d;p.orden_reparto=p.repartidor_id?1:null;if(!/^⚠ URGENTE/.test(p.notas||''))p.notas='⚠ URGENTE: llegar pronto'+(p.notas?' · '+p.notas:'');});return d;},
     ordenar_reparto(a){(a.p_pedidos||[]).forEach((id,i)=>{const p=DB.pedidos.find(x=>x.id===id);if(!p||!p.repartidor_id)throw new Error('SIN_PERMISO');p.orden_reparto=i+1;});return (a.p_pedidos||[]).length;},
     configurar_repartidor(a){const p=DB.perfiles.find(x=>x.id===a.p_perfil);if(!p)throw new Error('REPARTIDOR_NO_VALIDO');p.reparte=!!a.p_reparte;if(a.p_color)p.color_reparto=a.p_color;else if(p.reparte&&!p.color_reparto){const pal=['#2563eb','#f97316','#7c3aed','#e11d48','#0d9488','#db2777','#92400e','#4b5563'];p.color_reparto=pal.find(c=>!DB.perfiles.some(x=>x.reparte&&x.color_reparto===c))||pal[0];}if(!p.reparte)DB.pedidos.forEach(x=>{if(x.repartidor_id===p.id&&!DB.entregas.some(e=>e.pedido_id===x.id)){x.repartidor_id=null;x.orden_reparto=null;}});return null;},
@@ -3649,17 +3650,21 @@ async function cargarCarga(fecha) {
   const key = 'fj_carga_' + fecha;
   if (navigator.onLine) {
     const d0 = new Date(fecha + 'T12:00:00'); const ant = x => { const d = new Date(d0.getTime() - x * 86400000); return hoy(d); };
-    const [p, s, pv, rp] = await Promise.all([
+    const [p, s, pv, rp, cd, pcd] = await Promise.all([
       sb.from('pedidos').select('id,estado,notas,viene_de,repartidor_id,orden_reparto,clientes(codigo,nombre,nombre_comercial,forma_pago,ruta,direccion,localidad),albaranes(serie,numero,estado),lineas_pedido(id,estado,notas,version,cantidad_pedida,unidad_pedida,peso_real,unidad_precio,productos(id,codigo,nombre),carga_lineas(cargado))')
         .eq('fecha_entrega', fecha).neq('estado', 'anulado').neq('archivado', true),
       sb.from('sobrante').select('id,producto_id,cantidad,unidad,nota,repartidor_id,productos(codigo,nombre),perfiles(nombre)').eq('fecha', fecha),
       sb.from('sobrante').select('fecha,producto_id,cantidad,unidad,productos(codigo,nombre)').gte('fecha', ant(6)).lt('fecha', fecha),
-      sb.from('perfiles').select('id,nombre,rol').eq('activo', true)]);
+      sb.from('perfiles').select('id,nombre,rol').eq('activo', true),
+      sb.from('compra_dia').select('producto_id,unidad,cantidad,proveedor').eq('fecha', fecha), sb.from('precios_compra_dia').select('producto_id,unidad,precio').eq('fecha', fecha)]);
     const err = p.error || s.error || pv.error || rp.error;
+    /* Tito 3/12/2026: lo marcado como comprado (a quién) y el precio de compra salen en la hoja de compra y en su PDF; si falla, la hoja sale igual */
+    const anot = {}; (cd.error ? [] : cd.data || []).forEach(x => { anot[x.producto_id + '|' + x.unidad] = { cantidad: Number(x.cantidad), proveedor: x.proveedor || '' }; });
+    const prc = {}; (pcd.error ? [] : pcd.data || []).forEach(x => { prc[x.producto_id] = { precio: Number(x.precio), unidad: x.unidad }; });
     const cajas = err ? {} : await cargarCajas();
     if (!err) {
       let previo = pv.data || []; const mx = previo.reduce((m, x) => x.fecha > m ? x.fecha : m, ''); previo = previo.filter(x => x.fecha === mx);
-      const d = { pedidos: p.data || [], sobrante: s.data || [], previo, previoFecha: mx, gente: (rp.data || []).map(x => ({ id: x.id, nombre: x.nombre })), cajas, repartidores: (rp.data || []).filter(x => x.rol === 'preparador' || x.rol === 'admin').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) }; LS.set(key, d); return { datos: d, cache: false }; }
+      const d = { anot, prc, pedidos: p.data || [], sobrante: s.data || [], previo, previoFecha: mx, gente: (rp.data || []).map(x => ({ id: x.id, nombre: x.nombre })), cajas, repartidores: (rp.data || []).filter(x => x.rol === 'preparador' || x.rol === 'admin').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) }; LS.set(key, d); return { datos: d, cache: false }; }
     if (!isNetErr(err)) throw err;
   }
   return { datos: LS.get(key, { pedidos: [], sobrante: [], previo: [], previoFecha: '', repartidores: [] }), cache: true };
@@ -3833,6 +3838,10 @@ function compraGrupos(datos) {
     if (!r.pedido) { if (r.sobrante) res.soloSobrante.push(r); return; }
     if (g.multi) { const pp = {}, pi = g.items.filter(i => i.pedido > 0); pi.forEach(i => (pp[i.producto] = pp[i.producto] || []).push(i)); const ks = Object.keys(pp); if (ks.length > 1 && new Set(pi.map(i => i.unidad)).size < pi.length) r.detalle = ks.map(k => k + ': ' + sumaUnidades(pp[k], 'pedido')).join(' · '); }
     r.grupo = grupoCompra(g.producto); r.sub = subCompra(g.producto, r.grupo);
+    r.its = g.items.filter(i => i.pedido > 0).map(i => ({ pid: i.pid, unidad: i.unidad, total: Number(i.total) || 0 }));
+    { const A = datos.anot || {}, P = datos.prc || {}, ms = r.its.map(i => A[i.pid + '|' + i.unidad]); r.hecho = r.its.length > 0 && ms.every(Boolean);
+      r.prov = [...new Set(ms.filter(Boolean).map(m => m.proveedor).filter(Boolean))].join(' / '); const pr = r.its.map(i => P[i.pid]).find(Boolean); r.precio = pr ? num(pr.precio) + ' €/' + pr.unidad : '';
+      r.compradoTxt = r.hecho ? 'COMPRADO' + (r.prov ? ' a ' + r.prov : '') + (r.precio ? ' · ' + r.precio : '') : ''; }
     (r.comprar ? res.comprar : res.cubierto).push(r);
   });
   const porGrupo = (a, b) => a.grupo - b.grupo || a.sub - b.sub; res.comprar.sort(porGrupo); res.cubierto.sort(porGrupo);   /* sort estable: dentro de cada tipo sigue A-Z */
@@ -3852,7 +3861,7 @@ function compraGrupos(datos) {
 /* ---------- Hoja de compra (lista de lo que hay que comprar para los pedidos de una fecha) ---------- */
 function htmlHojaCompraCli(fecha, datos) { return '<div class="hoja"><h1>HOJA DE COMPRA POR CLIENTE · ' + esc(fechaES(fecha)) + '</h1>' + htmlPorCliente(datos) + '</div>'; }
 function htmlHojaCompra(fecha, datos) {
-  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.sobrante ? '<div style="color:#666">Pedido ' + esc(g.pedido) + ' · sobrante ' + esc(g.sobrante) + '</div>' : '') + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td class="esc"></td><td class="esc"></td></tr>';
+  const c = compraGrupos(datos), fila = (g, gris) => '<tr' + (gris ? ' style="color:#777"' : '') + '><td><span class="caja"></span>' + esc(g.producto) + (g.sobrante ? '<div style="color:#666">Pedido ' + esc(g.pedido) + ' · sobrante ' + esc(g.sobrante) + '</div>' : '') + (g.clientes ? '<div style="font-size:10px;color:#1d4ed8">' + esc(g.clientes) + '</div>' : '') + (g.cajas || []).map(t => '<div style="font-size:10px;color:#9a3412">' + esc(t) + '</div>').join('') + (g.detalle ? '<div style="font-size:10px;color:#666">' + esc(g.detalle) + '</div>' : '') + (g.otra ? '<div style="font-size:10px;color:#b45309">Ojo: sobrante sin descontar (' + esc(g.otra) + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.</div>' : '') + '</td><td class="d"><b>' + esc(g.comprar || '0') + '</b></td><td class="esc">' + esc(g.prov || '') + (g.precio ? '<br>' + esc(g.precio) : '') + '</td><td class="esc">' + (g.hecho ? '✔' : '') + '</td></tr>';
   return '<div class="hoja"><h1>HOJA DE COMPRA · ' + esc(fechaES(fecha)) + '</h1>' + (c.tomate ? '<p><b>Tomate en total: ' + esc(num(c.tomate.kg)) + ' kg</b> (' + esc(c.tomate.de.join(', ')) + '; la variedad se decide en el mercado)</p>' : '') + (c.platano ? '<p><b>🍌 ' + esc(c.platano.t) + '</b></p>' : '') + '<div class="pcc"><table><thead><tr><th>Producto</th><th class="d">A comprar</th><th>Proveedor</th><th>Comprado</th></tr></thead>' +   /* Tito 3/12/2026: a dos columnas; pedido y sobrante solo debajo si hay sobrante */
     c.comprar.map((g, i) => (!i || g.grupo !== c.comprar[i - 1].grupo ? '<tr><th colspan="4">' + esc(GRUPOS_COMPRA[g.grupo].t) + ' <span style="font-weight:normal">· ' + esc(GRUPOS_COMPRA[g.grupo].p) + '</span></th></tr>' : '') + fila(g)).join('') + (c.cubierto.length ? '<tr><th colspan="4">Ya cubierto con el sobrante (no hace falta comprar)</th></tr>' + c.cubierto.map(g => fila(g, true)).join('') : '') + '</table></div>' + (c.soloSobrante.length ? '<p style="color:#666"><b>Sobrante que nadie ha pedido:</b> ' + esc(c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ')) + '</p>' : '') + '<h2>Por cliente</h2>' + htmlPorCliente(datos) + '</div>';
 }
@@ -3963,18 +3972,48 @@ function vistaHojaCompra() {
     if (!t.length) kids.push(h('p', { class: 'vacio' }, 'No hay pedidos para esta fecha.'));
     if (!pc && c.tomate) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #dc2626' }, h('b', {}, '🍅 Tomate en total: ' + num(c.tomate.kg) + ' kg'), h('div', { class: 'sub' }, 'Suma de ' + c.tomate.de.join(', ') + '. La variedad (pera, bola, ensalada, Rambo…) se decide en el mercado según precio y calidad.')));
     if (!pc && c.platano) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #ca8a04' }, h('b', {}, '🍌 ' + c.platano.t)));
-    const tarj = (g, gris) => h('div', { class: 'card fila', style: gris ? 'opacity:.6' : '' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0'));
+    /* Tito 3/12/2026: «poner un tick si ya se ha comprado y al mismo tiempo anotar a quién y, si se puede, el precio»: se guarda en compra_dia
+       (lo ven todos, también Compras › Qué comprar) y el precio en precios_compra_dia (salen solos los precios de venta). Sale en el PDF y en «Por cliente». */
+    const zonaCompra = g => {
+      const P = datos.prc || {}, pr0 = g.its.map(i => P[i.pid]).find(Boolean), us = [...new Set(g.its.map(i => i.unidad).concat(pr0 ? [pr0.unidad] : [], ['kg']))];
+      const chk = h('input', { type: 'checkbox', checked: !!g.hecho, style: 'width:28px;height:28px;margin:0' });
+      const prov = h('input', { list: 'fj-provs', placeholder: '¿A quién se ha comprado?', value: g.prov || g.its.map(i => ULT[i.pid]).find(Boolean) || '', style: 'flex:2;min-width:0;margin:0' });
+      const prec = puedeCompras() ? h('input', { type: 'number', inputmode: 'decimal', step: '0.01', min: '0', placeholder: 'Precio', value: pr0 ? pr0.precio : '', style: 'width:90px;margin:0' }) : null;
+      const uSel = prec ? h('select', { style: 'width:auto;margin:0' }, ...us.map(u => h('option', { value: u, selected: (pr0 ? pr0.unidad : g.its[0].unidad) === u }, '€/' + u))) : null;
+      const cantQ = i => { const k = i.pid + '|' + i.unidad, a = (datos.anot || {})[k]; return a ? a.cantidad : AJ[k] && AJ[k].cantidad != null ? Number(AJ[k].cantidad) : i.total; };   /* como Qué comprar: no da «compra extra» sin motivo */
+      const provId = v => { const t = sinTilde(v.trim()); const x = PROVS.find(p => sinTilde(p.nombre) === t); return x ? x.id : null; };
+      const marcar = async () => {
+        try { for (const i of g.its) { const e = (await sb.rpc('anotar_compra', { p_fecha: fecha, p_producto: i.pid, p_unidad: i.unidad, p_cantidad: chk.checked ? cantQ(i) : null, p_proveedor: prov.value.trim() || null, p_proveedor_id: provId(prov.value) })).error; if (e) throw e;
+            const k = i.pid + '|' + i.unidad; datos.anot = datos.anot || {}; if (chk.checked) datos.anot[k] = { cantidad: cantQ(i), proveedor: prov.value.trim() }; else delete datos.anot[k]; if (chk.checked && prov.value.trim()) ULT[i.pid] = prov.value.trim(); }
+          toast(chk.checked ? '✔ ' + g.producto + ' comprado' + (prov.value.trim() ? ' a ' + prov.value.trim() : '') : 'Quitado el tick de ' + g.producto, 'ok'); pintar();
+        } catch (e) { chk.checked = !chk.checked; toast(isNetErr(e) ? 'Necesitas conexión para marcarlo' : msgErr(e), 'err'); } };
+      const ponPrecio = async () => { const v = prec.value === '' ? null : Number(String(prec.value).replace(',', '.')); if (v != null && !(v >= 0)) return;
+        try { for (const pid of [...new Set(g.its.map(i => i.pid))]) { const e = (await sb.rpc('guardar_precio_compra_dia', { p_fecha: fecha, p_producto: pid, p_unidad: uSel.value, p_precio: v, p_nota: 'Hoja de compra' + (prov.value.trim() ? ' · ' + prov.value.trim() : '') })).error; if (e) throw e; datos.prc = datos.prc || {}; if (v == null) delete datos.prc[pid]; else datos.prc[pid] = { precio: v, unidad: uSel.value }; delete COSTES[pid]; }
+          toast(v == null ? 'Precio quitado' : 'Precio guardado: ' + num(v) + ' €/' + uSel.value, 'ok'); pintar();
+        } catch (e) { toast(isNetErr(e) ? 'Necesitas conexión para guardar el precio' : msgErr(e), 'err'); } };
+      chk.onchange = marcar; prov.onchange = () => { if (chk.checked) marcar(); }; if (prec) { prec.onchange = ponPrecio; uSel.onchange = () => { if (prec.value !== '') ponPrecio(); }; }
+      prov.style.cssText = 'width:100%;margin:6px 0 0';
+      const nps = new Set(g.its.map(i => i.pid)).size;
+      return h('div', { style: 'margin-top:6px' }, prec && nps > 1 ? h('div', { class: 'sub' }, 'El precio se pone igual a los ' + nps + ' productos de este grupo.') : null, h('div', { style: 'display:flex;gap:6px;align-items:center' }, h('label', { style: 'display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;margin:0;flex:1' }, chk, chk.checked ? 'Comprado' : 'Comprar'), prec, uSel), prov);
+    };
+    const tarj = (g, gris) => h('div', { class: 'card', style: (gris ? 'opacity:.6;' : '') + (g.hecho ? 'border-left:5px solid #15803d;background:#f0fdf4' : '') }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0')), gris || !g.its.length ? null : zonaCompra(g));
     if (!pc) c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) { const G = GRUPOS_COMPRA[g.grupo]; kids.push(h('h3', { style: 'margin:14px 0 2px' }, G.t), h('div', { class: 'sub', style: 'margin-bottom:4px' }, 'Se suele comprar en: ' + G.p)); } kids.push(tarj(g)); });
     if (!pc && c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
     { const ps = pedidosOrdenados(datos).filter(p => lineasCarga(p).length); if (ps.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '👥 Por cliente (' + ps.length + ')'));
-      ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:1px 0;font-size:14px' }, h('div', {}, nomProd(l) || 'Sin producto', cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
+      ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:1px 0;font-size:14px' }, h('div', {}, nomProd(l) || 'Sin producto', (() => { const a = (datos.anot || {})[((l.productos && l.productos.id) || l.id) + '|' + l.unidad_pedida]; return a ? h('div', { class: 'sub', style: 'color:#15803d;font-weight:700' }, '✔ comprado' + (a.proveedor ? ' a ' + a.proveedor : '')) : null; })(), cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
     if (!pc && c.soloSobrante.length) kids.push(h('div', { class: 'card', style: 'opacity:.7' }, h('b', {}, '♻️ Sobrante que nadie ha pedido (para ofrecer)'), h('div', { class: 'sub' }, c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · '))));
     kids.push(h('div', { class: 'aviso-card' }, datos.previoFecha ? '♻️ Ya descontado el sobrante del ' + fechaES(datos.previoFecha) + '.' : 'No hay sobrante anotado para descontar.', ' ', h('a', { href: '#', onclick: e => { e.preventDefault(); go('sobrante', { fecha: (() => { const d = new Date(fecha + 'T12:00:00'); d.setDate(d.getDate() - 1); return hoy(d); })() }); } }, 'Anotar el sobrante del día anterior ›')));
     kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('hojacompra', pc ? { fecha } : { fecha, porCliente: true }) }, pc ? 'Hoja de compra' : 'Por cliente'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
     cont.replaceChildren(...kids.filter(Boolean));
   }
-  async function cargar() { cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); try { const r = await cargarCarga(fecha); datos = soloCompra(r.datos); pintar(); } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } }
-  $app.replaceChildren(shell(pc ? 'Hoja de compra por cliente' : 'Hoja de compra', h('div', {}, h('div', { class: 'barra' }, fi, h('button', { class: 'ghost', onclick: cargar }, '↻')), cont), { volver: volverIni })); renderBanner(); cargar();
+  let PROVS = [], ULT = {}, AJ = {};   /* ULT: a quién se compró la última vez cada producto (memoria) */
+  const dl = h('datalist', { id: 'fj-provs' });
+  async function cargar() { cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); try { const r = await cargarCarga(fecha); datos = soloCompra(r.datos);
+      try { const [pv, ul, aj] = await Promise.all([sb.from('proveedores').select('id,nombre').eq('activo', true).order('nombre'), sb.from('compra_dia').select('producto_id,proveedor,en').not('proveedor', 'is', null).order('en', { ascending: false }).limit(2000), sb.from('compra_ajustes').select('producto_id,unidad,cantidad').eq('fecha', fecha)]);
+        AJ = {}; (aj.data || []).forEach(x => { AJ[x.producto_id + '|' + x.unidad] = { cantidad: x.cantidad }; });
+        PROVS = pv.data || []; ULT = {}; (ul.data || []).forEach(x => { if (!ULT[x.producto_id]) ULT[x.producto_id] = x.proveedor; }); dl.replaceChildren(...[...new Set(PROVS.map(p => p.nombre).concat(Object.values(ULT)))].map(n => h('option', { value: n }))); } catch (e) { }
+      pintar(); } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } }
+  $app.replaceChildren(shell(pc ? 'Hoja de compra por cliente' : 'Hoja de compra', h('div', {}, h('div', { class: 'barra' }, fi, h('button', { class: 'ghost', onclick: cargar }, '↻')), dl, cont), { volver: volverIni })); renderBanner(); cargar();
 }
 const manana0 = () => { const d = new Date(); d.setDate(d.getDate() + 1); return hoy(d); };
 /*GUIA_INICIO*/
@@ -13488,7 +13527,7 @@ function termCompra(fecha, datos) {
   const bl = [{ k: 'tit', t: 'HOJA DE COMPRA' }, { k: 'sub', t: fechaES(fecha) }, { k: 'sep' }], c = compraGrupos(datos);
   if (c.tomate) bl.push({ k: 'nota', t: 'Tomate en total: ' + num(c.tomate.kg) + ' kg (la variedad se decide en el mercado)' });
   if (c.platano) bl.push({ k: 'nota', t: c.platano.t });
-  c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) bl.push({ k: 'cli', t: GRUPOS_COMPRA[g.grupo].t }, { k: 'nota', t: GRUPOS_COMPRA[g.grupo].p }); bl.push({ k: 'fila', t: g.producto, d: g.comprar }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); (g.cajas || []).forEach(t => bl.push({ k: 'nota', t: '   ' + t })); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
+  c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) bl.push({ k: 'cli', t: GRUPOS_COMPRA[g.grupo].t }, { k: 'nota', t: GRUPOS_COMPRA[g.grupo].p }); bl.push({ k: 'fila', t: (g.hecho ? '[x] ' : '') + g.producto, d: g.comprar }); if (g.compradoTxt) bl.push({ k: 'nota', t: '   ' + g.compradoTxt }); if (g.clientes) bl.push({ k: 'nota', t: '   ' + g.clientes }); (g.cajas || []).forEach(t => bl.push({ k: 'nota', t: '   ' + t })); if (g.sobrante) bl.push({ k: 'nota', t: '   pedido ' + g.pedido + ' · sobrante ' + g.sobrante }); if (g.otra) bl.push({ k: 'nota', t: '   OJO: sobrante sin descontar (' + g.otra + '), descuéntalo a ojo' }); });
   if (c.cubierto.length) { bl.push({ k: 'sep' }, { k: 'cli', t: 'YA CUBIERTO CON EL SOBRANTE' }); c.cubierto.forEach(g => bl.push({ k: 'nota', t: g.producto + ': pedido ' + g.pedido + ' · sobrante ' + g.sobrante })); }
   if (c.soloSobrante.length) bl.push({ k: 'sep' }, { k: 'cli', t: 'SOBRANTE QUE NADIE HA PEDIDO' }, { k: 'nota', t: c.soloSobrante.map(g => g.producto + ' ' + g.sobrante).join(' · ') });
   bl.push({ k: 'sep' }, { k: 'cli', t: 'POR CLIENTE' }, ...termCarga(datos, 'clientes').slice(3));
@@ -13501,7 +13540,7 @@ function termCompra(fecha, datos) {
    si con la letra un poco más pequeña (nunca menos de 6,5) entra en una hoja menos, se usa esa */
 function hojaOps(tipo, fecha, datos, que) {
   let m = hojaOps1(tipo, fecha, datos, que, 1);
-  if (m.pags.length > 1) for (const K of [0.94, 0.88, 0.85, 0.82]) { const m2 = hojaOps1(tipo, fecha, datos, que, K); if (m2.pags.length < m.pags.length) m = m2; if (m.pags.length === 1) break; }   /* la que menos hojas ocupa; a igualdad, la letra más grande */
+  if (tipo === 'compra' && m.pags.length > 1) for (const K of [0.94, 0.88, 0.85, 0.82]) { const m2 = hojaOps1(tipo, fecha, datos, que, K); if (m2.pags.length < m.pags.length) m = m2; if (m.pags.length === 1) break; }   /* la que menos hojas ocupa; a igualdad, la letra más grande */
   return m;
 }
 function hojaOps1(tipo, fecha, datos, que, K) {
@@ -13547,7 +13586,7 @@ function hojaOps1(tipo, fecha, datos, que, K) {
     const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; const resta = total - usado; meta = resta <= NC * (FIN() - top - 9) ? resta / NC : null; } cabT(); };
     const medir = (g, gris) => {
       const Lp = LS_(g.producto, z(8.5), false, CWc - 16 - wCo), Lco = LS_(gris ? '0' : g.comprar, z(8.5), true, wCo);
-      const notas = []; if (g.sobrante) notas.push(['Pedido ' + g.pedido + ' · sobrante ' + g.sobrante, GRIS]); if (g.clientes) notas.push([g.clientes, '#1d4ed8']); if ((g.cajas || []).length) notas.push([g.cajas.join(' · '), '#9a3412']);   /* todas las cajas en un renglón seguido, no una por línea */ if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
+      const notas = []; if (g.compradoTxt) notas.push([g.compradoTxt, NEGRO]); if (g.sobrante) notas.push(['Pedido ' + g.pedido + ' · sobrante ' + g.sobrante, GRIS]); if (g.clientes && (K === 1 || tipo !== 'compra')) notas.push([g.clientes, '#1d4ed8']);   /* con letra reducida, quién lo pide ya va abajo en «Por cliente» */ if ((g.cajas || []).length) notas.push([g.cajas.join(' · '), '#9a3412']);   /* todas las cajas en un renglón seguido, no una por línea */ if (g.detalle) notas.push([g.detalle, GRIS]); if (g.otra) notas.push(['Ojo: sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.', NAR]);
       const Ln = notas.flatMap(([t, cc]) => LS_(t, z(6.8), false, CWc - 14).map(l => [l, cc]));
       const hP = Math.max(Lp.length, Lco.length) * zl(9.5), hh = hP + Ln.length * Math.max(7.6, zl(7.8)) + 3;
       return { Lp, Lco, Ln, hP, hh };
@@ -13560,7 +13599,7 @@ function hojaOps1(tipo, fecha, datos, que, K) {
       usado += hh;
       const x = X(), cl = gris ? GRIS : NEGRO;
       if (i % 2) R(x, y, CWc, hh, '#f3f5f3');
-      if (!gris) CK(x + 2, y + 1.8, 7);
+      if (!gris) CK(x + 2, y + 1.8, 7, !!g.hecho);
       Lp.forEach((l, j) => T(l, x + 13, y + zl(8) + j * zl(9.5), z(8.5), { col: cl }));
       Lco.forEach((l, j) => T(l, x + CWc - 2, y + zl(8) + j * zl(9.5), z(8.5), { neg: true, al: 'r', col: cl }));
       Ln.forEach(([l, c2], j) => T(l, x + 13, y + hP + 6 + j * Math.max(7.6, zl(7.8)), z(6.8), { col: c2 }));
@@ -13593,7 +13632,8 @@ function hojaOps1(tipo, fecha, datos, que, K) {
     const otraCol = () => { yMax = Math.max(yMax, y); if (col < NC - 1) { col++; y = top; } else { pags.push([]); cab(false); col = 0; top = yMax = y; meta = null; } };
     const cabeC = hh => { if (y + hh > FIN()) { otraCol(); return true; } return false; };
     const banda = (p, n) => { const t = etqRepCarga(datos, p).replace('🚚 ', '').toUpperCase(); return () => { R(M, y, CW, 13, VERDE); T(t, M + 6, y + 9.5, 8.5, { neg: true, col: '#ffffff' }); T(n, W - M - 6, y + 9.5, 7.5, { col: '#ffffff', al: 'r' }); y += 16; }; };
-    const altoCli = p => { const ls = lineasCarga(p); return 14 + LN_ + (p.clientes && (p.clientes.direccion || p.clientes.localidad) ? 7 : 0) + ls.reduce((a, l) => a + LH + 2 + (cajaLinea(datos, l) ? 7 : 0) + (String(nomProd(l) || '').length > 22 / K ? LH : 0), 0); };   /* alto aproximado, solo para repartir columnas */
+    const enC = tipo === 'compra', anL = l => (datos.anot || {})[((l.productos && l.productos.id) || l.id) + '|' + l.unidad_pedida], compradoL = l => { const a = K < 1 ? null : anL(l); return a ? 'comprado' + (a.proveedor ? ' a ' + a.proveedor : '') : ''; }, cajaL = l => enC && K < 1 ? '' : cajaLinea(datos, l);   /* en la compra, la dirección no hace falta; y con letra reducida, la caja ya va arriba en cada producto */
+    const altoCli = p => { const ls = lineasCarga(p); return 14 + LN_ + (!enC && p.clientes && (p.clientes.direccion || p.clientes.localidad) ? 7 : 0) + ls.reduce((a, l) => a + LH + 2 + (cajaL(l) || (enC && compradoL(l)) ? 7 : 0) + (String(nomProd(l) || '').length > 22 / K ? LH : 0), 0); };   /* alto aproximado, solo para repartir columnas */
     peds.forEach((p, k) => {
       const cli = p.clientes || {}, ls = lineasCarga(p), rid = p.repartidor_id || '';
       if (rid !== repAnt) {
@@ -13609,9 +13649,9 @@ function hojaOps1(tipo, fecha, datos, que, K) {
       const nom = (p.orden_reparto ? p.orden_reparto + '. ' : '') + nombreCli(cli), der = [cli.ruta ? 'R' + cli.ruta : '', cli.forma_pago === 'contado' ? 'CONTADO' : ''].filter(Boolean);
       const derW = der.length ? pdfAncho(der.join('  '), 6.5, true) + 6 : 0;
       const Ln = LS_(nom, ZN, true, CWc - 8 - derW - pdfAncho(' (sigue)', ZN, true)), dir = [cli.direccion, cli.localidad].filter(Boolean).join(' · ');
-      const Ld = dir ? LS_(dir, 6.5, false, CWc - 8).slice(0, K < 1 ? 1 : 2) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
+      const Ld = dir && !enC ? LS_(dir, 6.5, false, CWc - 8).slice(0, K < 1 ? 1 : 2) : [];   /* las notas del pedido son de la oficina: no van a la hoja de carga, como antes */
       const hCab = Ln.length * LN_ + Ld.length * 7 + 4;
-      const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = [l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '', cajaLinea(datos, l)].filter(Boolean).join(' · ');
+      const filas = ls.map(l => { const q = num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida), pes = [enC ? compradoL(l) : '', l.peso_real != null && l.unidad_precio === 'kg' && l.unidad_pedida !== 'kg' ? 'pesado ' + num(l.peso_real) + ' kg' : '', cajaL(l)].filter(Boolean).join(' · ');
         const Lq = LS_(q, ZP, true, wQ), Lp = LS_(nomProd(l) || 'Sin producto', ZP, false, CWc - 18 - Math.min(wQ, Math.max(...Lq.map(t => pdfAncho(t, ZP, true))))), Lnt = pes ? LS_(pes, 6.5, false, CWc - 14) : [];
         return { l, Lq, Lp, Lnt, hh: Math.max(Lp.length, Lq.length) * LH + Lnt.length * 7.5 + 2 }; });
       const total = hCab + 1 + filas.reduce((a, f) => a + f.hh, 0) + 4;
@@ -13626,7 +13666,7 @@ function hojaOps1(tipo, fecha, datos, que, K) {
       cabCli(false);
       filas.forEach(f => {
         if (cabeC(f.hh)) cabCli(true);
-        const x = X(); CK(x + 2, y + 1.5, 6.5, f.l._cargado);
+        const x = X(); CK(x + 2, y + 1.5, 6.5, enC ? !!anL(f.l) : f.l._cargado);
         f.Lp.forEach((l, j) => T(l, x + 12, y + zl(7.5) + j * LH, ZP));
         f.Lq.forEach((l, j) => T(l, x + CWc - 2, y + zl(7.5) + j * LH, ZP, { neg: true, al: 'r' }));
         const y2 = y + Math.max(f.Lp.length, f.Lq.length) * LH; f.Lnt.forEach((l, j) => T(l, x + 12, y2 + 5 + j * 7.5, 6.5, { col: GRIS }));
