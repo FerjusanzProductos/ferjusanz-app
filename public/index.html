@@ -4057,10 +4057,10 @@ function vistaHojaCompra() {
     if (!pc && c.platano) kids.push(h('div', { class: 'card', style: 'border-left:5px solid #ca8a04' }, h('b', {}, '🍌 ' + c.platano.t)));
     /* Tito 3/12/2026: «poner un tick si ya se ha comprado y al mismo tiempo anotar a quién y, si se puede, el precio»: se guarda en compra_dia
        (lo ven todos, también Compras › Qué comprar) y el precio en precios_compra_dia (salen solos los precios de venta). Sale en el PDF y en «Por cliente». */
-    const zonaCompra = g => {
+    const zonaCompra = (g, chkFuera) => {   /* chkFuera: la casilla de la fila en «Hoja para marcar» */
       const P = datos.prc || {}, pr0 = g.its.map(i => P[i.pid]).find(Boolean), us = [...new Set(g.its.map(i => i.unidad).concat(pr0 ? [pr0.unidad] : [], ['kg']))];
-      const chk = h('input', { type: 'checkbox', checked: !!g.hecho, style: 'width:28px;height:28px;margin:0' });
-      const prov = h('input', { list: 'fj-provs', placeholder: '¿A quién se ha comprado?', value: g.prov || g.its.map(i => ULT[i.pid]).find(Boolean) || '', style: 'flex:2;min-width:0;margin:0' });
+      const chk = chkFuera || h('input', { type: 'checkbox', checked: !!g.hecho, style: 'width:28px;height:28px;margin:0' });
+      const ult = g.its.map(i => ULT[i.pid]).find(Boolean), prov = h('input', { list: 'fj-provs', placeholder: '¿A quién se ha comprado?' + (chkFuera && ult ? ' (la última vez: ' + ult + ')' : ''), value: g.prov || (chkFuera ? '' : ult) || '', style: 'flex:2;min-width:0;margin:0' });
       const prec = puedeCompras() ? h('input', { type: 'number', inputmode: 'decimal', step: '0.01', min: '0', placeholder: 'Precio', value: pr0 ? pr0.precio : '', style: 'width:90px;margin:0' }) : null;
       const uSel = prec ? h('select', { style: 'width:auto;margin:0' }, ...us.map(u => h('option', { value: u, selected: (pr0 ? pr0.unidad : g.its[0].unidad) === u }, '€/' + u))) : null;
       const cantQ = i => { const k = i.pid + '|' + i.unidad, a = (datos.anot || {})[k]; return a ? a.cantidad : AJ[k] && AJ[k].cantidad != null ? Number(AJ[k].cantidad) : i.total; };   /* como Qué comprar: no da «compra extra» sin motivo */
@@ -4077,10 +4077,27 @@ function vistaHojaCompra() {
       chk.onchange = marcar; prov.onchange = () => { if (chk.checked) marcar(); }; if (prec) { prec.onchange = ponPrecio; uSel.onchange = () => { if (prec.value !== '') ponPrecio(); }; }
       prov.style.cssText = 'width:100%;margin:6px 0 0';
       const nps = new Set(g.its.map(i => i.pid)).size;
-      return h('div', { style: 'margin-top:6px' }, prec && nps > 1 ? h('div', { class: 'sub' }, 'El precio se pone igual a los ' + nps + ' productos de este grupo.') : null, h('div', { style: 'display:flex;gap:6px;align-items:center' }, h('label', { style: 'display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;margin:0;flex:1' }, chk, chk.checked ? 'Comprado' : 'Comprar'), prec, uSel), prov);
+      return h('div', { style: 'margin-top:6px' }, prec && nps > 1 ? h('div', { class: 'sub' }, 'El precio se pone igual a los ' + nps + ' productos de este grupo.') : null, h('div', { style: 'display:flex;gap:6px;align-items:center' }, chkFuera ? (prec ? h('span', { class: 'sub', style: 'flex:1' }, 'Precio de compra:') : null) : h('label', { style: 'display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;margin:0;flex:1' }, chk, chk.checked ? 'Comprado' : 'Comprar'), prec, uSel), prov);
     };
     const tarj = (g, gris) => h('div', { class: 'card', style: (gris ? 'opacity:.6;' : '') + (g.hecho ? 'border-left:5px solid #15803d;background:#f0fdf4' : '') }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, g.producto), h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), g.clientes ? h('div', { class: 'sub', style: 'color:#1d4ed8' }, '👥 ' + g.clientes) : null, ...(g.cajas || []).map(t => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + t)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '): va en otra unidad o es de otro producto parecido. Descuéntalo a ojo.') : null), h('div', { class: 'tot-num' }, g.comprar || '0')), gris || !g.its.length ? null : zonaCompra(g));
+    /* Tito 3/12/2026: «que se pueda clicar también desde ahí» (desde la hoja): misma hoja que el PDF, por grupos, con la casilla en cada fila.
+       Tocar el nombre abre a quién se compró y el precio. Se recuerda en este móvil si prefiere las tarjetas. */
+    if (!pc && t.length) kids.push(h('div', { style: 'display:flex;gap:6px;margin:10px 0 4px' }, ...[['hoja', '📋 Hoja para marcar'], ['tarjetas', '🗂 Tarjetas']].map(([m, tx]) => h('button', { class: modo === m ? '' : 'ghost', style: 'flex:1', onclick: () => { modo = m; try { localStorage.setItem('fj-hoja-modo', m); } catch (e) { } pintar(); } }, tx))));
+    if (!pc && modo === 'hoja') {
+      const hechos = c.comprar.filter(g => g.hecho).length;
+      if (c.comprar.length) kids.push(h('div', { class: 'sub', style: 'margin:4px 0' }, '✔ ' + hechos + ' de ' + c.comprar.length + ' comprados. Marca la casilla al comprarlo; toca el nombre para apuntar a quién y el precio.'));
+      const fila = g => { const k = g.grupo + '|' + g.producto, ab = abiertos.has(k), abre = () => { ab ? abiertos.delete(k) : abiertos.add(k); pintar(); };
+        const chk = h('input', { type: 'checkbox', checked: !!g.hecho, disabled: !g.its.length, 'aria-label': 'Comprado: ' + g.producto, style: 'width:30px;height:30px;margin:0;flex:none' }), zc = g.its.length ? zonaCompra(g, chk) : null;
+        return h('div', { style: 'border-top:1px solid #e5e7eb;padding:6px 4px;' + (g.hecho ? 'background:#f0fdf4' : '') },
+          h('div', { style: 'display:flex;gap:10px;align-items:center' }, chk,
+            h('div', { style: 'flex:1;min-width:0;cursor:pointer', onclick: abre }, h('div', { style: 'font-weight:700;font-size:16px' }, g.producto),
+              g.hecho ? h('div', { class: 'sub', style: 'color:#15803d;font-weight:700' }, '✔ Comprado' + (g.prov ? ' a ' + g.prov : '') + (g.precio ? ' · ' + g.precio : '')) : g.clientes ? h('div', { class: 'sub' }, g.clientes) : null),
+            h('div', { style: 'font-weight:800;font-size:17px;white-space:nowrap;cursor:pointer', onclick: abre }, (g.comprar || '0') + (ab ? ' ▴' : ' ▾'))),
+          ab ? h('div', { style: 'padding:4px 0 2px 40px' }, h('div', { class: 'sub' }, 'Pedido ' + g.pedido + (g.sobrante ? ' · Sobrante ' + g.sobrante : '')), ...(g.cajas || []).map(x => h('div', { class: 'sub', style: 'color:#9a3412;font-weight:600' }, '📦 ' + x)), g.detalle ? h('div', { class: 'sub' }, g.detalle) : null, g.otra ? h('div', { class: 'sub', style: 'color:#b45309' }, '⚠️ Sobrante sin descontar (' + g.otra + '). Descuéntalo a ojo.') : null, zc) : null); };
+      let caja = null; c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) { const G = GRUPOS_COMPRA[g.grupo]; caja = h('div', { class: 'card', style: 'padding:6px 8px' }, h('div', { style: 'font-weight:800' }, G.t), h('div', { class: 'sub', style: 'margin-bottom:2px' }, 'Se suele comprar en: ' + G.p)); kids.push(caja); } caja.append(fila(g)); });
+    } else {
     if (!pc) c.comprar.forEach((g, i) => { if (!i || g.grupo !== c.comprar[i - 1].grupo) { const G = GRUPOS_COMPRA[g.grupo]; kids.push(h('h3', { style: 'margin:14px 0 2px' }, G.t), h('div', { class: 'sub', style: 'margin-bottom:4px' }, 'Se suele comprar en: ' + G.p)); } kids.push(tarj(g)); });
+    }
     if (!pc && c.cubierto.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '✔ Ya cubierto con el sobrante')); c.cubierto.forEach(g => kids.push(tarj(g, true))); }
     { const ps = pedidosOrdenados(datos).filter(p => lineasCarga(p).length); if (ps.length) { kids.push(h('h3', { style: 'margin:14px 0 4px' }, '👥 Por cliente (' + ps.length + ')'));
       ps.forEach(p => kids.push(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(p.clientes || {})), ...lineasCarga(p).map(l => h('div', { class: 'fila', style: 'border-top:1px solid #e5e7eb;padding:1px 0;font-size:14px' }, h('div', {}, nomProd(l) || 'Sin producto', (() => { const a = (datos.anot || {})[((l.productos && l.productos.id) || l.id) + '|' + l.unidad_pedida]; return a ? h('div', { class: 'sub', style: 'color:#15803d;font-weight:700' }, '✔ comprado' + (a.proveedor ? ' a ' + a.proveedor : '')) : null; })(), cajaLinea(datos, l) ? h('div', { class: 'sub', style: 'color:#9a3412' }, '📦 ' + cajaLinea(datos, l)) : null), h('b', {}, num(l.cantidad_pedida) + ' ' + uniPl(Number(l.cantidad_pedida), l.unidad_pedida))))))); } }
@@ -4089,7 +4106,7 @@ function vistaHojaCompra() {
     kids.push(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, h('button', { class: 'ghost', style: 'flex:1', onclick: () => { state.fecha = fecha; go('carga'); } }, 'Hoja de carga'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('hojacompra', pc ? { fecha } : { fecha, porCliente: true }) }, pc ? 'Hoja de compra' : 'Por cliente'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => go('quien', { fecha }) }, 'A quién hemos comprado')));
     cont.replaceChildren(...kids.filter(Boolean));
   }
-  let PROVS = [], ULT = {}, AJ = {}, busca = '';
+  let PROVS = [], ULT = {}, AJ = {}, busca = '', modo = 'hoja'; const abiertos = new Set(); try { modo = localStorage.getItem('fj-hoja-modo') || 'hoja'; } catch (e) { }
   const bq = h('input', { type: 'search', placeholder: '🔎 Buscar producto (p. ej. manzanas): de quién es y dónde se compró', oninput: debounce(() => { busca = bq.value; pintar(); }, 250) });   /* ULT: a quién se compró la última vez cada producto (memoria) */
   const dl = h('datalist', { id: 'fj-provs' });
   async function cargar() { cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); try { const r = await cargarCarga(fecha); datos = soloCompra(r.datos);
