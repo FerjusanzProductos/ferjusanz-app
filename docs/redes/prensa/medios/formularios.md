@@ -18,6 +18,6 @@ Buenos días: soy Fernando Sanz, de Ferjusanz, empresa familiar mayorista de fru
 
 ## Qué se hizo (3/12/2026)
 La red de Claude no deja abrir estas 5 webs (y el cambio de red fue rechazado), así que no se pueden rellenar los formularios. Se buscaron correos oficiales:
-- **AgroNews CyL**: redaccion@agronewscastillayleon.com (su página de contacto y aviso legal) → correo preparado, sale el 4/12 a las 7:00.
-- **Infoagro**: prensa@infoagro.com (preguntas frecuentes de infoagroexhibition.com, para medios) → correo preparado, sale el 4/12 a las 7:00.
+- **AgroNews CyL**: redaccion@agronewscastillayleon.com (su página de contacto y aviso legal) → enviado el 4/12 a las 7:00.
+- **Infoagro**: prensa@infoagro.com (preguntas frecuentes de infoagroexhibition.com, para medios) → enviado el 4/12 a las 7:00.
 - **FreshPlaza, DA Retail y FRS Food Retail**: no publican correo de redacción (solo formulario; los de directorios no se usan). Quedan sin contactar. DA Retail: 913 15 98 45; FRS: 913 603 173.

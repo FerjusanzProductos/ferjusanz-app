@@ -506,6 +506,42 @@
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
     }
    ]
+  },
+  {
+   "medio": "AgroNews Castilla y León",
+   "email": "redaccion@agronewscastillayleon.com",
+   "hilo": "1a23d8115b725bea",
+   "persona": "",
+   "tema": "agro de Castilla y León (patata y hortaliza)",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-18",
+   "pide": "",
+   "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
+   "enviados": [
+    {
+     "fecha": "2026-12-04",
+     "titulo": "Oferta de artículos (patata y hortaliza, del campo a las cocinas de Madrid y Segovia)"
+    }
+   ]
+  },
+  {
+   "medio": "Infoagro",
+   "email": "prensa@infoagro.com",
+   "hilo": "1a23d811e9f3a130",
+   "persona": "",
+   "tema": "agricultura técnica",
+   "estado": "sin_respuesta",
+   "seguimientos": 0,
+   "proximo": "2026-12-18",
+   "pide": "",
+   "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
+   "enviados": [
+    {
+     "fecha": "2026-12-04",
+     "titulo": "Oferta de artículos técnicos (calibres, comprobar la patata, productos de cada campaña)"
+    }
+   ]
   }
  ]
 }
