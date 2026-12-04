@@ -14,7 +14,7 @@ Lo hace la tarea programada **«Artículos para medios (L-V 7:03)»** (`trig_01F
    - Respuestas automáticas (vacaciones, «hemos recibido») no cambian nada.
    - Si preguntan algo que no sabemos (precios, condiciones, entrevista, visita), contestar que **Fernando Sanz les llama** y avisarlo en el resumen final.
 3. **Envíos de hoy.** Medios con `proximo` ≤ hoy y estado `publica`, `interesado` o `sin_respuesta`; primero `publica`/`interesado`. **Como mucho 6 al día** (el resto, otro día). Para cada uno, un **artículo nuevo** (ver «Cómo es el artículo») y un correo:
-   - **Respuesta en su hilo** (`reply` al último mensaje del hilo), con `to` = `email` del registro (nunca copia ni copia oculta, nunca varios medios en un correo).
+   - **Respuesta en su hilo**: `send_message` con `to`, asunto «Re: …» y `replyToMessageId` = id del último mensaje del hilo (`get_thread`). Con adjuntos por referencia **no** vale `replyThreadId` (Gmail lo rechaza), con `to` = `email` del registro (nunca copia ni copia oculta, nunca varios medios en un correo).
    - Saludo con su nombre si lo sabemos (`persona`), «Buenos días» (sale después de las 7:00). Dos o tres líneas: el artículo, que es inédito y **solo para ellos**, que pueden publicarlo tal cual o adaptarlo, y la petición: «Lo único que les pedimos es que lo firmen como Ferjusanz y enlacen a nuestra web, www.ferjusanz-frutas-verduras.es, y que nos avisen cuando lo publiquen (con el enlace, si puede ser)». A los `sin_respuesta`, una línea de recuerdo del primer correo, sin insistir.
    - Artículo pegado en el cuerpo + el Word adjunto + la foto adjunta.
    - Firma: «Un saludo, / Fernando Sanz / Ferjusanz Productos Hortofrutícolas · Mercamadrid / 609 567 354 · www.ferjusanz-frutas-verduras.es».

@@ -54,8 +54,8 @@
    "persona": "",
    "tema": "hortofrutícola (entrevistas a empresas del sector)",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-18",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -66,6 +66,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-04",
+     "titulo": "De las patatas, cebollas y ajos a más de 200 productos: tres generaciones vendiendo fruta y verdura",
+     "archivo": "medios/2026-12-04-revista-mercados.md"
     }
    ]
   },
@@ -76,8 +81,8 @@
    "persona": "",
    "tema": "el mercado de Mercamadrid y sus mayoristas",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-18",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -88,6 +93,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-04",
+     "titulo": "La alcachofa vuelve a Mercamadrid: cómo elegirla y cómo la aprovechan las cocinas",
+     "archivo": "medios/2026-12-04-mercamadrid.md"
     }
    ]
   },
@@ -98,8 +108,8 @@
    "persona": "",
    "tema": "semanario hortofrutícola",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-18",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -110,6 +120,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-04",
+     "titulo": "Naranja de zumo y naranja de mesa: qué pide la hostelería de Madrid a los cítricos",
+     "archivo": "medios/2026-12-04-valencia-fruits.md"
     }
    ]
   },
@@ -120,8 +135,8 @@
    "persona": "",
    "tema": "hortalizas y frutas: producción, precios y empresas",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-18",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -132,6 +147,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-04",
+     "titulo": "Tomate en invierno: qué piden las cocinas de Madrid entre el raf, el asurcado y el rosa",
+     "archivo": "medios/2026-12-04-hortoinfo.md"
     }
    ]
   },
@@ -142,8 +162,8 @@
    "persona": "",
    "tema": "diario agroalimentario",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-18",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -154,6 +174,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-04",
+     "titulo": "Las coles del invierno: repollo, berza, coliflor y brócoli, del mercado a la cazuela",
+     "archivo": "medios/2026-12-04-agroinformacion.md"
     }
    ]
   },
@@ -164,8 +189,8 @@
    "persona": "",
    "tema": "patata",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-18",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -176,6 +201,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-04",
+     "titulo": "Partir la patata antes de comprarla: cómo se comprueba una partida en invierno",
+     "archivo": "medios/2026-12-04-potatopro.md"
     }
    ]
   },
