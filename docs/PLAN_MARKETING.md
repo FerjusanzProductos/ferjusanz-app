@@ -151,15 +151,15 @@ Todas contestadas en corto en la guía grande **`/blog/preguntas-proveedor-fruta
 | P15 | 👵 | ✅ Hecho el 03/12/2026: `/blog/fruta-mayores-no-pueden-masticar-residencia/` (cuál pedir para trozo blando y para cocinar, doble textura en disfagia, IDDSI, punto de madurez para triturar, plátano fuera de cámara, pedido en dos partes; enlazado desde la guía de preguntas). Saltar. Fruta blanda para mayores con problemas para masticar: cuál y cómo servirla | fruta para mayores que no pueden masticar |
 | P16 | 👵 | ⏭️ Saltada el 03/12/2026 (⚠️ no se pudo abrir la fuente oficial de AESAN desde la sesión; queda para cuando se pueda comprobar). Cuántos kilos de fruta y verdura gasta una residencia por residente y semana ⚠️ | cantidad fruta verdura residencia por persona |
 | P17 | 🏢 | ✅ Hecho el 03/12/2026: `/blog/kilos-verdura-100-menus-comedor/` (gramos limpios por ración × menús ÷ rendimiento propio, verduras que engañan, de kilos a cajas y entregas, 100 menús no son 100 platos, FAQ; enlazado desde la guía de preguntas). Saltar. Cuántos kilos de verdura pedir para 100 menús: cálculo por plato | cantidad verdura por ración comedor |
-| P18 | 🏢 | Gramaje por ración de fruta y verdura en comedores colectivos ⚠️ | gramaje ración fruta comedor colectivo |
-| P19 | 🍽️ | Fruta de postre barata para el menú del día, semana a semana | postre barato menú del día fruta |
-| P20 | 🍽️ | Qué fruta y verdura aguanta más en la cámara de un bar | fruta que aguanta más en nevera restaurante |
-| P21 | 🍽️ | A qué temperatura guardar cada fruta y verdura en hostelería | temperatura conservación fruta y verdura hostelería |
-| P22 | 🍽️ | Cómo madurar aguacate, mango y plátano en la cocina sin que se pasen | madurar aguacate rápido restaurante |
-| P23 | 🍽️ | Setas silvestres en la carta: níscalo, boletus y seta de cardo, cuándo y cómo pedirlas | setas para restaurantes Madrid |
-| P24 | 🍽️ | Tomate para ensalada, para salsa y para tostada: cuál pedir de cada | tipos de tomate para hostelería |
-| P25 | 🍽️ | Lechugas para hostelería: iceberg, romana, hoja de roble y cuál aguanta más | lechuga para restaurantes |
-| P26 | 🍽️ | Naranja de zumo para bares: calibre, rendimiento y cuántas por vaso | naranja de zumo para bares calibre |
+| P18 | 🏢 | ⏭️ Saltada el 04/12/2026 (⚠️ aesan.gob.es no se pudo abrir desde la sesión; queda para cuando se pueda comprobar). Gramaje por ración de fruta y verdura en comedores colectivos ⚠️ | gramaje ración fruta comedor colectivo |
+| P19 | 🍽️ | ⚠️ Saltada el 04/12/2026: ya la cubren la guía de macedonia para el menú del día y la de menú del día saludable. Fruta de postre barata para el menú del día, semana a semana | postre barato menú del día fruta |
+| P20 | 🍽️ | ⚠️ Saltada el 04/12/2026: ya la cubre `/blog/que-no-meter-en-la-camara-restaurante/`. Qué fruta y verdura aguanta más en la cámara de un bar | fruta que aguanta más en nevera restaurante |
+| P21 | 🍽️ | ⚠️ Saltada el 04/12/2026: ya la cubre `/blog/que-no-meter-en-la-camara-restaurante/`. A qué temperatura guardar cada fruta y verdura en hostelería | temperatura conservación fruta y verdura hostelería |
+| P22 | 🍽️ | ⚠️ Saltada el 04/12/2026: ya la cubre la guía de aguacate para restaurantes («Madurarlo o frenarlo»). Cómo madurar aguacate, mango y plátano en la cocina sin que se pasen | madurar aguacate rápido restaurante |
+| P23 | 🍽️ | ⏭️ Saltada el 04/12/2026: no hay níscalo, boletus ni seta de cardo activos en el catálogo. Setas silvestres en la carta: níscalo, boletus y seta de cardo, cuándo y cómo pedirlas | setas para restaurantes Madrid |
+| P24 | 🍽️ | ⚠️ Saltada el 04/12/2026: competiría con la guía vieja «Tipos de tomates» (si acaso, mejorar esa). Tomate para ensalada, para salsa y para tostada: cuál pedir de cada | tipos de tomate para hostelería |
+| P25 | 🍽️ | ⏸️ Esperando foto de lechuga (no hay ninguna en la web para la portada); hacerla cuando Tito mande una y, mientras, seguir con la P27. Lechugas para hostelería: iceberg, romana, hoja de roble y cuál aguanta más | lechuga para restaurantes |
+| P26 | 🍽️ | ✅ Hecho el 04/12/2026: `/blog/naranja-zumo-bares-calibre-hosteleria/` (calibre 5-6 y la máquina, medir el rendimiento con diez naranjas, navel que amarga y tardías, dónde guardarla, cada cuánto pedir, FAQ; enlazado desde la guía de preguntas). Saltar. Naranja de zumo para bares: calibre, rendimiento y cuántas por vaso | naranja de zumo para bares calibre |
 | P27 | 🏢 | Huevos de gallina y de codorniz para cocinas: tamaños y cuántos pedir | huevos para restaurantes Madrid proveedor |
 | P28 | 🏢 | Legumbres para cocinas grandes: cuáles, en qué formato y cómo guardarlas | legumbres para colectividades Madrid |
 | P29 | 🏢 | Fruta y verdura ecológica para comedores: qué hay y cuándo compensa | fruta ecológica comedor escolar Madrid |
