@@ -293,10 +293,59 @@ async function apuntarSobrante(sb: SB, m: any, texto: string, tel: string, nombr
 }
 
 // Siguiente día de reparto: mañana; si cae en domingo, el lunes.
-function siguienteReparto() {
-  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
+function siguienteReparto(desde = new Date()) {
+  const d = new Date(desde.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
   d.setDate(d.getDate() + (d.getDay() === 6 ? 2 : 1));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// deno-lint-ignore no-explicit-any
+const aLineas = (ia: any, ids: Set<string>): Linea[] => (Array.isArray(ia?.lineas) ? ia.lineas : []).slice(0, 80).map((l: any) => ({
+  producto_id: ids.has(l?.producto_id) ? l.producto_id : null, producto: String(l?.producto || "").slice(0, 120),
+  cantidad: Number.isFinite(Number(l?.cantidad)) && l?.cantidad !== null ? Number(l.cantidad) : null, unidad: l?.unidad ? String(l.unidad).slice(0, 30) : null,
+}));
+// Notas de la ficha y lo que compra en Golden, para que la IA descifre con su historial.
+async function sobreCliente(sb: SB, cli: { codigo?: string; notas?: string | null } | null) {
+  return (cli?.notas ? `\nNotas de la oficina sobre cómo pide este cliente (mandan): ${cli.notas}` : "")
+    + (cli?.codigo ? await habitual(sb, cli.codigo).then((h) => h.length ? `\nLo que este cliente compra en Golden el último año (producto|unidad|veces), úsalo para descifrar: ${h.map((x) => `${x.nombre}|${x.unidad}|${x.veces}`).join("; ")}` : "").catch(() => "") : "");
+}
+
+// ---------- Volver a leer lo que quedó «sin leer» ----------
+// Tito, 5/12/2026: la foto de La Figal del 4/12 quedó sin leer (sin saldo en Claude y Gemini saturado).
+// pg_cron llama cada 5 min con x-jarvis-cron: se vuelve a leer UNA tarjeta sin leer de los 2 últimos días (hasta 12 intentos).
+async function releer(sb: SB) {
+  const { data: p } = await sb.from("whatsapp_pedidos").select("id,created_at,tipo,texto_original,medio_id,intentos,reenviado,cliente_id,fecha_entrega,nota")
+    .eq("estado", "nuevo").not("error", "is", null).eq("lineas", "[]").lt("intentos", 12).or("tipo.eq.text,medio_id.not.is.null")
+    .gte("created_at", new Date(Date.now() - 2 * 864e5).toISOString()).order("intentos").order("created_at").limit(1).maybeSingle();
+  if (!p) return "nada";
+  const intentos = (p.intentos || 0) + 1;
+  try {
+    const medio = p.tipo !== "text" ? await bajarMedio(p.medio_id) : null;
+    let cli = p.cliente_id ? (await sb.from("clientes").select("id,codigo,nombre,nombre_comercial,notas").eq("id", p.cliente_id).maybeSingle()).data : null;
+    const contexto = (p.reenviado ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
+      : cli ? `Lo manda el cliente ${cli.nombre_comercial || cli.nombre} (código ${cli.codigo}).` : "Lo manda un número que no está en nuestra lista de clientes.") + await sobreCliente(sb, cli);
+    // deno-lint-ignore no-explicit-any
+    const ia: any = await interpretar(sb, contexto, p.texto_original, medio);
+    if (!ia) throw new Error("Falta la clave de la IA");
+    const ids = new Set((await productos(sb)).map((x) => x.id));
+    let lineas = aLineas(ia, ids), nota = ia.nota || null;
+    if (!cli && ia.cliente) { const r = await clientePorNombre(sb, String(ia.cliente), lineas.map((l) => l.producto_id).filter(Boolean) as string[]);
+      if (r.duda || !r.cliente) nota = [r.duda, r.cliente ? null : r.posibles.length ? "¿Qué cliente es? Posibles: " + r.posibles.join(", ") : `No encuentro el cliente «${ia.cliente}»`, nota].filter(Boolean).join("\n");
+      cli = r.cliente; }
+    if (cli?.codigo && lineas.length) { const af = await afinar(sb, cli, lineas, p.texto_original || ia.transcripcion || null, ids).catch(() => null); if (af) { lineas = af.lineas; nota = [nota, af.nota].filter(Boolean).join("\n"); } }
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(ia.fecha_entrega || "")) ? ia.fecha_entrega : p.fecha_entrega || siguienteReparto(new Date(p.created_at));
+    const { error } = await sb.from("whatsapp_pedidos").update({ lineas, fecha_entrega: fecha, error: null, intentos, cliente_id: cli?.id || null,
+      transcripcion: ia.transcripcion ? String(ia.transcripcion).slice(0, 4000) : null, cliente_texto: !p.cliente_id && ia.cliente ? String(ia.cliente).slice(0, 200) : undefined,
+      nota: [`🔁 Leído más tarde (intento ${intentos}): al llegar la IA no respondía.`, ia.es_pedido ? null : "⚠️ La IA dice que no parece un pedido.", nota].filter(Boolean).join("\n").slice(0, 2000),
+    }).eq("id", p.id).eq("estado", "nuevo");
+    if (error) throw error;
+    await avisarPedido(sb, cli?.nombre_comercial || cli?.nombre || ia.cliente || "WhatsApp", "📥 Pedido leído (estaba sin leer)", lineas.length);
+    return `leído ${p.id}`;
+  } catch (e) {
+    await sb.from("whatsapp_pedidos").update({ intentos, error: String((e as Error).message || e).slice(0, 500),
+      nota: intentos >= 12 ? "Sin leer tras 12 intentos: mira el mensaje original." : p.nota }).eq("id", p.id);
+    return `falla ${p.id} (${intentos})`;
+  }
 }
 
 // ---------- Un mensaje ----------
@@ -347,8 +396,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   const contexto = (escritoCasa ? "Este mensaje lo ha ESCRITO alguien de la casa (Tito o su padre) para apuntar el pedido de un cliente; el nombre del cliente viene en el texto. Aunque traiga también los datos del cliente (NIF, cuenta del banco, direcciones, forma de pago), si trae una lista de productos con cantidades ES un pedido: los datos van a la nota. Si pone precios (p. ej. «a 0,70»), ponlos en la nota. Si no es un pedido de un cliente, es_pedido = false."
     : casa ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
     : cli ? `Lo manda el cliente ${cli.nombre_comercial || cli.nombre} (código ${cli.codigo}).` : `Lo manda un número que no está en nuestra lista de clientes (nombre en WhatsApp: ${nombre || "sin nombre"}).`)
-    + (cli?.notas ? `\nNotas de la oficina sobre cómo pide este cliente (mandan): ${cli.notas}` : "")
-    + (cli?.codigo ? await habitual(sb, cli.codigo).then((h) => h.length ? `\nLo que este cliente compra en Golden el último año (producto|unidad|veces), úsalo para descifrar: ${h.map((x) => `${x.nombre}|${x.unidad}|${x.veces}`).join("; ")}` : "").catch(() => "") : "")
+    + await sobreCliente(sb, cli)
     + (previo ? `\nYa hay un pedido suyo apuntado hace poco${previo.fecha_entrega ? " para el " + previo.fecha_entrega : ""}: ${JSON.stringify(previo.lineas)}` : "");
   // deno-lint-ignore no-explicit-any
   let ia: any = null;
@@ -374,11 +422,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
     if (!cliente) nota = [nota, r.posibles.length ? "¿Qué cliente es? Posibles: " + r.posibles.join(", ") : `No encuentro el cliente «${cliTexto}»`].filter(Boolean).join("\n");
   }
   const ids = new Set((await productos(sb)).map((p) => p.id));
-  // deno-lint-ignore no-explicit-any
-  let lineas: Linea[] = (Array.isArray(ia?.lineas) ? ia.lineas : []).slice(0, 80).map((l: any) => ({
-    producto_id: ids.has(l?.producto_id) ? l.producto_id : null, producto: String(l?.producto || "").slice(0, 120),
-    cantidad: Number.isFinite(Number(l?.cantidad)) && l?.cantidad !== null ? Number(l.cantidad) : null, unidad: l?.unidad ? String(l.unidad).slice(0, 30) : null,
-  }));
+  let lineas = aLineas(ia, ids);
   if (cliente?.codigo && (lineas.length || ia?.es_pedido)) {
     try { const af = await afinar(sb, cliente, lineas, texto || ia?.transcripcion || null, ids); if (af) { lineas = af.lineas; nota = [nota, af.nota].filter(Boolean).join("\n"); if (ia) ia.nota = [ia.nota, af.nota].filter(Boolean).join("\n"); } }
     catch (e) { console.error("afinar", e); }
@@ -403,7 +447,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
     return "añadido";
   }
   const { error: e2 } = await sb.from("whatsapp_pedidos").insert({
-    wa_id: m.id, telefono: tel, nombre_contacto: nombre || null, reenviado: casa, cliente_id: cliente?.id || null, cliente_texto: cliTexto,
+    wa_id: m.id, medio_id: tipo !== "text" ? m[m.type]?.id || null : null, telefono: tel, nombre_contacto: nombre || null, reenviado: casa, cliente_id: cliente?.id || null, cliente_texto: cliTexto,
     fecha_entrega: fecha || (ia?.es_pedido || listaCasa ? siguienteReparto() : null), lineas, tipo, texto_original: texto ? texto.slice(0, 4000) : null, transcripcion: ia?.transcripcion ? String(ia.transcripcion).slice(0, 4000) : null,
     nota: nota ? String(nota).slice(0, 2000) : (ia ? null : "Sin leer: mira el mensaje original."), error: error ? error.slice(0, 500) : null,
   });
@@ -458,6 +502,18 @@ function iguales(a: string, b: string) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("no", { status: 405 });
+  const cron = req.headers.get("x-jarvis-cron");
+  if (cron) { // reintento de pg_cron, con el mismo secreto que la reunión de las 7
+    const sb = admin();
+    const { data: a } = await sb.from("jarvis_ajustes").select("valor").eq("clave", "cron_secreto").maybeSingle();
+    if (!a?.valor || !iguales(cron, String(a.valor))) return new Response("no", { status: 401 });
+    // pg_net no espera la respuesta: se contesta ya y se sigue leyendo (como con 360dialog). En pruebas, x-esperar: 1.
+    const t = releer(sb).then((r) => { console.log("wa releer", r); return r; });
+    // deno-lint-ignore no-explicit-any
+    const er = (globalThis as any).EdgeRuntime;
+    if (er?.waitUntil && req.headers.get("x-esperar") !== "1") { er.waitUntil(t); return new Response("ok"); }
+    return new Response(JSON.stringify(await t), { headers: { "Content-Type": "application/json" } });
+  }
   const secreto = env("WHATSAPP_WEBHOOK_SECRET");
   if (!secreto || !iguales(req.headers.get("x-ferjusanz-secreto") || "", secreto)) return new Response("no", { status: 401 });
   // deno-lint-ignore no-explicit-any
