@@ -107,8 +107,11 @@ async function productos(sb: SB) {
 // Desconocidos: antes de mandar nada a la IA, el texto tiene que nombrar un producto y llevar una cantidad.
 // shortcut: comparación por palabras sueltas; si se cuelan o se pierden pedidos, cambiar por la búsqueda tolerante.
 async function pareceProducto(sb: SB, texto: string) {
-  const palabras = new Set(norm(texto).split(" ").map((w) => w.replace(/(es|s)$/, "")));
   if (!/\d|\b(una?|dos|tres|cuatro|cinco|seis|diez|media|medio|docena)\b/i.test(texto)) return false;
+  return await nombraProducto(sb, texto);
+}
+async function nombraProducto(sb: SB, texto: string) {
+  const palabras = new Set(norm(texto).split(" ").map((w) => w.replace(/(es|s)$/, "")));
   return (await productos(sb)).some((p) => [p.nombre, ...(p.alias || [])].some((n) => tokens(n).some((w) => w.length >= 4 && palabras.has(w.replace(/(es|s)$/, "")))));
 }
 
@@ -168,7 +171,7 @@ async function conGemini(partes: Parte[]) {
 async function conClaude(partes: Parte[]) {
   const r = await fetch("https://api.anthropic.com/v1/messages", { signal: AbortSignal.timeout(90000),
     method: "POST", headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-    body: JSON.stringify({ model: env("HARVEY_MODEL") || "claude-opus-5-5", max_tokens: 2000,
+    body: JSON.stringify({ model: env("WHATSAPP_MODEL") || "claude-haiku-5-5", max_tokens: 4000, output_config: { effort: "low" },
       messages: [{ role: "user", content: partes.map((p) => p.medio ? { type: "image", source: { type: "base64", media_type: p.medio.mime, data: p.medio.data } } : { type: "text", text: p.texto }) }] }),
   });
   const d = await r.json().catch(() => ({}));
@@ -183,7 +186,12 @@ async function interpretar(sb: SB, contexto: string, texto: string | null, medio
   if (medio) partes.push({ medio });
   const audio = medio && !medio.mime.startsWith("image/");
   // Si la primera IA falla o devuelve el JSON roto (29/11/2026, foto de La Figal), prueba la otra antes de dejarlo «sin leer».
-  const turnos = (audio ? [] : [env("ANTHROPIC_API_KEY") && conClaude]).concat(env("GEMINI_API_KEY") ? [conGemini] : []).filter(Boolean) as ((p: Parte[]) => Promise<unknown>)[];
+  return await conIA(partes, !!audio);
+}
+// Ahorro (Tito, 5/12/2026: «eso es mucho dinero»): primero Gemini (gratis); Claude (Haiku, el barato) solo si Gemini falla.
+// Lo que falle del todo lo vuelve a leer releer() cada 5 min. Audios: solo Gemini (Claude no oye).
+async function conIA(partes: Parte[], audio = false) {
+  const turnos = (env("GEMINI_API_KEY") ? [conGemini] : []).concat(!audio && env("ANTHROPIC_API_KEY") ? [conClaude] : []);
   if (!turnos.length) return null; // sin clave de IA: se apunta tal cual, sin leer
   const fallos: string[] = [];
   for (const leer of turnos) { try { return await leer(partes); } catch (e) { fallos.push(String((e as Error).message || e)); } }
@@ -231,9 +239,8 @@ Reglas:
 - Si dice «lo de siempre» o «lo mismo que la otra vez» sin decir productos, pon en "nuevas" sus productos más habituales con la cantidad media y avisa en la nota de que es una propuesta. Si no, "nuevas" vacío.`;
   // deno-lint-ignore no-explicit-any
   let r: any;
-  if (env("ANTHROPIC_API_KEY")) r = await conClaude([{ texto: prompt }]);
-  else if (env("GEMINI_API_KEY")) r = await conGemini([{ texto: prompt }]);
-  else return null;
+  r = await conIA([{ texto: prompt }]);
+  if (!r) return null;
   const porId = new Map(hab.map((h) => [h.id, h]));
   const cambios: string[] = [];
   const out = lineas.map((l) => ({ ...l }));
@@ -387,6 +394,11 @@ async function procesar(sb: SB, m: any, nombre: string) {
   // Si ya está (360dialog reintenta), no se repite.
   const { data: ya } = await sb.from("whatsapp_mensajes").select("id").eq("wa_id", m.id).maybeSingle();
   if (ya) return "repetido";
+  // Ahorro: «ok», «gracias», «oído»… de un cliente no se mandan a la IA (sin números, sin productos y sin «lo de siempre»).
+  if (cli && tipo === "text" && texto && !/\d/.test(texto) && !/siempre|lo mismo|otra vez|repite|igual que/i.test(texto) && !(await nombraProducto(sb, texto))) {
+    await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cli.id, direccion: "entra", texto: texto.slice(0, 4000), tipo, wa_id: m.id });
+    return "mensaje de cliente";
+  }
   // ¿Ya hay un pedido suyo de las últimas 12 horas? Lo que mande ahora puede ser un añadido o un cambio.
   const abierto = async (clienteId: string) => (await sb.from("whatsapp_pedidos").select("id,estado,lineas,fecha_entrega,texto_original,transcripcion,nota").eq("cliente_id", clienteId).in("estado", ["nuevo", "revisado"]).gte("created_at", new Date(Date.now() - 12 * 3600000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
   const previo = cli ? await abierto(cli.id) : null;
