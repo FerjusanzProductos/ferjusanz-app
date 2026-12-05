@@ -1,0 +1,77 @@
+// Lista de verdura y fruta para La Niñata (cliente NIÑATA; ya nos compra patata, cebolla, ajo pelado y huevos), 5/12/2026.
+// Tito: lo de su libreta (pimiento rojo y verde, también de segunda, tomate ensalada, calabacín, cherry, cebolla morada) y algo más
+// (piña, puerro, lechugas, cebolleta, fruta); compra más reciente + 0,40 €; garbanzo + 0,20 €. Sin patata ni huevos.
+// Nunca más caro que la oferta de la semana de la web (web/ofertas.json). Uso: node docs/listas/ninata-lista.mjs
+import fs from 'fs'; import { createRequire } from 'module';
+const { chromium } = createRequire('/home/user/ferjusanz-app/')('playwright');
+const web = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../../web/ofertas.json', import.meta.url))).items.map(([n, p]) => [n, p]));
+// [nombre, última compra (fecha), unidad, margen, nombre en la web]
+const L = [
+  ['Pimientos'],
+  ['Pimiento rojo especial para asar', 1.40, 'kg'],            // Herederos C. Gómez 4/12
+  ['Pimiento verde especial para asar', 2.00, 'kg'],           // Herederos C. Gómez 4/12
+  ['Pimiento verde italiano', 1.40, 'kg'],                     // Madremía 2/12
+  ['Pimiento rojo para cortar y picar (de segunda)', 1.10, 'kg'], // 27/11
+  ['Pimiento verde para cortar y picar (de segunda)', 0.80, 'kg'], // 26/11
+  ['Tomates'],
+  ['Tomate ensalada', 1.00, 'kg', 0.40, 'Tomate ensalada'],    // Madremía 26/11
+  ['Tomate ensalada grande y gordo', 1.30, 'kg', 0.40, 'Tomate ensalada grande y gordo'], // 1/12
+  ['Tomate pera', 0.80, 'kg', 0.40, 'Tomate pera'],            // 26/11
+  ['Tomate rama', 0.90, 'kg'],                                 // Pataleta 2/12
+  ['Tomate cherry pera', 4.00, 'kg'],                          // 28/11
+  ['Verduras'],
+  ['Calabacín', 1.35, 'kg', 0.40, 'Calabacín'],                // 3/12
+  ['Berenjena', 0.80, 'kg', 0.40, 'Berenjena'],                // Madremía 2/12
+  ['Cebolla morada', 1.20, 'kg'],                              // Ibérica Patatas 2/12
+  ['Puerro', 1.30, 'kg'],                                      // 3/12
+  ['Zanahoria', 0.58, 'kg'],                                   // Madremía 2/12
+  ['Pepino', 1.20, 'kg'],                                      // Madremía 2/12
+  ['Calabaza', 0.60, 'kg'],                                    // Pataleta 12/11
+  ['Champiñón (caja de 2,5 kg aprox.)', 7.00, 'caja', 1.00],   // 2,80/kg 2/12; + 0,40 por kilo
+  ['Lechugas y hierbas'],
+  ['Lechuga iceberg', 0.43, 'pieza', 0.40, 'Lechuga iceberg'], // caja de 10 a 4,25 el 4/12
+  ['Lechuga romana (bandeja de 2)', 1.45, 'bandeja', 0.40, 'Lechuga en bandeja'], // 4/12
+  ['Cogollos (bandeja de 3)', 1.00, 'bandeja'],                // 4/12
+  ['Mézclum (bolsa de 500 g)', 1.90, 'bolsa'],                 // Perichán 2/12
+  ['Cebolleta', 2.20, 'manojo'],                               // coste de la lista Hostelería
+  ['Legumbres'],
+  ['Garbanzo castellano (saco de 10 kg)', 1.60, 'kg', 0.20],   // 4/12; Tito: + 0,20
+  ['Fruta'],
+  ['Limón nuevo', 0.95, 'kg', 0.40, 'Limón nuevo'],                  // Pataleta 2/12
+  ['Naranja de zumo', 0.50, 'kg', 0.40, 'Naranja de zumo'],    // Madremía 2/12
+  ['Mandarina', 0.70, 'kg'],                                   // Pataleta 1/12
+  ['Piña', 1.20, 'kg'],                                        // Hnos. Fernández López 1/12
+  ['Manzana Golden', 0.70, 'kg'],                              // Heredia 2/12
+  ['Pera conferencia', 1.15, 'kg'],                            // Nadador 1/12
+  ['Plátano canario', 1.80, 'kg'],                             // Pataleta 1/12
+  ['Banana', 1.10, 'kg'],                                      // Pataleta 2/12
+  ['Kiwi', 1.80, 'kg'],                                        // Pataleta 28/11
+];
+const filas = L.map(([n, c, u, m = 0.40, w]) => {
+  if (!u) return { sec: n };
+  let precio = Math.round((c + m) * 20) / 20; // a 5 céntimos
+  if (Math.abs(precio - (c + m)) > 0.025) throw new Error('redondeo ' + n);
+  if (w && web[w] != null && web[w] < precio) precio = web[w];
+  console.assert(precio >= c + 0.10, 'por debajo de compra + 0,10: ' + n);
+  return { n, precio, u, of: !!(w && web[w] != null) || (u === 'kg' && precio <= 1.20) };
+});
+const e = n => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const tabla = filas.map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
+  `<tr${f.of ? ' class=of' : ''}><td>${f.n}</td><td class=p>${e(f.precio)}</td><td class=u>/ ${f.u}</td></tr>`).join('');
+const html = `<!doctype html><meta charset=utf-8><style>@page{size:A4;margin:10mm 0}*{box-sizing:border-box}body{margin:0;font:13.5px/1.4 Arial,sans-serif}
+.li{width:210mm;padding:2mm 13mm 6mm;color:#000}.lg{color:#2e6b30;font-weight:bold;font-size:36px}.lm{color:#888}
+h1{font-size:22px;margin:4mm 0 0}table{width:100%;border-collapse:collapse;margin-top:2mm}.ley{margin:3mm 0 0;font-weight:bold}.ley span{display:inline-block;width:5mm;height:3.5mm;background:#fff3a8;border:1px solid #d9c650;vertical-align:-1px}
+td{padding:1mm 3mm;border-bottom:1px solid #e6e6e6}td.p{text-align:right;white-space:nowrap;width:28mm;font-weight:bold}td.u{width:26mm;white-space:nowrap;color:#555}tr{page-break-inside:avoid}
+tr.of td{background:#fff3a8}tr.sec td{background:#2e6b30;color:#fff;font-weight:bold;border:0}.pi{margin-top:5mm;font-size:12.5px}.pi b{color:#2e6b30;font-size:14px}</style>
+<div class=li><div class=lg>FERJUSANZ</div><div class=lm>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mercamadrid</div>
+<h1>Verdura y fruta · La Niñata</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada, IVA 4 % no incluido. Precios según mercado.</div>
+<p class=ley><span></span> En amarillo, lo que está en oferta o mejor de precio esta semana.</p><table>${tabla}</table>
+<p class=pi><b>Si no ve algún producto, pregúntenos y se lo buscamos · Ofertas de la semana en www.ferjusanz-frutas-verduras.es</b><br>
+Fernando Sanz · 609 567 354 (llamada o WhatsApp) · www.ferjusanz-frutas-verduras.es</p></div>`;
+const base = new URL('.', import.meta.url).pathname + 'Ferjusanz_Precios_La_Ninata';
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
+await pg.setContent(html);
+await pg.pdf({ path: base + '.pdf', format: 'A4', printBackground: true });
+await pg.screenshot({ path: base + '.jpg', type: 'jpeg', quality: 88, fullPage: true });
+await b.close();
+filas.filter(f => !f.sec).forEach(f => console.log(f.n, f.precio));
