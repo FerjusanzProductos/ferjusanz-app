@@ -19,7 +19,8 @@ grant select on public.cobros_golden to authenticated;
 
 create or replace function public._cobrado_golden(p_serie text, p_numero text, p_codigo text)
 returns numeric language sql stable security definer set search_path = public as $$
-  select coalesce(sum(importe), 0) from cobros_golden where not anulado and serie = p_serie and numero = p_numero and upper(codigo) = upper(p_codigo);
+  select coalesce(sum(importe), 0) from cobros_golden where not anulado and serie = p_serie and numero = p_numero and upper(codigo) = upper(p_codigo)
+    and coalesce(public.rol_actual() in ('oficina', 'admin'), auth.uid() is null);   -- otros roles: 0 (la página del cliente entra sin sesión)
 $$;
 revoke all on function public._cobrado_golden(text, text, text) from public, anon;
 grant execute on function public._cobrado_golden(text, text, text) to authenticated;
@@ -42,7 +43,7 @@ begin
   loop
     exit when v_rest <= 0;
     v_pend := r.pend; if v_pend <= 0 then continue; end if;
-    v_a := least(v_rest, v_pend); if v_pend - v_a <= 0.10 then v_a := least(v_rest, v_pend); end if;   -- céntimos de redondeo: la factura queda pagada
+    v_a := least(v_rest, v_pend);
     insert into cobros_golden (codigo, serie, numero, importe, forma, fecha, cobrado_por, nota)
     values (r.codigo, r.serie, r.numero, v_a, p_forma, coalesce(p_fecha, (now() at time zone 'Europe/Madrid')::date), coalesce(p_cobrado_por, auth.uid()), nullif(trim(p_nota), ''));
     v_rest := round(v_rest - v_a, 2);
