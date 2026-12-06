@@ -45,9 +45,9 @@ const L = [
   ['Naranja de zumo', 0.50, 'kg', 0.60, 'Naranja de zumo'],    // Madremía 2/12
   ['Mandarina', 0.70, 'kg'],                                   // Pataleta 1/12
   ['Piña', 1.20, 'kg'],                                        // Hnos. Fernández López 1/12
-  ['Manzana Golden', 0.70, 'kg'],                              // Heredia 2/12
-  ['Pera conferencia', 1.15, 'kg'],                            // Nadador 1/12
-  ['Plátano canario', 1.80, 'kg'],                             // Pataleta 1/12
+  ['Manzana Golden', 0.70, 'kg', 0.80],  // Tito 6/12: + 0,20 más                              // Heredia 2/12
+  ['Pera conferencia', 1.15, 'kg', 0.80],  // Tito 6/12: + 0,20 más                            // Nadador 1/12
+  ['Banana', 1.10, 'kg', 0.80],                                // Pataleta 2/12; Tito 6/12: bananas (no plátanos) + 0,20 más
   ['Kiwi', 1.80, 'kg'],                                        // Pataleta 28/11
   ['Otros'],
   ['Huevos L', 2.40, 'docena', 0],                             // Tito 6/12: 2,40 la docena
