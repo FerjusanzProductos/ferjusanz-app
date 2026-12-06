@@ -35,7 +35,12 @@ Deno.serve(async (req) => {
   const texto = String(b.texto || "").slice(0, 6000), asunto = String(b.asunto || "Ferjusanz").slice(0, 150);
   if (!b.cliente_id || !texto.trim()) return json({ ok: false, motivo: "datos" }, 400);
   const pdf = typeof b.pdf === "string" && b.pdf.length < 7_000_000 ? b.pdf : null;   // ~5 MB
-  const [c] = await sql`select coalesce(nullif(trim(nombre_comercial), ''), nombre) as nombre, nullif(trim(email), '') as email from public.clientes where id = ${b.cliente_id}`;
+  // A clientes solo de lunes a sábado, de 8:00 a 20:00 (hora de Madrid): nunca de noche (REGLAS_INTERNAS)
+  const ahora = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
+  if (ahora.getDay() === 0 || ahora.getHours() < 8 || ahora.getHours() >= 20) return json({ ok: false, motivo: "noche" });
+  let c: any = null;
+  try { [c] = await sql`select coalesce(nullif(trim(nombre_comercial), ''), nombre) as nombre, nullif(trim(email), '') as email from public.clientes where id = ${b.cliente_id}`; }
+  catch { return json({ ok: false, motivo: "datos" }, 400); }
   if (!c) return json({ ok: false, motivo: "cliente" }, 404);
   if (!c.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) return json({ ok: false, motivo: "sin_correo" });
   const pass = Deno.env.get("GMAIL_APP_PASSWORD"), user = (Deno.env.get("GMAIL_USER") || "").trim();
