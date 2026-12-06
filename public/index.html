@@ -18109,7 +18109,61 @@ function vistaBanco() {
   }
   $app.replaceChildren(shell('Banco', h('div', {},
     h('p', { class: 'sub' }, 'Sube el fichero del banco (Norma 43 o el Excel, un movimiento por línea). La app propone de quién es cada movimiento (cliente o proveedor, con NIF y CP) y qué factura paga; tú lo confirmas o lo corriges. Si subes dos veces el mismo fichero, no se repite nada. Sale en «Informes para Jorge».'),
-    fic, bSubir, guiaFicheroBanco(), resumenCtas, selMes, cont), { volver: volverIni })); renderBanner(); cargar();
+    fic, bSubir, guiaFicheroBanco(), resumenCtas, previsionBanco(), selMes, cont), { volver: volverIni })); renderBanner(); cargar();
+}
+/* Saldo de cierre de cada cuenta: entre los movimientos del último día cargado, el último de la cadena
+   (su saldo no es el «saldo de antes» de ningún otro movimiento de ese día) */
+async function saldosCierreBanco(KS) {
+  const qs = await Promise.all(KS.map(k => sb.from('banco_movimientos').select('fecha,saldo,importe,tipo').like('cuenta', '%' + k).not('saldo', 'is', null).order('fecha', { ascending: false }).limit(80)));
+  const sal = {}; qs.forEach((q, i) => { if (q.error) throw q.error; const ls = q.data || []; if (!ls.length) return; const dia = ls[0].fecha, del = ls.filter(m => m.fecha === dia), c = x => Math.round(Number(x) * 100);
+    const antes = new Set(del.map(m => c(m.saldo) - (m.tipo === 'entrada' ? 1 : -1) * c(m.importe))); sal[KS[i]] = del.find(m => !antes.has(c(m.saldo))) || del[0]; });
+  return sal;
+}
+/* 📈 Previsión de saldo (Tito, 6/12/2026: «cuánto saldo hay en total, juntando la C.B. con la S.L., y cuánto está previsto si se ponen al día
+   con los pagos… el día 20… en otro color como pendiente de cobrar o pendiente de pagar nosotros… que se actualice solo»).
+   Todo se calcula al abrir: saldo del último fichero + lo que toca cobrar (cobros_recordar) − lo que suele salir esos días (banco, 3 meses). */
+function previsionBanco() {
+  const el = h('div', {}); let hasta = null, R = null, abierto = false;
+  const COB = '#15803d', PAG = '#b91c1c', r2 = n => Math.round(n * 100) / 100;
+  const masDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return hoy(d); };
+  const menosMeses = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const f = new Date(y, m - 1 - n, 1), fin = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(); return hoy(new Date(f.getFullYear(), f.getMonth(), Math.min(d, fin), 12)); };
+  const hoyS = hoy(), [yy, mm, dd] = hoyS.split('-').map(Number), finMes = hoy(new Date(yy, mm, 0, 12)), dia20 = dd < 20 ? hoyS.slice(0, 8) + '20' : hoy(new Date(yy, mm, 20, 12));
+  const OPC = [[dia20, 'Día 20'], [finMes, 'Fin de mes'], [masDias(hoyS, 15), 'En 15 días']];
+  hasta = LS.get('fj_prev_hasta_k', 0); hasta = (OPC[hasta] || OPC[0])[0];
+  async function cargar() {
+    try {
+      const [sal, rs, mv] = await Promise.all([saldosCierreBanco(['4501', '1450']), cobrosRecordar(),
+        gesTodas(() => sb.from('banco_movimientos').select('cuenta,fecha,tipo,importe,quien_tipo,concepto').or('cuenta.like.%4501,cuenta.like.%1450').gte('fecha', menosMeses(hoyS, 3)).lte('fecha', hoyS))]);
+      R = { sal, rs, mv }; pintar();
+    } catch (e) { el.replaceChildren(h('div', { class: 'card sub' }, isNetErr(e) ? 'Sin conexión: no puedo calcular la previsión.' : 'No se ha podido calcular la previsión (' + msgErr(e) + ').')); }
+  }
+  function pintar() {
+    const { sal, rs, mv } = R, base = Object.values(sal).reduce((a, m) => a + Number(m.saldo), 0), desde = (sal['4501'] || {}).fecha || hoyS;  /* la C.B. casi no se mueve: manda la fecha de la S.L. */
+    /* 🟢 lo que toca cobrar hasta esa fecha, según el día en que paga cada cliente */
+    const cobra = []; rs.forEach(x => { const t = (x.facturas || []).filter(f => fechaPrevista(f.fecha, x.frec, x.dia) <= hasta).reduce((a, f) => a + Number(f.pend), 0); const v = (x.facturas || []).filter(f => fechaPrevista(f.fecha, x.frec, x.dia) < hoyS).reduce((a, f) => a + Number(f.pend), 0); if (t > 0.009) cobra.push({ x, t, v }); });
+    cobra.sort((a, b) => b.t - a.t); const A = cobra.reduce((a, c) => a + c.t, 0), V = cobra.reduce((a, c) => a + c.v, 0);
+    /* 🔴/🟢 lo que entró y salió esos mismos días en los 3 meses anteriores (media): género, nóminas, Seguridad Social… y datáfono, efectivo, cobros */
+    const ini = masDias(desde, 1); let E = 0, S = 0; const porG = {};
+    for (let k = 1; k <= 3; k++) { const a = menosMeses(ini, k), b = menosMeses(hasta, k); mv.forEach(m => { if (m.fecha < a || m.fecha > b) return; if (m.tipo === 'entrada') E += Number(m.importe); else { S += Number(m.importe); } }); }
+    E = r2(E / 3); S = r2(S / 3);
+    const normal = r2(base + E - S), alDia = r2(normal + V);
+    const lin = (t, v, col, sub, tal) => h('div', { style: 'padding:5px 0;border-top:1px solid var(--borde)' }, h('div', { class: 'fila' }, h('span', { style: 'font-weight:700;color:' + col }, t), h('b', { style: 'white-space:nowrap;color:' + col }, tal ? eur(v) + '\u00a0€' : (col === PAG ? '− ' : '+ ') + eur(Math.abs(v)) + '\u00a0€')), sub ? h('div', { class: 'sub' }, sub) : null);
+    el.replaceChildren(h('details', { class: 'card', open: abierto, style: 'border-left:5px solid #7c3aed', ontoggle: e => { abierto = e.currentTarget.open; } },
+      h('summary', { style: 'min-height:44px;cursor:pointer' }, h('span', { style: 'font-weight:700' }, '📈 Previsión de saldo al ' + fechaES(hasta) + ': '), h('b', { style: 'color:' + (normal < 0 ? PAG : COB) }, eur(normal) + ' €'), h('span', { class: 'sub' }, ' · si pagan los atrasados: ' + eur(alDia) + ' €')),
+      h('div', { class: 'chips', style: 'margin-top:6px' }, ...OPC.map(([f, t], i) => h('button', { class: 'chip' + (hasta === f ? ' on' : ''), onclick: () => { hasta = f; LS.set('fj_prev_hasta_k', i); pintar(); } }, t + ' (' + fechaES(f).slice(0, 5) + ')'))),
+      lin('💰 Saldo hoy (S.L. + C.B.)', base, base < 0 ? PAG : 'inherit', Object.entries(sal).map(([k, m]) => (k === '4501' ? 'S.L.' : 'C.B.') + ' ' + eur(m.saldo) + ' € el ' + fechaES(m.fecha)).join(' · ') + (base < 0 ? ' · en negativo: tirando de la póliza' : ''), true),
+      h('details', {}, h('summary', { style: 'cursor:pointer;min-height:40px' }, lin('🟢 Pendiente de cobrar hasta el ' + fechaES(hasta), A, COB, cobra.length + ' clientes, según el día en que paga cada uno · de eso, ya atrasado: ' + eur(V) + ' € (toca para ver quién)')),
+        ...cobra.slice(0, 40).map(c => h('div', { class: 'fila tap', style: 'min-height:38px;border-top:1px dashed var(--borde);cursor:pointer', onclick: () => c.x.cliente_id ? go('cliente', { id: c.x.cliente_id }) : null }, h('div', {}, h('div', { style: 'font-weight:600' }, nomRec(c.x)), h('div', { class: 'sub' }, c.v > 0.009 ? 'atrasado ' + eur(c.v) + ' €' : 'le toca antes del ' + fechaES(hasta))), h('b', { style: 'color:' + COB + ';white-space:nowrap' }, eur(c.t) + ' €')))),
+      lin('🔴 Pendiente de pagar nosotros (estimado)', S, PAG, 'Lo que salió de media esos mismos días en los 3 meses anteriores (género, nóminas, Seguridad Social, furgonetas…). Las facturas de proveedores de Golden no están al día y no se usan.'),
+      lin('🟢 Lo que suele entrar esos días', E, COB, 'Media de los 3 meses anteriores: cobros de los que pagan con regularidad, datáfono, efectivo… (ya incluye lo normal de los clientes).'),
+      h('div', { style: 'padding:8px 0;border-top:2px solid var(--borde)' },
+        h('div', { class: 'fila' }, h('b', {}, '📈 Previsto el ' + fechaES(hasta) + ' (mes normal)'), h('b', { style: 'font-size:18px;color:' + (normal < 0 ? PAG : COB) }, eur(normal) + ' €')),
+        h('div', { class: 'sub' }, 'Saldo de hoy + lo que suele entrar − lo que suele salir (' + eur(base) + ' + ' + eur(E) + ' − ' + eur(S) + ').'),
+        h('div', { class: 'fila' }, h('span', {}, 'Si además pagan todos los atrasados'), h('b', { style: 'font-size:18px;color:' + (alDia < 0 ? PAG : COB) }, eur(alDia) + ' €')),
+        h('div', { class: 'sub' }, 'Lo de arriba + lo que ya tenían que haber pagado (' + eur(V) + ' €). Lo que toca cobrar en plazo ya va dentro de «lo que suele entrar».')),
+      h('div', { class: 'sub' }, 'Se recalcula sola cada vez que se abre, con el último fichero del banco y lo que diga Golden. Es una estimación: el saldo es el del último fichero cargado (' + fechaES(desde) + ').')));
+  }
+  cargar(); return el;
 }
 /* 💰 Saldo de cada cuenta y lo que entra en la de la C.B. (Tito, 6/12/2026: «la mayoría va por la S.L. Por la de la C.B. no entra nada,
    pero lo que entre quiero que salga… intuyo que hay dinero»). El saldo es el que trae el fichero del banco en su último movimiento. */
@@ -18117,12 +18171,8 @@ function resumenCuentasBanco() {
   const el = h('div', {});
   (async () => { try {
     const KS = ['4501', '1450', '8774'];
-    const [qs, e] = await Promise.all([Promise.all(KS.map(k => sb.from('banco_movimientos').select('fecha,saldo,importe,tipo').like('cuenta', '%' + k).not('saldo', 'is', null).order('fecha', { ascending: false }).limit(80))),
-      sb.from('banco_movimientos').select('fecha,importe,concepto,persona,quien_tipo,estado').like('cuenta', '%1450').eq('tipo', 'entrada').gte('fecha', hoyMas(-120)).order('fecha', { ascending: false }).limit(50)]);
-    if (e.error) throw e.error; const sal = {};
-    /* saldo de cierre: entre los movimientos del último día, el último de la cadena (su saldo no es el «saldo de antes» de ningún otro) */
-    qs.forEach((q, i) => { if (q.error) throw q.error; const ls = q.data || []; if (!ls.length) return; const dia = ls[0].fecha, del = ls.filter(m => m.fecha === dia), c = x => Math.round(Number(x) * 100);
-      const antes = new Set(del.map(m => c(m.saldo) - (m.tipo === 'entrada' ? 1 : -1) * c(m.importe))); sal[KS[i]] = del.find(m => !antes.has(c(m.saldo))) || del[0]; });
+    const [sal, e] = await Promise.all([saldosCierreBanco(KS), sb.from('banco_movimientos').select('fecha,importe,concepto,persona,quien_tipo,estado').like('cuenta', '%1450').eq('tipo', 'entrada').gte('fecha', hoyMas(-120)).order('fecha', { ascending: false }).limit(50)]);
+    if (e.error) throw e.error;
     const NOM = { '4501': 'S.L. (…4501)', '1450': 'C.B. (…1450)', '8774': '…8774' };
     const ent = e.data || [], sumE = ent.reduce((a, m) => a + Number(m.importe), 0);
     el.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'nombre' }, '💰 Saldo de cada cuenta'),
