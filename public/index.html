@@ -6436,11 +6436,11 @@ async function contarChat() {
   try {
     let visto = LS.get(claveVisto(), null);
     if (!visto) { visto = new Date().toISOString(); LS.set(claveVisto(), visto); }
-    const r = await sb.from('mensajes').select('id', { count: 'exact', head: true }).gt('creado', visto).neq('autor', state.user.id);
+    const r = await sb.from('mensajes').select('id', { count: 'exact', head: true }).gt('creado', visto).or('autor.is.null,autor.neq.' + state.user.id);
     if (r.error) return;
     const antes = state.chatNoLeidos; state.chatNoLeidos = r.count || 0;
     if (state.chatNoLeidos && AV().chat) {
-      const u = await sb.from('mensajes').select('autor,texto,creado').neq('autor', state.user.id).order('creado', { ascending: false }).limit(1);
+      const u = await sb.from('mensajes').select('autor,texto,creado').or('autor.is.null,autor.neq.' + state.user.id).order('creado', { ascending: false }).limit(1);
       const m = u.data && u.data[0]; const kA = 'fj_av_chat_' + state.user.id; const ya = LS.get(kA, null);
       if (m && m.creado !== ya) { LS.set(kA, m.creado); if (ya) avisar('Chat · ' + (quienEs(m.autor) || 'Mensaje nuevo'), m.texto, 'chat'); }
     }
@@ -6459,8 +6459,8 @@ function vistaChat() {
   function burbuja(m) {
     const g = state.gente[m.autor] || {}; const es = m.autor === mio;
     return h('div', { class: 'msg' + (es ? ' mio' : ''), 'data-id': m.id, onclick: es || state.perfil.rol === 'admin' ? () => borrar(m) : null },
-      es ? null : avatar(m.autor, g.nombre, 30),
-      h('div', { class: 'burbuja' }, es ? null : h('span', { class: 'quien2' }, g.nombre || 'Alguien'), m.texto, h('span', { class: 'hora' }, fmtHora(m.creado))));
+      es ? null : avatar(m.autor, g.nombre || (m.autor ? '' : 'Aviso'), 30),
+      h('div', { class: 'burbuja' }, es ? null : h('span', { class: 'quien2' }, g.nombre || (m.autor ? 'Alguien' : 'Aviso automático')), m.texto, h('span', { class: 'hora' }, fmtHora(m.creado))));
   }
   function pintar(bajar) {
     const kids = []; let dia = '';
@@ -12336,7 +12336,11 @@ function vistaDeudas() {
         /* Cobrados en la app que Carmen aún tiene que marcar en Golden (Tito, 5/12/2026); se quitan solos cuando Golden los trae cobrados */
         try { const cq = await sb.from('golden_cobros_confirmados').select('serie,numero,codigo,fecha_cobro,nota').eq('pendiente_golden', true); gmar = [];
           if (!cq.error && cq.data.length) { const tq = await sb.from('golden_tesoreria').select('codigo,nombre,serie,numero,total').eq('tipo', 'C').in('numero', cq.data.map(c => c.numero)); const tes = tq.data || [];
-            gmar = cq.data.map(c => Object.assign({}, c, tes.find(t => t.serie === c.serie && t.numero === c.numero && String(t.codigo).toUpperCase() === String(c.codigo).toUpperCase()) || {})); } } catch (e6) { gmar = []; }
+            gmar = cq.data.map(c => Object.assign({}, c, tes.find(t => t.serie === c.serie && t.numero === c.numero && String(t.codigo).toUpperCase() === String(c.codigo).toUpperCase()) || {})); } 
+          /* Pagos a cuenta apuntados en la app (Tito, 6/12/2026: «que todos los clientes que se han pagado, que les salga el aviso a Carmen»): hasta que Carmen pulse «Ya está en Golden» */
+          const aq = await sb.from('cobros_golden').select('id,codigo,serie,numero,importe,forma,fecha,cobrado_por').eq('anulado', false).eq('en_golden', false).order('fecha');
+          (aq.data || []).filter(x => !gmar.some(c => c.serie === x.serie && c.numero === x.numero && String(c.codigo).toUpperCase() === String(x.codigo).toUpperCase())).forEach(x => gmar.push({ serie: x.serie, numero: x.numero, codigo: x.codigo, fecha_cobro: x.fecha, total: x.importe, cg: x.id,
+            nota: 'A cuenta: ' + eur(x.importe) + ' € en ' + x.forma + ((state.gente[x.cobrado_por] || {}).nombre ? ' (cobró ' + state.gente[x.cobrado_por].nombre + ')' : '') + '. Apúntalo en Golden como «a cuenta».' })); } catch (e6) { gmar = []; }
         LS.set('fj_deudas_gold', [gold, gcli]); } catch (e3) { if (!isNetErr(e3)) gold = []; else [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); }
     } catch (e) { if (!isNetErr(e)) { cont.replaceChildren(h('p', { class: 'err' }, msgErr(e))); return; } filas = LS.get('fj_cobros_pend', []); dias = LS.get('fj_cobros_dias', {}); [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); cache = true; }
     /* Para deducir cómo paga cada cliente: sus facturas de Golden de los últimos 5 meses */
@@ -12384,8 +12388,9 @@ function vistaDeudas() {
         h('details', { open: true }, h('summary', { style: 'font-weight:700;color:var(--verde-osc);min-height:36px;cursor:pointer' }, '✅ Han pagado esta semana (' + gpag.length + ')'), ...gpag.map(x => h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + ' · marcada cobrada el ' + fechaES(x.fecha_cobro_pago))), h('b', { style: 'color:var(--verde-osc);white-space:nowrap' }, eur(x.total) + ' €'))),
           gpag.length ? null : h('div', { class: 'sub' }, 'Nadie marcado como cobrado en Golden en los últimos 7 días.')));
       const marcar = gmar.length ? h('div', { class: 'card', style: 'border-left:5px solid #ea580c;background:rgba(234,88,12,.08)' }, h('div', { class: 'nombre', style: 'color:#ea580c' }, '🟠 Carmen: marcar como cobradas en Golden (' + gmar.length + ')'),
-        h('div', { class: 'sub' }, 'Ya están pagadas (se ve en el banco) y en la app ya salen cobradas. Falta marcarlas en Golden › Tesorería › Cobros; al cargar Golden se quitan solas de aquí.'),
-        ...gmar.map(x => h('div', { class: 'fila', style: 'min-height:44px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || x.codigo || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + (x.fecha_cobro ? ' · pagada el ' + fechaES(x.fecha_cobro) : ''))), x.total ? h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.total) + ' €') : null))) : null;
+        h('div', { class: 'sub' }, 'Han pagado (visto en el banco o apuntado en la app) y en la app ya salen cobradas. Falta marcarlas en Golden › Tesorería › Cobros; al cargar Golden se quitan solas de aquí. Los pagos «a cuenta» se quitan al pulsar «✔ Ya está en Golden».'),
+        ...gmar.map(x => h('div', { class: 'fila', style: 'min-height:44px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || x.codigo || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + (x.fecha_cobro ? (x.cg ? ' · ' : ' · pagada el ') + fechaES(x.fecha_cobro) : '')), x.nota ? h('div', { class: 'sub' }, String(x.nota).replace(/^App: /, '')) : null,
+          x.cg ? h('button', { class: 'ghost small', style: 'margin-top:4px', onclick: async () => { const r = await sb.rpc('cobro_golden_hecho', { p_id: x.cg }); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast('Hecho'); cargar(); } }, '✔ Ya está en Golden') : null), x.total ? h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.total) + ' €') : null))) : null;
       pa.prepend(...(marcar ? [marcar] : []), avisoCobro, resG, h('div', { class: 'letra' }, 'Facturas por cobrar en Golden (' + gs.length + ')'), ...gs.map(filaG), ...(ps.length ? [h('div', { class: 'letra' }, 'Albaranes de la app (pruebas)')] : []));
       if (!cl.length) pb.replaceChildren(buscar2);
       /* 📣 Quién debe, cuánto, cuándo paga y su mensaje para recordarle (Tito, 6/12/2026): panel de Golden + banco */
