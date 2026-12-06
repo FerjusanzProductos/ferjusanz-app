@@ -11963,13 +11963,14 @@ function explicaPend(FAC) { const ps = (FAC && FAC.ok ? FAC.facturas : []).filte
       + (R.falta && R.aCuenta > 0.009 ? ': ' + faltaTxt(f, R) + (R.resto > 0.05 ? ' y ' + eur(R.resto) + ' € que faltaron en lo pagado a cuenta' : '') : '') + '.'; });
   ls.push('En total queda por pagar ' + eur(FAC.debe) + ' €' + (ps.length > 1 ? ' (la suma de las ' + ps.length + ' facturas de arriba)' : '') + '.');
   if ((FAC.albaranes || []).length) ls.push('Además hay ' + FAC.albaranes.length + (FAC.albaranes.length === 1 ? ' albarán entregado' : ' albaranes entregados') + ' (' + eur(FAC.albaranes.reduce((a, x) => a + Number(x.total), 0)) + ' €) que aún no están en ninguna factura: no cuentan en ese total.');
-  ls.push('Para pagar por transferencia: beneficiario ' + EMPRESA.nombre + (FAC.iban ? ', IBAN ' + ibanBonito(FAC.iban) : '') + ', importe ' + eur(FAC.debe) + ' €, y en el concepto los números de factura (' + ps.map(f => f.numero).join(', ') + ') y vuestro nombre. O al repartidor en la próxima entrega.');
+  ls.push('Para pagar por transferencia: beneficiario ' + EMPRESA.nombre + (FAC.iban ? ', IBAN ' + ibanBonito(FAC.iban) : '') + ', importe ' + eur(FAC.debe) + ' €, y en el concepto los números de factura (' + ps.map(f => f.numero).join(', ') + ') y tu nombre. O al repartidor en la próxima entrega.');
   return ls; }
 const partirPdf = (t, size, ancho, neg) => { const rs = []; let r = ''; String(t).split(' ').forEach(w => { const q = r ? r + ' ' + w : w; if (r && pdfAncho(q, size, neg) > ancho) { rs.push(r); r = w; } else r = q; }); rs.push(r); return rs; };
 const nombrePdf = (pre, nombre) => [pre, String(nombre || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60), hoy()].filter(Boolean).join(' ') + '.pdf';
 /* 🏦 Datos para la transferencia, cada uno con su «Copiar» (Tito, 6/12/2026) */
 function cajaTransferencia(FAC, nombre) { if (!(FAC && FAC.ok && FAC.debe > 0.009)) return null;
-  const concepto = 'Fras. ' + FAC.facturas.filter(f => f.estado === 'pendiente').map(f => f.numero).join(', ') + (nombre ? ' · ' + nombre : '');
+  const fr = 'Fras. ' + FAC.facturas.filter(f => f.estado === 'pendiente').map(f => f.numero).join(', '), con = fr + (nombre ? ' · ' + nombre : '');
+  const concepto = con.length <= 140 ? con : fr.length <= 140 ? fr : ('Facturas pendientes · ' + (nombre || '')).slice(0, 140);   /* los bancos suelen cortar a 140 letras */
   const fila = (et, val, copia) => h('div', { class: 'fila', style: 'gap:8px;padding:6px 0;border-top:1px solid #bbf7d0;align-items:center' }, h('div', { style: 'min-width:0;text-align:left' }, h('div', { class: 'sub' }, et), h('b', { style: 'overflow-wrap:anywhere' }, val)),
     h('button', { class: 'ghost small', style: 'min-height:42px;white-space:nowrap', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(copia); b.textContent = '✔ Copiado'; setTimeout(() => { b.textContent = '📋 Copiar'; }, 2000); } catch (x) { b.textContent = 'Mantén pulsado el dato'; } } }, '📋 Copiar'));
   return h('div', { style: 'background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:8px 10px;margin:8px 0' }, h('div', { style: 'font-weight:800;color:#166534' }, '🏦 Para pagar por transferencia'),
