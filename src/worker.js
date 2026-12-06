@@ -17,6 +17,23 @@ import pres_f_ancha from "../public/pres/f-ancha.jpg";
 import pres_f_contacto from "../public/pres/f-contacto.jpg";
 import pres_f_portada from "../public/pres/f-portada.jpg";
 import pres_f_quienes from "../public/pres/f-quienes.jpg";
+import pres_p_agricultores from "../public/pres/p-agricultores.jpg";
+import pres_p_aguacate from "../public/pres/p-aguacate.jpg";
+import pres_p_cargar from "../public/pres/p-cargar.jpg";
+import pres_p_cebolla from "../public/pres/p-cebolla.jpg";
+import pres_p_champinon from "../public/pres/p-champinon.jpg";
+import pres_p_fresas from "../public/pres/p-fresas.jpg";
+import pres_p_fruta from "../public/pres/p-fruta.jpg";
+import pres_p_huevos from "../public/pres/p-huevos.jpg";
+import pres_p_legumbres from "../public/pres/p-legumbres.jpg";
+import pres_p_limon from "../public/pres/p-limon.jpg";
+import pres_p_naranja from "../public/pres/p-naranja.jpg";
+import pres_p_patata from "../public/pres/p-patata.jpg";
+import pres_p_patatapelada from "../public/pres/p-patatapelada.jpg";
+import pres_p_reparto from "../public/pres/p-reparto.jpg";
+import pres_p_setas from "../public/pres/p-setas.jpg";
+import pres_p_tomate from "../public/pres/p-tomate.jpg";
+import pres_p_verdura from "../public/pres/p-verdura.jpg";
 import pres_lado1 from "../public/pres/lado1.jpg";
 import pres_lado2 from "../public/pres/lado2.jpg";
 import pres_lado3 from "../public/pres/lado3.jpg";
@@ -81,6 +98,23 @@ const ARCHIVOS = {
   "/pres/f-contacto.jpg": [pres_f_contacto, "image/jpeg"],
   "/pres/f-portada.jpg": [pres_f_portada, "image/jpeg"],
   "/pres/f-quienes.jpg": [pres_f_quienes, "image/jpeg"],
+  "/pres/p-agricultores.jpg": [pres_p_agricultores, "image/jpeg"],
+  "/pres/p-aguacate.jpg": [pres_p_aguacate, "image/jpeg"],
+  "/pres/p-cargar.jpg": [pres_p_cargar, "image/jpeg"],
+  "/pres/p-cebolla.jpg": [pres_p_cebolla, "image/jpeg"],
+  "/pres/p-champinon.jpg": [pres_p_champinon, "image/jpeg"],
+  "/pres/p-fresas.jpg": [pres_p_fresas, "image/jpeg"],
+  "/pres/p-fruta.jpg": [pres_p_fruta, "image/jpeg"],
+  "/pres/p-huevos.jpg": [pres_p_huevos, "image/jpeg"],
+  "/pres/p-legumbres.jpg": [pres_p_legumbres, "image/jpeg"],
+  "/pres/p-limon.jpg": [pres_p_limon, "image/jpeg"],
+  "/pres/p-naranja.jpg": [pres_p_naranja, "image/jpeg"],
+  "/pres/p-patata.jpg": [pres_p_patata, "image/jpeg"],
+  "/pres/p-patatapelada.jpg": [pres_p_patatapelada, "image/jpeg"],
+  "/pres/p-reparto.jpg": [pres_p_reparto, "image/jpeg"],
+  "/pres/p-setas.jpg": [pres_p_setas, "image/jpeg"],
+  "/pres/p-tomate.jpg": [pres_p_tomate, "image/jpeg"],
+  "/pres/p-verdura.jpg": [pres_p_verdura, "image/jpeg"],
   "/pres/lado1.jpg": [pres_lado1, "image/jpeg"],
   "/pres/lado2.jpg": [pres_lado2, "image/jpeg"],
   "/pres/lado3.jpg": [pres_lado3, "image/jpeg"],

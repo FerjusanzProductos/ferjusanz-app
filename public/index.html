@@ -7130,7 +7130,7 @@ function vistaMas() {
       puedeCompras() ? c('💲', 'Precios de compra del día', () => { LS.set('fj_precios_modo', 'hoy'); go('precios'); }, V) : null, c('♻️', 'Sobrante', () => go('sobrante'), V)),
     ...g('Entregas y pedidos', c('🚦', 'Camino de los pedidos', () => go('camino'), '#2f7d4a'), c('✅', 'Entregas', () => go('entregas'), '#2f7d4a'), c('🧾', 'Albaranes', () => go('albaranes'), '#2f7d4a'), c('📑', 'Lista de pedidos', () => go('pedidos'), '#2f7d4a'), esOficina() ? c('📥', 'Pedidos entrantes', () => go('whatsapp'), '#2f7d4a') : null, c('🗺️', 'Ruta', () => go('ruta'), '#2f7d4a')),
     ...g('Compras y mercancía', puedeCompras() ? c('📥', 'Facturas de proveedores', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }, A) : null, puedeCompras() ? c('🛒', 'Compras', () => go('compras'), A) : null, c('🔎', 'A quién compramos hoy', () => go('quien'), A), puedeCompras() ? c('🔎', 'Trazabilidad', () => go('traza'), A) : null),
-    ...g('Clientes y productos', c('👥', 'Clientes', () => { window.__cliFiscal = false; go('clientes'); }, Z), c('🥬', 'Productos', () => go('catalogo'), Z), esOficina() ? c('🔎', 'Productos sin reconocer', () => go('sinreconocer'), Z) : null, esOficina() ? c('📐', 'Formatos', () => go('formatos'), Z) : null, c('🌐', 'Portal de clientes', () => go('paginasclientes'), Z), c('📇', 'Enseñar mi tarjeta', mostrarTarjeta, Z), c('📇', 'Tarjetas', () => go('comercial', { tab: 'tarjetas' }), Z)),
+    ...g('Clientes y productos', c('👥', 'Clientes', () => { window.__cliFiscal = false; go('clientes'); }, Z), c('🥬', 'Productos', () => go('catalogo'), Z), esOficina() ? c('🔎', 'Productos sin reconocer', () => go('sinreconocer'), Z) : null, esOficina() ? c('📐', 'Formatos', () => go('formatos'), Z) : null, c('🌐', 'Portal de clientes', () => go('paginasclientes'), Z), c('🤝', 'Cliente nuevo', () => go('comercial', { tab: 'nuevo' }), Z), c('📇', 'Enseñar mi tarjeta', mostrarTarjeta, Z), c('📇', 'Tarjetas', () => go('comercial', { tab: 'tarjetas' }), Z)),
     ...g('Facturas y análisis', esOficina() && veCifras() ? c('📊', 'Panel de la empresa', () => go('panel'), Z) : null, esOficina() ? c('📤', 'Facturas para Golden', () => go('prefacturas'), Z) : null, esOficina() ? c('📄', 'Facturas de clientes', () => go('facturascli'), Z) : null, esOficina() && FACTURAR_APP ? c('🧾', 'Facturas (desde la app) · PRUEBAS', () => go('facturasapp'), Z) : null, esOficina() ? c('🏢', 'Datos de la empresa', () => go('empresa'), Z) : null, esOficina() ? c('🧾', 'Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }, Z) : null, esOficina() ? c('🗂️', 'Histórico de Golden', () => go('golden'), Z) : null, esOficina() && veCifras() ? c('📊', 'Resumen y correo', () => go('resumen'), Z) : null, veMargenes() ? c('📈', 'Rentabilidad', () => go('rentabilidad'), Z) : null, veCobros() ? c('💶', veMargenes() ? 'Margen y cobros (Golden)' : 'Cobros y pagos (Golden)', () => go('goldenmargen'), Z) : null, esOficina() && CAJA_APP ? c('💵', 'Caja (efectivo)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('caja'), Z) : null, esOficina() ? c('⛽', 'Gastos de reparto', () => go('gastosreparto'), Z) : null, veSueldos() && veMargenes() ? c('📒', 'Cuenta de resultados', () => go('pyg'), Z) : null, veSueldos() ? c('💼', 'Gastos de personal', () => go('personal'), Z) : null, esOficina() && veCifras() && BANCO_APP ? c('🏦', 'Banco' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('banco'), Z) : null, esOficina() && veCifras() ? c('📤', 'Informes para Jorge', () => go('gestoria'), Z) : null, esOficina() ? c('🤝', 'Comercial', () => go('comercial'), Z) : null, esOficina() ? c('💶', 'Tarifas nuevas', () => go('tarifas'), Z) : null),
     ...g('Cobros y deudas', c('💰', 'Cobros', () => go('cobros'), '#b7791f'), c('🧮', 'Deudas', () => go('deudas'), '#b7791f')),
     ...g('Equipo y avisos', c('💬', 'Chat', () => go('chat'), M, state.chatNoLeidos ? String(state.chatNoLeidos) : ''), c('📢', 'Avisos y ofertas', () => go('avisos'), M), c('⚠️', 'Incidencias', () => go('incidencias'), R),
@@ -15241,12 +15241,24 @@ function presFotoEmoji(nombre, k) {
 function presDibujos(d, todos) { d.fotos = d.fotos || {}; (d.items || []).filter(x => x && x.trim()).forEach((x, i) => { if (todos || !d.fotos[x]) d.fotos[x] = presFotoEmoji(x, i); }); }
 const presFotoBytes = (() => { const memo = new Map(); return f => { if (!f || !f.u) return null; if (memo.has(f.u)) return memo.get(f.u); const b = atob(f.u.split(',')[1] || ''), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); memo.set(f.u, u); return u; }; })();
 /* Pasa las diapositivas del editor a «láminas» listas para dibujar (la lista de precios se parte en varias) */
+/* Fotos reales del almacén en las láminas de productos (Tito, 6/12/2026: «fotos recientes… cosas bonitas para enseñar y que convenza»):
+   donde la lámina lleva el dibujo de emoji (o nada), se pone la foto de public/pres/p-*.jpg que encaje con el nombre. Las fotos que pongas tú mandan. */
+const PRES_FOTO_REAL = [[/^patata pelada|baston/, 'patatapelada'], [/patata/, 'patata'], [/huevo/, 'huevos'], [/mercamadrid|tropical|mango/, 'fruta'], [/naranja|fruta|mandarina|clementina/, 'naranja'], [/tomate/, 'tomate'],
+  [/cebolla|ajo|puerro/, 'cebolla'], [/champi/, 'champinon'], [/seta|boletus/, 'setas'], [/legumbre|alubia|garbanzo|lenteja/, 'legumbres'], [/aguacate/, 'aguacate'], [/limon/, 'limon'], [/fresa/, 'fresas'],
+  [/verdura|hortaliza|pimiento/, 'verdura'], [/agricultor/, 'agricultores'], [/reparto|furgoneta|puerta/, 'reparto'], [/precio|carga|camion/, 'cargar']];
+const presFotoReal = (() => { const memo = {}; return nombre => { const k = (PRES_FOTO_REAL.find(x => x[0].test(sinTilde(String(nombre || '').toLowerCase()))) || [])[1]; if (!k) return Promise.resolve(null);
+  return memo[k] = memo[k] || fetch('pres/p-' + k + '.jpg').then(r => r.ok ? r.blob() : null).then(b => b && new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok({ u: fr.result, w: 480, h: 360 }); fr.onerror = () => ok(null); fr.readAsDataURL(b); })).catch(() => null); }; })();
+async function presConFotosReales(d) {
+  const fotos = Object.assign({}, d.fotos || {});
+  for (const x of (d.items || []).filter(Boolean)) if (!fotos[x] || fotos[x].dib) { const f = await presFotoReal(x); if (f) fotos[x] = f; }
+  return Object.assign({}, d, { fotos });
+}
 async function presExpandir(slides, conLista) {
   const out = []; let recs = null;
   for (const d of slides) {
     if (d.t === 'precios' && !conLista && d.soloEnvio) continue;
-    if (d.t === 'productos') { const it = (d.items || []).filter(Boolean), conFoto = it.some(x => d.fotos && d.fotos[x] && !d.fotos[x].dib), N = conFoto ? 6 : 18; if (!it.length) continue;
-      for (let i = 0; i < it.length; i += N) out.push(Object.assign({}, d, { items: it.slice(i, i + N), conFoto })); continue; }
+    if (d.t === 'productos') { const dr = await presConFotosReales(d); const it = (dr.items || []).filter(Boolean), conFoto = it.some(x => dr.fotos && dr.fotos[x] && !dr.fotos[x].dib), N = conFoto ? 6 : 18; if (!it.length) continue;
+      for (let i = 0; i < it.length; i += N) out.push(Object.assign({}, dr, { items: it.slice(i, i + N), conFoto })); continue; }
     if (d.t === 'ofertas') {
       if (!recs) { try { const dia = hoy(); const r = await sb.from('recomendaciones').select('*').order('orden').order('created_at'); recs = (r.data || []).filter(x => x.activa !== false && (!x.desde || x.desde <= dia) && (!x.hasta || x.hasta >= dia)); } catch (e) { recs = []; } }
       out.push(Object.assign({}, d, { items: recs.slice(0, 5).map(x => ({ n: x.titulo, t: presSinIva(x.texto) })) })); continue; }
@@ -15690,10 +15702,10 @@ function vistaComercial() {
   state.view = 'comercial';
   if (!esOficina()) { $app.replaceChildren(shell('Comercial', h('p', { class: 'vacio' }, 'Solo la oficina puede entrar aquí.'), { volver: volverIni })); return; }
   let tab = (state.params && state.params.tab) || LS.get('fj_com_tab', 'listas'); const cont = h('div', {}); const cuerpo = h('div', {});
-  const TABS = [['visitas', '🚗 Ruta de visitas'], ['harvey', '🤵 Harvey'], ['tarjetas', '📇 Tarjetas'], ['listas', '📄 Listas'], ['recs', '⭐ Recomendaciones'], ['avisos', '🔔 Avisos'], ['buscar', '🔎 Buscar clientes'], ['calc', '🧮 Calculadora'], ['marca', '🎨 Folletos y tarjetas'], ['pres', '🎬 Presentaciones'], ['guion', '🗣️ Guiones'], ['web', '🌐 Web y SEO']];
+  const TABS = [['nuevo', '🤝 Cliente nuevo'], ['visitas', '🚗 Ruta de visitas'], ['harvey', '🤵 Harvey'], ['tarjetas', '📇 Tarjetas'], ['listas', '📄 Listas'], ['recs', '⭐ Recomendaciones'], ['avisos', '🔔 Avisos'], ['buscar', '🔎 Buscar clientes'], ['calc', '🧮 Calculadora'], ['marca', '🎨 Folletos y tarjetas'], ['pres', '🎬 Presentaciones'], ['guion', '🗣️ Guiones'], ['web', '🌐 Web y SEO']];
   const pintarTabs = () => chips.replaceChildren(...TABS.map(([k, t]) => h('button', { class: 'chip' + (tab === k ? ' on' : ''), onclick: () => { if (k === 'pres') { go('presentaciones'); return; } tab = k; LS.set('fj_com_tab', k); pintarTabs(); pintar(); } }, t)));
   const chips = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px' });
-  const pintar = () => { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); ({ visitas: tabVisitas, harvey: tabHarvey, tarjetas: tabTarjetas, listas: tabListas, recs: tabRecs, avisos: tabAvisos, buscar: tabBuscar, calc: tabCalc, marca: tabMarca, guion: tabGuion, web: tabWeb })[tab](cuerpo); };
+  const pintar = () => { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…')); ({ nuevo: tabNuevo, visitas: tabVisitas, harvey: tabHarvey, tarjetas: tabTarjetas, listas: tabListas, recs: tabRecs, avisos: tabAvisos, buscar: tabBuscar, calc: tabCalc, marca: tabMarca, guion: tabGuion, web: tabWeb })[tab](cuerpo); };
   cont.append(chips, cuerpo); $app.replaceChildren(shell('Comercial', cont, { volver: volverIni })); renderBanner(); pintarTabs(); pintar();
 }
 /* 🎨 Folletos, tarjetas y publicaciones de la marca (Tito, 24/11/2026). Archivos en public/marca/ (salen de marca/disenos/hacer.mjs).
@@ -15713,6 +15725,30 @@ async function marcaCompartir(nombre) {
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
     const u = URL.createObjectURL(blob); const lk = h('a', { href: u, download: file.name }); document.body.append(lk); lk.click(); lk.remove();
   } catch (e) { if (e && e.name === 'AbortError') return; toast(isNetErr(e) ? 'Necesitas conexión.' : msgErr(e), 'err'); }
+}
+/* 🤝 Cliente nuevo (Tito, 6/12/2026: «cuando hago un cliente me meto en tarjetas… y utilizo las presentaciones… que aparezcan cerca, el menú mejor organizado»).
+   Todo lo que se enseña o se manda a un posible cliente, en el orden en que se usa. */
+function tabNuevo(el) {
+  const G = (t, ...k) => h('div', { class: 'card' }, h('div', { class: 'nombre', style: 'margin-bottom:6px' }, t), ...k);
+  const B = (t, f, st) => h('button', { style: 'width:100%;min-height:54px;font-size:17px;margin-top:6px;position:static;' + (st || ''), onclick: f }, t);
+  const ir = tab => () => go('comercial', { tab });
+  const pres = h('div', {}, h('p', { class: 'sub' }, 'Cargando presentaciones…'));
+  el.replaceChildren(
+    G('1 · Que vea quiénes somos', B('📇 Enseñar mi tarjeta (pantalla completa)', mostrarTarjeta, 'font-size:19px;min-height:64px'), B('💬 Mandarle mi tarjeta por WhatsApp', hojaTarjeta, ''),
+      h('p', { class: 'sub', style: 'margin:6px 0 0' }, 'Al escanear el QR ve: pedir precio por WhatsApp a tu 609 567 354, el formulario de lo que gasta, grabar un audio, productos con fotos y «Enviárselo a su jefe».')),
+    G('2 · Presentación para convencer', pres),
+    G('3 · QR rápidos', botonesQR()),
+    G('4 · Lo que te mandan', B('📥 Formularios y audios de clientes', ir('avisos'), 'background:#2f7d4a'), h('p', { class: 'sub', style: 'margin:6px 0 0' }, 'En «Primeros pedidos»: lo que gasta cada uno y el botón ▶ para escuchar su audio.')),
+    G('Más material', h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, ...[['🎨 Folletos', 'marca'], ['🪪 Tarjetas de socios', 'tarjetas'], ['📄 Listas de precios', 'listas'], ['🗣️ Guiones', 'guion']].map(([t, k]) => h('button', { class: 'ghost small', onclick: ir(k) }, t)))));
+  sb.from('presentaciones').select('*').order('updated_at', { ascending: false }).then(r => {
+    if (r.error) throw r.error;
+    const orden = p => { const t = sinTilde(p.titulo || ''); return /exclientes/.test(t) ? 3 : /hosteleria/.test(t) ? 0 : /colegio|residencia|colectiv/.test(t) ? 1 : 2; };
+    const ls = (r.data || []).slice().sort((a, b) => orden(a) - orden(b));
+    pres.replaceChildren(...ls.slice(0, 6).map(p => h('div', { style: 'display:flex;gap:6px;align-items:center;margin-top:6px' },
+      h('button', { style: 'flex:1;min-height:50px;text-align:left;position:static', onclick: () => presPresentar(p) }, '▶ ' + String(p.titulo || '').replace(/^Presentación (para )?/i, '').replace(/^./, c => c.toUpperCase())),
+      h('button', { class: 'ghost', style: 'min-height:50px;position:static', onclick: () => presPdf(p, 'enviar') }, '📲'))),
+      h('button', { class: 'ghost small', style: 'margin-top:8px', onclick: () => go('presentaciones') }, '✏️ Todas, cambiarlas o hacer una nueva'));
+  }).catch(e => pres.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))));
 }
 function tabMarca(el) {
   el.replaceChildren(
@@ -18617,6 +18653,7 @@ const BUSCA_PANTALLAS = [
   ['🔎', 'Productos sin reconocer', 'productos sin reconocer enlazar nombres facturas', () => go('sinreconocer'), 'o'],
   ['📐', 'Formatos', 'formatos formato caja kilos peso cliente unidades bote bandeja compra venta se vende se compra', () => go('formatos'), 'o'],
   ['🌐', 'Portal de clientes', 'portal pagina clientes web qr enlace publicar albaranes', () => go('paginasclientes')],
+  ['🤝', 'Cliente nuevo', 'cliente nuevo posible captar presentacion tarjeta qr folleto audio formulario', () => go('comercial', { tab: 'nuevo' })],
   ['📇', 'Enseñar mi tarjeta', 'tarjeta visita enseñar mostrar en persona qr pantalla completa', () => mostrarTarjeta()],
   ['📇', 'Tarjeta para clientes', 'tarjeta virtual qr whatsapp business clientes nuevos dar contacto', () => hojaTarjeta()],
   ['🤝', 'Tarjetas (Ferjusanz y Super 9)', 'tarjetas super 9 carniceria carne carlos zuñiga socio recomendado qr jpg pdf video', () => go('comercial', { tab: 'tarjetas' })],
