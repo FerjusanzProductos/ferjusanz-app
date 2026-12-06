@@ -72,7 +72,7 @@ h1{font-size:22px;margin:4mm 0 0}table{width:100%;border-collapse:collapse;margi
 td{padding:1mm 3mm;border-bottom:1px solid #e6e6e6}td.p{text-align:right;white-space:nowrap;width:28mm;font-weight:bold}td.u{width:26mm;white-space:nowrap;color:#555}tr{page-break-inside:avoid}
 tr.of td{}.hue{display:flex;flex-wrap:wrap;align-items:baseline;gap:1mm 7mm;background:#fff3a8;border:2px solid #e0a800;border-radius:3mm;padding:3mm 5mm;margin:4mm 0 1mm}.hue b{font-size:19px;color:#2e6b30}.hue span{font-size:19px;font-weight:bold}.hue small{width:100%;font-size:13px;color:#444}tr.of td{background:#fff3a8}tr.sec td{background:#2e6b30;color:#fff;font-weight:bold;border:0}.pi{margin-top:5mm;font-size:12.5px}.pi b{color:#2e6b30;font-size:14px}</style>
 <div class=li><div class=lg>FERJUSANZ</div><div class=lm>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mercamadrid</div>
-<h1>Lista de precios de verdura y fruta</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada, IVA 4 % no incluido. Precios según mercado.</div>
+<h1>Lista de precios de verdura y fruta</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada, Precios según mercado.</div>
 <div class=hue><b>Huevos tamaño L</b><span>${e(HUE)} / docena</span><span>Caja de 15 docenas: ${e(CAJA)}</span><small>Precio llevando la caja de 15 docenas. Muy buenos, con la yema de color amarillo anaranjado.</small></div>
 <div class=hue><b>Naranja de zumo de 1.ª, calibre 5-6</b><span>${e(ZUMO)} / kg</span><small>Precio llevando la caja entera, que suele ser de 10 kg y algunas veces de 15 kg.</small></div>
 <p class=ley><span></span> En amarillo, lo que está en oferta o mejor de precio esta semana.</p><table>${tabla}</table>
