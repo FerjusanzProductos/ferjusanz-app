@@ -4932,7 +4932,7 @@ function panelGoldenCliente(c) {
     const ts = tq.error ? [] : (tq.data || []).filter(t => pendGolden(t) > 0.009), debe = ts.reduce((a, t) => a + pendGolden(t), 0), hoyS = hoy(), pend = new Set(ts.map(t => numGolden(t.serie, t.numero)));
     const deuda = ts.length ? h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, 'Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(debe) + '\u00a0€')), h('div', { class: 'sub' }, ts.length + (ts.length === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + ' en Golden · toca una para verla'),
       ...ts.map(t => conNota(t, h('div', { class: 'card fila tap', onclick: () => verFacturaPendiente(t) }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + numGolden(t.serie, t.numero)), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + '\u00a0€ de ' + eur(t.total) : eur(t.total)) + '\u00a0€'))))) : null;
-    cont.replaceChildren(h('div', { class: 'letra' }, 'Historial de Golden (2026)'), c.id ? null : deuda, fs.length ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, fs.length + ' facturas · ' + eur(tot) + '\u00a0€ en total') : null, ...(fs.length ? fs.map(f => filaFacturaGolden(f, pend.has(f.numero), pend.has(f.numero) ? (albDe[f.numero] ? 'albaranes ' + albDe[f.numero].join(', ') : null) : textoPagoF(f))) : [h('p', { class: 'vacio' }, 'No hay facturas de Golden de este cliente en 2026.')]),
+    cont.replaceChildren(h('div', { class: 'letra' }, 'Historial de Golden (2026)'), state.view === 'cliente' ? null : deuda, fs.length ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, fs.length + ' facturas · ' + eur(tot) + '\u00a0€ en total') : null, ...(fs.length ? fs.map(f => filaFacturaGolden(f, pend.has(f.numero), pend.has(f.numero) ? (albDe[f.numero] ? 'albaranes ' + albDe[f.numero].join(', ') : null) : textoPagoF(f))) : [h('p', { class: 'vacio' }, 'No hay facturas de Golden de este cliente en 2026.')]),
       sueltosC.length ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '📦 Albaranes sin facturar (' + sueltosC.length + ')'), ...sueltosC.map(a => filaAlbaranSuelto(a))) : null);
   } catch (e) { cont.replaceChildren(h('p', { class: 'sub' }, /golden_|relation|schema cache/i.test((e && e.message) || '') ? 'Historial de Golden aún sin cargar (Parte 35).' : (isNetErr(e) ? 'Necesitas conexión.' : msgErr(e)))); } })();
   return cont;
@@ -5908,12 +5908,12 @@ function vistaFacturasApp() {
 const DONDE_VER = {
   deudas: ['📣 Deudas › Quién debe y avisos', () => { LS.set('fj_deudas_modo', 'clientes'); go('deudas'); }],
   cobros: ['💶 Cobros › Quién nos debe de verdad', () => go('cobros')],
-  banco: ['🏦 Banco (saldos y previsión)', () => go('banco'), () => veCifras() && BANCO_APP],
+  banco: ['🏦 Banco (saldos y previsión)', () => go('banco'), () => esOficina() && veCifras() && BANCO_APP],
   clientes: ['🧑‍🍳 Clientes › su ficha (Facturas)', () => go('clientes')],
-  proveedores: ['🚚 Proveedores (lo que les debemos)', () => go('proveedores')],
+  proveedores: ['🚚 Proveedores (lo que les debemos)', () => go('proveedores'), () => esOficina()],
   golden: ['🗂️ Histórico de Golden', () => go('golden')],
   goldenmargen: ['💶 Cobros y pagos (Golden)', () => go('goldenmargen'), () => veCobros()],
-  jorge: ['📤 Informes para Jorge', () => go('gestoria'), () => veCifras()]
+  jorge: ['📤 Informes para Jorge', () => go('gestoria'), () => esOficina() && veCifras()]
 };
 function tambienEn(...sitios) {
   const bs = sitios.map(k => DONDE_VER[k]).filter(x => x && (!x[2] || x[2]()));
@@ -5929,7 +5929,7 @@ async function hojaProveedor(codigo, nombre) {
     const [t, c, b] = await Promise.all([
       sb.from('golden_tesoreria').select('serie,numero,vencimiento,fecha_factura,total,estado,fecha_cobro_pago').eq('tipo', 'P').ilike('codigo', codigo).order('vencimiento', { ascending: false }).limit(300),
       sb.from('golden_compras').select('*').ilike('proveedor_codigo', codigo).order('fecha', { ascending: false }).limit(60),
-      veCifras() && BANCO_APP && pal.length ? sb.from('banco_movimientos').select('fecha,importe,concepto,cuenta').eq('tipo', 'salida').ilike('concepto', '%' + pal.join('%') + '%').order('fecha', { ascending: false }).limit(30) : { data: [] }]);
+      esOficina() && veCifras() && BANCO_APP && pal.length ? sb.from('banco_movimientos').select('fecha,importe,concepto,cuenta').eq('tipo', 'salida').ilike('concepto', '%' + pal.join('%') + '%').order('fecha', { ascending: false }).limit(30) : { data: [] }]);
     if (t.error) throw t.error;
     const pen = (t.data || []).filter(x => x.estado === 'PEN'), pag = (t.data || []).filter(x => x.estado === 'PA').slice(0, 15), tot = pen.reduce((a, x) => a + Number(x.total || 0), 0);
     const fila = (izq, sub, der, col) => h('div', { class: 'fila', style: 'min-height:38px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:600' }, izq), sub ? h('div', { class: 'sub', style: 'word-break:break-word' }, sub) : null), h('b', { style: 'white-space:nowrap;color:' + (col || 'inherit') }, der));
