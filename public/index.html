@@ -518,6 +518,7 @@ main{padding-bottom:76px}
 /* modo oscuro: se invierte la pantalla entera (los colores se mantienen) y las fotos se vuelven a invertir para verse normales */
 html[data-tema=oscuro]{filter:invert(1) hue-rotate(180deg);background:#fff}
 html[data-tema=oscuro] img,html[data-tema=oscuro] video,html[data-tema=oscuro] canvas,html[data-tema=oscuro] iframe,html[data-tema=oscuro] .avatar,html[data-tema=oscuro] #fjflot .dev{filter:invert(1) hue-rotate(180deg)}
+html[data-tema=oscuro] .fj-tarjeta{filter:invert(1) hue-rotate(180deg)}html[data-tema=oscuro] .fj-tarjeta img{filter:none}
 html[data-tema=oscuro]{--gris:#ecf1f6;--borde:#bbcadb;--txt:#0d131a;--txt2:#435466;--verde:#24a25a;--verde-osc:#00783e;--verde-cl:#bfddd7;--ambar-cl:#e3d2b2;--ambar:#793d00;--rojo:#db5454}
 html[data-tema=oscuro] body{background:linear-gradient(180deg,#ecf1f6,#dde7f3) fixed}
 html[data-tema=oscuro] header{background:linear-gradient(135deg,#c7e2da,#a9d3c2);color:#000}
@@ -3041,7 +3042,7 @@ function mostrarTarjeta() {
   const cerrar = () => capa.remove();
   const C = '#0d3a22', T = '#1c1c1a';
   const tel = (n, t) => h('a', { href: 'tel:+34' + n.replace(/\D/g, ''), style: 'display:block;color:' + T + ';text-decoration:none;margin:2px 0' }, h('b', { style: 'font-size:22px;color:#7a1f1f;letter-spacing:.5px' }, n), ' · ' + t);
-  const tarjeta = h('div', { style: 'background:#f6f2ea;color:' + T + ';border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgb(0 0 0/.45);width:100%;max-width:520px' },
+  const tarjeta = h('div', { class: 'fj-tarjeta', style: 'background:#f6f2ea;color:' + T + ';border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgb(0 0 0/.45);width:100%;max-width:520px' },
     h('div', { style: 'height:8px;background:linear-gradient(90deg,#ffc94d,#ff8a2a,#e8452c)' }),
     h('div', { style: 'padding:18px 18px 16px' },
       h('img', { src: 'pres/logo.png', alt: 'Ferjusanz', style: 'display:block;width:72%;max-width:300px;height:auto;margin:0 auto 6px' }),
