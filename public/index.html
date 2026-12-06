@@ -1443,7 +1443,7 @@ function shell(titulo, contenido, opts) {
       h('button', { class: 'chatbtn', title: 'Buscar', onclick: () => go('buscar') }, '🔍'),
       h('button', { class: 'chatbtn', title: 'Ayuda', onclick: () => go('ayuda', { desde: state.view }) }, '❓'),
       h('button', { class: 'chatbtn', title: 'Chat del equipo', onclick: () => go('chat') }, '💬', h('span', { id: 'chatBadge', class: 'insig' }, state.chatNoLeidos ? String(state.chatNoLeidos) : '')),
-      h('button', { class: 'quien', onclick: () => go('perfil') }, avatar(state.user && state.user.id, state.perfil && state.perfil.nombre, 30), h('span', {}, state.perfil ? state.perfil.nombre.split(' ')[0] : ''))),
+      state.view !== 'inicio' ? null : h('button', { class: 'quien', onclick: () => go('perfil') }, avatar(state.user && state.user.id, state.perfil && state.perfil.nombre, 30), h('span', {}, state.perfil ? state.perfil.nombre.split(' ')[0] : ''))),
     PRACTICA ? h('div', { class: 'prac' }, h('span', {}, 'MODO PRÁCTICAS · ' + (function () { try { return localStorage.getItem('fj_reales') ? 'tus clientes y productos reales; los pedidos son de ejemplo' : 'datos de ejemplo'; } catch (e) { return 'datos de ejemplo'; } })() + ', nada se guarda de verdad'), h('button', { onclick: salirPracticas }, 'Salir')) : null,
     h('div', { id: 'banner', class: 'banner' }),
     h('main', {}, contenido), nav);
@@ -3364,11 +3364,11 @@ async function vistaPortalCliente(tok) {
       FAC.debe > 0.009 ? h('div', { class: 'pub-mes', style: 'background:#fef2f2;border-color:#fca5a5;color:#991b1b;flex-wrap:wrap' }, h('span', {}, 'Pendiente de pago'), h('b', {}, eur(FAC.debe) + ' €'))
         : h('div', { class: 'pub-mes', style: 'background:#f0fdf4;color:#166534' }, h('span', {}, '✔ Estás al día'), h('b', {}, 'nada pendiente')),
       FAC.debe > 0.009 ? resumenPend(FAC) : null,
-      FAC.debe > 0.009 ? h('div', { class: 'sub' }, 'Puedes pagarlo por transferencia a ' + EMPRESA.nombre + (FAC.iban ? ' (IBAN ' + ibanBonito(FAC.iban) + ')' : '') + ', indicando el número de factura, o al repartidor en la próxima entrega. Si ya lo has pagado, dínoslo y lo comprobamos.') : null,
+      cajaTransferencia(FAC, nombreCliDoc(cli || {})),
       h('div', { class: 'sub', style: 'margin:6px 0' }, 'Toca una factura para verla entera y descargarla en PDF.'),
       ...FAC.facturas.slice(0, 30).map(f => h('button', { class: 'pub-fila', onclick: () => verFac(f) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, 'Factura ' + f.numero + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: f.estado === 'pendiente' ? 'color:#b91c1c;font-weight:700' : 'color:#166534' }, estadoFac(f)), detalleFacPend(f), f.albaranes ? h('div', { class: 'sub' }, 'Albaranes ' + f.albaranes) : null), h('b', {}, eur(f.total) + ' €'))),
       FAC.albaranes.length ? h('div', { style: 'margin-top:10px' }, h('div', { style: 'font-weight:700' }, '📦 Albaranes entregados que aún no están en ninguna factura'), ...FAC.albaranes.map(a => h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('span', {}, fechaES(a.fecha) + ' · Albarán ' + a.numero), h('b', {}, eur(a.total) + ' €')))) : null,
-      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: () => bajar(pdfCuenta(cli), 'Mis-facturas-' + hoy() + '.pdf', 'application/pdf') }, '📄 Bajar el resumen de mis facturas (PDF)'));
+      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: () => bajar(pdfCuenta(cli), nombrePdf('Facturas', nombreCliDoc(cli || {})), 'application/pdf') }, '📄 Bajar el resumen de mis facturas (PDF)'));
   };
   const cargaFac = async cli => { if (FAC) { pintaFac(cli); return; } try { const r = await sb.rpc('portal_facturas', { p_token: tok }); if (!r.error) { FAC = r.data; pintaFac(cli); } } catch (e) { } };
   const lista = async () => {
@@ -6152,10 +6152,16 @@ function vistaCliente() {
   /* 📣 Resumen de lo que debe (Tito, 6/12/2026: «Pendiente y debe cuando busco en cliente… Facturas y pago. Que salga pagado… sus albaranes»):
      cuánto, desde cuándo, cuándo suele pagar, último pago, cada factura pendiente (⏳ en plazo / 🔴 vencida), albaranes sin facturar y el mensaje para recordárselo. */
   async function cargaDebe() { if (!id || !c || !c.codigo || !esOficina()) return;
+    /* Fuera de «Facturas», solo una línea que lleva a su estado de cuenta (Tito, 6/12/2026: «me aparece eso en muy mal forma… no veo los datos de Miguel Ángel») */
+    if (pestana !== 'fact') { const x = (await cobrosRecordar().catch(() => [])).find(r => String(r.codigo || '').toUpperCase() === String(c.codigo).toUpperCase());
+      banDebe.replaceChildren(h('div', { class: 'card tap', style: 'cursor:pointer;border-left:5px solid ' + (x ? 'var(--rojo)' : 'var(--verde)'), onclick: () => irPest('fact') },
+        h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:' + (x ? 'var(--rojo)' : 'var(--verde-osc)') }, x ? '⚠️ Debe' : '✔ No debe nada en Golden'), x ? h('b', { style: 'font-size:20px;color:var(--rojo)' }, eur(x.debe) + '\u00a0€') : null),
+        x ? h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + (x.toca_hoy ? ' · 📣 toca recordarle el pago' : '')) : null,
+        h('div', { style: 'font-weight:700;color:#1d4ed8;margin-top:4px' }, '📒 Ver su estado de cuenta: facturas, cobro y mensaje ›'))); return; }
     const [rs, als, cg, uc, FAC] = await Promise.all([cobrosRecordar().catch(() => []), albaranesSueltos(c.codigo).catch(() => []), cobrosGoldenDe(c.codigo).then(async x => { await cargarGente().catch(() => { }); return x; }),
       sb.from('golden_tesoreria').select('serie,numero,total,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).not('fecha_cobro_pago', 'is', null).order('fecha_cobro_pago', { ascending: false }).limit(1),
-      tokenCliente(c.id).then(t => sb.rpc('portal_facturas', { p_token: t })).then(r => r.data && r.data.ok ? r.data : null).catch(() => null)]);
-    const ec = FAC ? estadoCuenta(FAC, pestana === 'fact') : null;
+      sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }).then(r => r.data && r.data.ok ? r.data : null, () => null)]);  /* sin crear su enlace al portal */
+    const ec = FAC ? estadoCuenta(FAC, pestana === 'fact', c.codigo) : null;
     /* 🟠 Cobros apuntados en la app que Carmen aún tiene que poner en Golden: aquí mismo, con «Ya está en Golden» */
     const porMarcar = cg.filter(g => !g.en_golden), marcarG = porMarcar.length ? h('div', { style: 'border-left:4px solid #ea580c;background:rgba(234,88,12,.08);border-radius:8px;padding:6px 8px;margin-top:8px' }, h('div', { style: 'font-weight:700;color:#ea580c' }, '🟠 Carmen: apuntarlo en Golden'),
       ...porMarcar.map(g => h('div', { class: 'fila', style: 'min-height:44px;gap:6px' }, h('div', { class: 'sub', style: 'min-width:0' }, 'Fra. ' + numGolden(g.serie, g.numero) + ' · ' + textoCobroG(g, state.gente)),
@@ -11828,16 +11834,16 @@ function detalleFacPend(f) { if (f.estado !== 'pendiente') return null; const R 
     R.aCuenta > 0.009 ? h('div', { style: amar }, h('b', {}, 'Ya pagado a cuenta ' + eur(R.aCuenta) + ' €'), R.pagados.length ? ': ' + R.pagados.map(albTxt).join(', ') : '') : null); }
 /* 📒 Estado de cuenta en la ficha, igual que el PDF de resumen (Tito, 6/12/2026): tocar una factura → sus albaranes en rojo (faltan) y amarillo (pagados a cuenta)
    con base, IVA y total; tocar un albarán → lo entregado (golden_lineas). Un solo camino: «Quién nos debe» y «Cobros y pagos» llevan aquí. */
-function filaFacCuenta(f) {
+function filaFacCuenta(f, codigo) {
   const pend = f.estado === 'pendiente', det = h('div', { style: 'display:none;padding:2px 0 8px 10px' }), fl = h('span', {}, '▸ '); let ok = false;
-  const fila = h('div', { class: 'fila tap', style: 'min-height:46px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { const ab = det.style.display === 'none'; det.style.display = ab ? '' : 'none'; fl.textContent = ab ? '▾ ' : '▸ '; if (ab && !ok) { ok = true; albsFacCuenta(f, det); } } },
+  const fila = h('div', { class: 'fila tap', style: 'min-height:46px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { const ab = det.style.display === 'none'; det.style.display = ab ? '' : 'none'; fl.textContent = ab ? '▾ ' : '▸ '; if (ab && !ok) { ok = true; albsFacCuenta(f, det, codigo); } } },
     h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, fl, 'Fra. ' + f.numero + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: pend ? 'color:var(--rojo);font-weight:700' : f.estado === 'pagada' ? 'color:var(--verde-osc)' : '' }, estadoFacTxt(f) || f.estado)),
     h('b', { style: 'white-space:nowrap' }, eur(f.total) + ' €'));
   return h('div', {}, fila, det);
 }
-async function albsFacCuenta(f, det) {
+async function albsFacCuenta(f, det, codigo) {
   det.replaceChildren(h('div', { class: 'sub' }, 'Cargando sus albaranes…'));
-  try { const r = await sb.from('golden_albaranes').select('serie,numero,fecha,base,total').eq('factura', f.numero).order('fecha'); if (r.error) throw r.error;
+  try { const r = await sb.from('golden_albaranes').select('serie,numero,fecha,base,total').eq('factura', f.numero).ilike('cliente_codigo', codigo || '').order('fecha'); if (r.error) throw r.error;
     const bs = {}; (r.data || []).forEach(a => { bs[a.serie + '/' + a.numero] = a; });
     const albs = f.albs && f.albs.length ? f.albs : (r.data || []).map(a => ({ numero: a.serie + '/' + a.numero, n: a.numero, fecha: a.fecha, total: a.total }));
     const R = f.estado === 'pendiente' ? repartoFac(f) : null, falta = new Set(((R && R.falta) || []).map(a => a.numero)), pag = new Set(((R && R.pagados) || []).map(a => a.numero));
@@ -11850,11 +11856,11 @@ async function albsFacCuenta(f, det) {
       h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => verFacturaPendiente({ numero: f.numero }) }, '🧾 Ver la factura entera')].filter(Boolean));
   } catch (e) { det.replaceChildren(h('div', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
 }
-function estadoCuenta(FAC, abierto) { const fs = FAC.facturas || [];
+function estadoCuenta(FAC, abierto, codigo) { const fs = FAC.facturas || [];
   /* [arriba, lista]: los botones de Carmen van entre las dos */
   return [h('div', {}, h('div', { class: 'letra' }, '📒 Estado de cuenta'), resumenPend(FAC) || h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '✔ Al día: sin facturas pendientes')),
     h('details', { open: !!abierto, style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '🧾 Sus facturas (' + fs.length + ') · toca una para ver sus albaranes'),
-      ...fs.map(filaFacCuenta), fs.length ? null : h('div', { class: 'sub' }, 'No hay facturas suyas en Golden en el último año.'))]; }
+      ...fs.map(f => filaFacCuenta(f, codigo)), fs.length ? null : h('div', { class: 'sub' }, 'No hay facturas suyas en Golden en el último año.'))]; }
 /* Arriba del todo: qué le queda por pagar, factura por factura */
 function resumenPend(FAC) { const ps = (FAC.facturas || []).filter(f => f.estado === 'pendiente'); if (!ps.length) return null;
   return h('div', { style: 'background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;margin:6px 0;color:#991b1b' },
@@ -11875,10 +11881,30 @@ function pdfCopiaFactura(doc, x, nifEmp) { const M = 40; let y = 0; const c = x.
   (x.iva || []).forEach(v => { doc.texto('Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''), 555, y, 10, { align: 'right' }); y += 15; });
   doc.texto('TOTAL ' + eur(x.total) + ' €', 555, y + 6, 14, { neg: true, align: 'right', color: '#166534' }); y += 36;
   doc.texto('Copia informativa de la factura emitida por ' + EMPRESA.nombre + '.', M, y, 8.5, { color: '#6b7280' }); }
-function pdfResumenFacturas(doc, FAC, nombre, url) { const M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
-  cab(); doc.texto(nombre || '', M, y, 12, { neg: true }); y += 22;
+/* Explicación de lo que se debe, factura por factura, para el final del PDF (Tito, 6/12/2026: «un resumen con explicación con lo que se debe porque en muchos casos es un lío») */
+function explicaPend(FAC) { const ps = (FAC && FAC.ok ? FAC.facturas : []).filter(f => f.estado === 'pendiente').slice().reverse(); if (!ps.length) return [];
+  const ls = ps.map(f => { const R = repartoFac(f), n = (f.albs || []).length;
+    return '• Factura ' + f.numero + ' (' + mesDe(f.fecha) + '): importe ' + eur(f.total) + ' €' + (n ? ', ' + n + (n === 1 ? ' albarán' : ' albaranes') : '') + '. '
+      + (R.aCuenta > 0.009 ? 'Ya pagado a cuenta ' + eur(R.aCuenta) + ' €' + (R.pagados.length ? ' (' + R.pagados.map(a => a.numero).join(', ') + ')' : '') + '. Queda ' + eur(f.pend) + ' €' : 'Sin pagar todavía: ' + eur(f.pend) + ' €')
+      + (R.falta && R.aCuenta > 0.009 ? ': ' + faltaTxt(f, R) + (R.resto > 0.05 ? ' y ' + eur(R.resto) + ' € que faltaron en lo pagado a cuenta' : '') : '') + '.'; });
+  ls.push('En total queda por pagar ' + eur(FAC.debe) + ' €' + (ps.length > 1 ? ' (la suma de las ' + ps.length + ' facturas de arriba)' : '') + '.');
+  if ((FAC.albaranes || []).length) ls.push('Además hay ' + FAC.albaranes.length + (FAC.albaranes.length === 1 ? ' albarán entregado' : ' albaranes entregados') + ' (' + eur(FAC.albaranes.reduce((a, x) => a + Number(x.total), 0)) + ' €) que aún no están en ninguna factura: no cuentan en ese total.');
+  ls.push('Para pagar por transferencia: beneficiario ' + EMPRESA.nombre + (FAC.iban ? ', IBAN ' + ibanBonito(FAC.iban) : '') + ', importe ' + eur(FAC.debe) + ' €, y en el concepto los números de factura (' + ps.map(f => f.numero).join(', ') + ') y vuestro nombre. O al repartidor en la próxima entrega.');
+  return ls; }
+const partirPdf = (t, size, ancho, neg) => { const rs = []; let r = ''; String(t).split(' ').forEach(w => { const q = r ? r + ' ' + w : w; if (r && pdfAncho(q, size, neg) > ancho) { rs.push(r); r = w; } else r = q; }); rs.push(r); return rs; };
+const nombrePdf = (pre, nombre) => [pre, String(nombre || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60), hoy()].filter(Boolean).join(' ') + '.pdf';
+/* 🏦 Datos para la transferencia, cada uno con su «Copiar» (Tito, 6/12/2026) */
+function cajaTransferencia(FAC, nombre) { if (!(FAC && FAC.ok && FAC.debe > 0.009)) return null;
+  const concepto = 'Fras. ' + FAC.facturas.filter(f => f.estado === 'pendiente').map(f => f.numero).join(', ') + (nombre ? ' · ' + nombre : '');
+  const fila = (et, val, copia) => h('div', { class: 'fila', style: 'gap:8px;padding:6px 0;border-top:1px solid #bbf7d0;align-items:center' }, h('div', { style: 'min-width:0;text-align:left' }, h('div', { class: 'sub' }, et), h('b', { style: 'overflow-wrap:anywhere' }, val)),
+    h('button', { class: 'ghost small', style: 'min-height:42px;white-space:nowrap', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(copia); b.textContent = '✔ Copiado'; setTimeout(() => { b.textContent = '📋 Copiar'; }, 2000); } catch (x) { b.textContent = 'Mantén pulsado el dato'; } } }, '📋 Copiar'));
+  return h('div', { style: 'background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:8px 10px;margin:8px 0' }, h('div', { style: 'font-weight:800;color:#166534' }, '🏦 Para pagar por transferencia'),
+    fila('Beneficiario', EMPRESA.nombre, EMPRESA.nombre), FAC.iban ? fila('IBAN', ibanBonito(FAC.iban), ibanLimpio(FAC.iban)) : null, fila('Importe', eur(FAC.debe) + ' €', eur(FAC.debe)), fila('Concepto', concepto, concepto),
+    h('div', { class: 'sub', style: 'margin-top:4px' }, 'Copia cada dato y pégalo en tu banco. También puedes pagarlo al repartidor en la próxima entrega. Si ya lo has pagado, dínoslo y lo comprobamos.')); }
+function pdfResumenFacturas(doc, FAC, nombre, url) { const M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas y albaranes · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
+  cab(); if (nombre) { y += 4; partirPdf(nombre, 22, 515, true).forEach(t => { doc.texto(t, M, y, 22, { neg: true, color: '#166534' }); y += 26; }); y += 2; }
   /* enlace que SÍ se puede pinchar dentro del PDF (WhatsApp no deja pinchar enlaces de números que el cliente no tiene guardados) */
-  if (url) { doc.rect(M, y - 4, 515, 30, '#166534'); doc.texto('Ver mis facturas en internet (pincha aquí)', M + 257, y + 15, 12, { neg: true, color: '#ffffff', align: 'center' }); doc.enlace(M, y - 4, 515, 30, url); y += 44; }
+  if (url) { doc.rect(M, y - 4, 515, 30, '#166534'); doc.texto('Pincha aquí y verás lo esencial: lo que debes, tus facturas y albaranes', M + 257, y + 15, 11, { neg: true, color: '#ffffff', align: 'center' }); doc.enlace(M, y - 4, 515, 30, url); y += 44; }
   doc.texto(FAC.debe > 0.009 ? 'Pendiente de pago: ' + eur(FAC.debe) + ' €' : 'Al día: sin facturas pendientes', M, y, 13, { neg: true, color: FAC.debe > 0.009 ? '#b91c1c' : '#166534' }); y += 18;
   if (FAC.debe > 0.009) { const lp = lineasPend(FAC); if (lp.length) { doc.texto('Te queda por pagar:', M, y, 11, { neg: true, color: '#991b1b' }); y += 15;
       lp.forEach(l => { const rs = []; let r = ''; l.split(' ').forEach(w => { if ((r + ' ' + w).length > 100 && r) { rs.push(r); r = '   ' + w; } else r = r ? r + ' ' + w : w; }); rs.push(r);
@@ -11888,7 +11914,10 @@ function pdfResumenFacturas(doc, FAC, nombre, url) { const M = 40; let y = 0; co
     if (f.estado === 'pendiente') { const R = repartoFac(f);
       if (R.falta) { doc.texto(('Falta: ' + faltaTxt(f, R) + (R.resto > 0.05 ? ', y ' + eur(R.resto) + ' € de lo pagado a cuenta' : '')).slice(0, 110), M + 12, y, 8.5, { color: '#b91c1c' }); y += 12; }
       if (R.aCuenta > 0.009) { doc.texto(('Ya pagado a cuenta ' + eur(R.aCuenta) + ' €' + (R.pagados.length ? ': ' + R.pagados.map(a => a.numero).join(', ') : '')).slice(0, 110), M + 12, y, 8.5, { color: '#92400e' }); y += 12; } y += 2; } });
-  if (FAC.albaranes.length) { y += 10; doc.texto('Albaranes entregados aún sin facturar', M, y, 11, { neg: true }); y += 16; FAC.albaranes.forEach(a => { if (y > 790) { doc.pagina(); cab(); } doc.texto(fechaES(a.fecha) + '  ·  Albarán ' + a.numero, M, y, 10); doc.texto(eur(a.total) + ' €', 555, y, 10, { align: 'right' }); y += 15; }); } }
+  if (FAC.albaranes.length) { y += 10; doc.texto('Albaranes entregados aún sin facturar', M, y, 11, { neg: true }); y += 16; FAC.albaranes.forEach(a => { if (y > 790) { doc.pagina(); cab(); } doc.texto(fechaES(a.fecha) + '  ·  Albarán ' + a.numero, M, y, 10); doc.texto(eur(a.total) + ' €', 555, y, 10, { align: 'right' }); y += 15; }); }
+  /* Al final, el resumen explicado de lo que se debe */
+  const ex = explicaPend(FAC); if (ex.length) { y += 14; if (y > 740) { doc.pagina(); cab(); } doc.linea(M, y, 555, y, '#166534', 1.2); y += 20; doc.texto('Resumen: qué se debe y por qué', M, y, 13, { neg: true, color: '#166534' }); y += 18;
+    ex.forEach(l => { partirPdf(l, 10, 505).forEach((t, k) => { if (y > 800) { doc.pagina(); cab(); } doc.texto(t, M + (k ? 10 : 0), y, 10, { neg: /^En total/.test(l) && !k }); y += 13; }); y += 4; }); } }
 /* Resumen + copia de cada factura pendiente (máx. 15), en un solo PDF, para mandarlo adjunto */
 async function pdfCuentaCliente(tok, nombre) {
   const r = await sb.rpc('portal_facturas', { p_token: tok }); if (r.error) throw r.error; const FAC = r.data; if (!FAC || !FAC.ok) throw new Error('No hay facturas de este cliente en Golden.');
@@ -11930,7 +11959,7 @@ function bloqueMensajeCliente(o) {
       FACc = tok ? await sb.rpc('portal_facturas', { p_token: tok }).then(r => r.data, () => null) : null;
       ta.value = o.texto(c.saludo, tok ? urlPortal(tok) : null, await cargaIban(), FACc); listo = true; pinWa();
       est.textContent = c.saludo ? 'Saluda a ' + c.saludo + ' (se cambia en su ficha › «A quién saludamos»).' : '⚠️ Sin nombre de la persona: dice solo «' + saludoHora() + ':». Ponlo en su ficha › «A quién saludamos».';
-      if (tok) pdfP = pdfCuentaCliente(tok, o.nombre).then(b => { pdf = new File([b], 'Facturas-Ferjusanz-' + hoy() + '.pdf', { type: 'application/pdf' }); pinWa(); return pdf; }).catch(() => null);
+      if (tok) pdfP = pdfCuentaCliente(tok, o.nombre).then(b => { pdf = new File([b], nombrePdf('Facturas', o.nombre), { type: 'application/pdf' }); pinWa(); return pdf; }).catch(() => null);
     } catch (e) { ta.value = isNetErr(e) ? 'Sin conexión.' : 'No se pudo preparar: ' + msgErr(e); } finally { cargando = false; } }
   const deNoche = () => { const d = new Date(), hh = d.getHours(); return (hh >= 20 || hh < 8 || d.getDay() === 0) && !window.confirm('A los clientes se les escribe de lunes a sábado, de 8:00 a 20:00. ¿Mandarlo igualmente?'); };  /* REGLAS_INTERNAS: mensajes a clientes de 8 a 20 */
   const copiar = async t => { try { await navigator.clipboard.writeText(typeof t === 'string' ? t : ta.value); return true; } catch (e) { return false; } };
