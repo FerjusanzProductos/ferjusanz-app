@@ -18,7 +18,8 @@ const L = [
   ['Tomate ensalada', 1.00, 'kg', 0.40],                       // Madremía 26/11; Tito 6/12: a 1,40
   ['Tomate pera', 0.80, 'kg', 0.60, 'Tomate pera'],            // 26/11
   ['Tomate rama', 0.90, 'kg'],                                 // Pataleta 2/12
-  ['Tomate cherry pera', 4.00, 'kg', 0.40],
+  ['Tomate cherry pera', 3.00, 'kg', 0.40],                    // Hnos. Fernández López 27/11 (el más barato)
+  ['Tomate cherry pera (bandeja de 250 g)', 0.75, 'bandeja', 0.40], // 3,00 €/kg × 0,25 + 0,40 por bandeja (Tito 6/12)
   ['Tomate rosa', 2.75, 'kg', 0.50],                           // Green Selec 1/12; Tito 6/12: + 0,50
   ['Tomate raf', 1.90, 'kg', 0.50],                            // Madremía 26/11; Tito 6/12: + 0,50                          // 28/11
   ['Verduras'],
