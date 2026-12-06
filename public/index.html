@@ -4930,7 +4930,7 @@ function panelGoldenCliente(c) {
     const ts = tq.error ? [] : (tq.data || []).filter(t => pendGolden(t) > 0.009), debe = ts.reduce((a, t) => a + pendGolden(t), 0), hoyS = hoy(), pend = new Set(ts.map(t => numGolden(t.serie, t.numero)));
     const deuda = ts.length ? h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, 'Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(debe) + '\u00a0€')), h('div', { class: 'sub' }, ts.length + (ts.length === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + ' en Golden · toca una para verla'),
       ...ts.map(t => conNota(t, h('div', { class: 'card fila tap', onclick: () => verFacturaPendiente(t) }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + numGolden(t.serie, t.numero)), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + '\u00a0€ de ' + eur(t.total) : eur(t.total)) + '\u00a0€'))))) : null;
-    cont.replaceChildren(h('div', { class: 'letra' }, 'Historial de Golden (2026)'), deuda, fs.length ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, fs.length + ' facturas · ' + eur(tot) + '\u00a0€ en total') : null, ...(fs.length ? fs.map(f => filaFacturaGolden(f, pend.has(f.numero), pend.has(f.numero) ? (albDe[f.numero] ? 'albaranes ' + albDe[f.numero].join(', ') : null) : textoPagoF(f))) : [h('p', { class: 'vacio' }, 'No hay facturas de Golden de este cliente en 2026.')]),
+    cont.replaceChildren(h('div', { class: 'letra' }, 'Historial de Golden (2026)'), state.view === 'cliente' ? null : deuda, fs.length ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, fs.length + ' facturas · ' + eur(tot) + '\u00a0€ en total') : null, ...(fs.length ? fs.map(f => filaFacturaGolden(f, pend.has(f.numero), pend.has(f.numero) ? (albDe[f.numero] ? 'albaranes ' + albDe[f.numero].join(', ') : null) : textoPagoF(f))) : [h('p', { class: 'vacio' }, 'No hay facturas de Golden de este cliente en 2026.')]),
       sueltosC.length ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '📦 Albaranes sin facturar (' + sueltosC.length + ')'), ...sueltosC.map(a => filaAlbaranSuelto(a))) : null);
   } catch (e) { cont.replaceChildren(h('p', { class: 'sub' }, /golden_|relation|schema cache/i.test((e && e.message) || '') ? 'Historial de Golden aún sin cargar (Parte 35).' : (isNetErr(e) ? 'Necesitas conexión.' : msgErr(e)))); } })();
   return cont;
@@ -5865,6 +5865,46 @@ function vistaFacturasApp() {
     chips, h('div', { class: 'barra' }, h('label', { class: 'campo' }, 'Mes de los albaranes', iMes)), bus, cont), { volver: volverIni })); renderBanner(); pintaChips(); cargar();
 }
 /* 🏭 Lista de proveedores (solo consulta), para Jorge (Tito, 19/11/2026): buscar por nombre, código o NIF, los que tienen datos que faltan, y bajarla en Excel o PDF */
+/* 📍 «También lo ves en…»: atajos a las otras pantallas donde sale lo mismo (Tito, 6/12/2026: «dime dónde ver todo esto… y si se puede ver en
+   varios sitios, que salga también especificado en cada sitio»). sitios: claves de DONDE_VER, sin la pantalla en la que se está. */
+const DONDE_VER = {
+  deudas: ['📣 Deudas › Quién debe y avisos', () => { LS.set('fj_deudas_modo', 'clientes'); go('deudas'); }],
+  cobros: ['💶 Cobros › Quién nos debe de verdad', () => go('cobros')],
+  banco: ['🏦 Banco (saldos y previsión)', () => go('banco'), () => esOficina() && veCifras() && BANCO_APP],
+  clientes: ['🧑‍🍳 Clientes › su ficha (Facturas)', () => go('clientes')],
+  proveedores: ['🚚 Proveedores (lo que les debemos)', () => go('proveedores'), () => esOficina()],
+  golden: ['🗂️ Histórico de Golden', () => go('golden')],
+  goldenmargen: ['💶 Cobros y pagos (Golden)', () => go('goldenmargen'), () => veCobros()],
+  jorge: ['📤 Informes para Jorge', () => go('gestoria'), () => esOficina() && veCifras()]
+};
+function tambienEn(...sitios) {
+  const bs = sitios.map(k => DONDE_VER[k]).filter(x => x && (!x[2] || x[2]()));
+  return bs.length ? h('div', { class: 'sub', style: 'margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, h('span', {}, '📍 También lo ves en:'), ...bs.map(([t, f]) => h('button', { class: 'ghost small', style: 'min-height:36px', onclick: e => { e.stopPropagation(); f(); } }, t))) : null;
+}
+/* 🚚 Un proveedor al pincharlo: lo que le debemos según Golden, sus facturas de compra y lo que le hemos pagado por el banco
+   (Tito, 6/12/2026: «y de nuestros proveedores igual»). Golden no siempre está al día con los pagos a proveedores: se avisa. */
+async function hojaProveedor(codigo, nombre) {
+  const cuerpo = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…'));
+  hoja('🚚 ' + (nombre || codigo), cuerpo);
+  try {
+    const pal = sinTilde(String(nombre || '')).toUpperCase().replace(/\b(S\.?L\.?U?|S\.?A\.?U?|C\.?B\.?|SOCIEDAD|LIMITADA|Y|E|DE|DEL|LA|LAS|LOS|EL)\b/g, ' ').split(/[^A-Z0-9Ñ]+/).filter(w => w.length >= 4).slice(0, 2);
+    const [t, c, b] = await Promise.all([
+      sb.from('golden_tesoreria').select('serie,numero,vencimiento,fecha_factura,total,estado,fecha_cobro_pago').eq('tipo', 'P').ilike('codigo', codigo).order('vencimiento', { ascending: false }).limit(300),
+      sb.from('golden_compras').select('*').ilike('proveedor_codigo', codigo).order('fecha', { ascending: false }).limit(60),
+      esOficina() && veCifras() && BANCO_APP && pal.length ? sb.from('banco_movimientos').select('fecha,importe,concepto,cuenta').eq('tipo', 'salida').ilike('concepto', '%' + pal.join('%') + '%').order('fecha', { ascending: false }).limit(30) : { data: [] }]);
+    if (t.error) throw t.error;
+    const pen = (t.data || []).filter(x => x.estado === 'PEN'), pag = (t.data || []).filter(x => x.estado === 'PA').slice(0, 15), tot = pen.reduce((a, x) => a + Number(x.total || 0), 0);
+    const fila = (izq, sub, der, col) => h('div', { class: 'fila', style: 'min-height:38px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:600' }, izq), sub ? h('div', { class: 'sub', style: 'word-break:break-word' }, sub) : null), h('b', { style: 'white-space:nowrap;color:' + (col || 'inherit') }, der));
+    cuerpo.replaceChildren(
+      h('div', { class: 'card', style: 'border-left:5px solid #b91c1c' }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:#b91c1c' }, '🔴 Le debemos (Golden)'), h('div', { class: 'tot-num', style: 'color:#b91c1c' }, eur(tot) + ' €')),
+        h('div', { class: 'sub' }, pen.length + (pen.length === 1 ? ' factura sin marcar como pagada' : ' facturas sin marcar como pagadas') + ' en Golden. Ojo: si se paga con pagaré o en el puesto y no se marca en Golden, sale aquí aunque esté pagado; míralo en los pagos del banco de abajo.'),
+        ...pen.slice(0, 60).map(x => fila('Fra. ' + numGolden(x.serie, x.numero), 'del ' + fechaES(x.fecha_factura || x.vencimiento) + ' · vence ' + fechaES(x.vencimiento), eur(x.total) + ' €', '#b91c1c'))),
+      pag.length ? h('details', { class: 'card' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '✔ Pagadas en Golden (últimas ' + pag.length + ')'), ...pag.map(x => fila('Fra. ' + numGolden(x.serie, x.numero), x.fecha_cobro_pago ? 'pagada el ' + fechaES(x.fecha_cobro_pago) : '', eur(x.total) + ' €', 'var(--verde-osc)'))) : null,
+      (b.data || []).length ? h('details', { class: 'card' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '🏦 Pagos en el banco (por el nombre, últimos ' + b.data.length + ')'), ...b.data.map(m => fila(fechaES(m.fecha) + ' · …' + String(m.cuenta).slice(-4), String(m.concepto || '').slice(0, 100), eur(m.importe) + ' €'))) : null,
+      h('div', { class: 'letra' }, 'Facturas de compra (Golden)'), ...((c.data || []).length ? c.data.map(x => filaFacturaGolden({ numero: x.numero, fecha: x.fecha, cliente_codigo: x.proveedor_codigo, cliente_nombre: x.proveedor_nombre, base: x.base, total: x.total, su_numero: x.su_numero, compra: true, tipo: 'Compra' })) : [h('p', { class: 'vacio' }, 'No hay facturas de compra suyas en Golden.')]),
+      tambienEn('proveedores', 'goldenmargen', 'banco', 'golden'));
+  } catch (e) { cuerpo.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
+}
 function vistaProveedores() {
   state.view = 'proveedores'; if (!esOficina()) { go('inicio'); return; }
   let datos = null, soloFalta = false; const cont = h('div', {}), info = h('p', { class: 'sub' });
@@ -5876,9 +5916,9 @@ function vistaProveedores() {
     listadoFacturas('Proveedores_' + hoy(), 'Proveedores', [soloFalta ? 'Solo los que tienen datos que faltan' : 'Todos los proveedores'], ['Código', 'Nombre', 'Razón social', 'NIF', 'Dirección', 'CP', 'Localidad', 'Teléfono', 'Correo', 'Le falta'],
       l.map(p => [p.codigo || '', p.nombre || '', p.razon_social || '', p.nif || '', p.direccion || '', p.codigo_postal || '', p.localidad || '', p.telefono || '', p.email || '', falta(p).join(', ')]), formato); };
   function pintar() { if (!datos) return; const l = lista(); info.textContent = l.length + ' proveedor(es)';
-    cont.replaceChildren(...(l.length ? l.map(p => { const fa = falta(p); return h('div', { class: 'card' }, h('div', { class: 'nombre' }, p.nombre || p.razon_social || '—'), h('div', { class: 'sub' }, [p.codigo && 'Código ' + p.codigo, p.nif ? 'NIF ' + p.nif : null, p.razon_social && p.razon_social !== p.nombre ? p.razon_social : null].filter(Boolean).join(' · ')),
+    cont.replaceChildren(...(l.length ? l.map(p => { const fa = falta(p); return h('div', { class: 'card tap', style: 'cursor:pointer', onclick: () => hojaProveedor(p.codigo, p.nombre || p.razon_social) }, h('div', { class: 'nombre' }, p.nombre || p.razon_social || '—'), h('div', { class: 'sub' }, [p.codigo && 'Código ' + p.codigo, p.nif ? 'NIF ' + p.nif : null, p.razon_social && p.razon_social !== p.nombre ? p.razon_social : null].filter(Boolean).join(' · ')),
       h('div', { class: 'sub' }, [p.direccion, [p.codigo_postal, p.localidad].filter(Boolean).join(' '), p.telefono, p.email].filter(Boolean).join(' · ')), fa.length ? h('div', { class: 'sub', style: 'color:#b91c1c;font-weight:700' }, '🧾 Le falta: ' + fa.join(', ')) : null); }) : [h('p', { class: 'vacio' }, 'Ningún proveedor con ese filtro.')])); }
-  $app.replaceChildren(shell('Proveedores', h('div', {}, bus, h('div', { class: 'chips' }, chF), h('div', { style: 'display:flex;gap:6px;margin:4px 0 8px' }, h('button', { class: 'ghost small', onclick: () => bajar('xlsx') }, '📊 Bajar la lista en Excel'), h('button', { class: 'ghost small', onclick: () => bajar('pdf') }, '📄 En PDF')), info, cont), { volver: volverIni })); renderBanner();
+  $app.replaceChildren(shell('Proveedores', h('div', {}, h('div', { class: 'sub', style: 'margin-bottom:6px' }, 'Toca un proveedor para ver lo que le debemos, sus facturas de compra y lo pagado por el banco.'), bus, h('div', { class: 'chips' }, chF), h('div', { style: 'display:flex;gap:6px;margin:4px 0 8px' }, h('button', { class: 'ghost small', onclick: () => bajar('xlsx') }, '📊 Bajar la lista en Excel'), h('button', { class: 'ghost small', onclick: () => bajar('pdf') }, '📄 En PDF')), info, cont), { volver: volverIni })); renderBanner();
   cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…'));
   sb.from('proveedores').select('codigo,nombre,razon_social,nif,direccion,codigo_postal,localidad,telefono,email').order('nombre').range(0, 4999).then(r => { if (r.error) throw r.error; datos = r.data || []; pintar(); })
     .catch(e => cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver los proveedores.' : msgErr(e))));
@@ -6060,7 +6100,7 @@ function vistaCliente() {
     const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado.'), ...als.map(a => filaAlbaranSuelto(a))) : null;
     const ultG = ult ? h('div', { class: 'sub' }, '✔ Último cobro marcado en Golden: ' + fechaES(ult.fecha_cobro_pago) + ' (Fra. ' + numGolden(ult.serie, ult.numero) + ', ' + eur(ult.total) + '\u00a0€)') : null;
     const verFact = h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => { if (!puedeSalir()) return; pestana = 'fact'; pintar(); } }, '🧾 Ver todas sus facturas y pagos');
-    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, sueltos, verFact)); return; }
+    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, sueltos, verFact, tambienEn('deudas', 'cobros'))); return; }
     const cos = costumbreRec(x);
     const filaF = f => { const prev = fechaPrevista(f.fecha, x.frec, x.dia), venc = prev < hoyS;
       return h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => verFacturaPendiente({ serie: f.serie, numero: f.numero }) },
@@ -6072,7 +6112,7 @@ function vistaCliente() {
       h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto)),
       !veCifras() ? null : h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
       h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso) + (x.ultimo_aviso ? ' · último aviso mandado el ' + fechaES(x.ultimo_aviso) : '')),
-      h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), verFact)); }
+      h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), verFact, tambienEn('deudas', 'cobros', 'banco'))); }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
   const banBanco = h('div', {});
   async function cargaBanco() { if (!id || !esOficina() || !veCifras() || !BANCO_APP) return;
@@ -6087,7 +6127,7 @@ function vistaCliente() {
       com && fis && sinTilde(com) !== sinTilde(fis) ? h('div', { class: 'sub' }, com + ' · en el banco y en las facturas: ' + fis) : null, h('div', { class: 'sub' }, textoBanco(b)), b.ultimo_anio ? h('div', { class: 'sub' }, 'Último año: ' + eur(b.ultimo_anio) + '\u00a0€ · toca para ver los pagos') : null)); }
   function pintar() {
     const kids = [];
-    banDebe.style.display = pestana === 'fact' ? 'none' : ''; if (id) kids.push(banDebe);
+    banDebe.style.display = ''; if (id) kids.push(banDebe);  /* también en «Facturas»: arriba lo que debe, debajo todas sus facturas y albaranes */
     banBanco.style.display = pestana === 'fact' || pestana === 'datos' ? '' : 'none'; if (id) kids.push(banBanco);
     if (id) kids.push(h('div', { class: 'chips' },
       h('button', { class: 'chip' + (pestana === 'datos' ? ' on' : ''), onclick: () => { if (pestana !== 'datos' && !puedeSalir()) return; pestana = 'datos'; pintar(); } }, 'Datos'),
@@ -7275,7 +7315,7 @@ function vistaCobros() {
     cont.replaceChildren(...kids);
   }
   /* 💶 Lo real (Golden + banco): quién debe y cuánto, con su mensaje para recordarle (Tito, 6/12/2026: «Lo mismo en deudas. En la pantalla general de cobros») */
-  const realG = esOficina() ? h('details', { class: 'card', style: 'border-left:5px solid var(--rojo)', ontoggle: e => { const d = e.currentTarget; if (d.open && !d.dataset.ok) { d.dataset.ok = 1; d.append(panelDeudores()); } } },
+  const realG = esOficina() ? h('details', { class: 'card', style: 'border-left:5px solid var(--rojo)', ontoggle: e => { const d = e.currentTarget; if (d.open && !d.dataset.ok) { d.dataset.ok = 1; d.append(panelDeudores({ en: 'cobros' })); } } },
     h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '💶 Quién nos debe de verdad (Golden) y a quién toca recordar')) : null;
   $app.replaceChildren(shell('Cobros', h('div', {}, realG, chipsModo, h('div', { id: 'barraCobros' }), cont))); renderBanner(); pintarChips();
   const barra = document.getElementById('barraCobros');
@@ -11685,7 +11725,7 @@ function bloqueRecordar(x, alAvisar, abierto) {
 function tarjetaDeudor(x, repintar) {
   const fis = x.nombre_fiscal && sinTilde(x.nombre_fiscal) !== sinTilde(nomRec(x)) ? x.nombre_fiscal : '';
   const cos = costumbreRec(x);
-  return h('div', { class: 'card tap', style: 'border-left:5px solid ' + (x.toca_hoy ? '#ea580c' : Number(x.vencido) > 0 ? 'var(--rojo)' : 'var(--ambar)'), onclick: () => x.cliente_id ? go('cliente', { id: x.cliente_id }) : null },
+  return h('div', { class: 'card tap', style: 'border-left:5px solid ' + (x.toca_hoy ? '#ea580c' : Number(x.vencido) > 0 ? 'var(--rojo)' : 'var(--ambar)'), onclick: () => x.cliente_id ? go('cliente', { id: x.cliente_id, tab: 'fact' }) : null },
     h('div', { class: 'fila' }, h('div', { style: 'min-width:0' }, h('div', { class: 'nombre', style: 'font-size:16px' }, nomRec(x)), fis ? h('div', { class: 'sub' }, fis) : null,
       h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura' : ' facturas') + ' · la más antigua del ' + fechaES(x.mas_antigua))),
       h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', { style: 'font-size:18px;color:var(--rojo)' }, eur(x.debe) + ' €'), Number(x.vencido) > 0 ? h('div', { style: 'color:var(--rojo);font-size:13px;font-weight:700' }, 'vencido ' + eur(x.vencido) + ' €') : h('div', { class: 'sub' }, 'aún en plazo'))),
@@ -11721,6 +11761,8 @@ function panelDeudores(opc) {
         h('div', { class: 'sub' }, 'Ya ha llegado su día de pago y no consta que hayan pagado. Abre el mensaje de cada uno, revísalo y mándalo tú. Al mandarlo sale de aquí; si paga (Golden o banco confirmado), también.'),
         ...toca.map(x => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { busca.value = nomRec(x); txt = sinTilde(busca.value); pintar(); busca.scrollIntoView({ block: 'start' }); } },
           h('div', {}, h('div', { style: 'font-weight:700' }, nomRec(x)), h('div', { class: 'sub' }, 'su día: ' + fechaES(x.avisar_desde) + (x.ultimo_aviso ? ' · último aviso ' + fechaES(x.ultimo_aviso) : ''))), h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.debe) + ' €')))) : h('div', { class: 'sub', style: 'margin:6px 0' }, '📣 Hoy no toca recordar a nadie.'),
+      tambienEn(...(opc.en === 'cobros' ? ['deudas'] : ['cobros']), 'clientes', 'banco', 'goldenmargen'),
+      h('div', { class: 'sub' }, 'Toca un cliente para ver su ficha con todas sus facturas (pagadas y pendientes) y sus albaranes.'),
       h('div', { class: 'letra' }, 'Quién debe y cuánto (' + rs.length + ')'), busca, lista,
       albs.length ? h('details', { class: 'card', open: !!opc.abrirAlb }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 Albaranes sin facturar en Golden (' + albs.length + ' · ' + eur(sum(albs)) + ' €)'),
         h('div', { class: 'sub' }, 'Albaranes sueltos que aún no están en ninguna factura. Golden no dice si se han cobrado: los de este mes se facturan a fin de mes; los de meses anteriores (en rojo) hay que mirarlos.'),
@@ -11888,12 +11930,12 @@ function vistaGoldenMargen() {
         const ts = (await gesTodas(() => sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', modo === 'cobros' ? 'C' : 'P').eq('estado', 'PEN').order('vencimiento'))).filter(t => modo !== 'cobros' || pendGolden(t) > 0.009);  /* pagada del todo según la nota: ya no se debe */
         if (yo !== pide) return; const por = {}, hoyS = hoy(); let suma = 0, vencido = 0; const comerc = {};
         if (modo === 'cobros') { const cs = await sb.from('clientes').select('codigo,nombre_comercial').in('codigo', [...new Set(ts.map(t => t.codigo))]); (cs.data || []).forEach(c => { if (c.nombre_comercial) comerc[c.codigo] = c.nombre_comercial; }); if (yo !== pide) return; }  // nombre normal, no el de la empresa (Fernando, 18/11/2026)
-        ts.forEach(t => { const x = por[t.codigo] = por[t.codigo] || { n: comerc[t.codigo] || nomProvG(t.codigo, t.nombre), t: 0, v: 0, ls: [] }; const im = modo === 'cobros' ? pendGolden(t) : Number(t.total || 0); x.t += im; x.ls.push(t); suma += im; if (t.vencimiento && t.vencimiento < hoyS) { x.v += im; vencido += im; } });
+        ts.forEach(t => { const x = por[t.codigo] = por[t.codigo] || { c: t.codigo, n: comerc[t.codigo] || nomProvG(t.codigo, t.nombre), t: 0, v: 0, ls: [] }; const im = modo === 'cobros' ? pendGolden(t) : Number(t.total || 0); x.t += im; x.ls.push(t); suma += im; if (t.vencimiento && t.vencimiento < hoyS) { x.v += im; vencido += im; } });
         tot.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, modo === 'cobros' ? 'Nos deben (pendiente de cobro)' : 'Debemos (pendiente de pago)'), h('div', { class: 'tot-num' }, eur(suma) + ' €')),
           h('div', { class: 'sub' }, ts.length + ' vencimientos · ya vencido ' + eur(vencido) + ' € · todo lo pendiente en Golden, sin mirar las fechas de arriba')));
         const o = Object.values(por).sort((a, b) => b.t - a.t);
         res.replaceChildren(...(o.length ? o.map(x => tarjeta(x.n, eur(x.t) + ' €', x.v > 0 ? 'var(--rojo)' : 'var(--verde-osc)', x.ls.length + (x.ls.length === 1 ? ' vencimiento' : ' vencimientos') + (x.v > 0 ? ' · vencido ' + eur(x.v) + ' €' : '') + ' · primero el ' + fechaES(x.ls[0].vencimiento),
-          () => hoja(x.n, h('div', {}, ...x.ls.map(t => conNota(t, h('div', { class: 'card fila' + (modo === 'cobros' ? ' tap' : ''), onclick: modo === 'cobros' ? () => verFacturaPendiente(t) : null }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + (t.serie || '') + '/' + (t.numero || '')), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento) + (modo === 'cobros' ? ' · toca para verla' : ''))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (modo === 'cobros' && pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + ' € de ' + eur(t.total) : eur(t.total)) + ' €')))))))) : [h('p', { class: 'vacio' }, 'No hay nada pendiente. 👍')]));
+          () => modo === 'pagos' ? hojaProveedor(x.c, x.n) : hoja(x.n, h('div', {}, ...x.ls.map(t => conNota(t, h('div', { class: 'card fila' + (modo === 'cobros' ? ' tap' : ''), onclick: modo === 'cobros' ? () => verFacturaPendiente(t) : null }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + (t.serie || '') + '/' + (t.numero || '')), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento) + (modo === 'cobros' ? ' · toca para verla' : ''))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (modo === 'cobros' && pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + ' € de ' + eur(t.total) : eur(t.total)) + ' €')))))))) : [h('p', { class: 'vacio' }, 'No hay nada pendiente. 👍')]));
         return;
       }
       if (modo === 'proveedor') {
@@ -11917,6 +11959,7 @@ function vistaGoldenMargen() {
   }
   const cont = h('div', {}, h('div', { class: 'aviso-card' }, 'Solo consulta: datos reales de Golden (se ponen al día solos cada mañana). Aquí no se cambia nada.'), chipsP,
     h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, h('label', { class: 'campo' }, 'Desde', inpD), h('label', { class: 'campo' }, 'Hasta', inpH)), chipsM, tot, res);
+  cont.prepend(tambienEn('deudas', 'proveedores', 'banco'));
   $app.replaceChildren(shell(veMargenes() ? 'Margen y cobros (Golden)' : 'Cobros y pagos (Golden)', cont, { volver: volverIni })); renderBanner(); pintarChips(); cargar();
 }
 
@@ -18053,14 +18096,14 @@ function previsionBanco() {
   hasta = LS.get('fj_prev_hasta_k', 0); hasta = (OPC[hasta] || OPC[0])[0];
   async function cargar() {
     try {
-      const [sal, rs] = await Promise.all([saldosCierreBanco(['4501', '1450']), cobrosRecordar()]);
+      const [sal, rs, pp] = await Promise.all([saldosCierreBanco(['4501', '1450']), cobrosRecordar(), gesTodas(() => sb.from('golden_tesoreria').select('codigo,nombre,total,vencimiento').eq('tipo', 'P').eq('estado', 'PEN').order('vencimiento')).catch(() => [])]);
       const d0 = menosMeses(masDias((sal['4501'] || {}).fecha || hoyS, 1), 3);   /* desde el principio de la ventana del 3.er mes */
       const mv = await gesTodas(() => sb.from('banco_movimientos').select('id,cuenta,fecha,tipo,importe').or('cuenta.like.%4501,cuenta.like.%1450').gte('fecha', d0).lte('fecha', hoyS).order('fecha').order('id'));
-      R = { sal, rs, mv }; pintar();
+      R = { sal, rs, mv, pp }; pintar();
     } catch (e) { el.replaceChildren(h('div', { class: 'card sub' }, isNetErr(e) ? 'Sin conexión: no puedo calcular la previsión.' : 'No se ha podido calcular la previsión (' + msgErr(e) + ').')); }
   }
   function pintar() {
-    const { sal, rs, mv } = R, base = Object.values(sal).reduce((a, m) => a + Number(m.saldo), 0), desde = (sal['4501'] || {}).fecha || hoyS;  /* la C.B. casi no se mueve: manda la fecha de la S.L. */
+    const { sal, rs, mv, pp } = R, base = Object.values(sal).reduce((a, m) => a + Number(m.saldo), 0), desde = (sal['4501'] || {}).fecha || hoyS;  /* la C.B. casi no se mueve: manda la fecha de la S.L. */
     /* 🟢 lo que toca cobrar hasta esa fecha, según el día en que paga cada cliente */
     const cobra = []; rs.forEach(x => { const t = (x.facturas || []).filter(f => fechaPrevista(f.fecha, x.frec, x.dia) <= hasta).reduce((a, f) => a + Number(f.pend), 0); const v = (x.facturas || []).filter(f => fechaPrevista(f.fecha, x.frec, x.dia) < hoyS).reduce((a, f) => a + Number(f.pend), 0); if (t > 0.009) cobra.push({ x, t, v }); });
     cobra.sort((a, b) => b.t - a.t); const A = cobra.reduce((a, c) => a + c.t, 0), V = cobra.reduce((a, c) => a + c.v, 0);
@@ -18075,15 +18118,21 @@ function previsionBanco() {
       h('div', { class: 'chips', style: 'margin-top:6px' }, ...OPC.map(([f, t], i) => h('button', { class: 'chip' + (hasta === f ? ' on' : ''), onclick: () => { hasta = f; LS.set('fj_prev_hasta_k', i); pintar(); } }, t + ' (' + fechaES(f).slice(0, 5) + ')'))),
       lin('💰 Saldo hoy (S.L. + C.B.)', base, base < 0 ? PAG : 'inherit', Object.entries(sal).map(([k, m]) => (k === '4501' ? 'S.L.' : 'C.B.') + ' ' + eur(m.saldo) + ' € el ' + fechaES(m.fecha)).join(' · ') + (base < 0 ? ' · en negativo: tirando de la póliza' : ''), true),
       h('details', {}, h('summary', { style: 'cursor:pointer;min-height:40px' }, lin('🟢 Pendiente de cobrar hasta el ' + fechaES(hasta), A, COB, cobra.length + ' clientes, según el día en que paga cada uno · de eso, ya atrasado: ' + eur(V) + ' € (toca para ver quién)')),
-        ...cobra.slice(0, 40).map(c => h('div', { class: 'fila tap', style: 'min-height:38px;border-top:1px dashed var(--borde);cursor:pointer', onclick: () => c.x.cliente_id ? go('cliente', { id: c.x.cliente_id }) : null }, h('div', {}, h('div', { style: 'font-weight:600' }, nomRec(c.x)), h('div', { class: 'sub' }, c.v > 0.009 ? 'atrasado ' + eur(c.v) + ' €' : 'le toca antes del ' + fechaES(hasta))), h('b', { style: 'color:' + COB + ';white-space:nowrap' }, eur(c.t) + ' €')))),
-      lin('🔴 Pendiente de pagar nosotros (estimado)', S, PAG, 'Lo que salió de media esos mismos días en los 3 meses anteriores (género, nóminas, Seguridad Social, furgonetas…). Las facturas de proveedores de Golden no están al día y no se usan.'),
+        ...cobra.slice(0, 40).map(c => h('div', { class: 'fila tap', style: 'min-height:38px;border-top:1px dashed var(--borde);cursor:pointer', onclick: () => c.x.cliente_id ? go('cliente', { id: c.x.cliente_id, tab: 'fact' }) : null }, h('div', {}, h('div', { style: 'font-weight:600' }, nomRec(c.x)), h('div', { class: 'sub' }, c.v > 0.009 ? 'atrasado ' + eur(c.v) + ' €' : 'le toca antes del ' + fechaES(hasta))), h('b', { style: 'color:' + COB + ';white-space:nowrap' }, eur(c.t) + ' €')))),
+      lin('🔴 Pendiente de pagar nosotros (estimado)', S, PAG, 'Lo que salió de media esos mismos días en los 3 meses anteriores (género, nóminas, Seguridad Social, furgonetas…). Se usa el banco porque en Golden hay facturas de proveedores pagadas sin marcar.'),
+      (() => { const g = {}; (pp || []).forEach(t => { const x = g[t.codigo] || (g[t.codigo] = { c: t.codigo, n: nomProvG(t.codigo, t.nombre), t: 0, h: 0 }); x.t += Number(t.total || 0); if (t.vencimiento <= hasta) x.h += Number(t.total || 0); });
+        const L = Object.values(g).sort((a, b) => b.t - a.t), T = L.reduce((a, x) => a + x.t, 0), H = L.reduce((a, x) => a + x.h, 0); if (!L.length) return null;
+        return h('details', {}, h('summary', { style: 'cursor:pointer;min-height:40px' }, h('span', { style: 'color:' + PAG + ';font-weight:600' }, '🔴 A quién le debemos (Golden): ' + eur(T) + ' € · vence hasta el ' + fechaES(hasta) + ': ' + eur(H) + ' € (toca para ver)')),
+          h('div', { class: 'sub' }, 'Facturas de proveedores sin marcar como pagadas en Golden. Si se pagan con pagaré o en el puesto y no se marcan, salen aquí aunque estén pagadas: por eso la previsión usa lo que de verdad sale del banco.'),
+          ...L.map(x => h('div', { class: 'fila tap', style: 'min-height:38px;border-top:1px dashed var(--borde);cursor:pointer', onclick: () => hojaProveedor(x.c, x.n) }, h('div', {}, h('div', { style: 'font-weight:600' }, x.n), h('div', { class: 'sub' }, x.h > 0.009 ? 'vence hasta el ' + fechaES(hasta) + ': ' + eur(x.h) + ' €' : 'nada vence antes del ' + fechaES(hasta))), h('b', { style: 'color:' + PAG + ';white-space:nowrap' }, eur(x.t) + '\u00a0€')))); })(),
       lin('🟢 Lo que suele entrar esos días', E, COB, 'Media de los 3 meses anteriores: cobros de los que pagan con regularidad, datáfono, efectivo… (ya incluye lo normal de los clientes).'),
       h('div', { style: 'padding:8px 0;border-top:2px solid var(--borde)' },
         h('div', { class: 'fila' }, h('b', {}, '📈 Previsto el ' + fechaES(hasta) + ' (mes normal)'), h('b', { style: 'font-size:18px;color:' + (normal < 0 ? PAG : COB) }, eur(normal) + ' €')),
         h('div', { class: 'sub' }, 'Saldo de hoy + lo que suele entrar − lo que suele salir (' + eur(base) + ' + ' + eur(E) + ' − ' + eur(S) + ').'),
         h('div', { class: 'fila' }, h('span', {}, 'Si además pagan todos los atrasados'), h('b', { style: 'font-size:18px;color:' + (alDia < 0 ? PAG : COB) }, eur(alDia) + ' €')),
         h('div', { class: 'sub' }, 'Lo de arriba + lo que ya tenían que haber pagado (' + eur(V) + ' €). Lo que toca cobrar en plazo ya va dentro de «lo que suele entrar».')),
-      h('div', { class: 'sub' }, 'Se recalcula sola cada vez que se abre, con el último fichero del banco y lo que diga Golden. Es una estimación: el saldo es el del último fichero cargado (' + fechaES(desde) + ').')));
+      h('div', { class: 'sub' }, 'Se recalcula sola cada vez que se abre, con el último fichero del banco y lo que diga Golden. Es una estimación: el saldo es el del último fichero cargado (' + fechaES(desde) + ').'),
+      tambienEn('deudas', 'proveedores', 'goldenmargen')));
   }
   cargar(); return el;
 }
