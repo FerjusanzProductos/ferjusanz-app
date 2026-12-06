@@ -1,0 +1,69 @@
+<!doctype html><html lang=es><head><meta charset=utf-8><style>
+@page{size:A4;margin:14mm 13mm} body{font:10.5pt/1.4 "DejaVu Sans",Arial,sans-serif;color:#1f2a1f}
+h1{font-size:17pt;margin:0 0 2px;color:#2e5d2e} .sub{color:#555;margin:0 0 10px}
+h2{font-size:12.5pt;margin:16px 0 6px;padding:4px 8px;background:#eef3ea;border-left:5px solid #2e7d32}
+h2.o{background:#fdf1e2;border-color:#d68910} h2.g{background:#eef0f3;border-color:#667}
+table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:9.8pt} th,td{border:1px solid #cfd6cc;padding:3px 6px;text-align:left;vertical-align:top}
+th{background:#f4f6f2} .n{text-align:right;white-space:nowrap} .box{width:22mm}
+.item{border:1px solid #d9dfd5;border-radius:6px;padding:6px 9px;margin:6px 0;page-break-inside:avoid}
+.item b.t{font-size:11pt} .chk{display:inline-block;width:11px;height:11px;border:1.5px solid #333;margin-right:6px;vertical-align:-1px}
+.nota{font-size:9pt;color:#555} ul{margin:4px 0 4px 18px;padding:0} li{margin:2px 0}
+.resp{border-bottom:1px dotted #888;height:16px;margin-top:4px}
+</style></head><body>
+<h1>Revisión de cobros para Carmen</h1>
+<p class=sub>Preparado por Claude para Tito · 6/12/2026 · para verlo el miércoles 9/12 · FERJUSANZ</p>
+<p><b>Cómo se ha hecho:</b> se han cruzado todos los cobros con datáfono del banco de 2026 (CaixaBank, «Comercia Global Payments»: el banco da <b>una suma por datáfono y día</b>) con lo que Golden tiene sin cobrar. <b>Manda lo que sale en el banco.</b> Marca cada casilla al hacerlo y apunta la respuesta en las preguntas.</p>
+
+<h2>1. Marcar como cobrado en Golden (ya comprobado en el banco)</h2>
+<div class=item><span class=chk></span><b class=t>La Niñata (Jose Luis Martínez de Murga) · factura P/20.669 · 142,90 €</b><br>
+Cobrada con datáfono el <b>02/12</b> (aparato 369214119): cobró 290,53 € = su albarán F/6083 de ese día (147,68 €) + esta factura (142,90 €), con 5 céntimos de menos.<br>
+<b>Fallo en Golden:</b> su albarán <b>F/6399 del 26/11</b> está como «11» (crédito) y se cobró con datáfono. Corregirlo y marcar la factura cobrada el 02/12.</div>
+<div class=item><span class=chk></span><b class=t>Restaurante Prada a Tope (Cubastur2007 S.L.) · albarán F/3790 del 30/04 · 475,81 €</b><br>
+Está <b>sin facturar</b> en Golden. Se cobró con datáfono el <b>01/05</b> (aparato 369214119): ese día solo se repartió a ellos y el datáfono cobró 508,36 € = este albarán + el F/3791 del 01/05 (32,64 €), con 9 céntimos de menos.<br>
+Hacer la factura y marcarla cobrada el 01/05.</div>
+<div class=item><span class=chk></span><b class=t>Bar Molinero · factura F1/8.473 · 69,00 € en efectivo</b> (cobrado por Tito el 06/12)</div>
+<div class=item><span class=chk></span><b class=t>LOLO · factura F1/8.848 · 19,00 € en efectivo</b> (cobrado por Tito el 06/12)</div>
+<p class=nota>Después, en la app: Más › Deudas › lista naranja › «✔ Ya está en Golden» en cada uno.</p>
+
+<h2 class=o>2. Preguntas para contestar</h2>
+<div class=item><b class=t>a) ¿Se cobraron con datáfono? (dudosas, NO apuntadas)</b>
+<ul><li>Colegio Santa María (COSAMA) · albarán F/1554 del 02/12 · 122,34 € (crédito). El 04/12 el datáfono 369240825 cobró <b>122,27 €</b>. ¿Es este albarán?</li>
+<li>Cervecería Don Siempre (NKPROYECTOS SL) · factura P/20.083 de junio · 323,96 €. El 23/07 el datáfono 369240825 cobró <b>323,89 €</b> y ese día no tuvo reparto. ¿Pagó esta factura?</li></ul><div class=resp></div></div>
+
+<div class=item><b class=t>b) Cobros del datáfono que no cuadran con ningún albarán de ese día</b><br>
+<span class=nota>Puede ser un cliente que pagó algo atrasado, una venta sin albarán en Golden o un importe mal tecleado. ¿De quién es cada uno?</span>
+<table><tr><th>Día</th><th>Datáfono</th><th class=n>Importe</th><th style="width:45%">¿Quién / qué?</th></tr><tr><td>04/11</td><td>369240726</td><td class=n>80,43 €</td><td class=box></td></tr><tr><td>07/11</td><td>369240668</td><td class=n>148,83 €</td><td class=box></td></tr><tr><td>14/11</td><td>369214119</td><td class=n>41,54 €</td><td class=box></td></tr><tr><td>17/11</td><td>369240825</td><td class=n>84,87 €</td><td class=box></td></tr><tr><td>21/11</td><td>369214119</td><td class=n>525,79 €</td><td class=box></td></tr><tr><td>28/11</td><td>369214119</td><td class=n>68,01 €</td><td class=box></td></tr><tr><td>30/11</td><td>369240825</td><td class=n>163,14 €</td><td class=box></td></tr><tr><td>03/12</td><td>369240668</td><td class=n>875,47 €</td><td class=box></td></tr></table>
+<span class=nota>(El del 03/12 puede ser porque Golden aún no tenía todos los albaranes de ese día.)</span></div>
+
+<div class=item><b class=t>c) Números de albarán que no están en la copia de Golden</b><br>
+F/6063, F/6064, F/6072 (del 21 al 28/11), F/6075 y F/6080 (del 30/11). ¿Están anulados o borrados? ¿Alguno es de La Niñata?<br>
+<span class=nota>Golden salta muchos números (por ejemplo, del F/6084 al F/6111 no hay ninguno), así que lo más probable es que sea normal: que se anularon o que esos números se usaron en otro documento. Basta con que lo mires una vez.</span><div class=resp></div></div>
+
+<div class=item><b class=t>d) Albaranes de meses anteriores sin facturar</b> — ¿se cobraron al contado o falta hacer la factura?
+<table><tr><th>Fecha</th><th>Albarán</th><th>Cliente</th><th class=n>Importe</th><th>Forma</th><th style="width:22%">Respuesta</th></tr><tr><td>10/02</td><td>F/2092</td><td>Bar Florencio</td><td class=n>59,05 €</td><td>contado</td><td class=box></td></tr><tr><td>10/02</td><td>F/2089</td><td>LA CHURRE</td><td class=n>104,27 €</td><td>contado</td><td class=box></td></tr><tr><td>06/03</td><td>F/3087</td><td>PURAKAI</td><td class=n>79,51 €</td><td>contado</td><td class=box></td></tr><tr><td>13/03</td><td>F/3353</td><td>CERVECERIA LOS PICOS</td><td class=n>128,18 €</td><td>contado</td><td class=box></td></tr><tr><td>13/03</td><td>F/3357</td><td>LA PARADA DE BOADILLA</td><td class=n>204,87 €</td><td>contado</td><td class=box></td></tr><tr><td>14/03</td><td>F/3399</td><td>Babilonia café</td><td class=n>72,04 €</td><td>contado</td><td class=box></td></tr><tr><td>17/05</td><td>F/4887</td><td>LA CHURRE</td><td class=n>99,78 €</td><td>contado</td><td class=box></td></tr><tr><td>20/06</td><td>F/5024</td><td>LA PARADA DE BOADILLA</td><td class=n>157,66 €</td><td>contado</td><td class=box></td></tr><tr><td>22/07</td><td>F/5101</td><td>LA CHURRE</td><td class=n>103,33 €</td><td>contado</td><td class=box></td></tr><tr><td>27/08</td><td>F/4948</td><td>La Barrica</td><td class=n>191,34 €</td><td>crédito</td><td class=box></td></tr><tr><td>17/10</td><td>F/6044</td><td>El chato de Boadilla</td><td class=n>231,55 €</td><td>contado</td><td class=box></td></tr><tr><td>02/11</td><td>F/2938</td><td>Casa Tinín</td><td class=n>105,56 €</td><td>contado</td><td class=box></td></tr><tr><td>27/11</td><td>F/6428</td><td>Hotel Candido</td><td class=n>208,10 €</td><td>crédito</td><td class=box></td></tr></table></div>
+
+<div class=item><b class=t>e) Datáfonos</b>
+<ul><li>¿Qué datáfono lleva cada furgoneta o cada repartidor? (369214119, 369240668, 369240726, 369240825)</li>
+<li>¿Se puede sacar de CaixaBank el listado de <b>cada cobro</b> del datáfono (hora e importe), no solo la suma del día? Con eso se comprueba cada albarán uno por uno.</li></ul><div class=resp></div></div>
+
+<h2 class=g>3. Normas desde ahora</h2>
+<ul><li><b>En el datáfono, teclear el importe exacto del albarán</b> (se han visto 5 y 9 céntimos de diferencia).</li>
+<li>Si un albarán se cobra con datáfono o en efectivo, en Golden va <b>al contado</b>, no «11» (crédito).</li>
+<li>Marcar los cobros en Golden <b>el mismo día y con la fecha real</b> del cobro.</li>
+<li>Cada mañana (L-V) Claude cruza solo el datáfono con Golden: lo seguro aparece en la lista naranja de Deudas y en el chat con «🏦 … Carmen: márcalo en Golden».</li></ul>
+
+<h2 class=g>4. Otras tareas pendientes de la app y del chat</h2>
+<ul>
+<li><span class=chk></span><b>Productos nuevos sin dar de alta</b> (en Productos salen en naranja): ponerles su código de Golden, el nombre bueno, la unidad y el IVA:<ul><li>PA-002 · Manzana golden calibre 26</li><li>PA-001 · Manzana golden calibre 20</li><li>PA-003 · Pera conferencia calibre 20</li><li>PA-004 · Calabaza cacahuete</li><li>PA-005 · Granadilla</li></ul></li>
+<li><span class=chk></span><b>Escuela Infantil Mis Sueños Mágicos (MAGICOS)</b>, cliente nuevo: darla de alta en Golden con la domiciliación (la cuenta está en su ficha).</li>
+<li><span class=chk></span><b>Banco</b> (Más › 🏦 Banco): confirmar los movimientos propuestos 💡 (sobre todo los grandes: Cubastur, La Figal, Reggio, Nadamalu, Santa María Las Rozas, Vodared, Nueva Geriatría, Lali) y decir de quién son las entradas de 100 € o más sin identificar.</li>
+<li><span class=chk></span><b>Fichero del banco</b>: cada lunes, con lo de la semana anterior (esta semana, el miércoles por el festivo). Pasos en Más › 🏦 Banco › «📋 Cómo sacar el fichero del banco».</li>
+<li><span class=chk></span><b>Cobros viejos</b>: mirar en el banco si Lali ATM (Hotel Sierra de Guadarrama, 3 facturas de febrero, 1.262 €) y Vodared (1.500 €) ya pagaron y marcarlo en Golden.</li>
+<li><span class=chk></span><b>Avisos de cobro</b>, cada mañana: Más › Deudas › «📣 Quién debe y avisos» › revisar cada mensaje y mandarlo (nunca sale solo).</li>
+<li><span class=chk></span>En la ficha de cada cliente: <b>«A quién saludamos»</b> y <b>«📅 Cuándo paga»</b> (empezar por los que deben).</li>
+<li><span class=chk></span>NIF de <b>COSAMA</b> y de <b>Bar El Conde II (CONDE)</b>: es distinto en Golden y en la app. ¿Cuál es el bueno?</li>
+<li><span class=chk></span>Confirmar deudas con proveedores de 2025: Lubrimatic 16.005,84 € y Félix Catalán 5.857,28 € (a 31/12/2025).</li>
+<li><span class=chk></span>Golden: <b>no activar el envío a Hacienda (VERI*FACTU)</b>, lo dice Jorge.</li>
+</ul>
+<p class=nota>Cualquier duda, que Tito se lo pregunte a Claude en el chat.</p>
+</body></html>
