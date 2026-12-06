@@ -918,6 +918,8 @@ function listaOfertas() {
 
 // Tarjeta virtual (14/11/2026). Tito 23/11/2026: aquí (la abre el QR de la app) sí sale también su 609 567 354.: lo que Fernando manda por WhatsApp o enseña en QR a quien pregunta quiénes somos.
 // Sin precios: el precio se lo pasa Fernando después por WhatsApp. La app la abre en /tarjeta (redirige aquí).
+// Texto ya escrito al pinchar el WhatsApp de Tito desde la tarjeta (Tito, 6/12/2026).
+const PIDE_PRECIO = 'Hola Fernando, quiero que me mandes precio de los siguientes productos: ';
 function tarjeta() {
   const m = miga('/tarjeta/', 'Tarjeta');
   const vcf = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Fernando Sanz · Ferjusanz', 'ORG:' + EMPRESA, 'TEL;TYPE=CELL:+34609100690', 'TEL;TYPE=CELL:+34609567354', 'TEL;TYPE=WORK:+34917632186',
@@ -926,15 +928,16 @@ function tarjeta() {
   // Tarjeta de visita virtual arriba (Tito, 25/11/2026: «nada de papel… que se pueda enviar… enlace directo a la web»).
   const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}
   <figure class="tarjeta-virtual" style="margin:0 0 16px"><img src="/fotos/2026/11/tarjeta-visita.jpg" alt="Tarjeta de visita de Ferjusanz: pedidos y WhatsApp 609 100 690, Fernando Sanz 609 567 354, www.ferjusanz-frutas-verduras.es" width="1100" height="740" style="width:100%;height:auto;border-radius:14px;box-shadow:0 8px 30px rgb(0 0 0/.35)"></figure>
-  <div class="acciones apiladas" style="margin-top:0"><button type="button" class="btn btn-wa" id="enviar-tarjeta">📤 <span>Enviar esta tarjeta a otra persona</span></button>
-    <a class="btn btn-borde" href="${DOMINIO}/">🌐 <span>Ver la web de Ferjusanz</span></a></div>
+  <div class="acciones apiladas" style="margin-top:0"><a class="btn btn-wa" style="font-size:1.15em;min-height:60px" href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>Pedir precio por WhatsApp <small>(Fernando, 609 567 354)</small></span></a>
+    <a class="btn btn-borde" href="${DOMINIO}/">🌐 <span>Ver la web de Ferjusanz</span></a>
+    <button type="button" class="btn btn-borde" id="enviar-tarjeta">📤 <span>Enviar esta tarjeta a otra persona</span></button></div>
   <script>(function(){var b=document.getElementById('enviar-tarjeta');if(!b)return;var u=location.origin+'/tarjeta/',t='Ferjusanz: patatas, frutas, verduras, huevos, setas y legumbres para hostelería y colectividades. Tarjeta y contacto: ';b.addEventListener('click',function(){if(navigator.share){navigator.share({title:'Ferjusanz',text:t,url:u}).catch(function(){});}else{location.href='https://wa.me/?text='+encodeURIComponent(t+u);}});})();</script>
   <h1>Ferjusanz: patatas, frutas, verduras, huevos, setas, champiñones y legumbres para su negocio</h1>
   <p class="entradilla">${EMPRESA}: empresa familiar, tercera generación, ${ANIOS} sirviendo a restaurantes, bares, hoteles, colegios, residencias y fruterías de Madrid y Segovia.</p>
   ${formTarifa('/tarjeta/')}
   <h2 class="pp-separa">Quiénes somos y cómo trabajamos</h2>
   <div class="acciones apiladas"><a class="btn btn-wa" href="${wa(fer.num, 'Hola Fernando, he visto la tarjeta de Ferjusanz y quería información de: ')}" rel="nofollow">${I.wa}<span>Escribir a Fernando por WhatsApp <small>(${fer.ver})</small></span></a>
-    <a class="btn btn-wa" href="${wa('34609567354', 'Hola, he visto la tarjeta de Ferjusanz y quería información de: ')}" rel="nofollow">${I.wa}<span>O a Fernando hijo <small>(609 567 354)</small></span></a>
+    <a class="btn btn-wa" href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>O a Fernando hijo <small>(609 567 354)</small></span></a>
   <a class="btn btn-borde" href="tel:+34917632186">${I.tel}<span>Llamar a la oficina: ${TEL}</span></a>
   <a class="btn btn-borde" href="data:text/vcard;charset=utf-8,${encodeURIComponent(vcf)}" download="Ferjusanz.vcf"><span>📇 Guardar el contacto en el móvil</span></a></div>
   <div class="texto">

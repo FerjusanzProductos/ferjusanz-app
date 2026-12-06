@@ -3011,7 +3011,7 @@ const VCARD_FERNANDO = ['BEGIN:VCARD', 'VERSION:3.0', 'N:Sanz;Fernando;;;', 'FN:
 const QR_GRANDES = [
   ['📝', 'Qué gastan (formulario)', 'Rellenan lo que gastan a la semana y les calculamos su tarifa. Te llega a Comercial › Avisos.', URL_FORMULARIO],
   ['👤', 'Mi contacto', 'Se guarda en su móvil: Fernando Sanz, 609 567 354 y el 609 100 690 de pedidos.', VCARD_FERNANDO],
-  ['📇', 'Tarjeta y web', 'Abre la tarjeta virtual: quiénes somos, WhatsApp y la web.', URL_TARJETA],
+  ['📇', 'Tarjeta y web', 'Abre la tarjeta: «Pedir precio por WhatsApp» a tu 609 567 354, la web y quiénes somos.', URL_TARJETA],
 ];
 // qrDataUrl (propio) no cabe el contacto completo: para estos, la misma librería que los QR de las facturas.
 async function qrGrandeUrl(dato) {
@@ -3048,10 +3048,9 @@ function hojaTarjeta() {
   const B = (cls, t, f, st) => h('button', { class: cls, style: 'width:100%;min-height:50px;margin-top:8px;position:static;' + (st || ''), onclick: f }, t);
   hoja('📇 Tarjeta para clientes', h('div', {},
     h('p', { class: 'sub', style: 'margin:0' }, 'Para que lo escaneen: pulsa uno y sale a pantalla completa.'), botonesQR(),
-    h('div', { style: 'display:flex;gap:12px;align-items:center' },
-      h('img', { src: qrDataUrl(URL_TARJETA, 6), alt: 'QR de la tarjeta', style: 'width:150px;height:150px;flex:none;border-radius:10px;image-rendering:pixelated' }),
-      h('div', { style: 'flex:1;min-width:0' }, h('img', { class: 'logo-tarjeta', src: 'pres/logo.png', alt: 'Ferjusanz', style: 'display:block;width:100%;max-width:170px;height:auto;margin-bottom:6px' }),
-        h('div', { class: 'sub' }, 'Que lo escanee con la cámara del móvil. Verá «Imagine su primer pedido» (sin precios) y lo que apunte te llega a Comercial › Avisos.'))),
+    // QR a todo lo ancho (Tito, 6/12/2026: «que salga más grande»)
+    h('img', { src: qrDataUrl(URL_TARJETA, 10), alt: 'QR de la tarjeta', onclick: () => qrPantalla(2), style: 'display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;border-radius:10px;image-rendering:pixelated;cursor:pointer' }),
+    h('div', { class: 'sub', style: 'margin-top:6px' }, 'Al escanearlo ve tu tarjeta con el botón «Pedir precio por WhatsApp» (te escribe al 609 567 354 con «quiero que me mandes precio de los siguientes productos:» ya puesto), la web y el formulario de lo que gasta (te llega a Comercial › Avisos).'),
     h('label', { class: 'campo' }, 'Mensaje', msg),
     h('label', { class: 'campo' }, 'Móvil de la persona', tel),
     B('guardar', '💬 Enviar por WhatsApp', () => abrirWa('com.whatsapp')),
