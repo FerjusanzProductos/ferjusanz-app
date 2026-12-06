@@ -17896,7 +17896,7 @@ async function ljBanco(desde, hasta) {
 async function bancoSubir(file, alTerminar, paso) {
   paso = paso || (() => { });
   if (/\.(pdf|jpe?g|png|heic|webp|docx?)$/i.test(file.name) || /^(image\/|application\/pdf)/.test(file.type || '')) throw new Error('«' + file.name + '» es un PDF o una foto, no el fichero del banco. Elige el fichero de movimientos que da el banco: Norma 43 (.n43 o .txt) o Excel (.xls, .xlsx, .csv).');
-  if (/\.(zip|rar|7z)$/i.test(file.name) || /zip|compressed/.test(file.type || '')) throw new Error('«' + file.name + '» está comprimido. Ábrelo en la app «Archivos» (o «Mis archivos») del móvil, extrae el fichero de dentro y sube ese.');
+  if (/\.(zip|rar|7z)$/i.test(file.name)) throw new Error('«' + file.name + '» está comprimido. Ábrelo en la app «Archivos» (o «Mis archivos») del móvil, extrae el fichero de dentro y sube ese.');
   const buf = await file.arrayBuffer(); const txt = bancoTexto(new Uint8Array(buf.slice(0, 2e6)));
   let movs, origen, cuenta = '';
   if (/\.(n43|aeb|q43|c43|txt|dat)$/i.test(file.name) || bancoEsN43(txt)) {
@@ -18128,7 +18128,7 @@ function guiaFicheroBanco() {
       paso(6, ['Lo ', b('firma Fernando (el padre)'), ' con CaixaBank Sign en su móvil. Sin su firma no sale.']),
       paso(7, ['Cuando esté lista (a veces tarda unos minutos), descárgala desde ese mismo apartado «Ficheros». Se guarda en ', b('Descargas'), ' del móvil o del ordenador.']),
       paso(8, ['Aquí arriba, ', b('«📥 Subir fichero del banco»'), ' › elige ese fichero en Descargas › la app dice cuántos son nuevos › ', b('Aceptar'), '. O mándaselo a Claude por el chat y lo carga él.'])),
-    h('p', { style: 'margin:6px 0' }, b('Después: '), 'cada mañana Claude propone de quién es cada entrada (cliente y factura). ', b('Carmen'), ' las confirma en «⚠️ Sin confirmar» (las verdes, de golpe con «✔ Confirmar las propuestas seguras»). Al confirmarlas salen en Deudas, en la ficha del cliente y en «Informes para Jorge».'),
+    h('p', { style: 'margin:6px 0' }, b('Después: '), 'cada mañana Claude propone de quién es cada entrada (cliente y factura). ', b('Carmen'), ' las confirma en «⚠️ Sin confirmar» (toca cada una y pulsa confirmar). Al confirmarlas salen en Deudas, en la ficha del cliente y en «Informes para Jorge».'),
     h('p', { class: 'sub', style: 'margin:6px 0' }, 'Si algo falla: «es un PDF o una foto» → has bajado el extracto, no el fichero C43; «no parece Norma 43» → elegiste otro formato; «ya estaba subido» → ese periodo ya está cargado, no hay que hacer nada; si el menú de CaixaBank se llama distinto, busca «Ficheros» o «Norma 43». El Excel de una sola cuenta (app de CaixaBank › cuenta › movimientos) también vale, pero mejor el C43: trae las tres cuentas y los nombres completos.'));
   (async () => { try {
     const q = await sb.from('banco_movimientos').select('cuenta,fecha').order('fecha', { ascending: false }).limit(1000); if (q.error) throw q.error;
