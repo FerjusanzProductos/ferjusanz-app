@@ -14,7 +14,7 @@ const L = [
   ['Pimiento rojo para cortar y picar (de segunda)', 1.10, 'kg', 0.40], // 27/11
   ['Pimiento verde para cortar y picar (de segunda)', 0.80, 'kg', 0.40], // 26/11
   ['Tomates · precio por kilo llevando la caja entera, de entre 5 y 7 kg'], // Tito 6/12: en todos los tomates
-  ['Tomate ensalada', 1.00, 'kg', 0.40], // Tito 6/12                       // Madremía 26/11; Tito 6/12: a 1,40
+  ['Tomate ensalada, calibre GG (grande y gordo)', 1.30, 'kg', 0.40], // Tito 6/12                       // Madremía 26/11; Tito 6/12: a 1,40
   ['Tomate pera', 0.80, 'kg', 0.60, 'Tomate pera'],            // 26/11
   ['Tomate rama', 0.90, 'kg'],                                 // Pataleta 2/12
   ['Tomate cherry pera', 3.00, 'kg', 0.40],                    // Hnos. Fernández López 27/11 (el más barato)
@@ -43,7 +43,7 @@ const L = [
   ['Limón nuevo', 0.95, 'kg', 0.45, 'Limón nuevo'],            // Pataleta 2/12; Tito 6/12: solo + 0,45 (fuera de la lista de los que ya cogen limón)
   ['Mandarina', 0.70, 'kg'],                                   // Pataleta 1/12
   ['Piña', 1.20, 'kg'],                                        // Hnos. Fernández López 1/12
-  ['Manzana Golden de calidad superior', 1.85, 'kg', 0.60, '-'],  // Tito 6/12: la de precio superior (Hnos. Fernández López 4/12, 1,85) + 0,60  // Tito 6/12: + 0,20 más                              // Heredia 2/12
+  ['Manzana Golden', 0.75, 'kg', 0.60, '-'],  // Tito 6/12: a 1,35 (Madremía 1/12, 0,75 + 0,60)  // Tito 6/12: + 0,20 más                              // Heredia 2/12
   ['Pera conferencia', 1.15, 'kg', 0.80],  // Tito 6/12: + 0,20 más                            // Nadador 1/12
   ['Banana', 1.10, 'kg', 0.80],                                // Pataleta 2/12; Tito 6/12: bananas (no plátanos) + 0,20 más
   ['Kiwi', 1.80, 'kg'],                                        // Pataleta 28/11
@@ -55,8 +55,8 @@ const FIJOS = [['Patatas y cebollas'], { n: 'Patata agria (saco de 25 kg)', prec
 const filas = [...FIJOS.map(f => Array.isArray(f) ? { sec: f[0] } : f), ...L.map(([n, c, u, _m, w0]) => {
   const w = w0 || (web[n] != null ? n : null); // también por nombre (p. ej. Tomate ensalada)
   if (!u) return { sec: n };
-  const m = (/^(Manzana Golden de calidad superior|Pera conferencia|Banana)$/.test(n) ? 0.60 : M) * (u === 'caja' ? KG(n) : 1); // Tito 6/12: esa fruta + 0,60
-  const FIJO = { 'Limón nuevo': 1.50, 'Tomate pera': 1.40, 'Tomate ensalada': 1.50, 'Calabacín': 1.60, 'Repollo': 1.35, 'Calabaza': 1.10, 'Mandarina': 1.35,
+  const m = (/^(Manzana Golden|Pera conferencia|Banana)$/.test(n) ? 0.60 : M) * (u === 'caja' ? KG(n) : 1); // Tito 6/12: esa fruta + 0,60
+  const FIJO = { 'Limón nuevo': 1.50, 'Tomate pera': 1.40, 'Tomate ensalada, calibre GG (grande y gordo)': 1.50, 'Calabacín': 1.60, 'Repollo': 1.35, 'Calabaza': 1.10, 'Mandarina': 1.35,
     'Pimiento rojo especial para asar': 2.10, 'Pimiento verde especial para asar': 2.30, 'Pimiento verde para cortar y picar (de segunda)': 1.55 }; // precios que dice Tito (6/12)
   let precio = FIJO[n] ??  Math.round((c + m) * 20) / 20; // limón a 1,50 (Tito 6/12); el resto a 5 céntimos
   if (FIJO[n]) return { n, precio, u, of: n === 'Limón nuevo' || (u === 'kg' && precio <= 1.20) || !!(w && web[w] != null && web[w] >= precio) };
