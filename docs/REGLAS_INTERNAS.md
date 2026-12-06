@@ -251,7 +251,12 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Fecha del cobro = la del concepto, no la del apunte**: el banco (cuaderno 43) apunta cada liquidación **1 día después** de la venta (las 489 del año, siempre 1 día), y el día de la venta va escrito en el concepto («ON <aparato> <DDMM>»). Comprobado el 6/12/2026: 61 cobros cuadran justo con un albarán de un cliente en el día del concepto, y solo 2 en el día del apunte. Siempre se cruza con el día del concepto.
 - Hay varios datáfonos (369214119, 369240668, 369240726, 369240825; antes 351544929) y **cualquiera puede cobrar a cualquier cliente**. El banco da una sola suma por aparato y día de venta («ON <aparato> <DDMM> · FACTURAC.COMERCIOS», abonada al día siguiente).
 - Se revisa solo cada mañana (L-V) con `scripts/banco/datafono-cruce.py --guardar` (tarea «Avisos de cobro»). **SEGURO** (se apunta en la lista naranja de Carmen): el cliente tuvo reparto ese día y la liquidación de un datáfono = su deuda + su pedido del día (o la deuda sola el día del albarán), con hasta 10 céntimos de diferencia por tecleo, y **ningún otro grupo de albaranes de ese día** llega a esa cantidad. **DUDOSO** (solo se enseña): coincide pero el cliente no tuvo reparto ese día.
+- **La fecha del albarán en Golden puede ir un día antes o después del cobro** (Tito: Carmen mete el miércoles los albaranes del martes). Ejemplo: Prada a Tope F/6057 con fecha 20/11, cobrado con datáfono el 21/11 (525,79 €). El cruce mira el día del cobro ± 1 día.
 - Nunca dar algo por pagado solo porque una suma de varios clientes cuadra: el «placebo» del script (los mismos cobros contra otra semana) demuestra que eso sale por casualidad casi siempre.
+
+## Lo que no va en las tareas de Carmen (Tito, 6/12/2026)
+- **Lubrimatic** (16.005,84 € en 2025): es un crédito del coche de Tito que paga él; no ponerlo como deuda de la empresa ni en listas, PDF o avisos para Carmen.
+- **VERI*FACTU de Golden**: no hace falta recordárselo a Carmen.
 
 ## Cuándo paga cada cliente (Tito, 24/11/2026)
 - Se apunta en la ficha del cliente › «📅 Cuándo paga»: al contado, cada semana (qué día), cada 15 días o al mes (qué día del mes siguiente), y una nota (transferencia, efectivo, quién lo trae…).
