@@ -11738,7 +11738,7 @@ const eurM = n => Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits
 function textoRecordar(x, iban, url, persona) {
   const fs = (x.facturas || []).map(f => '• Factura ' + numGolden(f.serie, f.numero) + ' del ' + fechaES(f.fecha) + ': ' + eurM(f.pend) + ' €' + (Number(f.pend) < Number(f.total) - 0.009 ? ' (de ' + eurM(f.total) + ' €; el resto ya está pagado a cuenta)' : ''));
   const cos = costumbreRec(x);
-  return [saludoA(persona), '', 'Os escribimos de Ferjusanz para recordaros, con toda confianza, lo que tenemos pendiente de cobro:', ...fs, 'Total pendiente: ' + eurM(x.debe) + ' €.', '', ...(url ? ['Podéis ver y descargar todas vuestras facturas aquí: ' + url, ''] : []),
+  return [saludoA(persona), '', 'Os escribimos de Ferjusanz para recordaros, con toda confianza, lo que tenemos pendiente de cobro:', ...fs, 'Total pendiente: ' + eurM(x.debe) + ' €.', '', ...(url ? ['Podéis ver y descargar todas vuestras facturas aquí: ' + url, '(Si no se puede pinchar, guardad este número o contestadnos con cualquier cosa y ya se podrá abrir.)', ''] : []),
     ...(cos ? ['Normalmente nos pagáis ' + cos + ', por eso os lo recordamos ahora.', ''] : []),
     'Podéis hacer una transferencia a la cuenta de ' + EMPRESA.nombre + (iban ? ' (IBAN ' + ibanBonito(iban) + ')' : '') + ', poniendo el número de factura, o pagárselo al repartidor en la próxima entrega.', '',
     'Si ya está pagado, decídnoslo y lo comprobamos. ¡Muchas gracias!', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
@@ -11758,8 +11758,11 @@ function pdfCopiaFactura(doc, x, nifEmp) { const M = 40; let y = 0; const c = x.
   (x.iva || []).forEach(v => { doc.texto('Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''), 555, y, 10, { align: 'right' }); y += 15; });
   doc.texto('TOTAL ' + eur(x.total) + ' €', 555, y + 6, 14, { neg: true, align: 'right', color: '#166534' }); y += 36;
   doc.texto('Copia informativa de la factura emitida por ' + EMPRESA.nombre + '.', M, y, 8.5, { color: '#6b7280' }); }
-function pdfResumenFacturas(doc, FAC, nombre) { const M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
-  cab(); doc.texto(nombre || '', M, y, 12, { neg: true }); y += 22; doc.texto(FAC.debe > 0.009 ? 'Pendiente de pago: ' + eur(FAC.debe) + ' €' : 'Al día: sin facturas pendientes', M, y, 13, { neg: true, color: FAC.debe > 0.009 ? '#b91c1c' : '#166534' }); y += 18;
+function pdfResumenFacturas(doc, FAC, nombre, url) { const M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
+  cab(); doc.texto(nombre || '', M, y, 12, { neg: true }); y += 22;
+  /* enlace que SÍ se puede pinchar dentro del PDF (WhatsApp no deja pinchar enlaces de números que el cliente no tiene guardados) */
+  if (url) { doc.rect(M, y - 4, 515, 30, '#166534'); doc.texto('Ver mis facturas en internet (pincha aquí)', M + 257, y + 15, 12, { neg: true, color: '#ffffff', align: 'center' }); doc.enlace(M, y - 4, 515, 30, url); y += 44; }
+  doc.texto(FAC.debe > 0.009 ? 'Pendiente de pago: ' + eur(FAC.debe) + ' €' : 'Al día: sin facturas pendientes', M, y, 13, { neg: true, color: FAC.debe > 0.009 ? '#b91c1c' : '#166534' }); y += 18;
   if (FAC.debe > 0.009 && FAC.iban) { doc.texto('Transferencia a ' + EMPRESA.nombre + ' · IBAN ' + ibanBonito(FAC.iban) + ' (indica el nº de factura)', M, y, 9); y += 16; } y += 8;
   FAC.facturas.forEach(f => { if (y > 790) { doc.pagina(); cab(); } doc.texto(fechaES(f.fecha) + '  ·  ' + f.numero, M, y, 10.5); doc.texto(f.estado === 'pendiente' ? 'Pendiente: ' + eur(f.pend) + ' €' : estadoFacTxt(f).replace(/^[✔⏳] /, ''), 300, y, 9.5, { color: f.estado === 'pendiente' ? '#b91c1c' : '#166534' }); doc.texto(eur(f.total) + ' €', 555, y, 10.5, { align: 'right', neg: true }); y += 16; });
   if (FAC.albaranes.length) { y += 10; doc.texto('Albaranes entregados aún sin facturar', M, y, 11, { neg: true }); y += 16; FAC.albaranes.forEach(a => { if (y > 790) { doc.pagina(); cab(); } doc.texto(fechaES(a.fecha) + '  ·  Albarán ' + a.numero, M, y, 10); doc.texto(eur(a.total) + ' €', 555, y, 10, { align: 'right' }); y += 15; }); } }
@@ -11768,7 +11771,7 @@ async function pdfCuentaCliente(tok, nombre) {
   const r = await sb.rpc('portal_facturas', { p_token: tok }); if (r.error) throw r.error; const FAC = r.data; if (!FAC || !FAC.ok) throw new Error('No hay facturas de este cliente en Golden.');
   const pend = FAC.facturas.filter(f => f.estado === 'pendiente').slice(0, 15);
   const det = await Promise.all(pend.map(f => sb.rpc('portal_factura', { p_token: tok, p_numero: f.numero }).then(q => q.data).catch(() => null)));
-  const doc = pdfNuevo(595.28, 841.89); pdfResumenFacturas(doc, FAC, nombre); det.filter(x => x && x.ok).forEach(x => { doc.pagina(); pdfCopiaFactura(doc, x, FAC.nif_empresa); });
+  const doc = pdfNuevo(595.28, 841.89); pdfResumenFacturas(doc, FAC, nombre, urlPortal(tok)); det.filter(x => x && x.ok).forEach(x => { doc.pagina(); pdfCopiaFactura(doc, x, FAC.nif_empresa); });
   return doc.bytes();
 }
 async function tokenCliente(cid) { const r = await sb.rpc('crear_enlace_cliente', { p_cliente: cid, p_nuevo: false }); if (r.error) throw r.error; return r.data; }
@@ -11776,7 +11779,7 @@ async function enlaceFacturasCliente(cid) { return urlPortal(await tokenCliente(
 function textoFacturasCliente(persona, url, debe) {
   return [saludoA(persona), '', 'Aquí tenéis vuestras facturas de Ferjusanz y lo que tenéis pendiente. Pinchando en cada factura la podéis ver entera y descargar en PDF:', url, '',
     ...(Number(debe) > 0.009 ? ['Ahora mismo tenéis pendiente de pago ' + eurM(debe) + ' €.', ''] : []),
-    'Es una página privada, solo para vosotros. Guardadla y la tendréis siempre al día.', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
+    'Es una página privada, solo para vosotros. Guardadla y la tendréis siempre al día. Si el enlace no se puede pinchar, guardad este número en vuestros contactos o contestadnos con cualquier cosa y ya se podrá abrir.', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
 }
 /* Mensaje al cliente con botones (Tito, 6/12/2026): WhatsApp Business con el texto, «📎 Con el PDF» (copia de sus facturas pendientes adjunta,
    eligiendo WhatsApp, Gmail…), correo, copiar y ver su página. Saluda a la persona de su ficha. Nunca se manda solo: lo envía una persona. */
@@ -11806,13 +11809,15 @@ function bloqueMensajeCliente(o) {
     h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:' + (o.color || 'var(--verde-osc)') }, o.titulo), ...(o.notas || []).map(t => h('div', { class: 'sub' }, t)), est, ta,
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, bWa, bPdf,
       h('button', { class: 'small', onclick: () => { if (!listo || deNoche()) return;
-        location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(ta.value); if (o.alEnviar) o.alEnviar('correo'); } }, '✉️ Correo'),
+        location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); if (o.alEnviar) o.alEnviar('correo'); } }, '✉️ Correo'),
       h('button', { class: 'small ghost', onclick: async () => { if (!listo) return; if (await copiar()) { toast('Copiado', 'ok'); if (o.alEnviar) o.alEnviar('copiado'); } else ta.select(); } }, '📋 Copiar'),
       h('button', { class: 'small ghost', onclick: () => { if (tok) window.open(urlPortal(tok), '_blank'); } }, '👀 Su página'), cw),
     h('div', { class: 'sub' }, 'Nunca se manda solo: lo envías tú. «📎 Con el PDF» adjunta la copia de sus facturas pendientes: elige ' + waNom() + ' (o Gmail) y el chat. El correo con «✉️» va sin PDF, con el enlace.'));
   if (o.abierto) prepara();
   return det;
 }
+/* En el correo el enlace siempre se puede pinchar: se quita la frase para WhatsApp */
+const sinAvisoWa = t => String(t).replace(/ Si el enlace no se puede pinchar[^\n]*/g, '').replace(/\n\(Si no se puede pinchar[^)\n]*\)/g, '');
 /* Mensaje cordial ya redactado para recordar el pago */
 function bloqueRecordar(x, alAvisar, abierto) {
   const apuntar = async como => { try { const r = await sb.from('cobro_avisos').insert({ codigo: x.codigo, importe: x.debe, como }); if (!r.error) { x.ultimo_aviso = hoy(); x.toca_hoy = false; if (alAvisar) alAvisar(); } } catch (e) { } };
