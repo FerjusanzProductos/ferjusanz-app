@@ -11953,6 +11953,8 @@ const FORMA_COBRO = { efectivo: 'en efectivo', transferencia: 'por transferencia
 const textoCobroG = (g, gente) => '💶 Cobrado' + (g.cobrado_por && (gente || {})[g.cobrado_por] ? ' por ' + (/hijo|tito/i.test(gente[g.cobrado_por].nombre || '') ? 'Tito' : String(gente[g.cobrado_por].nombre || '').split(' ')[0]) : '') + ' el ' + fechaES(g.fecha) + ' ' + (FORMA_COBRO[g.forma] || '') + ' (' + eur(g.importe) + ' €)' + (g.nota ? ' · ' + g.nota : '');
 async function cobrosGoldenDe(codigo) { const r = await sb.from('cobros_golden').select('*').ilike('codigo', codigo).eq('anulado', false).order('fecha', { ascending: false }).limit(200); return r.error ? [] : (r.data || []); }
 async function abrirApuntarCobro(codigo, nombre, facturas, alGuardar) {
+  if (abrirApuntarCobro.abriendo || [...document.querySelectorAll('.overlay .sheet h2')].some(x => x.textContent.startsWith('💶 Cobro de'))) return;   /* doble toque: no abrir dos hojas (Tito, 6/12/2026, LOLO) */
+  abrirApuntarCobro.abriendo = true; setTimeout(() => { abrirApuntarCobro.abriendo = false; }, 1500);
   await cargarGente().catch(() => { });
   const fs = (facturas || []).filter(f => Number(f.pend) > 0.009);
   if (!fs.length) { toast('No tiene facturas pendientes en Golden.', 'err'); return; }
@@ -11981,7 +11983,10 @@ async function abrirApuntarCobro(codigo, nombre, facturas, alGuardar) {
       if (r.error) throw r.error; const ls = (r.data && r.data.facturas) || [];
       toast('✔ Apuntado: ' + ls.map(x => numGolden(x.serie, x.numero) + (x.pagada ? ' pagada' : ' (' + eur(x.importe) + ' € a cuenta)')).join(', '), 'ok');
       if (cerrar) cerrar(); if (alGuardar) alGuardar(); }
-    catch (e) { toast(isNetErr(e) ? 'Sin conexión.' : String((e && e.message) || e).replace(/^.*?ERROR:\s*/, ''), 'err'); bG.disabled = false; bG.textContent = '✔ Guardar el cobro'; } };
+    catch (e) { const m = String((e && e.message) || e);
+      /* ya se guardó (doble toque o se cortó la conexión después de guardar): no es un error */
+      if (/ya no están pendientes/.test(m)) { toast('✔ Ya estaba apuntado: esas facturas salen pagadas.', 'ok'); if (cerrar) cerrar(); if (alGuardar) alGuardar(); return; }
+      toast(isNetErr(e) ? 'Sin conexión. Mira si se ha guardado antes de repetirlo.' : m.replace(/^.*?ERROR:\s*/, ''), 'err'); bG.disabled = false; bG.textContent = '✔ Guardar el cobro'; } };
   cerrar = hoja('💶 Cobro de ' + nombre, h('div', {},
     h('div', { class: 'sub', style: 'margin-bottom:6px' }, 'Marca las facturas que paga. Si paga todo, se quedan como pagadas; si paga una parte, se resta de la más antigua.'),
     ...filas, tot,
