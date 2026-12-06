@@ -3,15 +3,19 @@
 --  · Cobro apuntado en la app (cobros_golden) o pago confirmado por el banco (golden_cobros_confirmados, sin la nota «App:»):
 --    un mensaje en el 💬 Chat del equipo y una notificación al móvil de todos (aviso-oficina, todos = true, abre Deudas).
 --  · Los pagos a cuenta (la factura no queda pagada entera) también van a la lista naranja de Carmen hasta que ella pulse
---    «✔ Ya está en Golden» (en_golden). Desde entonces ya no se restan en la app: los resta Golden (su nota «a cuenta»).
+--    «✔ Ya está en Golden» (en_golden). Se siguen restando hasta la siguiente carga de Golden; desde entonces los resta Golden (su nota «a cuenta»).
 -- __REF__ = proyecto (real hvydnjaswdexttogsyen, pruebas pbeuxbwbpmlanbhhnpgy): se cambia al lanzarlo.
 
 alter table public.mensajes alter column autor drop not null;   -- sin autor = aviso automático (p. ej. el banco)
 alter table public.cobros_golden add column if not exists en_golden boolean not null default false;
+alter table public.cobros_golden add column if not exists en_golden_el timestamptz;
 
 create or replace function public._cobrado_golden(p_serie text, p_numero text, p_codigo text)
 returns numeric language sql stable security definer set search_path = public as $$
-  select coalesce(sum(importe), 0) from cobros_golden where not anulado and not en_golden and serie = p_serie and numero = p_numero and upper(codigo) = upper(p_codigo)
+  select coalesce(sum(importe), 0) from cobros_golden where not anulado and serie = p_serie and numero = p_numero and upper(codigo) = upper(p_codigo)
+    -- «Ya está en Golden»: se sigue restando hasta que la siguiente carga de Golden traiga la factura (con su «a cuenta»)
+    and (not en_golden or not exists (select 1 from golden_tesoreria t where t.tipo = 'C' and t.serie = p_serie and t.numero = p_numero
+                                        and upper(t.codigo) = upper(p_codigo) and t.actualizado > cobros_golden.en_golden_el))
     and coalesce(public.rol_actual() in ('oficina', 'admin'), auth.uid() is null);   -- otros roles: 0 (la página del cliente entra sin sesión)
 $$;
 
@@ -71,7 +75,7 @@ begin
   if jsonb_array_length(v_out) = 0 then raise exception 'Esas facturas ya no están pendientes.'; end if;
   if v_rest > 0.10 then raise exception 'Sobran % € sobre lo que deben esas facturas: marca más facturas o pon menos importe.', to_char(v_rest, 'FM999990.00'); end if;
   perform public._aviso_cobro('💶 Ha pagado ' || public._nombre_cli_golden(p_codigo),
-    '💶 ' || public._nombre_cli_golden(p_codigo) || ' ha pagado ' || replace(to_char(round(p_importe, 2), 'FM999G990D00'), '.', ',') || ' € en ' || p_forma
+    '💶 ' || public._nombre_cli_golden(p_codigo) || ' ha pagado ' || translate(to_char(round(p_importe, 2), 'FM999G990D00'), ',.', '.,') || ' € en ' || p_forma
       || coalesce(' a ' || v_quien, '') || ' el ' || to_char(coalesce(p_fecha, (now() at time zone 'Europe/Madrid')::date), 'DD/MM/YYYY')
       || ' (Fra. ' || (select string_agg((x->>'serie') || '/' || (x->>'numero') || case when (x->>'pagada')::boolean then '' else ' a cuenta' end, ', ') from jsonb_array_elements(v_out) x)
       || '). Carmen: apúntalo en Golden.', auth.uid());   -- 💬 chat y 🔔 móvil de todos (20261247f)
@@ -86,7 +90,7 @@ begin
   for r in select n.codigo, sum(coalesce(n.importe, 0)) imp, string_agg(n.serie || '/' || n.numero, ', ' order by n.numero) fras, max(n.fecha_cobro) f
            from nuevos n where coalesce(n.nota, '') not like 'App:%' group by n.codigo loop
     perform public._aviso_cobro('🏦 Ha pagado ' || public._nombre_cli_golden(r.codigo),
-      '🏦 ' || public._nombre_cli_golden(r.codigo) || ' ha pagado' || case when r.imp > 0 then ' ' || replace(to_char(r.imp, 'FM999G990D00'), '.', ',') || ' €' else '' end
+      '🏦 ' || public._nombre_cli_golden(r.codigo) || ' ha pagado' || case when r.imp > 0 then ' ' || translate(to_char(r.imp, 'FM999G990D00'), ',.', '.,') || ' €' else '' end
         || ' (visto en el banco' || coalesce(' el ' || to_char(r.f, 'DD/MM/YYYY'), '') || '; Fra. ' || r.fras || '). Carmen: márcalo en Golden.',
       auth.uid());
   end loop;
@@ -101,7 +105,7 @@ create or replace function public.cobro_golden_hecho(p_id bigint)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(public.rol_actual(), '') not in ('oficina', 'admin') then raise exception 'SIN_PERMISO'; end if;
-  update cobros_golden set en_golden = true where id = p_id and not anulado;
+  update cobros_golden set en_golden = true, en_golden_el = now() where id = p_id and not anulado;
 end $$;
 revoke all on function public.cobro_golden_hecho(bigint) from public, anon;
 grant execute on function public.cobro_golden_hecho(bigint) to authenticated;
