@@ -5378,7 +5378,7 @@ function abrirNuevaFacturaCli(clienteFijo, hecho) {
     } }, 'Guardar factura')));
 }
 /* Lista de facturas de un cliente (para la ficha y el desplegable de Clientes) */
-function panelFacturasCli(cliente) {
+function panelFacturasCli(cliente, enFicha) {
   const cont = h('div', {});
   async function cargar() {
     cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…'));
@@ -5388,7 +5388,7 @@ function panelFacturasCli(cliente) {
       const mano = h('details', { class: 'card', open: fs.length > 0 && !cliente.codigo }, h('summary', { class: 'sub', style: 'cursor:pointer;min-height:36px' }, 'Facturas apuntadas a mano en la app' + (fs.length ? ' (' + fs.length + (pend > 0 ? ' · pendiente ' + eur(pend) + '\u00a0€' : '') + ')' : ' (ninguna)') + ' · añadir'),
         h('button', { class: 'small', style: 'margin:6px 0 8px', onclick: () => abrirNuevaFacturaCli(cliente, cargar) }, '+ Añadir factura a mano'),
         ...(fs.length ? fs.map(f => filaFacturaCli(f, '', cargar)) : [h('div', { class: 'sub' }, 'Ninguna. Las facturas de verdad salen de Golden (arriba).')]));
-      cont.replaceChildren(...(cliente.codigo ? [panelGoldenCliente(cliente)] : []), mano);
+      cont.replaceChildren(...(cliente.codigo && !enFicha ? [panelGoldenCliente(cliente)] : []), mano);  /* en la ficha, las de Golden están arriba en «📒 Estado de cuenta» */
     } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver las facturas.' : msgErr(e))); }
   }
   cargar(); return cont;
@@ -6205,12 +6205,18 @@ function vistaCliente() {
   /* 📣 Resumen de lo que debe (Tito, 6/12/2026: «Pendiente y debe cuando busco en cliente… Facturas y pago. Que salga pagado… sus albaranes»):
      cuánto, desde cuándo, cuándo suele pagar, último pago, cada factura pendiente (⏳ en plazo / 🔴 vencida), albaranes sin facturar y el mensaje para recordárselo. */
   async function cargaDebe() { if (!id || !c || !c.codigo || !esOficina()) return;
-    const [rs, als, cg, uc] = await Promise.all([cobrosRecordar().catch(() => []), albaranesSueltos(c.codigo).catch(() => []), cobrosGoldenDe(c.codigo).then(async x => { await cargarGente().catch(() => { }); return x; }),
-      sb.from('golden_tesoreria').select('serie,numero,total,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).not('fecha_cobro_pago', 'is', null).order('fecha_cobro_pago', { ascending: false }).limit(1)]);
+    const [rs, als, cg, uc, FAC] = await Promise.all([cobrosRecordar().catch(() => []), albaranesSueltos(c.codigo).catch(() => []), cobrosGoldenDe(c.codigo).then(async x => { await cargarGente().catch(() => { }); return x; }),
+      sb.from('golden_tesoreria').select('serie,numero,total,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).not('fecha_cobro_pago', 'is', null).order('fecha_cobro_pago', { ascending: false }).limit(1),
+      tokenCliente(c.id).then(t => sb.rpc('portal_facturas', { p_token: t })).then(r => r.data && r.data.ok ? r.data : null).catch(() => null)]);
+    const ec = FAC ? estadoCuenta(FAC, pestana === 'fact') : null;
+    /* 🟠 Cobros apuntados en la app que Carmen aún tiene que poner en Golden: aquí mismo, con «Ya está en Golden» */
+    const porMarcar = cg.filter(g => !g.en_golden), marcarG = porMarcar.length ? h('div', { style: 'border-left:4px solid #ea580c;background:rgba(234,88,12,.08);border-radius:8px;padding:6px 8px;margin-top:8px' }, h('div', { style: 'font-weight:700;color:#ea580c' }, '🟠 Carmen: apuntarlo en Golden'),
+      ...porMarcar.map(g => h('div', { class: 'fila', style: 'min-height:44px;gap:6px' }, h('div', { class: 'sub', style: 'min-width:0' }, 'Fra. ' + numGolden(g.serie, g.numero) + ' · ' + textoCobroG(g, state.gente)),
+        h('button', { class: 'ghost small', onclick: async e => { const b = e.currentTarget; b.disabled = true; const r = await sb.rpc('cobro_golden_hecho', { p_id: g.id }); if (r.error) { b.disabled = false; toast(msgErr(r.error), 'err'); return; } toast('✔ Quitado de la lista de Carmen', 'ok'); cargaDebe().catch(() => { }); } }, '✔ Ya está en Golden')))) : null;
     const x = rs.find(r => String(r.codigo || '').toUpperCase() === String(c.codigo).toUpperCase()), ult = ((uc && uc.data) || [])[0], hoyS = hoy();
     const nombres = h('div', { class: 'sub' }, [c.nombre_comercial && 'Nombre comercial: ' + c.nombre_comercial, c.nombre && 'Nombre fiscal: ' + c.nombre, c.nif && 'NIF ' + c.nif].filter(Boolean).join(' · '));
     const sAl = als.reduce((a, z) => a + Number(z.total), 0);
-    const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado.'), ...als.map(a => filaAlbaranSuelto(a))) : null;
+    const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado. Toca uno para ver lo entregado.'), ...als.map(a => h('div', { class: 'tap', style: 'cursor:pointer', onclick: () => abrirAlbaranGolden({}, String(a.numero)) }, filaAlbaranSuelto(a)))) : null;
     /* 💶 Cobros apuntados en la app (día, forma, quién), con «Deshacer» por si se apuntó mal */
     const cobApp = cg.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '💶 Cobros apuntados en la app (' + cg.length + ')'),
       ...cg.map(g => h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:600' }, 'Fra. ' + numGolden(g.serie, g.numero)), h('div', { class: 'sub' }, textoCobroG(g, state.gente))),
@@ -6218,7 +6224,7 @@ function vistaCliente() {
     const bCobro = c => h('button', { class: 'guardar', style: 'width:100%;min-height:50px;margin-top:8px;background:#15803d;background-image:none' , onclick: () => abrirApuntarCobro(c.codigo, nombreCli(c), (x || {}).facturas || [], () => cargar()) }, '💶 Apuntar un cobro (ha pagado)');
     const ultG = ult ? h('div', { class: 'sub' }, '✔ Último cobro marcado en Golden: ' + fechaES(ult.fecha_cobro_pago) + ' (Fra. ' + numGolden(ult.serie, ult.numero) + ', ' + eur(ult.total) + '\u00a0€)') : null;
     const verFact = h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => irPest('fact') }, '🧾 Ver todas sus facturas y pagos');
-    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, cobApp, sueltos, bloqueEnviarFacturas(c, 0), verFact, tambienEn('deudas', 'cobros'))); return; }
+    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, ...(ec || []), marcarG, cobApp, sueltos, bloqueEnviarFacturas(c, 0), ec ? null : verFact, tambienEn('deudas', 'cobros'))); return; }
     const cos = costumbreRec(x);
     const filaF = f => { const prev = fechaPrevista(f.fecha, x.frec, x.dia), venc = prev < hoyS;
       return h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => verFacturaPendiente({ serie: f.serie, numero: f.numero }) },
@@ -6230,7 +6236,7 @@ function vistaCliente() {
       h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto)),
       !veCifras() ? null : h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
       h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso) + (x.ultimo_aviso ? ' · último aviso mandado el ' + fechaES(x.ultimo_aviso) : '')),
-      h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), bCobro(c), cobApp, sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), verFact, tambienEn('deudas', 'cobros', 'banco'))); }
+      ...(ec ? [ec[0]] : [h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF)]), bCobro(c), marcarG, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), ec ? ec[1] : null, cobApp, sueltos, ec ? null : verFact, tambienEn('deudas', 'cobros', 'banco'))); }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
   const banBanco = h('div', {});
   async function cargaBanco() { if (!id || !esOficina() || !veCifras() || !BANCO_APP) return;
@@ -6256,7 +6262,7 @@ function vistaCliente() {
       h('button', { class: 'chip' + (pestana === 'hab' ? ' on' : ''), onclick: () => irPest('hab') }, 'Habituales'),
       ...(esOficina() ? [h('button', { class: 'chip' + (pestana === 'fact' ? ' on' : ''), onclick: () => irPest('fact') }, 'Facturas')] : []),
       h('button', { class: 'chip' + (pestana === 'inc' ? ' on' : ''), onclick: () => irPest('inc') }, 'Incidencias')));
-    kids.push(pestana === 'fact' && id && esOficina() ? panelFacturasCli(c) : pestana === 'hab' && id ? panelHabituales(c) : pestana === 'inc' && id ? panelIncidencias({ cliente: c }) : pestana === 'pedidos' && id ? panelPedidos() : pestana === 'precios' && id ? panelPrecios() : formulario());
+    kids.push(pestana === 'fact' && id && esOficina() ? panelFacturasCli(c, true) : pestana === 'hab' && id ? panelHabituales(c) : pestana === 'inc' && id ? panelIncidencias({ cliente: c }) : pestana === 'pedidos' && id ? panelPedidos() : pestana === 'precios' && id ? panelPrecios() : formulario());
     cont.replaceChildren(...kids);
   }
   function formulario() {
@@ -11894,6 +11900,35 @@ function detalleFacPend(f) { if (f.estado !== 'pendiente') return null; const R 
   return h('div', { style: 'text-align:left' },
     h('div', { style: rojo }, h('b', {}, 'Falta por pagar ' + eur(f.pend) + ' €'), R.falta ? ': ' + faltaTxt(f, R) + (R.resto > 0.05 ? ', y ' + eur(R.resto) + ' € que faltaron en lo pagado a cuenta' : '') : ''),
     R.aCuenta > 0.009 ? h('div', { style: amar }, h('b', {}, 'Ya pagado a cuenta ' + eur(R.aCuenta) + ' €'), R.pagados.length ? ': ' + R.pagados.map(albTxt).join(', ') : '') : null); }
+/* 📒 Estado de cuenta en la ficha, igual que el PDF de resumen (Tito, 6/12/2026): tocar una factura → sus albaranes en rojo (faltan) y amarillo (pagados a cuenta)
+   con base, IVA y total; tocar un albarán → lo entregado (golden_lineas). Un solo camino: «Quién nos debe» y «Cobros y pagos» llevan aquí. */
+function filaFacCuenta(f) {
+  const pend = f.estado === 'pendiente', det = h('div', { style: 'display:none;padding:2px 0 8px 10px' }), fl = h('span', {}, '▸ '); let ok = false;
+  const fila = h('div', { class: 'fila tap', style: 'min-height:46px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { const ab = det.style.display === 'none'; det.style.display = ab ? '' : 'none'; fl.textContent = ab ? '▾ ' : '▸ '; if (ab && !ok) { ok = true; albsFacCuenta(f, det); } } },
+    h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, fl, 'Fra. ' + f.numero + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: pend ? 'color:var(--rojo);font-weight:700' : f.estado === 'pagada' ? 'color:var(--verde-osc)' : '' }, estadoFacTxt(f) || f.estado)),
+    h('b', { style: 'white-space:nowrap' }, eur(f.total) + ' €'));
+  return h('div', {}, fila, det);
+}
+async function albsFacCuenta(f, det) {
+  det.replaceChildren(h('div', { class: 'sub' }, 'Cargando sus albaranes…'));
+  try { const r = await sb.from('golden_albaranes').select('serie,numero,fecha,base,total').eq('factura', f.numero).order('fecha'); if (r.error) throw r.error;
+    const bs = {}; (r.data || []).forEach(a => { bs[a.serie + '/' + a.numero] = a; });
+    const albs = f.albs && f.albs.length ? f.albs : (r.data || []).map(a => ({ numero: a.serie + '/' + a.numero, n: a.numero, fecha: a.fecha, total: a.total }));
+    const R = f.estado === 'pendiente' ? repartoFac(f) : null, falta = new Set(((R && R.falta) || []).map(a => a.numero)), pag = new Set(((R && R.pagados) || []).map(a => a.numero));
+    det.replaceChildren(...[detalleFacPend(f), ...albs.map(a => { const b = bs[a.numero] || {}, tot = Number(a.total), base = b.base != null ? Number(b.base) : null;
+        const st = falta.has(a.numero) ? ['#fef2f2', '#991b1b', '🔴 falta por pagar'] : pag.has(a.numero) ? ['#fef3c7', '#92400e', '🟡 pagado a cuenta'] : null;
+        return h('div', { class: 'tap', style: 'border:1px solid var(--borde);border-radius:8px;padding:6px 8px;margin-top:4px;cursor:pointer' + (st ? ';background:' + st[0] + ';color:' + st[1] : ''), onclick: () => abrirAlbaranGolden({ numero: f.numero }, String(a.n || String(a.numero).split('/').pop())) },
+          h('div', { class: 'fila' }, h('b', {}, 'Albarán ' + a.numero + ' · ' + fechaES(a.fecha).slice(0, 5) + ' ›'), h('b', {}, eur(tot) + ' €')),
+          h('div', { style: 'font-size:13px' }, (base != null ? 'Base ' + eur(base) + ' € · IVA ' + eur(r2(tot - base)) + ' € · ' : '') + 'Total ' + eur(tot) + ' €' + (st ? ' · ' + st[2] : ''))); }),
+      h('div', { class: 'sub', style: 'margin-top:4px' }, albs.length ? 'Toca un albarán para ver lo que se le entregó.' : 'Golden no tiene los albaranes de esta factura.'),
+      h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => verFacturaPendiente({ numero: f.numero }) }, '🧾 Ver la factura entera')].filter(Boolean));
+  } catch (e) { det.replaceChildren(h('div', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
+}
+function estadoCuenta(FAC, abierto) { const fs = FAC.facturas || [];
+  /* [arriba, lista]: los botones de Carmen van entre las dos */
+  return [h('div', {}, h('div', { class: 'letra' }, '📒 Estado de cuenta'), resumenPend(FAC) || h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '✔ Al día: sin facturas pendientes')),
+    h('details', { open: !!abierto, style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '🧾 Sus facturas (' + fs.length + ') · toca una para ver sus albaranes'),
+      ...fs.map(filaFacCuenta), fs.length ? null : h('div', { class: 'sub' }, 'No hay facturas suyas en Golden en el último año.'))]; }
 /* Arriba del todo: qué le queda por pagar, factura por factura */
 function resumenPend(FAC) { const ps = (FAC.facturas || []).filter(f => f.estado === 'pendiente'); if (!ps.length) return null;
   return h('div', { style: 'background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;margin:6px 0;color:#991b1b' },
@@ -12091,8 +12126,9 @@ function tarjetaDeudor(x, repintar) {
     h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto) + (x.ultimo_pago && veCifras() ? ' · último pago en el banco: ' + fechaES(x.ultimo_pago) : '')),
     x.pago_banco && veCifras() ? h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '🏦 Ha pagado ' + eur(x.pago_banco_importe) + ' € el ' + fechaES(x.pago_banco) + ' (banco): falta que Golden lo dé por cobrado.') : null,
     h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso)),
+    ...(x.cliente_id ? [h('button', { class: 'guardar', style: 'width:100%;min-height:46px;margin-top:6px' }, '📒 Su estado de cuenta: cobro, mensaje, facturas ›')] : [
     h('button', { class: 'small', style: 'margin-top:6px;background:#15803d;background-image:none;color:#fff', onclick: e => { e.stopPropagation(); abrirApuntarCobro(x.codigo, nomRec(x), x.facturas || [], () => { if (repintar.recargar) repintar.recargar(); }); } }, '💶 Apuntar cobro'),
-    bloqueRecordar(x, repintar));
+    bloqueRecordar(x, repintar)]));
 }
 /* Albaranes de Golden que aún no están en ninguna factura (Golden no dice si se han cobrado) */
 async function albaranesSueltos(codigo) {
@@ -12118,8 +12154,8 @@ function panelDeudores(opc) {
         h('div', { class: 'sub' }, rs.length + (rs.length === 1 ? ' cliente' : ' clientes') + ' · ' + rs.reduce((a, x) => a + x.n_facturas, 0) + ' facturas · ya tenían que haber pagado ' + eur(ven) + ' € (según cuándo suele pagar cada uno)'),
         albs.length ? h('div', { class: 'sub' }, '📦 Además, ' + albs.length + ' albaranes sin facturar: ' + eur(sum(albs)) + ' € (abajo)') : null),
       toca.length ? h('div', { class: 'card', style: 'border-left:5px solid #ea580c;background:rgba(234,88,12,.08)' }, h('div', { class: 'nombre', style: 'color:#ea580c' }, '📣 Hoy toca recordar el pago (' + toca.length + ')'),
-        h('div', { class: 'sub' }, 'Ya ha llegado su día de pago y no consta que hayan pagado. Abre el mensaje de cada uno, revísalo y mándalo tú. Al mandarlo sale de aquí; si paga (Golden o banco confirmado), también.'),
-        ...toca.map(x => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { busca.value = nomRec(x); txt = sinTilde(busca.value); pintar(); busca.scrollIntoView({ block: 'start' }); } },
+        h('div', { class: 'sub' }, 'Ya ha llegado su día de pago y no consta que hayan pagado. Toca uno: en su estado de cuenta está el mensaje; revísalo y mándalo tú. Al mandarlo sale de aquí; si paga (Golden o banco confirmado), también.'),
+        ...toca.map(x => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { if (x.cliente_id) { go('cliente', { id: x.cliente_id, tab: 'fact' }); return; } busca.value = nomRec(x); txt = sinTilde(busca.value); pintar(); busca.scrollIntoView({ block: 'start' }); } },
           h('div', {}, h('div', { style: 'font-weight:700' }, nomRec(x)), h('div', { class: 'sub' }, 'su día: ' + fechaES(x.avisar_desde) + (x.ultimo_aviso ? ' · último aviso ' + fechaES(x.ultimo_aviso) : ''))), h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.debe) + ' €')))) : h('div', { class: 'sub', style: 'margin:6px 0' }, '📣 Hoy no toca recordar a nadie.'),
       tambienEn(...(opc.en === 'cobros' ? ['deudas'] : ['cobros']), 'clientes', 'banco', 'goldenmargen'),
       h('div', { class: 'sub' }, 'Toca un cliente para ver su ficha con todas sus facturas (pagadas y pendientes) y sus albaranes.'),
@@ -12289,14 +12325,14 @@ function vistaGoldenMargen() {
     try {
       if (modo === 'cobros' || modo === 'pagos') {
         const ts = (await gesTodas(() => sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', modo === 'cobros' ? 'C' : 'P').eq('estado', 'PEN').order('vencimiento'))).filter(t => modo !== 'cobros' || pendGolden(t) > 0.009);  /* pagada del todo según la nota: ya no se debe */
-        if (yo !== pide) return; const por = {}, hoyS = hoy(); let suma = 0, vencido = 0; const comerc = {};
-        if (modo === 'cobros') { const cs = await sb.from('clientes').select('codigo,nombre_comercial').in('codigo', [...new Set(ts.map(t => t.codigo))]); (cs.data || []).forEach(c => { if (c.nombre_comercial) comerc[c.codigo] = c.nombre_comercial; }); if (yo !== pide) return; }  // nombre normal, no el de la empresa (Fernando, 18/11/2026)
+        if (yo !== pide) return; const por = {}, hoyS = hoy(); let suma = 0, vencido = 0; const comerc = {}, idCli = {};
+        if (modo === 'cobros') { const cs = await sb.from('clientes').select('id,codigo,nombre_comercial').in('codigo', [...new Set(ts.map(t => t.codigo))]); (cs.data || []).forEach(c => { if (c.nombre_comercial) comerc[c.codigo] = c.nombre_comercial; idCli[c.codigo] = c.id; }); if (yo !== pide) return; }  // nombre normal, no el de la empresa (Fernando, 18/11/2026)
         ts.forEach(t => { const x = por[t.codigo] = por[t.codigo] || { c: t.codigo, n: comerc[t.codigo] || nomProvG(t.codigo, t.nombre), t: 0, v: 0, ls: [] }; const im = modo === 'cobros' ? pendGolden(t) : Number(t.total || 0); x.t += im; x.ls.push(t); suma += im; if (t.vencimiento && t.vencimiento < hoyS) { x.v += im; vencido += im; } });
         tot.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, modo === 'cobros' ? 'Nos deben (pendiente de cobro)' : 'Debemos (pendiente de pago)'), h('div', { class: 'tot-num' }, eur(suma) + ' €')),
           h('div', { class: 'sub' }, ts.length + ' vencimientos · ya vencido ' + eur(vencido) + ' € · todo lo pendiente en Golden, sin mirar las fechas de arriba')));
         const o = Object.values(por).sort((a, b) => b.t - a.t);
         res.replaceChildren(...(o.length ? o.map(x => tarjeta(x.n, eur(x.t) + ' €', x.v > 0 ? 'var(--rojo)' : 'var(--verde-osc)', x.ls.length + (x.ls.length === 1 ? ' vencimiento' : ' vencimientos') + (x.v > 0 ? ' · vencido ' + eur(x.v) + ' €' : '') + ' · primero el ' + fechaES(x.ls[0].vencimiento),
-          () => modo === 'pagos' ? hojaProveedor(x.c, x.n) : hoja(x.n, h('div', {}, ...x.ls.map(t => conNota(t, h('div', { class: 'card fila' + (modo === 'cobros' ? ' tap' : ''), onclick: modo === 'cobros' ? () => verFacturaPendiente(t) : null }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + (t.serie || '') + '/' + (t.numero || '')), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento) + (modo === 'cobros' ? ' · toca para verla' : ''))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (modo === 'cobros' && pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + ' € de ' + eur(t.total) : eur(t.total)) + ' €')))))))) : [h('p', { class: 'vacio' }, 'No hay nada pendiente. 👍')]));
+          () => modo === 'pagos' ? hojaProveedor(x.c, x.n) : idCli[x.c] ? go('cliente', { id: idCli[x.c], tab: 'fact' }) : hoja(x.n, h('div', {}, ...x.ls.map(t => conNota(t, h('div', { class: 'card fila' + (modo === 'cobros' ? ' tap' : ''), onclick: modo === 'cobros' ? () => verFacturaPendiente(t) : null }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + (t.serie || '') + '/' + (t.numero || '')), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento) + (modo === 'cobros' ? ' · toca para verla' : ''))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (modo === 'cobros' && pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + ' € de ' + eur(t.total) : eur(t.total)) + ' €')))))))) : [h('p', { class: 'vacio' }, 'No hay nada pendiente. 👍')]));
         return;
       }
       if (modo === 'proveedor') {
