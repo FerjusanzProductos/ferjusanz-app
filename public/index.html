@@ -11871,6 +11871,26 @@ function textoRecordar(x, iban, url, persona, FAC) {
     'Podéis hacer una transferencia a la cuenta de ' + EMPRESA.nombre + (iban ? ' (IBAN ' + ibanBonito(iban) + ')' : '') + ', poniendo el número de factura, o pagárselo al repartidor en la próxima entrega.', '',
     'Si ya está pagado, decídnoslo y lo comprobamos. ¡Muchas gracias!', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
 }
+/* 👋 Antiguo cliente que aún debe algo (Tito, 6/12/2026: «es un ex cliente… reclamarle esto habría que tener otro texto… que le quede claro lo que pagó y lo que no.
+   Que lo puede comprobar en su banco, explicarle cómo»). Sin «buenos días» (puede mandarse a cualquier hora del horario de clientes). */
+function textoExCliente(nombre, iban, url, persona, FAC) {
+  const ps = (FAC && FAC.ok ? FAC.facturas : []).filter(f => f.estado === 'pendiente').slice().reverse(), nTot = (FAC && FAC.ok ? FAC.facturas : []).filter(f => f.estado !== 'anulada').length;
+  if (!ps.length) return null;
+  const lin = ps.map(f => { const R = repartoFac(f);
+    return '• Factura ' + f.numero + ' del ' + fechaES(f.fecha) + ': ' + eurM(f.pend) + ' €' + (R.aCuenta > 0.009 ? ' (de ' + eurM(f.total) + ' €; ya pagado a cuenta ' + eurM(R.aCuenta) + ' €)' : '') + '.' + (R.falta ? ' Corresponde ' + (R.falta.length === 1 ? 'al albarán ' : 'a los albaranes ') + R.falta.map(a => a.numero + ' del ' + fechaES(a.fecha) + ' (' + eurM(a.total) + ' €)').join(', ') + '.' : ''); });
+  const desde = ps.flatMap(f => (repartoFac(f).falta || []).map(a => a.fecha)).concat(ps.map(f => f.fecha)).sort()[0];
+  const fr = 'Fras. ' + ps.map(f => f.numero).join(', '), con = (fr + (nombre ? ' ' + nombre : '')).length <= 140 ? fr + (nombre ? ' ' + nombre : '') : fr.slice(0, 140);
+  return [(persona ? 'Hola, ' + String(persona).trim() : 'Hola') + ':', '',
+    'Te escribo de Ferjusanz porque, repasando las cuentas, nos ' + (ps.length === 1 ? 'queda una factura vuestra sin cobrar' : 'quedan ' + ps.length + ' facturas vuestras sin cobrar') + ' y queremos dejarlo bien cerrado, con todo claro.', '',
+    'Lo que falta por pagar:', ...lin, ...(ps.length > 1 ? ['Total: ' + eurM(FAC.debe) + ' €.'] : []), '',
+    nTot > ps.length ? 'Todo lo demás está pagado: de las ' + nTot + ' facturas vuestras del último año, solo ' + (ps.length === 1 ? 'queda esta.' : 'quedan estas.') : null, nTot > ps.length ? '' : null,
+    'Para comprobarlo en tu banco:', '1. Entra en la app o la web de tu banco y mira los movimientos desde el ' + fechaES(desde) + '.',
+    '2. Busca un pago a «Ferjusanz» o a «' + EMPRESA.nombre + '» de ' + (ps.length === 1 ? eurM(ps[0].pend) + ' €' : 'esos importes') + '.',
+    '3. Si lo encuentras, mándanos una captura o el justificante y lo damos por pagado. Si lo pagaste en efectivo o con tarjeta al repartidor, dínoslo y lo revisamos.', '',
+    'Si no está pagado, puedes hacer una transferencia con estos datos:', 'Beneficiario: ' + EMPRESA.nombre, ...(iban ? ['IBAN: ' + ibanBonito(iban)] : []), 'Importe: ' + eurM(FAC.debe) + ' €', 'Concepto: ' + con, '',
+    ...(url ? ['Aquí tienes todas tus facturas, pagadas y pendientes, con sus albaranes, para que lo veas tú mismo:', url, ''] : []),
+    'Gracias por el tiempo que hemos trabajado juntos. Un saludo,', 'Fernando Sanz', 'Ferjusanz'].filter(x => x !== null).join('\n');
+}
 /* 👥 Texto para pasárselo a alguien del equipo (Tito, 6/12/2026: «un texto de vamos a revisar que las Tejas… debe esto… con el PDF y el enlace donde ve cada uno lo que debe») */
 function textoRevisar(nombre, fiscal, debe, facturas, url, FAC) {
   const lp = lineasPend(FAC); if (lp.length) debe = FAC.debe;
@@ -12074,6 +12094,7 @@ function bloqueMensajeCliente(o) {
     h('div', { style: 'display:flex;gap:6px;margin-top:6px' },
       h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: () => conPdfEligiendo(true) }, '👥 A otra persona'),
       h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: async () => { if (!listo) return; if (await copiar()) { toast('Copiado: pégalo donde quieras', 'ok'); pideConfirm('copiado'); } else ta.select(); } }, '📋 Copiar')),
+    o.textoEx ? h('button', { class: 'ghost', style: 'width:100%;min-height:46px;margin-top:6px', onclick: async () => { if (!listo) return; const t = o.textoEx(c.saludo, tok ? urlPortal(tok) : null, await cargaIban(), FACc); if (!t) { toast('No tiene nada pendiente en Golden.', 'err'); return; } ta.value = t; ta.scrollIntoView({ block: 'center' }); toast('Puesto el texto para antiguo cliente: revísalo y pulsa «Mandárselo».', 'ok'); } }, '👋 Ya no es cliente: texto para reclamarle lo pendiente') : null,
     h('div', { class: 'sub', style: 'margin-top:2px' }, '👥 «A otra persona»: un texto para revisar (lo que debe, sus facturas y el enlace a su página) con el PDF, por ' + waNom() + ' a quien elijas (Dani, Cristian, tu padre…).'),
     h('details', { style: 'margin-top:6px' }, h('summary', { class: 'sub', style: 'cursor:pointer;min-height:32px' }, 'Más opciones'),
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:4px' }, peq('📎 ' + waNom() + ' con el PDF (eligiendo el chat)', () => conPdfEligiendo(false)), peq('✉️ Abrir en mi correo', () => { if (!listo || deNoche()) return; location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); pideConfirm('correo'); }), peq('👀 Ver su página', () => { if (tok) window.open(urlPortal(tok), '_blank'); }), cw)),
@@ -12088,7 +12109,7 @@ function bloqueRecordar(x, alAvisar, abierto) {
   const apuntar = async como => { try { const r = await sb.from('cobro_avisos').insert({ codigo: x.codigo, importe: x.debe, como }); if (!r.error) { x.ultimo_aviso = hoy(); x.toca_hoy = false; if (alAvisar) alAvisar(); } } catch (e) { } };
   return bloqueMensajeCliente({ cid: x.cliente_id, telefono: x.telefono, nombre: nomRec(x), abierto, titulo: '📤 Mandarle lo que debe y sus facturas' + (x.toca_hoy ? ' · 📣 toca hoy' : ''), color: x.toca_hoy ? '#ea580c' : '#1d4ed8', asunto: 'Facturas pendientes · Ferjusanz',
     notas: [x.pago_sin_confirmar && veCifras() ? '💡 El banco tiene un pago suyo del ' + fechaES(x.pago_sin_confirmar) + ' sin confirmar: míralo en Más › 🏦 Banco antes de mandarlo.' : null, x.ultimo_aviso ? '✉️ Último aviso mandado el ' + fechaES(x.ultimo_aviso) + '.' : null].filter(Boolean),
-    texto: (persona, url, iban, F) => textoRecordar(x, iban, url, persona, F), textoOtro: (url, F) => textoRevisar(nomRec(x), x.nombre_fiscal, x.debe, x.facturas, url, F), alEnviar: apuntar });
+    texto: (persona, url, iban, F) => textoRecordar(x, iban, url, persona, F), textoEx: (persona, url, iban, F) => textoExCliente(nomRec(x), iban, url, persona, F), textoOtro: (url, F) => textoRevisar(nomRec(x), x.nombre_fiscal, x.debe, x.facturas, url, F), alEnviar: apuntar });
 }
 /* Cliente sin deuda: sus facturas (pagadas), con el enlace y el IBAN para cuando pague por transferencia */
 function bloqueEnviarFacturas(c, debe) {
