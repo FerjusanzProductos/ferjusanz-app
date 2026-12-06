@@ -15,7 +15,7 @@ const L = [
   ['Pimiento rojo para cortar y picar (de segunda)', 1.10, 'kg', 0.40], // 27/11
   ['Pimiento verde para cortar y picar (de segunda)', 0.80, 'kg', 0.40], // 26/11
   ['Tomates'],
-  ['Tomate ensalada', 1.00, 'kg', 0.40, 'Tomate ensalada'],    // Madremía 26/11
+  ['Tomate ensalada', 1.00, 'kg', 0.60],                       // Madremía 26/11; Tito 6/12: a 1,60
   ['Tomate pera', 0.80, 'kg', 0.60, 'Tomate pera'],            // 26/11
   ['Tomate rama', 0.90, 'kg'],                                 // Pataleta 2/12
   ['Tomate cherry pera', 4.00, 'kg', 0.40],                          // 28/11
