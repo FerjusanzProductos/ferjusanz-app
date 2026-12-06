@@ -1,7 +1,7 @@
 // Lista de verdura y fruta para La Niñata (cliente NIÑATA; ya nos compra patata, cebolla, ajo pelado y huevos), 5/12/2026.
 // Tito: lo de su libreta (pimiento rojo y verde, también de segunda, tomate ensalada, calabacín, cherry, cebolla morada) y algo más
 // (piña, puerro, lechugas, cebolleta, fruta); garbanzo + 0,20 €.
-// 6/12: lo del papel + 0,40 y lo demás + 0,50; sin repetidos (fuera tomate grande y gordo y banana); huevos a 2,45; sin patata ni cebolla.
+// 6/12: lo del papel + 0,40 y lo demás + 0,60 (Tito: «0,60 más»); pimiento rojo para asar 2,20; sin repetidos (fuera tomate grande y gordo y banana); huevos a 2,40; sin patata ni cebolla.
 // Nunca más caro que la oferta de la semana de la web (web/ofertas.json). Uso: node docs/listas/ninata-lista.mjs
 import fs from 'fs'; import { createRequire } from 'module';
 const { chromium } = createRequire('/home/user/ferjusanz-app/')('playwright');
@@ -9,36 +9,36 @@ const web = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../../web/ofe
 // [nombre, última compra (fecha), unidad, margen, nombre en la web]
 const L = [
   ['Pimientos'],
-  ['Pimiento rojo especial para asar', 1.40, 'kg', 0.40],            // Herederos C. Gómez 4/12
+  ['Pimiento rojo especial para asar', 1.40, 'kg', 0.80], // Tito 6/12: a 2,20            // Herederos C. Gómez 4/12
   ['Pimiento verde especial para asar', 2.00, 'kg', 0.40],           // Herederos C. Gómez 4/12
   ['Pimiento verde italiano', 1.40, 'kg', 0.40],                     // Madremía 2/12
   ['Pimiento rojo para cortar y picar (de segunda)', 1.10, 'kg', 0.40], // 27/11
   ['Pimiento verde para cortar y picar (de segunda)', 0.80, 'kg', 0.40], // 26/11
   ['Tomates'],
   ['Tomate ensalada', 1.00, 'kg', 0.40, 'Tomate ensalada'],    // Madremía 26/11
-  ['Tomate pera', 0.80, 'kg', 0.50, 'Tomate pera'],            // 26/11
+  ['Tomate pera', 0.80, 'kg', 0.60, 'Tomate pera'],            // 26/11
   ['Tomate rama', 0.90, 'kg'],                                 // Pataleta 2/12
   ['Tomate cherry pera', 4.00, 'kg', 0.40],                          // 28/11
   ['Verduras'],
   ['Calabacín', 1.35, 'kg', 0.40, 'Calabacín'],                // 3/12
-  ['Berenjena', 0.80, 'kg', 0.50, 'Berenjena'],                // Madremía 2/12
+  ['Berenjena', 0.80, 'kg', 0.60, 'Berenjena'],                // Madremía 2/12
   ['Cebolla morada', 1.20, 'kg', 0.40],                              // Ibérica Patatas 2/12
   ['Puerro', 1.30, 'kg'],                                      // 3/12
   ['Zanahoria', 0.58, 'kg'],                                   // Madremía 2/12
   ['Pepino', 1.20, 'kg'],                                      // Madremía 2/12
   ['Calabaza', 0.60, 'kg'],                                    // Pataleta 12/11
-  ['Champiñón (caja de 2,5 kg aprox.)', 7.00, 'caja', 1.25],   // 2,80/kg 2/12; + 0,50 por kilo
+  ['Champiñón (caja de 2,5 kg aprox.)', 7.00, 'caja', 1.50],   // 2,80/kg 2/12; + 0,60 por kilo
   ['Lechugas y hierbas'],
-  ['Lechuga iceberg', 0.43, 'pieza', 0.50, 'Lechuga iceberg'], // caja de 10 a 4,25 el 4/12
-  ['Lechuga romana (bandeja de 2)', 1.45, 'bandeja', 0.50, 'Lechuga en bandeja'], // 4/12
+  ['Lechuga iceberg', 0.43, 'pieza', 0.60, 'Lechuga iceberg'], // caja de 10 a 4,25 el 4/12
+  ['Lechuga romana (bandeja de 2)', 1.45, 'bandeja', 0.60, 'Lechuga en bandeja'], // 4/12
   ['Cogollos (bandeja de 3)', 1.00, 'bandeja'],                // 4/12
   ['Mézclum (bolsa de 500 g)', 1.90, 'bolsa'],                 // Perichán 2/12
   ['Cebolleta', 2.20, 'manojo'],                               // coste de la lista Hostelería
   ['Legumbres'],
   ['Garbanzo castellano (saco de 10 kg)', 1.60, 'kg', 0.20],   // 4/12; Tito: + 0,20
   ['Fruta'],
-  ['Limón nuevo', 0.95, 'kg', 0.50, 'Limón nuevo'],                  // Pataleta 2/12
-  ['Naranja de zumo', 0.50, 'kg', 0.50, 'Naranja de zumo'],    // Madremía 2/12
+  ['Limón nuevo', 0.95, 'kg', 0.60, 'Limón nuevo'],                  // Pataleta 2/12
+  ['Naranja de zumo', 0.50, 'kg', 0.60, 'Naranja de zumo'],    // Madremía 2/12
   ['Mandarina', 0.70, 'kg'],                                   // Pataleta 1/12
   ['Piña', 1.20, 'kg'],                                        // Hnos. Fernández López 1/12
   ['Manzana Golden', 0.70, 'kg'],                              // Heredia 2/12
@@ -46,9 +46,9 @@ const L = [
   ['Plátano canario', 1.80, 'kg'],                             // Pataleta 1/12
   ['Kiwi', 1.80, 'kg'],                                        // Pataleta 28/11
   ['Otros'],
-  ['Huevos L', 2.45, 'docena', 0],                             // Tito 6/12: 2,45 la docena
+  ['Huevos L', 2.40, 'docena', 0],                             // Tito 6/12: 2,40 la docena
 ];
-const filas = L.map(([n, c, u, m = 0.50, w]) => {
+const filas = L.map(([n, c, u, m = 0.60, w]) => {
   if (!u) return { sec: n };
   let precio = Math.round((c + m) * 20) / 20; // a 5 céntimos
   if (Math.abs(precio - (c + m)) > 0.025) throw new Error('redondeo ' + n);
