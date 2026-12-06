@@ -11873,14 +11873,14 @@ function bloqueMensajeCliente(o) {
       est.textContent = c.saludo ? 'Saluda a ' + c.saludo + ' (se cambia en su ficha › «A quién saludamos»).' : '⚠️ Sin nombre de la persona: dice solo «' + saludoHora() + ':». Ponlo en su ficha › «A quién saludamos».';
       if (tok) pdfCuentaCliente(tok, o.nombre).then(b => { pdf = new File([b], 'Facturas-Ferjusanz-' + hoy() + '.pdf', { type: 'application/pdf' }); pinWa(); }).catch(() => { });
     } catch (e) { ta.value = isNetErr(e) ? 'Sin conexión.' : 'No se pudo preparar: ' + msgErr(e); } finally { cargando = false; } }
-  const deNoche = () => { const hh = new Date().getHours(); return (hh >= 20 || hh < 8) && !window.confirm('Son más de las 20:00 o antes de las 8:00: a los clientes se les escribe de 8 a 20. ¿Mandarlo igualmente?'); };  /* REGLAS_INTERNAS: mensajes a clientes de 8 a 20 */
+  const deNoche = () => { const d = new Date(), hh = d.getHours(); return (hh >= 20 || hh < 8 || d.getDay() === 0) && !window.confirm('A los clientes se les escribe de lunes a sábado, de 8:00 a 20:00. ¿Mandarlo igualmente?'); };  /* REGLAS_INTERNAS: mensajes a clientes de 8 a 20 */
   const copiar = async () => { try { await navigator.clipboard.writeText(ta.value); return true; } catch (e) { return false; } };
   const soloTexto = () => { abrirWhatsApp(telWa(c.telefono), ta.value, waPkg()); if (o.alEnviar) o.alEnviar('whatsapp'); };
   /* Un solo botón (Tito, 6/12/2026: «hay muchos botones… hasta yo me lío»): si el móvil deja compartir archivos, PDF + texto eligiendo WhatsApp Business;
      si no, WhatsApp Business con el texto (y el PDF se guarda en Descargas para adjuntarlo) */
   bPrin.onclick = async () => { if (!listo || deNoche()) return;
     if (pdf && navigator.canShare && navigator.canShare({ files: [pdf] })) { await copiar(); toast('Elige ' + waNom() + ' y el chat. Si no sale el texto, mantén pulsado y «Pegar»', 'ok');
-      try { await navigator.share({ files: [pdf], text: ta.value, title: 'Facturas de Ferjusanz' }); if (o.alEnviar) o.alEnviar('whatsapp'); } catch (e) { if (!e || e.name !== 'AbortError') { toast('No se pudo adjuntar el PDF: va solo el texto', 'err'); soloTexto(); } } return; }
+      try { await navigator.share({ files: [pdf], text: ta.value, title: 'Facturas de Ferjusanz' }); if (o.alEnviar) o.alEnviar('whatsapp'); } catch (e) { if (!e || e.name !== 'AbortError') toast('No se pudo adjuntar el PDF: pulsa «Más opciones › Solo el texto»', 'err'); } return; }
     if (pdf) { const u = URL.createObjectURL(pdf), a = h('a', { href: u, download: pdf.name }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas: adjúntalo en el chat con el clip 📎', 'ok'); }
     soloTexto(); };
   const peq = (t, f) => h('button', { class: 'ghost small', style: 'min-height:36px', onclick: f }, t);
