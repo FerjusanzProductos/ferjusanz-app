@@ -1,6 +1,7 @@
 # Historial de FERJUSANZ
 _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab (`git log`). Aquí van los cambios importantes, las decisiones y los errores corregidos._
 
+- **6/12/2026 · Maribel:** naranja de zumo a 0,94 y precio del saco de patata (agria 18 €, especial freír 17 €, saco de 25 kg) en la lista y el texto.
 - **6/12/2026 · Lista de precios para Maribel (Mercado de Nápoles, clienta nueva que pasó Carlos).** Igual que Bar Fusión García salvo naranja de zumo 0,90, patata agria 0,72, especial freír 0,68 y huevos L 2,40 la docena (caja 36). Archivos: `docs/listas/maribel-lista.mjs`, `Ferjusanz_Precios_Maribel.pdf/.jpg` y `Maribel_mensaje.txt` (revisor: Todo bien).
 - **6/12/2026 · Bar Fusión García:** manzana Golden a 1,35 (Madremía 0,75 + 0,60) y tomate ensalada calibre GG (grande y gordo) a 1,50 (compra 1,30).
 - **6/12/2026 · Bar Fusión García, más cambios de Tito:** tomate pera 1,40, ensalada 1,50, calabacín 1,60, repollo 1,35, calabaza 1,10, mandarina 1,35, pimiento rojo asar 2,10, verde asar 2,30, verde de segunda 1,55; manzana Golden de calidad superior (compra 1,85 Hnos. Fernández López) + 0,60 = 2,45.

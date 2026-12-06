@@ -50,8 +50,8 @@ const L = [
 ];
 const M = 0.45; // Tito: unos 45 céntimos por producto
 const KG = n => +(n.match(/caja de ([\d,]+) kg/)?.[1]?.replace(',', '.') ?? 1); // cajas: + 0,45 por kilo
-const FIJOS = [['Patatas y cebollas'], { n: 'Patata agria (saco de 25 kg)', precio: 0.72, u: 'kg', of: true },
-  { n: 'Patata especial freír (saco de 25 kg)', precio: 0.68, u: 'kg', of: true }, { n: 'Cebolla gorda', precio: 0.75, u: 'kg', of: true }];
+const FIJOS = [['Patatas y cebollas'], { n: 'Patata agria (saco de 25 kg: 18,00 € el saco)', precio: 0.72, u: 'kg', of: true },
+  { n: 'Patata especial freír (saco de 25 kg: 17,00 € el saco)', precio: 0.68, u: 'kg', of: true }, { n: 'Cebolla gorda', precio: 0.75, u: 'kg', of: true }];
 const filas = [...FIJOS.map(f => Array.isArray(f) ? { sec: f[0] } : f), ...L.map(([n, c, u, _m, w0]) => {
   const w = w0 || (web[n] != null ? n : null); // también por nombre (p. ej. Tomate ensalada)
   if (!u) return { sec: n };
@@ -65,7 +65,7 @@ const filas = [...FIJOS.map(f => Array.isArray(f) ? { sec: f[0] } : f), ...L.map
   console.assert(precio >= c + 0.10, 'por debajo de compra + 0,10: ' + n);
   return { n, precio, u, of: !!(w && web[w] != null) || (u === 'kg' && precio <= 1.20) };
 })];
-const ZUMO = 0.90, HUE = 2.40, CAJA = +(HUE * 15).toFixed(2); // Tito 6/12: naranja 0,90 y huevos 2,40 (caja 36)
+const ZUMO = 0.94, HUE = 2.40, CAJA = +(HUE * 15).toFixed(2); // Tito 6/12: naranja 0,94 y huevos 2,40 (caja 36)
 console.assert(CAJA === 36, 'caja de huevos');
 const e = n => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const tabla = filas.map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
