@@ -15317,7 +15317,7 @@ const presFotoBytes = (() => { const memo = new Map(); return f => { if (!f || !
 /* Pasa las diapositivas del editor a «láminas» listas para dibujar (la lista de precios se parte en varias) */
 /* Fotos reales del almacén en las láminas de productos (Tito, 6/12/2026: «fotos recientes… cosas bonitas para enseñar y que convenza»):
    donde la lámina lleva el dibujo de emoji (o nada), se pone la foto de public/pres/p-*.jpg que encaje con el nombre. Las fotos que pongas tú mandan. */
-const PRES_FOTO_REAL = [[/pelada|baston/, 'patatapelada'], [/patata/, 'patata'], [/huevo/, 'huevos'], [/mercamadrid|tropical|mango/, 'fruta'], [/naranja|fruta|mandarina|clementina/, 'naranja'], [/tomate/, 'tomate'],
+const PRES_FOTO_REAL = [[/^patata pelada|baston/, 'patatapelada'], [/patata/, 'patata'], [/huevo/, 'huevos'], [/mercamadrid|tropical|mango/, 'fruta'], [/naranja|fruta|mandarina|clementina/, 'naranja'], [/tomate/, 'tomate'],
   [/cebolla|ajo|puerro/, 'cebolla'], [/champi/, 'champinon'], [/seta|boletus/, 'setas'], [/legumbre|alubia|garbanzo|lenteja/, 'legumbres'], [/aguacate/, 'aguacate'], [/limon/, 'limon'], [/fresa/, 'fresas'],
   [/verdura|hortaliza|pimiento/, 'verdura'], [/agricultor/, 'agricultores'], [/reparto|furgoneta|puerta/, 'reparto'], [/precio|carga|camion/, 'cargar']];
 const presFotoReal = (() => { const memo = {}; return nombre => { const k = (PRES_FOTO_REAL.find(x => x[0].test(sinTilde(String(nombre || '').toLowerCase()))) || [])[1]; if (!k) return Promise.resolve(null);
@@ -15819,7 +15819,7 @@ function tabNuevo(el) {
     const orden = p => { const t = sinTilde(p.titulo || ''); return /exclientes/.test(t) ? 3 : /hosteleria/.test(t) ? 0 : /colegio|residencia|colectiv/.test(t) ? 1 : 2; };
     const ls = (r.data || []).slice().sort((a, b) => orden(a) - orden(b));
     pres.replaceChildren(...ls.slice(0, 6).map(p => h('div', { style: 'display:flex;gap:6px;align-items:center;margin-top:6px' },
-      h('button', { style: 'flex:1;min-height:50px;text-align:left;position:static', onclick: () => presPresentar(p) }, '▶ ' + String(p.titulo || '').replace(/^Presentación (para )?/i, '')),
+      h('button', { style: 'flex:1;min-height:50px;text-align:left;position:static', onclick: () => presPresentar(p) }, '▶ ' + String(p.titulo || '').replace(/^Presentación (para )?/i, '').replace(/^./, c => c.toUpperCase())),
       h('button', { class: 'ghost', style: 'min-height:50px;position:static', onclick: () => presPdf(p, 'enviar') }, '📲'))),
       h('button', { class: 'ghost small', style: 'margin-top:8px', onclick: () => go('presentaciones') }, '✏️ Todas, cambiarlas o hacer una nueva'));
   }).catch(e => pres.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))));
