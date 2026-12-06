@@ -1,8 +1,9 @@
-// Lista de verdura y fruta para La Niñata (cliente NIÑATA; ya nos compra patata, cebolla, ajo pelado y huevos), 5/12/2026.
+// 6/12: la misma lista, sin nombre, para los fijos de la ruta de Dani que solo cogen patata y cebolla. Uso: node docs/listas/verdura-fruta-ruta.mjs
+// Antes: lista de verdura y fruta para La Niñata (cliente NIÑATA; ya nos compra patata, cebolla, ajo pelado y huevos), 5/12/2026.
 // Tito: lo de su libreta (pimiento rojo y verde, también de segunda, tomate ensalada, calabacín, cherry, cebolla morada) y algo más
 // (piña, puerro, lechugas, cebolleta, fruta); garbanzo + 0,20 €.
 // 6/12: lo del papel + 0,40 y lo demás + 0,60 (Tito: «0,60 más»); pimiento rojo para asar 2,20; sin repetidos (fuera tomate grande y gordo y banana); huevos a 2,40; sin patata ni cebolla.
-// Nunca más caro que la oferta de la semana de la web (web/ofertas.json). Uso: node docs/listas/ninata-lista.mjs
+// Nunca más caro que la oferta de la semana de la web (web/ofertas.json). (ver uso arriba)
 import fs from 'fs'; import { createRequire } from 'module';
 const { chromium } = createRequire('/home/user/ferjusanz-app/')('playwright');
 const web = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../../web/ofertas.json', import.meta.url))).items.map(([n, p]) => [n, p]));
@@ -69,11 +70,11 @@ h1{font-size:22px;margin:4mm 0 0}table{width:100%;border-collapse:collapse;margi
 td{padding:1mm 3mm;border-bottom:1px solid #e6e6e6}td.p{text-align:right;white-space:nowrap;width:28mm;font-weight:bold}td.u{width:26mm;white-space:nowrap;color:#555}tr{page-break-inside:avoid}
 tr.of td{background:#fff3a8}tr.sec td{background:#2e6b30;color:#fff;font-weight:bold;border:0}.pi{margin-top:5mm;font-size:12.5px}.pi b{color:#2e6b30;font-size:14px}</style>
 <div class=li><div class=lg>FERJUSANZ</div><div class=lm>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mercamadrid</div>
-<h1>Verdura y fruta · La Niñata</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada, IVA 4 % no incluido. Precios según mercado.</div>
+<h1>Lista de precios de verdura y fruta</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada, IVA 4 % no incluido. Precios según mercado.</div>
 <p class=ley><span></span> En amarillo, lo que está en oferta o mejor de precio esta semana.</p><table>${tabla}</table>
 <p class=pi><b>Si no ve algún producto, pregúntenos y se lo buscamos · Ofertas de la semana en www.ferjusanz-frutas-verduras.es</b><br>
 Fernando Sanz · 609 567 354 (llamada o WhatsApp) · www.ferjusanz-frutas-verduras.es</p></div>`;
-const base = new URL('.', import.meta.url).pathname + 'Ferjusanz_Precios_La_Ninata';
+const base = new URL('.', import.meta.url).pathname + 'Ferjusanz_Precios_verdura_y_fruta';
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
 await pg.setContent(html);
 await pg.pdf({ path: base + '.pdf', format: 'A4', printBackground: true });
