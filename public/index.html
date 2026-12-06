@@ -6045,7 +6045,7 @@ function vistaCliente() {
     banDebe.replaceChildren(h('div', { class: 'card tap', style: 'border-left:5px solid var(--rojo)', onclick: () => { if (!puedeSalir()) return; pestana = 'fact'; pintar(); } }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(t) + '\u00a0€')), h('div', { class: 'sub' }, n + (n === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + ' en Golden · toca para verlas'))); }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
   const banBanco = h('div', {});
-  async function cargaBanco() { if (!id || !esOficina() || !BANCO_APP) return;
+  async function cargaBanco() { if (!id || !esOficina() || !veCifras() || !BANCO_APP) return;
     const [v, q] = await Promise.all([sb.from('v_banco_pagos_cliente').select('*').eq('cliente_id', id).maybeSingle(), sb.from('banco_movimientos').select('fecha,importe,cuenta,concepto,estado,facturas').eq('cliente_id', id).eq('tipo', 'entrada').order('fecha', { ascending: false }).limit(24)]);
     const b = v.data, ls = q.data || []; if (v.error || !b) return;
     const fis = c.nombre || '', com = c.nombre_comercial || '';
@@ -11906,7 +11906,7 @@ function vistaDeudas() {
     /* Para deducir cómo paga cada cliente: sus facturas de Golden de los últimos 5 meses */
     if (esOficina() && !cache) try { const d = new Date(); d.setDate(d.getDate() - 150); const [gf, cs] = await Promise.all([gesTodas(() => sb.from('golden_facturas').select('cliente_codigo,serie,fecha').eq('borrador', false).gte('fecha', hoy(d))), sb.from('clientes').select('id,codigo,nombre,nombre_comercial,forma_pago,activo,pago_frecuencia,pago_dia,pago_nota').range(0, 4999)]); gfac = gf; clis = cs.error ? [] : cs.data; } catch (e4) { }
     /* 🏦 Cómo paga según el banco (6/12/2026) */
-    if (esOficina() && !cache && BANCO_APP) try { const bq = await sb.from('v_banco_pagos_cliente').select('*'); bpc = {}; (bq.data || []).forEach(b => { bpc[b.cliente_id] = b; }); } catch (e7) { }
+    if (esOficina() && veCifras() && !cache && BANCO_APP) try { const bq = await sb.from('v_banco_pagos_cliente').select('*'); bpc = {}; (bq.data || []).forEach(b => { bpc[b.cliente_id] = b; }); } catch (e7) { }
     pintar();
   }
   function pintar() {
@@ -17479,7 +17479,7 @@ const BANCO_REGLAS = [
   [/\b(INGRESO CAJERO)\b/, 'entrada', 'Ingreso de efectivo'],
   [/\b(INGR CHEQUE|CHEQUE)\b/, 'entrada', 'Cheque'],
   [/\b(PRES UN|ABONO ADEUDOS)\b/, 'entrada', 'Préstamo'],   // anticipos de la póliza (CaixaBank «ABONO ADEUDOS … PRES.UN.»)
-  [/\b(DEVOLUCION COMPRA|DEVOLUCIONES TRIBUTARIAS|IVTM|AYUNTAMIENTO|COREAYUNTAMIENTO)\b/, 'entrada', 'Devolución'],
+  [/\b(DEVOLUCION COMPRA|DEVOLUCIONES TRIBUTARIAS|IVTM|IBI)\b/, 'entrada', 'Devolución'],
   [/\b(COMISION|COMIS\b|CUOTA MANTEN|MANTENIMIENTO CTA|GASTOS CORREO|COMIS\.)/, 'salida', 'Comisión del banco'],
   [/\b(AEAT|AGENCIA TRIB|HACIENDA|IMPUESTO|MODELO \d{3}|AYUNTAMIENTO|IBI\b|IVTM)/, 'salida', 'Impuestos (Hacienda)'],
   [/\b(SEG(URIDAD)? ?SOCIAL|TGSS|TESORERIA GENERAL|TESORERIA GRAL)/, 'salida', 'Seguridad Social'],
