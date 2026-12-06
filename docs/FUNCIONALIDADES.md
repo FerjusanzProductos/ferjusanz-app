@@ -11,7 +11,7 @@ _Sacadas del historial de GitLab y de los documentos (📝). Versión normal v18
 - Cada una de esas pantallas lleva abajo «📍 También lo ves en…» con botones a las demás.
 - **Aviso cuando un cliente paga**: sale solo en el 💬 Chat del equipo y como notificación en el móvil de todos (si tienen activados los avisos), tanto si se apunta en la app como si lo confirma el banco. Cristian y Dani ven lo que debe cada cliente (Deudas, Cobros y su ficha), pero no el Banco.
 - **Apuntar que un cliente ha pagado (efectivo, transferencia, Bizum…)**: en su ficha o en Deudas, «💶 Apuntar un cobro». Queda en cada factura con día, forma y quién cobró; «Deshacer» en la ficha si se apuntó mal. Carmen lo marca después en Golden desde su lista naranja.
-- **Mandar al cliente sus facturas y lo que debe**: en su ficha o en Deudas, «📤 Mandarle sus facturas…» (WhatsApp, correo o copiar). Le llega el enlace a **su página**, donde ve lo que debe, cada factura (se abre y se baja en PDF) y los albaranes sin facturar.
+- **Mandar al cliente sus facturas y lo que debe**: en su ficha o en Deudas, «📤 Mandarle…» › **«📤 Mandárselo»**: con un toque le llega a su correo (con el PDF adjunto, de lunes a sábado de 8:00 a 20:00) y se abre su chat de WhatsApp Business con el mensaje listo para enviar. Tienen que estar su móvil y su correo en la ficha. Le llega el enlace a **su página**, donde ve lo que debe, cada factura (se abre y se baja en PDF) y los albaranes sin facturar.
 
 ## Inicio
 - Menú corto: lo de cada día en grande arriba y el resto en rejilla, ordenado por uso. Los círculos antiguos siguen disponibles.
