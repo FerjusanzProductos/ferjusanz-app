@@ -15,8 +15,8 @@ const L = [
   ['Pimiento verde italiano', 1.40, 'kg', 0.40],                     // Madremía 2/12
   ['Pimiento rojo para cortar y picar (de segunda)', 1.10, 'kg', 0.40], // 27/11
   ['Pimiento verde para cortar y picar (de segunda)', 0.80, 'kg', 0.40], // 26/11
-  ['Tomates'],
-  ['Tomate ensalada (precio llevando la caja entera, de entre 5 y 7 kg)', 1.00, 'kg', 0.40], // Tito 6/12                       // Madremía 26/11; Tito 6/12: a 1,40
+  ['Tomates · precio por kilo llevando la caja entera, de entre 5 y 7 kg'], // Tito 6/12: en todos los tomates
+  ['Tomate ensalada', 1.00, 'kg', 0.40], // Tito 6/12                       // Madremía 26/11; Tito 6/12: a 1,40
   ['Tomate pera', 0.80, 'kg', 0.60, 'Tomate pera'],            // 26/11
   ['Tomate rama', 0.90, 'kg'],                                 // Pataleta 2/12
   ['Tomate cherry pera', 3.00, 'kg', 0.40],                    // Hnos. Fernández López 27/11 (el más barato)
