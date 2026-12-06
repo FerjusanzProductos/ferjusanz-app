@@ -1,6 +1,6 @@
 // Lista de precios para un cliente nuevo: Agasi (antes Costa Verde), Bar Fusión García, 6/12/2026. Uso: node docs/listas/agasi-lista.mjs
 // Tito: misma lista y pautas que la ruta de Dani (cajas enteras, amarillo = ofertas/recomendados), pero todo a compra + 0,45 €,
-// salvo naranja de zumo 1,00 (caja entera), huevos L 2,35 la docena (caja de 15 docenas), patata especial freír 0,64, patata agria 0,70 y cebolla 0,75.
+// salvo naranja de zumo 1,00 (caja entera), huevos L 1,35 la docena (caja de 15 docenas), limón 1,50, manzana Golden, pera conferencia y banana compra + 0,60, patata especial freír 0,64, patata agria 0,70 y cebolla 0,75.
 // Nunca más caro que la oferta de la semana de la web (web/ofertas.json).
 import fs from 'fs'; import { createRequire } from 'module';
 const { chromium } = createRequire('/home/user/ferjusanz-app/')('playwright');
@@ -55,15 +55,16 @@ const FIJOS = [['Patatas y cebollas'], { n: 'Patata agria (saco de 25 kg)', prec
 const filas = [...FIJOS.map(f => Array.isArray(f) ? { sec: f[0] } : f), ...L.map(([n, c, u, _m, w0]) => {
   const w = w0 || (web[n] != null ? n : null); // también por nombre (p. ej. Tomate ensalada)
   if (!u) return { sec: n };
-  const m = M * (u === 'caja' ? KG(n) : 1);
-  let precio = Math.round((c + m) * 20) / 20; // a 5 céntimos
+  const m = (/^(Manzana Golden|Pera conferencia|Banana)$/.test(n) ? 0.60 : M) * (u === 'caja' ? KG(n) : 1); // Tito 6/12: esa fruta + 0,60
+  let precio = n === 'Limón nuevo' ? 1.50 : Math.round((c + m) * 20) / 20; // limón a 1,50 (Tito 6/12); el resto a 5 céntimos
+  if (n === 'Limón nuevo') return { n, precio, u, of: true };
   if (Math.abs(precio - (c + m)) > 0.03) throw new Error('redondeo ' + n);
   if (w && web[w] != null && web[w] < precio) precio = web[w];
   console.assert(precio >= c + 0.10, 'por debajo de compra + 0,10: ' + n);
   return { n, precio, u, of: !!(w && web[w] != null) || (u === 'kg' && precio <= 1.20) };
 })];
-const ZUMO = 1.00, HUE = 2.35, CAJA = +(HUE * 15).toFixed(2);
-console.assert(CAJA === 35.25, 'caja de huevos');
+const ZUMO = 1.00, HUE = 1.35, CAJA = +(HUE * 15).toFixed(2); // Tito 6/12: huevos a 1,35 (lo repitió dos veces)
+console.assert(CAJA === 20.25, 'caja de huevos');
 const e = n => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const tabla = filas.map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
   `<tr${f.of ? ' class=of' : ''}><td>${f.n}</td><td class=p>${e(f.precio)}</td><td class=u>/ ${f.u}</td></tr>`).join('');
