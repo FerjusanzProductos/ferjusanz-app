@@ -4,6 +4,7 @@ _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
 - 🔴 **Carmen: avisos de cobro** (normal v818, 6/12/2026): cada mañana, Más › Deudas › **«📣 Quién debe y avisos»**: arriba «Hoy toca recordar el pago (N)». Abrir el mensaje de cada uno, revisarlo y mandarlo con «📲 Enviar por WhatsApp» o «📋 Copiar» (nunca sale solo). Al mandarlo deja de salir; si paga (Golden o banco confirmado), también. A Tito le llega a las 8:37 (L-V) el aviso «Avisos de cobro: a quién recordar hoy».
+- 🟡 **Carmen o Tito: poner en cada cliente «A quién saludamos»** (ficha del cliente, nombre de la persona: p. ej. Álvaro en Bar Molinero). Si está vacío, los mensajes dicen solo «Buenas tardes:».
 - 🟡 **Carmen o Tito: apuntar cuándo paga cada cliente** (ficha › «📅 Cuándo paga»): los que salen «supuesto: el 7 del mes siguiente» se avisan una semana más tarde; con su día apuntado (o el que se ve en el banco) se avisan el día justo.
 - 🟡 **Carmen: revisar los albaranes de Golden de meses anteriores sin facturar** (Deudas › «📦 Albaranes sin facturar», en rojo; 14 de feb-nov, ~2.000 €): ¿cobrados al contado o falta facturarlos?
 - 🟡 **Claude: comprobar el lunes 7/12** que la tarea «Golden a la app» carga también los albaranes (`albaranes-sql.py`, ver `scripts/golden/LEEME.md`); si no lo hace, cargarlos a mano (no se pudo cambiar el texto de esa tarea desde otra conversación).
