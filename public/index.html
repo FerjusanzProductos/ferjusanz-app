@@ -6036,16 +6036,29 @@ function vistaCliente() {
     cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…'));
     try {
       const r = await sb.from('clientes').select('*').eq('id', id).single();
-      if (r.error) throw r.error; c = r.data; pintar(); cargaDebe().catch(() => {});
+      if (r.error) throw r.error; c = r.data; pintar(); cargaDebe().catch(() => {}); cargaBanco().catch(() => {});
     } catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver el cliente.' : msgErr(e))); }
   }
   /* Lo que debe según Golden, arriba del todo y en rojo (Fernando, 18/11/2026: «si debe algo que salga aquí al principio y en rojo») */
   const banDebe = h('div', {}); /* se rellena aparte, sin volver a pintar, para no borrar lo que se esté escribiendo */
   async function cargaDebe() { if (!id || !c || !c.codigo || !esOficina()) return; const q = await sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').ilike('codigo', c.codigo); q.data = (q.data || []).filter(x => pendGolden(x) > 0.009); if (q.error || !q.data.length) return; const n = q.data.length, t = q.data.reduce((a, x) => a + pendGolden(x), 0);
     banDebe.replaceChildren(h('div', { class: 'card tap', style: 'border-left:5px solid var(--rojo)', onclick: () => { if (!puedeSalir()) return; pestana = 'fact'; pintar(); } }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(t) + '\u00a0€')), h('div', { class: 'sub' }, n + (n === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + ' en Golden · toca para verlas'))); }
+  /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
+  const banBanco = h('div', {});
+  async function cargaBanco() { if (!id || !esOficina() || !BANCO_APP) return;
+    const [v, q] = await Promise.all([sb.from('v_banco_pagos_cliente').select('*').eq('cliente_id', id).maybeSingle(), sb.from('banco_movimientos').select('fecha,importe,cuenta,concepto,estado,facturas').eq('cliente_id', id).eq('tipo', 'entrada').order('fecha', { ascending: false }).limit(24)]);
+    const b = v.data, ls = q.data || []; if (v.error || !b) return;
+    const fis = c.nombre || '', com = c.nombre_comercial || '';
+    const lista = () => hoja('🏦 Pagos de ' + (com || fis), h('div', {}, h('div', { class: 'sub', style: 'margin-bottom:6px' }, [com && 'Nombre comercial: ' + com, fis && 'Nombre fiscal: ' + fis, c.nif && 'NIF ' + c.nif].filter(Boolean).join(' · ')),
+      ...ls.map(m => h('div', { class: 'card fila' }, h('div', { style: 'min-width:0' }, h('div', { class: 'nombre', style: 'font-size:15px' }, fechaES(m.fecha) + ' · cuenta …' + String(m.cuenta || '').slice(-4)), h('div', { class: 'sub', style: 'word-break:break-word' }, (m.estado === 'confirmado' ? '✔ ' : '💡 sin confirmar · ') + ((m.facturas || []).length ? bancoFactTxt(m.facturas) + ' · ' : '') + String(m.concepto || '').slice(0, 90))),
+        h('b', { style: 'white-space:nowrap;color:var(--verde-osc)' }, eur(m.importe) + '\u00a0€'))),
+      h('div', { class: 'sub' }, '✔ = confirmado en Más › 🏦 Banco · 💡 = lo propone la app por el nombre o la factura (falta confirmarlo).')));
+    banBanco.replaceChildren(h('div', { class: 'card tap', style: 'border-left:5px solid var(--verde-osc)', onclick: lista }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, '🏦 Pagos en el banco'), h('b', {}, b.pagos + (b.pagos === 1 ? ' pago' : ' pagos'))),
+      com && fis && sinTilde(com) !== sinTilde(fis) ? h('div', { class: 'sub' }, com + ' · en el banco y en las facturas: ' + fis) : null, h('div', { class: 'sub' }, textoBanco(b)), b.ultimo_anio ? h('div', { class: 'sub' }, 'Último año: ' + eur(b.ultimo_anio) + '\u00a0€ · toca para ver los pagos') : null)); }
   function pintar() {
     const kids = [];
     banDebe.style.display = pestana === 'fact' ? 'none' : ''; if (id) kids.push(banDebe);
+    banBanco.style.display = pestana === 'fact' || pestana === 'datos' ? '' : 'none'; if (id) kids.push(banBanco);
     if (id) kids.push(h('div', { class: 'chips' },
       h('button', { class: 'chip' + (pestana === 'datos' ? ' on' : ''), onclick: () => { if (pestana !== 'datos' && !puedeSalir()) return; pestana = 'datos'; pintar(); } }, 'Datos'),
       h('button', { class: 'chip' + (pestana === 'precios' ? ' on' : ''), onclick: () => { if (!puedeSalir()) return; pestana = 'precios'; pintar(); } }, 'Precios'),
@@ -11596,6 +11609,9 @@ const pendGolden = t => Math.max(0, Math.round((Number(t.total || 0) - pagadoNot
 const PAGO_NOM = { contado: 'Al contado', semanal: 'Cada semana', quincenal: 'Cada 15 días', mensual: 'Al mes' };
 const DIA_SEM = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const PAGO_DIA_MES = 7;  /* si paga al mes y no hay día apuntado: la primera semana del mes siguiente (Tito, 24/11/2026) */
+/* Lo que dice el banco de cómo paga cada cliente (vista v_banco_pagos_cliente; Tito, 6/12/2026: «fechas de pago de los que lo suelen hacer, últimas fechas de pago») */
+function frecBanco(b) { if (!b || b.pagos < 3 || !b.cada_dias) return null; return b.cada_dias <= 10 ? ['semanal', null] : b.cada_dias <= 20 ? ['quincenal', null] : b.cada_dias <= 45 ? ['mensual', b.dia_mes] : null; }
+function textoBanco(b) { if (!b || !b.pagos) return ''; const f = frecBanco(b); return (f ? 'suele pagar ' + (f[0] === 'mensual' ? 'al mes, hacia el día ' + f[1] : f[0] === 'semanal' ? (b.cada_dias <= 3 ? 'varias veces por semana' : 'cada semana') : 'cada 15 días') + ' · ' : '') + 'último pago el ' + fechaES(b.ultimo) + ' (' + eur(b.ultimo_importe) + '\u00a0€)'; }
 function textoPago(frec, dia) { if (!frec) return ''; return PAGO_NOM[frec] + (frec === 'mensual' && dia ? ', el día ' + dia + ' del mes siguiente' : frec === 'semanal' && dia && dia <= 7 ? ', los ' + DIA_SEM[dia] : ''); }
 function fechaPrevista(ff, frec, dia) {  /* ff = fecha de la factura (AAAA-MM-DD) → día en que le toca pagar */
   if (!ff) return null; const d = new Date(ff + 'T12:00:00');
@@ -11862,7 +11878,7 @@ async function sinArchivados(filas) {
 }
 function vistaDeudas() {
   state.view = 'deudas';
-  let modo = LS.get('fj_deudas_modo', 'albaranes'); if ((modo === 'proveedores' && !puedeCompras()) || (modo === 'pago' && !esOficina())) modo = 'albaranes'; let filas = [], dias = {}, facturas = [], cache = false, gold = [], gcli = {}, gfac = [], clis = [], tipoDe = {}, gpag = [], gmar = [], fPago = LS.get('fj_deu_fpago', 'todos');
+  let modo = LS.get('fj_deudas_modo', 'albaranes'); if ((modo === 'proveedores' && !puedeCompras()) || (modo === 'pago' && !esOficina())) modo = 'albaranes'; let filas = [], dias = {}, facturas = [], cache = false, gold = [], gcli = {}, gfac = [], clis = [], tipoDe = {}, gpag = [], gmar = [], bpc = {}, fPago = LS.get('fj_deu_fpago', 'todos');
   const cont = h('div', { class: 'deu' }), chips = h('div', { class: 'chips' }), pa = h('div', { class: 'pa' }), pb = h('div', { class: 'pb' }), pc = h('div', { class: 'pc' }), pd = h('div', { class: 'deu-pago' });
   const buscar3 = h('input', { placeholder: 'Buscar cliente…', oninput: debounce(() => pintar(), 200) });
   const buscar2 = h('input', { placeholder: 'Buscar cliente…', oninput: debounce(() => pintar(), 200) });
@@ -11889,6 +11905,8 @@ function vistaDeudas() {
     } catch (e) { if (!isNetErr(e)) { cont.replaceChildren(h('p', { class: 'err' }, msgErr(e))); return; } filas = LS.get('fj_cobros_pend', []); dias = LS.get('fj_cobros_dias', {}); [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); cache = true; }
     /* Para deducir cómo paga cada cliente: sus facturas de Golden de los últimos 5 meses */
     if (esOficina() && !cache) try { const d = new Date(); d.setDate(d.getDate() - 150); const [gf, cs] = await Promise.all([gesTodas(() => sb.from('golden_facturas').select('cliente_codigo,serie,fecha').eq('borrador', false).gte('fecha', hoy(d))), sb.from('clientes').select('id,codigo,nombre,nombre_comercial,forma_pago,activo,pago_frecuencia,pago_dia,pago_nota').range(0, 4999)]); gfac = gf; clis = cs.error ? [] : cs.data; } catch (e4) { }
+    /* 🏦 Cómo paga según el banco (6/12/2026) */
+    if (esOficina() && !cache && BANCO_APP) try { const bq = await sb.from('v_banco_pagos_cliente').select('*'); bpc = {}; (bq.data || []).forEach(b => { bpc[b.cliente_id] = b; }); } catch (e7) { }
     pintar();
   }
   function pintar() {
@@ -11916,12 +11934,12 @@ function vistaDeudas() {
       if (!ps.length) pa.replaceChildren(); /* sin «No hay albaranes…» si Golden sí tiene deudas */
       /* 📅 Avisos de cobro: según cuándo paga cada uno (apuntado en su ficha o, si no, supuesto por Golden) */
       const NOM2K = Object.fromEntries(Object.entries(PAGO_NOM).map(([k, v]) => [v, k])), cliDe = Object.fromEntries(clis.filter(c => c.codigo).map(c => [String(c.codigo).toUpperCase(), c]));
-      const av = {}; gs.forEach(x => { const k = String(x.codigo || '').toUpperCase(), c = cliDe[k] || {}, frec = c.pago_frecuencia || NOM2K[tipoDe[k]] || 'mensual', prev = fechaPrevista(x.fecha_factura || x.vencimiento, frec, c.pago_frecuencia ? c.pago_dia : null);
-        const a = av[k] || (av[k] = { n: x.n, c, frec, apuntado: !!c.pago_frecuencia, prev, t: 0 }); a.t += pendGolden(x); if (prev < a.prev) a.prev = prev; });
+      const av = {}; gs.forEach(x => { const k = String(x.codigo || '').toUpperCase(), c = cliDe[k] || {}, fb = !c.pago_frecuencia && frecBanco(bpc[c.id]), frec = c.pago_frecuencia || (fb && fb[0]) || NOM2K[tipoDe[k]] || 'mensual', prev = fechaPrevista(x.fecha_factura || x.vencimiento, frec, c.pago_frecuencia ? c.pago_dia : fb ? fb[1] : null);
+        const a = av[k] || (av[k] = { n: x.n, c, frec, apuntado: !!c.pago_frecuencia, banco: !!fb, dia: fb ? fb[1] : null, prev, t: 0 }); a.t += pendGolden(x); if (prev < a.prev) a.prev = prev; });
       const avL = Object.values(av), hoyMas7 = hoyMas(7), diasD = f => Math.round((new Date(hoyS) - new Date(f)) / 864e5);
       const atras = avL.filter(a => a.prev < hoyS).sort((a, b) => a.prev.localeCompare(b.prev)), toca = avL.filter(a => a.prev >= hoyS && a.prev <= hoyMas7).sort((a, b) => a.prev.localeCompare(b.prev));
       const filaAv = (a, txt, col) => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => a.c.id ? go('cliente', { id: a.c.id }) : null },
-        h('div', {}, h('div', { style: 'font-weight:700' }, a.n), h('div', { class: 'sub' }, txt + ' · ' + (a.apuntado ? textoPago(a.frec, a.c.pago_dia) : 'supuesto: ' + PAGO_NOM[a.frec].toLowerCase() + ' (apúntalo en su ficha)') + (a.c.pago_nota ? ' · ' + a.c.pago_nota : ''))),
+        h('div', {}, h('div', { style: 'font-weight:700' }, a.n), h('div', { class: 'sub' }, txt + ' · ' + (a.apuntado ? textoPago(a.frec, a.c.pago_dia) : a.banco ? '🏦 según el banco: ' + textoPago(a.frec, a.dia).toLowerCase() : 'supuesto: ' + PAGO_NOM[a.frec].toLowerCase() + ' (apúntalo en su ficha)') + (bpc[a.c.id] ? ' · último pago ' + fechaES(bpc[a.c.id].ultimo) : '') + (a.c.pago_nota ? ' · ' + a.c.pago_nota : ''))),
         h('b', { style: 'white-space:nowrap;color:' + col }, eur(r2(a.t)) + ' €'));
       const avisoCobro = h('div', { class: 'card', style: 'border-left:5px solid var(--ambar)' }, h('div', { class: 'nombre' }, '📅 Avisos de cobro'),
         h('div', { class: 'sub' }, 'Según cuándo paga cada cliente. Pulsa uno para ver su ficha y apuntar cuándo paga.'),
@@ -11934,7 +11952,7 @@ function vistaDeudas() {
         ...gmar.map(x => h('div', { class: 'fila', style: 'min-height:44px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || x.codigo || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + (x.fecha_cobro ? ' · pagada el ' + fechaES(x.fecha_cobro) : ''))), x.total ? h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.total) + ' €') : null))) : null;
       pa.prepend(...(marcar ? [marcar] : []), avisoCobro, resG, h('div', { class: 'letra' }, 'Facturas por cobrar en Golden (' + gs.length + ')'), ...gs.map(filaG), ...(ps.length ? [h('div', { class: 'letra' }, 'Albaranes de la app (pruebas)')] : []));
       if (!cl.length) pb.replaceChildren(buscar2);
-      buscar2.after(h('div', { class: 'letra' }, 'Clientes con deuda en Golden (' + gc.length + ')'), ...gc.map(c => h('div', { class: 'card tap', style: c.v ? 'border-left:5px solid var(--rojo)' : '', onclick: () => hoja(c.n + ' · debe ' + eur(r2(c.t)) + '\u00a0€', h('div', {}, ...c.ls.map(filaG))) }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:16px' }, c.n), h('div', { class: 'sub' }, c.ls.length + (c.ls.length === 1 ? ' factura' : ' facturas') + (tipoDe[String(c.ls[0].codigo).toUpperCase()] ? ' · paga: ' + tipoDe[String(c.ls[0].codigo).toUpperCase()].toLowerCase() : '') + ' · toca para verlas')),
+      buscar2.after(h('div', { class: 'letra' }, 'Clientes con deuda en Golden (' + gc.length + ')'), ...gc.map(c => h('div', { class: 'card tap', style: c.v ? 'border-left:5px solid var(--rojo)' : '', onclick: () => hoja(c.n + ' · debe ' + eur(r2(c.t)) + '\u00a0€', h('div', {}, ...c.ls.map(filaG))) }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:16px' }, c.n), h('div', { class: 'sub' }, c.ls.length + (c.ls.length === 1 ? ' factura' : ' facturas') + (tipoDe[String(c.ls[0].codigo).toUpperCase()] ? ' · paga: ' + tipoDe[String(c.ls[0].codigo).toUpperCase()].toLowerCase() : '') + ' · toca para verlas'), (() => { const cc = clis.find(z => String(z.codigo || '').toUpperCase() === String(c.ls[0].codigo || '').toUpperCase()); const b = cc && bpc[cc.id]; return b ? h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, '🏦 ' + textoBanco(b)) : null; })()),
         h('div', { style: 'text-align:right' }, h('b', { style: 'font-size:18px;color:var(--rojo)' }, eur(r2(c.t)) + '\u00a0€'), c.v ? h('div', { style: 'color:var(--rojo);font-size:13px;font-weight:700' }, 'vencido\u00a0' + eur(r2(c.v)) + '\u00a0€') : null)))), ...(cl.length ? [h('div', { class: 'letra' }, 'De la app (pruebas)')] : []));
     }
     const tf = r2(facturas.reduce((a, f) => a + Number(f.importe || 0), 0));
@@ -11966,7 +11984,7 @@ function vistaDeudas() {
     pd.replaceChildren(h('div', { class: 'sub', style: 'margin-bottom:6px' }, (conTes ? '🔴 debe · 🟡 paga cada semana o cada 15 días · 🟢 cobrado, al día' : '🟡 paga cada semana o cada 15 días') + '. Deducido de sus facturas de Golden de los últimos 5 meses.'), chipsP, buscar3,
       h('div', { class: 'letra' }, vis.length + (vis.length === 1 ? ' cliente' : ' clientes')),
       ...vis.slice(0, 300).map(x => h('div', { class: 'card tap', style: 'border-left:6px solid ' + COL[x.color], onclick: () => go('cliente', { id: x.c.id }) }, h('div', { class: 'fila' },
-        h('div', {}, h('div', { class: 'nombre', style: 'font-size:16px' }, nombreCli(x.c)), h('div', { class: 'sub' }, (x.c.pago_frecuencia ? '📅 ' + textoPago(x.c.pago_frecuencia, x.c.pago_dia) + ' (apuntado)' : NOM[x.tp]) + (x.c.pago_nota ? ' · ' + x.c.pago_nota : '') + (x.ult ? ' · última factura el ' + fechaES(x.ult) : '') + (x.c.activo ? '' : ' · inactivo'))),
+        h('div', {}, h('div', { class: 'nombre', style: 'font-size:16px' }, nombreCli(x.c)), h('div', { class: 'sub' }, (x.c.pago_frecuencia ? '📅 ' + textoPago(x.c.pago_frecuencia, x.c.pago_dia) + ' (apuntado)' : NOM[x.tp]) + (x.c.pago_nota ? ' · ' + x.c.pago_nota : '') + (x.ult ? ' · última factura el ' + fechaES(x.ult) : '') + (x.c.activo ? '' : ' · inactivo')), bpc[x.c.id] ? h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, '🏦 ' + textoBanco(bpc[x.c.id])) : null),
         h('div', { style: 'text-align:right;white-space:nowrap' }, x.color === 'rojo' ? h('b', { style: 'color:var(--rojo);font-size:17px' }, 'Debe ' + eur(x.d) + '\u00a0€') : x.color === 'amarillo' ? h('b', { style: 'color:#a07800' }, conTes ? '✓ al día' : NOM[x.tp]) : x.color === 'verde' ? h('b', { style: 'color:var(--verde)' }, '✓ cobrado') : null)))));
   }
   cont.append(pa, pb, pc, pd);
@@ -17452,11 +17470,16 @@ function vistaCaja() {
      si se sube dos veces el mismo fichero, los que ya estaban no se repiten (lo asegura la base de datos).
    - Lo que dice el banco no se cambia nunca; cambiar algo ya confirmado pide motivo y queda apuntado (banco_cambios). */
 const BANCO_XLSX = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-const BANCO_OTROS = { entrada: ['Cobros con tarjeta (datáfono)', 'Traspaso entre cuentas', 'Devolución', 'Préstamo', 'Ingreso de efectivo', 'Otra entrada'],
+const BANCO_OTROS = { entrada: ['Cobros con tarjeta (datáfono)', 'Traspaso entre cuentas', 'Devolución', 'Préstamo', 'Ingreso de efectivo', 'Cheque', 'Otra entrada'],
   salida: ['Comisión del banco', 'Impuestos (Hacienda)', 'Seguridad Social', 'Nóminas', 'Seguros', 'Préstamo / leasing', 'Traspaso entre cuentas', 'Luz, agua, teléfono', 'Otra salida'] };
 /* Movimientos que no son de un cliente ni de un proveedor: se reconocen por el texto del banco */
 const BANCO_REGLAS = [
   [/\b(TPV|DATAFONO|LIQ(UIDACION)? ?TARJ|REMESA TARJ|ABONO TARJ)/, 'entrada', 'Cobros con tarjeta (datáfono)'],
+  [/\b(COMERCIA GLOBAL|FACTURAC COMERCIOS)/, 'entrada', 'Cobros con tarjeta (datáfono)'],   // CaixaBank: un abono por datáfono y día
+  [/\b(INGRESO CAJERO)\b/, 'entrada', 'Ingreso de efectivo'],
+  [/\b(INGR CHEQUE|CHEQUE)\b/, 'entrada', 'Cheque'],
+  [/\b(PRES UN|ABONO ADEUDOS)\b/, 'entrada', 'Préstamo'],   // anticipos de la póliza (CaixaBank «ABONO ADEUDOS … PRES.UN.»)
+  [/\b(DEVOLUCION COMPRA|DEVOLUCIONES TRIBUTARIAS|IVTM|AYUNTAMIENTO|COREAYUNTAMIENTO)\b/, 'entrada', 'Devolución'],
   [/\b(COMISION|COMIS\b|CUOTA MANTEN|MANTENIMIENTO CTA|GASTOS CORREO|COMIS\.)/, 'salida', 'Comisión del banco'],
   [/\b(AEAT|AGENCIA TRIB|HACIENDA|IMPUESTO|MODELO \d{3}|AYUNTAMIENTO|IBI\b|IVTM)/, 'salida', 'Impuestos (Hacienda)'],
   [/\b(SEG(URIDAD)? ?SOCIAL|TGSS|TESORERIA GENERAL|TESORERIA GRAL)/, 'salida', 'Seguridad Social'],
@@ -17515,24 +17538,34 @@ function bancoFilasExcel(filas) {
     const c = { fecha: busca(/^(F(ECHA)?\.? ?(OPER(ACION)?|CONTABLE|MOVIMIENTO)|FECHA)$/), valor: busca(/^(F(ECHA)?\.? ?VALOR|VALOR)$/), concepto: busca(/^(CONCEPTO|DESCRIPCION|MOVIMIENTO|DETALLE|CONCEPTO COMUN)/),
       importe: busca(/^(IMPORTE|CANTIDAD|IMPORTE EUR|IMPORTE EUROS)$/), cargo: busca(/^(CARGO|CARGOS|DEBE|GASTOS?|SALIDAS?)$/), abono: busca(/^(ABONO|ABONOS|HABER|INGRESOS?|ENTRADAS?)$/), saldo: busca(/^SALDO/) };
     if (c.fecha < 0) c.fecha = busca(/^F(ECHA)?\b/);
-    if (c.fecha >= 0 && (c.importe >= 0 || (c.cargo >= 0 && c.abono >= 0))) { hi = i; col = c; col.extra = t.map((x, k) => k).filter(k => ![c.fecha, c.valor, c.importe, c.cargo, c.abono, c.saldo].includes(k) && t[k]); break; }
+    /* Excel «para usuarios agrupados» de CaixaBank (Tito, 6/12/2026): varias cuentas en el mismo fichero, una columna con la cuenta de cada fila */
+    c.cuenta = busca(/^(NUMERO DE CUENTA|N CUENTA|CUENTA|IBAN)$/); c.comun = busca(/^CONCEPTO COMUN$/); c.saldoN = t.findIndex((x, k) => k !== c.saldo && /^SALDO/.test(x));
+    const fuera = [c.fecha, c.valor, c.importe, c.cargo, c.abono, c.saldo, c.saldoN, c.cuenta, c.comun, busca(/^OFICINA$/), busca(/^DIVISA$/), busca(/^CONCEPTO PROPIO$/)];
+    if (c.fecha >= 0 && (c.importe >= 0 || (c.cargo >= 0 && c.abono >= 0))) { hi = i; col = c; col.extra = t.map((x, k) => k).filter(k => !fuera.includes(k) && t[k]); break; }
   }
   if (hi < 0) return { movs: [], cuenta };
   const fecha = v => { if (v instanceof Date) return hoy(new Date(v.getTime() + 12 * 3600000)); if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 10); }
     const m = String(v || '').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); }
     const m2 = String(v || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/); return m2 ? m2[0] : null; };
   const num = v => { if (typeof v === 'number') return v; let s = String(v || '').replace(/[€\s]|EUR/gi, ''); if (!s) return null; if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const n = parseFloat(s); return isNaN(n) ? null : n; };
+  /* El Excel sencillo de CaixaBank guarda como fecha de Excel los días 1-12 con día y mes cambiados (06/12 → 12 de junio). Las filas van por orden:
+     de las dos lecturas posibles, la más cercana a la fila de al lado, empezando por una fecha que no tenga duda (comprobado con el fichero del banco, 6/12/2026). */
+  const cuerpo = filas.slice(hi + 1).map(f => ({ f, fe: fecha(f[col.fecha]) })).filter(x => x.fe);
+  cuerpo.forEach(x => { const [y, m, d] = x.fe.split('-'); if (x.f[col.fecha] instanceof Date && +d <= 12 && d !== m) x.alt = y + '-' + d + '-' + m; });
+  const ancla = cuerpo.findIndex(x => !x.alt); const cerca = (x, ref) => { if (x.alt && Math.abs(new Date(x.alt) - new Date(ref)) < Math.abs(new Date(x.fe) - new Date(ref))) x.fe = x.alt; };
+  if (ancla >= 0) { for (let i = ancla + 1; i < cuerpo.length; i++) cerca(cuerpo[i], cuerpo[i - 1].fe); for (let i = ancla - 1; i >= 0; i--) cerca(cuerpo[i], cuerpo[i + 1].fe); }
   const movs = [];
-  for (const f of filas.slice(hi + 1)) {
-    const fe = fecha(f[col.fecha]); if (!fe) continue;
+  for (const { f, fe } of cuerpo) {
     let imp = col.importe >= 0 ? num(f[col.importe]) : null;
     if (imp == null && col.cargo >= 0) { const ca = num(f[col.cargo]), ab = num(f[col.abono]); if (ca) imp = -Math.abs(ca); else if (ab) imp = Math.abs(ab); }
     if (!imp) continue;
-    const textos = col.extra.map(k => f[k] instanceof Date ? '' : String(f[k] == null ? '' : f[k]).trim()).filter(Boolean);
-    movs.push({ cuenta, fecha: fe, fecha_valor: col.valor >= 0 ? fecha(f[col.valor]) : null, concepto_comun: null, tipo: imp < 0 ? 'salida' : 'entrada', importe: bancoR(Math.abs(imp)), documento: null, referencia1: null, referencia2: null,
-      saldo: col.saldo >= 0 && num(f[col.saldo]) != null ? bancoR(num(f[col.saldo])) : null, concepto: textos.join(' · ').replace(/\s+/g, ' ') });
+    const textos = col.extra.map(k => f[k] instanceof Date ? '' : String(f[k] == null ? '' : f[k]).trim()).filter(x => x && !/^0+$/.test(x));
+    const sP = col.saldo >= 0 ? num(f[col.saldo]) : null, sN = col.saldoN >= 0 ? num(f[col.saldoN]) : null;
+    movs.push({ cuenta: (col.cuenta >= 0 && bancoCuenta(f[col.cuenta])) || cuenta, fecha: fe, fecha_valor: col.valor >= 0 ? fecha(f[col.valor]) : null, concepto_comun: col.comun >= 0 ? String(f[col.comun] || '').trim().padStart(2, '0').slice(-2) || null : null, tipo: imp < 0 ? 'salida' : 'entrada', importe: bancoR(Math.abs(imp)), documento: null, referencia1: null, referencia2: null,
+      saldo: sN ? bancoR(-Math.abs(sN)) : sP != null ? bancoR(sP) : null, concepto: textos.join(' · ').replace(/\s+/g, ' ') });
   }
-  return { movs, cuenta };
+  const cs = [...new Set(movs.map(m => m.cuenta).filter(Boolean))];
+  return { movs, cuenta: cs.length === 1 ? cs[0] : cs.length ? 'varias' : cuenta };
 }
 /* Huella: cuenta | fecha | entra/sale | importe | nº de orden entre los iguales de ese día (en el fichero) */
 function bancoHuellas(movs) {
@@ -17566,7 +17599,7 @@ async function bancoMaestros(desde) {
     tryq(() => gesTodas(() => sb.from('banco_movimientos').select('id,tipo,concepto,quien_tipo,cliente_id,proveedor_id,persona,facturas').eq('estado', 'confirmado').gte('fecha', comSumaDias(desde, -200)))),
   ]);
   if (!fresco) bancoMaestros.cache = { desde, t: Date.now(), datos: [cl, pr, gf, sf, fr] };
-  M.clientes = cl.map(c => ({ tipo: 'cliente', id: c.id, codigo: c.codigo, nombre: c.nombre || c.nombre_comercial || '', nombres: [c.nombre, c.nombre_comercial, c.alias].filter(Boolean), nif: c.nif || '', cp: c.codigo_postal || '' })).filter(c => c.nombre);
+  M.clientes = cl.map(c => ({ tipo: 'cliente', id: c.id, codigo: c.codigo, nombre: c.nombre || c.nombre_comercial || '', comercial: c.nombre_comercial || '', nombres: [c.nombre, c.nombre_comercial, c.alias].filter(Boolean), nif: c.nif || '', cp: c.codigo_postal || '' })).filter(c => c.nombre);
   M.proveedores = pr.map(p => ({ tipo: 'proveedor', id: p.id, nombre: p.razon_social || p.nombre || '', nombres: [p.nombre, p.razon_social].filter(Boolean), nif: p.nif || '', cp: p.codigo_postal || '' })).filter(p => p.nombre);
   const porCodigo = {}; M.clientes.forEach(c => { if (c.codigo) porCodigo[String(c.codigo).trim()] = c; });
   gf.forEach(f => { const c = porCodigo[String(f.cliente_codigo || '').trim()]; if (Number(f.total) > 0) M.facturas.push({ tipo: 'golden', id: f.id, numero: (f.serie ? f.serie + ' ' : '') + f.numero, fecha: f.fecha, total: bancoR(f.total), cliente_id: c ? c.id : null, nombre: f.cliente_nombre || (c && c.nombre) || '' }); });
@@ -17645,8 +17678,9 @@ async function ljBanco(desde, hasta) {
   const filas = [['Fecha', 'Fecha valor', 'Entra / Sale', 'Importe', 'Concepto del banco', 'Cliente / Proveedor / Otro', 'Nombre', 'NIF', 'Código postal', 'Factura(s)', 'Estado', 'Cambios después de confirmar']];
   let ent = 0, sal = 0, pend = 0;
   movs.forEach(m => { if (m.tipo === 'entrada') ent += m.importe; else sal += m.importe; const ok = m.estado === 'confirmado'; if (!ok) pend++;
-    filas.push([fechaES(m.fecha), m.fecha_valor ? fechaES(m.fecha_valor) : '', m.tipo === 'entrada' ? 'Entra' : 'Sale', gesNum(m.importe), m.concepto, ok ? ({ cliente: 'Cliente', proveedor: 'Proveedor', otro: 'Otro' }[m.quien_tipo] || '') : '',
-      ok ? m.persona || '' : '', ok ? m.nif || '' : '', ok ? m.cp || '' : '', ok ? bancoFactTxt(m.facturas) : '', ok ? 'Confirmado' : 'SIN CONFIRMAR', m.cambios.filter(c => c.accion !== 'confirmado').map(c => bancoTextoCambio(c, per)).join(' | ')]); });
+    const pr = !ok && m.persona;   // propuesto por scripts/banco/subir-banco.mjs (nombre o factura): sale, marcado como propuesta
+    filas.push([fechaES(m.fecha), m.fecha_valor ? fechaES(m.fecha_valor) : '', m.tipo === 'entrada' ? 'Entra' : 'Sale', gesNum(m.importe), m.concepto, ok || pr ? ({ cliente: 'Cliente', proveedor: 'Proveedor', otro: 'Otro' }[m.quien_tipo] || '') : '',
+      ok || pr ? m.persona || '' : '', ok || pr ? m.nif || '' : '', ok || pr ? m.cp || '' : '', ok || pr ? bancoFactTxt(m.facturas) : '', ok ? 'Confirmado' : pr ? 'PROPUESTO (sin confirmar)' : 'SIN CONFIRMAR', m.cambios.filter(c => c.accion !== 'confirmado').map(c => bancoTextoCambio(c, per)).join(' | ')]); });
   filas.push([]); filas.push(['', '', 'Entradas', gesNum(ent)]); filas.push(['', '', 'Salidas', gesNum(sal)]); filas.push(['', '', 'Diferencia', gesNum(ent - sal)]);
   return { filas, n: movs.length, aviso: pend ? '⚠️ ' + pend + ' movimiento(s) del banco SIN CONFIRMAR (salen sin nombre). Confírmalos en Más › «🏦 Banco».' : '',
     nota: 'Entradas ' + eur(ent) + '\u00a0€ · Salidas ' + eur(sal) + '\u00a0€ · ' + (movs.length - pend) + ' de ' + movs.length + ' confirmados' };
@@ -17673,13 +17707,13 @@ async function bancoSubir(file, alTerminar, paso) {
   const nuevos = movs.filter(m => !ya.has(m.huella)); const fechas = movs.map(m => m.fecha).sort();
   const ent = nuevos.filter(m => m.tipo === 'entrada').reduce((a, m) => a + m.importe, 0), sal = nuevos.filter(m => m.tipo === 'salida').reduce((a, m) => a + m.importe, 0);
   if (!nuevos.length) { window.alert('Este fichero ya estaba subido: sus ' + movs.length + ' movimientos ya están en la app. No se ha repetido nada.'); return; }
-  if (!await confirmar(file.name + '\n' + (origen === 'norma43' ? 'Norma 43' : 'Excel') + (cuenta ? ' · cuenta …' + cuenta.slice(-4) : '') + '\nDel ' + fechaES(fechas[0]) + ' al ' + fechaES(fechas[fechas.length - 1]) + '\n\n' +
+  if (!await confirmar(file.name + '\n' + (origen === 'norma43' ? 'Norma 43' : 'Excel') + (cuenta === 'varias' ? ' · cuentas ' + [...new Set(movs.map(m => '…' + m.cuenta.slice(-4)))].join(', ') : cuenta ? ' · cuenta …' + cuenta.slice(-4) : '') + '\nDel ' + fechaES(fechas[0]) + ' al ' + fechaES(fechas[fechas.length - 1]) + '\n\n' +
     movs.length + ' movimiento(s) leídos:\n· ' + nuevos.length + ' NUEVOS (entran ' + eur(ent) + '\u00a0€, salen ' + eur(sal) + '\u00a0€)\n· ' + (movs.length - nuevos.length) + ' ya estaban (no se repiten)\n\n¿Los guardo?')) return;
   paso('⏳ Guardando ' + nuevos.length + ' movimiento(s)…');
   let ruta = null;
   try { const ext = (file.name.split('.').pop() || 'txt').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'txt'; const rr = 'banco/' + fechas[0].slice(0, 4) + '/' + uuid() + '.' + ext; const up = await sb.storage.from('facturas').upload(rr, file, { contentType: file.type || 'application/octet-stream' }); if (!up.error) ruta = rr; } catch (e) { }
   const sid = uuid();
-  const rs = await sb.from('banco_subidas').insert({ id: sid, nombre: file.name.slice(0, 200), origen, cuenta: cuenta || null, desde: fechas[0], hasta: fechas[fechas.length - 1], leidos: movs.length, nuevos: nuevos.length, repetidos: movs.length - nuevos.length, ruta });
+  const rs = await sb.from('banco_subidas').insert({ id: sid, nombre: file.name.slice(0, 200), origen, cuenta: cuenta === 'varias' ? null : cuenta || null, desde: fechas[0], hasta: fechas[fechas.length - 1], leidos: movs.length, nuevos: nuevos.length, repetidos: movs.length - nuevos.length, ruta });
   if (rs.error) throw rs.error;
   for (let i = 0; i < nuevos.length; i += 200) {
     const r = await sb.from('banco_movimientos').upsert(nuevos.slice(i, i + 200).map(m => ({ cuenta: m.cuenta || '', fecha: m.fecha, fecha_valor: m.fecha_valor, tipo: m.tipo, importe: m.importe, concepto: (m.concepto || '').slice(0, 2000), concepto_comun: m.concepto_comun, documento: m.documento, referencia1: m.referencia1, referencia2: m.referencia2, saldo: m.saldo, huella: m.huella, origen, subida_id: sid })), { onConflict: 'huella', ignoreDuplicates: true });
@@ -17804,7 +17838,7 @@ function vistaBanco() {
     const ent = m.tipo === 'entrada'; const conf = m.estado === 'confirmado'; const p = props[m.id];
     const quien = conf ? h('div', { style: 'margin-top:6px;color:#15803d;font-weight:600' }, '✔ ' + icono(m.quien_tipo) + ' ' + m.persona + (m.nif ? ' · ' + m.nif : '') + (m.cp ? ' · CP ' + m.cp : '') + (m.facturas.length ? ' · ' + bancoFactTxt(m.facturas) : ''))
       : p ? h('div', { style: 'margin-top:6px;padding:6px 8px;border-radius:10px;background:' + (p.nivel === 'alta' ? '#dcfce7' : p.nivel === 'media' ? '#fef9c3' : '#ffedd5') },
-        h('div', { style: 'font-weight:600' }, '💡 ' + icono(p.quien_tipo) + ' ' + (p.persona ? p.persona.nombre : p.otro) + (p.facturas.length ? ' · ' + bancoFactTxt(p.facturas) : '')), h('div', { class: 'sub' }, p.motivo))
+        h('div', { style: 'font-weight:600' }, '💡 ' + icono(p.quien_tipo) + ' ' + (p.persona ? p.persona.nombre + (p.persona.comercial && p.persona.comercial !== p.persona.nombre ? ' («' + p.persona.comercial + '»)' : '') : p.otro) + (p.facturas.length ? ' · ' + bancoFactTxt(p.facturas) : '')), h('div', { class: 'sub' }, p.motivo))
         : buscando ? h('div', { class: 'sub', style: 'margin-top:6px' }, '⏳ Buscando…') : h('div', { class: 'sub', style: 'margin-top:6px;color:#b45309' }, '❓ Sin propuesta: toca para decir de quién es');
     const marcas = [conf && m.cambios.some(c => c.accion !== 'confirmado') ? h('span', { class: 'badge', style: 'background:#fef3c7;color:#92400e' }, '✏️ Cambiado después') : null].filter(Boolean);
     return h('div', { class: 'card', style: 'cursor:pointer' + (conf ? '' : ';border-left:4px solid #f59e0b'), onclick: () => detalle(m) },
