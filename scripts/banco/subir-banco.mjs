@@ -8,6 +8,8 @@
 //      golden_cobros_confirmados: sale en la lista naranja de Carmen «marcar como cobradas en Golden».
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/banco/subir-banco.mjs <fichero> [real|pruebas] [--guardar]
 //      Sin --guardar solo cuenta lo que haría.
+//      Con «proponer» en lugar del fichero no sube nada: solo hace los pasos 2 y 3 con lo que ya hay sin confirmar
+//      (p. ej. lo que Carmen o Tito subieron desde la app, que se guarda sin proponer de quién es). Lo lanza cada mañana la tarea de avisos de cobro.
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path';
 
 const [fich, base = 'pruebas'] = process.argv.slice(2).filter(a => !a.startsWith('--'));
@@ -39,7 +41,11 @@ vm.runInContext(NOMBRES.map(trozo).join('\n') + '\nthis.F = { ' + NOMBRES.join('
 const F = ctx.F;
 const XL = await (async () => { const t = await (await fetch('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js')).text(); const c = vm.createContext({ console, Uint8Array, ArrayBuffer, DataView, TextDecoder, Date }); c.window = c; c.self = c; vm.runInContext(t, c); return c.XLSX; })();
 
-// ---------- 1. Leer el fichero ----------
+// ---------- 1. Leer el fichero (o nada, con «proponer») ----------
+const SOLO = fich === 'proponer';
+let nuevos = [], fechas;
+if (SOLO) fechas = [(await sql(`select coalesce(min(fecha), current_date)::text f from banco_movimientos where tipo = 'entrada' and estado = 'pendiente' and quien_tipo is null`))[0].f];
+else {
 const buf = fs.readFileSync(fich); const nombre = path.basename(fich);
 let movs, origen;
 const txt = F.bancoTexto(new Uint8Array(buf.subarray(0, 2e6)));
@@ -51,9 +57,9 @@ else {
 if (!movs || !movs.length) throw new Error('No he encontrado movimientos en ' + nombre);
 if (movs.some(m => !m.cuenta)) throw new Error('El fichero no dice la cuenta de algún movimiento: súbelo desde la app (te la pregunta).');
 F.bancoHuellas(movs);
-const fechas = movs.map(m => m.fecha).sort();
+fechas = movs.map(m => m.fecha).sort();
 const ya = new Set((await sql(`select huella from banco_movimientos where huella = any(array(select jsonb_array_elements_text(${J(movs.map(m => m.huella))})))`)).map(x => x.huella));
-const nuevos = movs.filter(m => !ya.has(m.huella));
+nuevos = movs.filter(m => !ya.has(m.huella));
 const cuentas = [...new Set(movs.map(m => m.cuenta))];
 console.log(`📄 ${nombre} (${origen}) · cuentas ${cuentas.map(c => '…' + c.slice(-4)).join(', ')} · del ${fechas[0]} al ${fechas.at(-1)}`);
 console.log(`   ${movs.length} movimientos leídos · ${nuevos.length} nuevos · ${movs.length - nuevos.length} ya estaban`);
@@ -69,8 +75,10 @@ if (GUARDAR && nuevos.length) {
   console.log(`   ✔ guardados ${nuevos.length}`);
 }
 
+}
+
 // ---------- 2. Proponer de quién es cada entrada sin confirmar ----------
-const pend = GUARDAR ? await sql(`select id, fecha, importe::float, concepto from banco_movimientos where tipo = 'entrada' and estado = 'pendiente' and quien_tipo is null order by fecha`)
+const pend = GUARDAR || SOLO ? await sql(`select id, fecha, importe::float, concepto from banco_movimientos where tipo = 'entrada' and estado = 'pendiente' and quien_tipo is null order by fecha`)
   : nuevos.filter(m => m.tipo === 'entrada').map((m, k) => ({ id: 'x' + k, fecha: m.fecha, importe: m.importe, concepto: m.concepto }));
 const clis = await sql(`select id, codigo, nombre, nombre_comercial, nif, codigo_postal as cp, alias, activo from clientes`);
 const gnom = await sql(`select distinct cliente_codigo as codigo, cliente_nombre as n from golden_facturas where cliente_nombre is not null union select distinct codigo, nombre from golden_tesoreria where tipo = 'C' and nombre is not null`);
