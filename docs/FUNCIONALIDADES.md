@@ -1,6 +1,15 @@
 # Funcionalidades de la app FERJUSANZ
 _Sacadas del historial de GitLab y de los documentos (📝). Versión normal v188. Si algo no cuadra con la app, avisar y corregir aquí._
 
+
+## 📍 Dónde ver cobros, deudas, banco y proveedores (6/12/2026)
+- **Lo que debe un cliente, sus facturas (✔ pagadas con fecha y si lo dice Golden o el banco, ⏳/🔴 pendientes) y sus albaranes**: Clientes › su ficha (arriba el resumen y el mensaje para recordarle; pestaña «Facturas»). Al tocar un cliente en Deudas o en la previsión del Banco se abre ahí.
+- **Quién nos debe y a quién toca recordar hoy**: Deudas › «📣 Quién debe y avisos» y, lo mismo, Cobros › «💶 Quién nos debe de verdad». Albaranes sin facturar: al final de esa misma lista.
+- **Lo que debemos a cada proveedor, sus facturas de compra y lo pagado por el banco**: Proveedores › tocar uno; también desde «Cobros y pagos (Golden)» › Pagos pendientes y desde la previsión del Banco.
+- **Saldos, lo que entra en la C.B., previsión de saldo y gastos por tipo**: Más › 🏦 Banco (solo con permiso de cifras).
+- **Todo junto de Golden** (por cobrar y por pagar): Más › «Cobros y pagos (Golden)». **Informe para Jorge** (banco con tipo de gasto): Más › «Informes para Jorge».
+- Cada una de esas pantallas lleva abajo «📍 También lo ves en…» con botones a las demás.
+
 ## Inicio
 - Menú corto: lo de cada día en grande arriba y el resto en rejilla, ordenado por uso. Los círculos antiguos siguen disponibles.
 - Panel **«Lo de hoy»**: lo pendiente de cada persona (reparto, previstos, preparar, incidencias, deudas de más de 30 días, facturas, móviles nuevos, copia). Solo lee datos.
