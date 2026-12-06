@@ -42,8 +42,7 @@ const L = [
   ['Legumbres'],
   ['Garbanzo castellano (saco de 10 kg)', 1.60, 'kg', 0.20],   // 4/12; Tito: + 0,20
   ['Fruta'],
-  ['Limón nuevo', 0.95, 'kg', 0.60, 'Limón nuevo'],                  // Pataleta 2/12
-  ['Naranja de zumo', 0.50, 'kg', 0.60, 'Naranja de zumo'],    // Madremía 2/12
+  ['Limón nuevo', 0.95, 'kg', 0.45, 'Limón nuevo'],            // Pataleta 2/12; Tito 6/12: solo + 0,45 (fuera de la lista de los que ya cogen limón)
   ['Mandarina', 0.70, 'kg'],                                   // Pataleta 1/12
   ['Piña', 1.20, 'kg'],                                        // Hnos. Fernández López 1/12
   ['Manzana Golden', 0.70, 'kg', 0.80],  // Tito 6/12: + 0,20 más                              // Heredia 2/12
@@ -59,10 +58,13 @@ const filas = L.map(([n, c, u, m = 0.60, w]) => {
   console.assert(precio >= c + 0.10 || u === 'docena', 'por debajo de compra + 0,10: ' + n);
   return { n, precio, u, of: !!(w && web[w] != null) || (u === 'kg' && precio <= 1.20) };
 });
+const ZUMO = 0.90; // Tito 6/12: naranja de zumo 1.ª cal. 5-6 (compra 0,50, Madremía 2/12) a 0,90, destacada arriba
 const HUE = 2.35, CAJA = +(HUE * 15).toFixed(2); // Tito 6/12: huevos L a 2,35 para los de la ruta de Dani, destacados arriba
 console.assert(CAJA === 35.25, 'caja de huevos');
 const e = n => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const tabla = filas.map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
+// Dos listas: la general y la de los que ya cogen limón (en Golden, REMI), sin la línea del limón (siguen con su precio).
+for (const [sufijo, sinLimon] of [['', false], ['_ya_cogen_limon', true]]) {
+const tabla = filas.filter(f => !(sinLimon && f.n === 'Limón nuevo')).map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
   `<tr${f.of ? ' class=of' : ''}><td>${f.n}</td><td class=p>${e(f.precio)}</td><td class=u>/ ${f.u}</td></tr>`).join('');
 const html = `<!doctype html><meta charset=utf-8><style>@page{size:A4;margin:10mm 0}*{box-sizing:border-box}body{margin:0;font:13.5px/1.4 Arial,sans-serif}
 .li{width:210mm;padding:2mm 13mm 6mm;color:#000}.lg{color:#2e6b30;font-weight:bold;font-size:36px}.lm{color:#888}
@@ -72,13 +74,15 @@ tr.of td{}.hue{display:flex;flex-wrap:wrap;align-items:baseline;gap:1mm 7mm;back
 <div class=li><div class=lg>FERJUSANZ</div><div class=lm>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mercamadrid</div>
 <h1>Lista de precios de verdura y fruta</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada, IVA 4 % no incluido. Precios según mercado.</div>
 <div class=hue><b>Huevos tamaño L</b><span>${e(HUE)} / docena</span><span>Caja de 15 docenas: ${e(CAJA)}</span><small>Muy buenos, con la yema de color amarillo anaranjado.</small></div>
+<div class=hue><b>Naranja de zumo de 1.ª, calibre 5-6</b><span>${e(ZUMO)} / kg</span></div>
 <p class=ley><span></span> En amarillo, lo que está en oferta o mejor de precio esta semana.</p><table>${tabla}</table>
 <p class=pi><b>Si no ve algún producto, pregúntenos y se lo buscamos · Ofertas de la semana en www.ferjusanz-frutas-verduras.es</b><br>
 Fernando Sanz · 609 567 354 (llamada o WhatsApp) · www.ferjusanz-frutas-verduras.es</p></div>`;
-const base = new URL('.', import.meta.url).pathname + 'Ferjusanz_Precios_verdura_y_fruta';
+const base = new URL('.', import.meta.url).pathname + 'Ferjusanz_Precios_verdura_y_fruta' + sufijo;
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
 await pg.setContent(html);
 await pg.pdf({ path: base + '.pdf', format: 'A4', printBackground: true });
 await pg.screenshot({ path: base + '.jpg', type: 'jpeg', quality: 88, fullPage: true });
 await b.close();
+}
 filas.filter(f => !f.sec).forEach(f => console.log(f.n, f.precio));
