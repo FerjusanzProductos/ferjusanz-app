@@ -63,6 +63,7 @@ export default {
     if (ruta === "/resena" || ruta === "/resena/") return Response.redirect("https://search.google.com/local/writereview?placeid=ChIJveByT-wuQg0R0N-q6Xi6yjA", 302);
     if (ruta === "/enviar-contacto") return enviarContacto(request, url, env);
     if (ruta === "/enviar-primer-pedido") return enviarPrimerPedido(request, url, env);
+    if (ruta === "/enviar-solo-audio") return enviarSoloAudio(request, url, env);
     if (ruta === "/enviar-lista-ofertas") return enviarListaOfertas(request, url, env);
     // Fotos nuevas (novedades y artículos): en el almacén KV, no dentro del Worker.
     if (ruta.startsWith("/fotos/")) {
@@ -207,6 +208,28 @@ async function enviarPrimerPedido(request, url, env) {
   } catch (e) {
     console.log("primer pedido fallo", String(e));
     return volver("error=envio");
+  }
+}
+
+// 🎙️ Solo audio desde la tarjeta (Tito, 6/12/2026): sin el formulario; el móvil es opcional. Ver supabase/migrations/20261248a_solo_audio.sql.
+async function enviarSoloAudio(request, url, env) {
+  const f = request.method === "POST" ? await request.formData().catch(() => null) : null;
+  const p = f && UUID.test(f.get("p") || "") ? f.get("p") : "";
+  const volver = (q) => Response.redirect(url.origin + "/tarjeta/?" + q + (p ? "&p=" + p : "") + "#solo-audio", 303);
+  if (!f) return volver("");
+  const origen = request.headers.get("origin");
+  if (origen && origen !== "null" && origen !== url.origin) return new Response("Origen no permitido", { status: 403 });
+  if (String(f.get("web") || "")) return volver("audio-enviado=1"); // robot
+  const audio = await subirAudio(f.get("audio"), env);
+  if (!audio) return volver("audio-error=audio");
+  try {
+    const r = await rpc(env, "web_solo_audio", { p_audio: audio, p_telefono: String(f.get("telefono") || ""), p_negocio: String(f.get("negocio") || ""), p_prospecto: p || null, p_trampa: "" });
+    const j = await r.json().catch(() => ({}));
+    console.log("solo audio", r.status, JSON.stringify(j));
+    return volver(j.ok ? "audio-enviado=1" : "audio-error=" + encodeURIComponent(j.error || "envio"));
+  } catch (e) {
+    console.log("solo audio fallo", String(e));
+    return volver("audio-error=envio");
   }
 }
 

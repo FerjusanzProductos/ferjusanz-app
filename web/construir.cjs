@@ -393,11 +393,11 @@ ${cuerpo}
 </footer>
 <script>document.querySelector('.tarifa').addEventListener('submit',e=>{const f=e.target;f.text.value='Hola, quería vuestra tarifa.\\nNegocio: '+f.negocio.value+' ('+f.tipo.value+')\\nTeléfono: '+f.telefono.value+'\\nLocalidad: '+f.localidad.value;for(const n of['negocio','tipo','telefono','localidad'])f[n].disabled=true;setTimeout(()=>{for(const n of['negocio','tipo','telefono','localidad'])f[n].disabled=false},0)});</script>
 <div class="barra-movil">
-  ${WHATSAPP.length === 1 ? `<a class="wa-directo" href="${wa(WHATSAPP[0].num, 'Hola, quería información.')}" rel="nofollow">${I.wa}<span>WhatsApp</span></a>` : `<details class="wa-flotante">
+  ${WHATSAPP.length === 1 ? `<a class="wa-directo" href="${ruta === '/tarjeta/' ? wa('34609567354', PIDE_PRECIO) : wa(WHATSAPP[0].num, 'Hola, quería información.')}" rel="nofollow">${I.wa}<span>WhatsApp</span></a>` : `<details class="wa-flotante">
     <summary>${I.wa}<span>WhatsApp</span></summary>
     <div class="wa-opciones"><p>¿Con quién desea hablar?</p>${WHATSAPP.map(w => `<a href="${wa(w.num, 'Hola, quería información.')}" rel="nofollow">${I.wa}<span>${w.ver}${w.nombre ? ` · ${w.nombre}` : ''}</span></a>`).join('')}</div>
   </details>`}
-  <a class="llamar" href="tel:+34609100690">${I.tel}<span>Llamar</span></a>
+  <a class="llamar" href="tel:+34${ruta === '/tarjeta/' ? '609567354' : '609100690'}">${I.tel}<span>Llamar</span></a>
 </div>
 </body>
 </html>
@@ -937,7 +937,7 @@ function tarjeta() {
   <a class="btn btn-wa" style="font-size:1.2em;min-height:64px;width:100%" href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>Pedir precio por WhatsApp <small>(Fernando, 609 567 354)</small></span></a>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0">
     <a class="btn btn-borde" style="min-height:58px" href="#primer-pedido">📝 <span>Lo que gasto<br><small>formulario rápido</small></span></a>
-    <a class="btn btn-borde" style="min-height:58px" href="#pp-audio">🎙️ <span>Mandar un audio<br><small>y lo escuchamos</small></span></a>
+    <a class="btn btn-borde" style="min-height:58px" href="#solo-audio">🎙️ <span>Solo un audio<br><small>sin formulario</small></span></a>
     <button type="button" class="btn btn-borde" style="min-height:58px" id="enviar-tarjeta">📤 <span>Enviárselo<br><small>a su jefe o a otro</small></span></button>
     <a class="btn btn-borde" style="min-height:58px" href="#productos-foto">🥬 <span>Ver productos<br><small>con fotos</small></span></a>
   </div>
@@ -956,6 +956,25 @@ function tarjeta() {
   <script>(function(){var b=document.getElementById('enviar-tarjeta');if(!b)return;var u=location.origin+'/tarjeta/',t='Te paso Ferjusanz, proveedor de patatas, frutas, verduras, huevos, setas y legumbres para hostelería y colectividades. Aquí se ven sus productos, se pide precio por WhatsApp o se manda lo que gastamos: ';b.addEventListener('click',function(){if(navigator.share){navigator.share({title:'Ferjusanz',text:t,url:u}).catch(function(){});}else{location.href='https://wa.me/?text='+encodeURIComponent(t+u);}});})();</script>
   <h1>Ferjusanz: patatas, frutas, verduras, huevos, setas, champiñones y legumbres para su negocio</h1>
   <p class="entradilla">${EMPRESA}: empresa familiar, tercera generación, ${ANIOS} sirviendo a restaurantes, bares, hoteles, colegios, residencias y fruterías de Madrid y Segovia.</p>
+  <form id="solo-audio" class="formulario" method="post" action="/enviar-solo-audio" enctype="multipart/form-data" style="margin:0 0 28px">
+  <h2>🎙️ ¿Prefiere mandarnos solo un audio?</h2>
+  <p>Cuéntenos en un audio lo que suele pedir, su nombre y su negocio. <strong>No hace falta rellenar nada más.</strong></p>
+  <p class="aviso-form ok" hidden data-si="audio-enviado">✔ Audio recibido, ¡gracias! Lo escuchamos y le contestamos muy pronto.</p>
+  <p class="aviso-form mal" hidden data-si="audio-error">No se ha podido enviar el audio. Pruebe otra vez o mándelo por WhatsApp al 609 567 354.</p>
+  <input type="hidden" name="p" value="__PP_CONTACTO__">
+  <button type="button" id="sa-grabar" class="btn btn-wa" style="width:100%;min-height:60px;font-size:1.1em" hidden>🎙️ Grabar audio</button>
+  <span id="sa-estado" class="nota" aria-live="polite"></span>
+  <audio id="sa-oir" controls hidden style="width:100%"></audio>
+  <label class="pp-subir">O elija un audio del móvil<input id="sa-archivo" type="file" name="audio" accept="audio/*"></label>
+  <label>Su móvil (opcional, para contestarle)<input name="telefono" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="600 000 000"></label>
+  <label class="trampa" aria-hidden="true">No rellenar<input name="web" tabindex="-1" autocomplete="off"></label>
+  <p class="nota">Usamos el audio y el móvil solo para contestarle. Más información en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
+  <button class="btn btn-wa" type="submit" id="sa-enviar" style="width:100%;min-height:56px">📤 Enviar solo el audio</button>
+  </form>
+  <script>(function(){var g=document.getElementById('sa-grabar'),es=document.getElementById('sa-estado'),oir=document.getElementById('sa-oir'),fi=document.getElementById('sa-archivo'),fo=document.getElementById('solo-audio');
+fo.addEventListener('submit',function(e){if(!fi.files||!fi.files.length){e.preventDefault();es.textContent='Primero grabe el audio (o elija uno del móvil).';}else{document.getElementById('sa-enviar').disabled=true;es.textContent='Enviando…';}});
+fi.addEventListener('change',function(){if(fi.files.length){es.textContent='✔ Audio listo. Pulse «Enviar solo el audio».';}});
+if(g&&window.MediaRecorder&&navigator.mediaDevices&&window.DataTransfer){g.hidden=false;var rec=null,tr=[];g.addEventListener('click',function(){if(rec){rec.stop();return}navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){tr=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){if(e.data.size)tr.push(e.data)};rec.onstop=function(){st.getTracks().forEach(function(k){k.stop()});var ty=(rec.mimeType||'audio/webm').split(';')[0],b=new Blob(tr,{type:ty}),dt=new DataTransfer();dt.items.add(new File([b],'audio.'+(/mp4/.test(ty)?'m4a':/ogg/.test(ty)?'ogg':'webm'),{type:ty}));fi.files=dt.files;oir.src=URL.createObjectURL(b);oir.hidden=false;es.textContent='✔ Audio listo. Pulse «Enviar solo el audio».';g.textContent='🎙️ Grabar otra vez';rec=null};rec.start();g.textContent='⏹ Parar y guardar';es.textContent='🔴 Grabando… pulse otra vez para parar';}).catch(function(){es.textContent='No se pudo usar el micrófono. Elija un audio del móvil.'})})}})()</script>
   ${formTarifa('/tarjeta/')}
   <h2 class="pp-separa">Quiénes somos y cómo trabajamos</h2>
   <div class="acciones apiladas"><a class="btn btn-wa" href="${wa(fer.num, 'Hola Fernando, he visto la tarjeta de Ferjusanz y quería información de: ')}" rel="nofollow">${I.wa}<span>Escribir a Fernando por WhatsApp <small>(${fer.ver})</small></span></a>
