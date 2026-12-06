@@ -3314,6 +3314,50 @@ async function vistaPortalCliente(tok) {
     cab(); als.slice().reverse().forEach(a => { if (y > 790) { doc.pagina(); cab(); } const T = a._T; doc.texto(fechaES(a.fecha), M, y, 10.5); doc.texto(a.serie + ' ' + String(a.numero).padStart(7, '0'), M + 80, y, 10.5); doc.texto(T.hay ? eur(T.base) : '—', 400, y, 10.5, { align: 'right' }); doc.texto(T.hay ? eur(T.iva + T.re) : '—', 470, y, 10.5, { align: 'right' }); doc.texto(T.hay ? eur(T.total) : 'sin precio', 555, y, 10.5, { align: 'right', neg: true }); y += 17; });
     if (y > 760) { doc.pagina(); cab(); } y += 4; doc.linea(M, y, 555, y, '#9ca3af'); y += 20; doc.texto('TOTAL ' + MES(mes) + ' (' + als.length + ' albaranes)', M, y, 12, { neg: true }); doc.texto('Base ' + eur(tot.base) + ' · IVA ' + eur(tot.iva + tot.re), 400, y, 10.5, { align: 'right' }); doc.texto(eur(tot.total) + '\u00a0€', 555, y, 13, { neg: true, align: 'right', color: '#166534' });
     y += 30; doc.texto('Importes con IVA incluido. Resumen informativo de los albaranes entregados; no es una factura.', M, y, 8.5, { color: '#6b7280' }); return doc.bytes(); };
+  /* 🧾 Sus facturas de Golden, lo que debe y los albaranes sin facturar (Tito, 6/12/2026: «no me han mandado la factura… lo que debe es esto…
+     que puedan clicar en sus facturas… y en el portal de clientes también»). portal_facturas / portal_factura (20261247c). */
+  const facBox = h('div', {}); let FAC = null;
+  const estadoFac = f => f.estado === 'pagada' ? '✔ Pagada' + (f.pagada_el ? ' el ' + fechaES(f.pagada_el) : '') : f.estado === 'pendiente' ? '⏳ Pendiente de pago: ' + eur(f.pend) + ' €' + (Number(f.pend) < Number(f.total) - 0.009 ? ' (de ' + eur(f.total) + ' €; el resto ya está pagado)' : '') : f.estado === 'anulada' ? 'Anulada' : '';
+  const pdfFactura = x => { const doc = pdfNuevo(595.28, 841.89), M = 40; let y = 0; const c = x.cliente_datos || {};
+    const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Copia de la factura ' + x.numero + ' · ' + fechaES(x.fecha), M, 54, 15, { neg: true, color: '#facc15' }); y = 96; };
+    cab(); doc.texto((FAC && FAC.nif_empresa ? 'NIF ' + FAC.nif_empresa + ' · ' : '') + EMPRESA.dir + ' · ' + EMPRESA.telsAlb, M, y, 8.5, { color: '#374151' }); y += 20;
+    doc.texto('Cliente: ' + (c.nombre || x.cliente || '') + (c.nif ? ' · NIF ' + c.nif : ''), M, y, 11, { neg: true }); y += 14; if (c.direccion) { doc.texto([c.direccion, [c.cp, c.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', '), M, y, 9); y += 14; } y += 8;
+    const col = () => { doc.texto('Producto', M, y, 9, { neg: true }); doc.texto('Cantidad', 340, y, 9, { neg: true, align: 'right' }); doc.texto('Precio', 420, y, 9, { neg: true, align: 'right' }); doc.texto('IVA', 470, y, 9, { neg: true, align: 'right' }); doc.texto('Importe', 555, y, 9, { neg: true, align: 'right' }); y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 14; };
+    col(); let alb = null;
+    (x.lineas || []).forEach(l => { if (y > 780) { doc.pagina(); cab(); col(); } if (l.albaran && l.albaran !== alb) { alb = l.albaran; doc.texto(alb, M, y, 9, { neg: true, color: '#166534' }); y += 14; }
+      doc.texto(String(l.descripcion || '').slice(0, 52), M + 8, y, 9.5); doc.texto(String(l.cantidad).replace('.', ','), 340, y, 9.5, { align: 'right' }); doc.texto(eur(l.precio), 420, y, 9.5, { align: 'right' }); doc.texto((l.iva != null ? Number(l.iva) : '') + ' %', 470, y, 9.5, { align: 'right' }); doc.texto(eur(l.neto), 555, y, 9.5, { align: 'right' }); y += 14; });
+    if (y > 700) { doc.pagina(); cab(); } y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 18;
+    (x.iva || []).forEach(v => { doc.texto('Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''), 555, y, 10, { align: 'right' }); y += 15; });
+    doc.texto('TOTAL ' + eur(x.total) + ' €', 555, y + 6, 14, { neg: true, align: 'right', color: '#166534' }); y += 36;
+    doc.texto('Copia informativa de la factura emitida por ' + EMPRESA.nombre + '.', M, y, 8.5, { color: '#6b7280' }); return doc.bytes(); };
+  const pdfCuenta = cli => { const doc = pdfNuevo(595.28, 841.89), M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
+    cab(); doc.texto(nombreCliDoc(cli || {}), M, y, 12, { neg: true }); y += 22; doc.texto(FAC.debe > 0.009 ? 'Pendiente de pago: ' + eur(FAC.debe) + ' €' : 'Al día: sin facturas pendientes', M, y, 13, { neg: true, color: FAC.debe > 0.009 ? '#b91c1c' : '#166534' }); y += 18;
+    if (FAC.debe > 0.009 && FAC.iban) { doc.texto('Transferencia a ' + EMPRESA.nombre + ' · IBAN ' + ibanBonito(FAC.iban) + ' (indica el nº de factura)', M, y, 9); y += 16; } y += 8;
+    FAC.facturas.forEach(f => { if (y > 790) { doc.pagina(); cab(); } doc.texto(fechaES(f.fecha) + '  ·  ' + f.numero, M, y, 10.5); doc.texto(estadoFac(f).replace(/^[✔⏳] /, ''), 300, y, 9.5, { color: f.estado === 'pendiente' ? '#b91c1c' : '#166534' }); doc.texto(eur(f.total) + ' €', 555, y, 10.5, { align: 'right', neg: true }); y += 16; });
+    if (FAC.albaranes.length) { y += 10; doc.texto('Albaranes entregados aún sin facturar', M, y, 11, { neg: true }); y += 16; FAC.albaranes.forEach(a => { if (y > 790) { doc.pagina(); cab(); } doc.texto(fechaES(a.fecha) + '  ·  Albarán ' + a.numero, M, y, 10); doc.texto(eur(a.total) + ' €', 555, y, 10, { align: 'right' }); y += 15; }); }
+    return doc.bytes(); };
+  const verFac = async f => { pubPaso(lista); const cuerpo = h('div', {}, h('p', { class: 'sub' }, 'Cargando la factura…'));
+    caja.replaceChildren(pubCabecera(), h('button', { class: 'ghost', style: 'margin-top:10px;width:100%;min-height:52px;font-size:17px;font-weight:700', onclick: () => pubVolver(lista) }, '← Todas mis facturas'), cuerpo, pubPie()); window.scrollTo(0, 0);
+    try { const r = await sb.rpc('portal_factura', { p_token: tok, p_numero: f.numero }); if (r.error) throw r.error; const x = r.data; if (!x || !x.ok) { cuerpo.replaceChildren(h('p', {}, 'No encontramos esta factura.')); return; }
+      let alb = null; const fil = [];
+      (x.lineas || []).forEach(l => { if (l.albaran && l.albaran !== alb) { alb = l.albaran; fil.push(h('div', { style: 'font-weight:700;color:#166534;margin-top:10px' }, '📦 ' + alb)); }
+        fil.push(h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('div', { style: 'min-width:0' }, h('div', {}, l.descripcion), h('div', { class: 'sub' }, String(l.cantidad).replace('.', ',') + ' × ' + eur(l.precio) + ' € · IVA ' + Number(l.iva) + ' %')), h('b', { style: 'white-space:nowrap' }, eur(l.neto) + ' €'))); });
+      cuerpo.replaceChildren(h('h2', { style: 'margin:14px 0 2px' }, 'Factura ' + x.numero), h('div', { class: 'sub' }, fechaES(x.fecha) + ' · ' + (x.cliente || '')), h('div', { style: 'font-weight:700;margin:6px 0;color:' + (f.estado === 'pendiente' ? '#b91c1c' : '#166534') }, estadoFac(f)), ...fil,
+        h('div', { style: 'margin-top:10px;border-top:2px solid #9ca3af;padding-top:6px' }, ...(x.iva || []).map(v => h('div', { class: 'sub', style: 'text-align:right' }, 'Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''))), h('div', { style: 'text-align:right;font-size:20px;font-weight:800' }, 'Total ' + eur(x.total) + ' €')),
+        h('button', { class: 'guardar', style: 'width:100%;min-height:52px;margin-top:12px', onclick: () => bajar(pdfFactura(x), 'Copia-factura-' + x.numero.replace(/[^\w.-]+/g, '-') + '.pdf', 'application/pdf') }, '📄 Descargar la factura (PDF)'),
+        h('div', { class: 'sub', style: 'margin-top:6px' }, 'Es copia de la factura que te hicimos. Si necesitas la original firmada, pídenosla.'));
+    } catch (e) { cuerpo.replaceChildren(h('p', {}, isNetErr(e) ? 'Comprueba tu conexión.' : msgErr(e))); } };
+  const pintaFac = cli => { if (!FAC || !FAC.ok || (!FAC.facturas.length && !FAC.albaranes.length)) { facBox.replaceChildren(); return; }
+    facBox.replaceChildren(h('h2', { style: 'margin:14px 0 6px' }, '🧾 Tus facturas'),
+      FAC.debe > 0.009 ? h('div', { class: 'pub-mes', style: 'background:#fef2f2;border-color:#fca5a5;color:#991b1b;flex-wrap:wrap' }, h('span', {}, 'Pendiente de pago'), h('b', {}, eur(FAC.debe) + ' €'))
+        : h('div', { class: 'pub-mes', style: 'background:#f0fdf4;color:#166534' }, h('span', {}, '✔ Estás al día'), h('b', {}, 'nada pendiente')),
+      FAC.debe > 0.009 ? h('div', { class: 'sub' }, 'Puedes pagarlo por transferencia a ' + EMPRESA.nombre + (FAC.iban ? ' (IBAN ' + ibanBonito(FAC.iban) + ')' : '') + ', indicando el número de factura, o al repartidor en la próxima entrega. Si ya lo has pagado, dínoslo y lo comprobamos.') : null,
+      h('div', { class: 'sub', style: 'margin:6px 0' }, 'Toca una factura para verla entera y descargarla en PDF.'),
+      ...FAC.facturas.slice(0, 30).map(f => h('button', { class: 'pub-fila', onclick: () => verFac(f) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, 'Factura ' + f.numero + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: f.estado === 'pendiente' ? 'color:#b91c1c;font-weight:700' : 'color:#166534' }, estadoFac(f)), f.albaranes ? h('div', { class: 'sub' }, 'Albaranes ' + f.albaranes) : null), h('b', {}, eur(f.total) + ' €'))),
+      FAC.albaranes.length ? h('div', { style: 'margin-top:10px' }, h('div', { style: 'font-weight:700' }, '📦 Albaranes entregados que aún no están en ninguna factura'), ...FAC.albaranes.map(a => h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('span', {}, fechaES(a.fecha) + ' · Albarán ' + a.numero), h('b', {}, eur(a.total) + ' €')))) : null,
+      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: () => bajar(pdfCuenta(cli), 'Mis-facturas-' + hoy() + '.pdf', 'application/pdf') }, '📄 Bajar el resumen de mis facturas (PDF)'));
+  };
+  const cargaFac = async cli => { if (FAC) { pintaFac(cli); return; } try { const r = await sb.rpc('portal_facturas', { p_token: tok }); if (!r.error) { FAC = r.data; pintaFac(cli); } } catch (e) { } };
   const lista = async () => {
     try {
       const [d0, d1] = rango(mes); const r = await sb.rpc('portal_cliente', { p_token: tok, p_desde: d0, p_hasta: d1 }); if (r.error) throw r.error; const x = r.data;
@@ -3325,7 +3369,8 @@ async function vistaPortalCliente(tok) {
       Object.keys(tot).forEach(k => { tot[k] = Math.round(tot[k] * 100) / 100; });
       const sinPrecio = als.filter(a => !a._T.hay).length;
       const filas = als.map(a => h('button', { class: 'pub-fila', onclick: () => detalle(a) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, fechaES(a.fecha) + ' · ' + a.serie + ' ' + String(a.numero).padStart(7, '0')), h('div', { class: 'sub' }, (a.lineas || []).length + ' productos' + (a.entregado_at ? ' · 📦 ' + (a.entrega_nota && a.entrega_nota !== 'En mano' ? a.entrega_nota : 'entregado') : ' · pendiente de entrega') + (a.firma_nombre ? ' · firmado por ' + a.firma_nombre : (a.firma_at ? ' · firmado' : '')))), h('b', {}, a._T.hay ? eur(a._T.total) + '\u00a0€' : 'sin precio')));
-      caja.replaceChildren(...[pubCabecera(), segBox, h('h2', { style: 'margin:14px 0 2px' }, 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+      cargaFac(cli);
+      caja.replaceChildren(...[pubCabecera(), segBox, facBox, h('h2', { style: 'margin:14px 0 2px' }, FAC && FAC.ok && FAC.facturas.length ? 'Albaranes firmados al entregar' : 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
         cli.direccion ? h('div', { class: 'sub' }, '📍 Dirección de entrega: ' + [cli.direccion, [cli.codigo_postal, cli.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') + ' · ¿No es correcta? Llámanos y la cambiamos.') : null,
         h('p', { class: 'sub', style: 'margin-top:8px' }, 'Cada vez que te entregamos mercancía, el albarán aparece aquí solo. Esta página es privada: solo ves los tuyos. Guárdala en favoritos y no hace falta que nadie te mande nada.'),
         h('div', { class: 'pub-meses' }, meses.filter(k => !LIM || rango(k)[1] >= LIM).map(k => h('button', { class: 'chip' + (k === mes ? ' on' : ''), onclick: () => { mes = k; lista(); } }, MES(k).replace(/ \d{4}$/, '') + (k.slice(0, 4) !== String(hoyD.getFullYear()) ? ' ' + k.slice(2, 4) : '')))),
@@ -6100,7 +6145,7 @@ function vistaCliente() {
     const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado.'), ...als.map(a => filaAlbaranSuelto(a))) : null;
     const ultG = ult ? h('div', { class: 'sub' }, '✔ Último cobro marcado en Golden: ' + fechaES(ult.fecha_cobro_pago) + ' (Fra. ' + numGolden(ult.serie, ult.numero) + ', ' + eur(ult.total) + '\u00a0€)') : null;
     const verFact = h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => { if (!puedeSalir()) return; pestana = 'fact'; pintar(); } }, '🧾 Ver todas sus facturas y pagos');
-    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, sueltos, verFact, tambienEn('deudas', 'cobros'))); return; }
+    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, sueltos, bloqueEnviarFacturas(c, 0), verFact, tambienEn('deudas', 'cobros'))); return; }
     const cos = costumbreRec(x);
     const filaF = f => { const prev = fechaPrevista(f.fecha, x.frec, x.dia), venc = prev < hoyS;
       return h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => verFacturaPendiente({ serie: f.serie, numero: f.numero }) },
@@ -6112,7 +6157,7 @@ function vistaCliente() {
       h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto)),
       !veCifras() ? null : h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
       h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso) + (x.ultimo_aviso ? ' · último aviso mandado el ' + fechaES(x.ultimo_aviso) : '')),
-      h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), verFact, tambienEn('deudas', 'cobros', 'banco'))); }
+      h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), bloqueEnviarFacturas(c, x.debe), verFact, tambienEn('deudas', 'cobros', 'banco'))); }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
   const banBanco = h('div', {});
   async function cargaBanco() { if (!id || !esOficina() || !veCifras() || !BANCO_APP) return;
@@ -11699,10 +11744,10 @@ const telWa = t => { const m = String(t || '').replace(/[\s.\-]/g, '').match(/(?
 function costumbreRec(x) { if (!x || x.origen === 'supuesto') return ''; return x.frec === 'mensual' && x.dia ? 'hacia el día ' + x.dia + ' de cada mes' : x.frec === 'semanal' ? (x.dia ? 'los ' + DIA_SEM[x.dia] : 'cada semana') : x.frec === 'quincenal' ? 'cada 15 días' : x.frec === 'contado' ? 'al recibir el pedido' : x.frec === 'mensual' ? 'una vez al mes' : ''; }
 const ORIGEN_REC = { ficha: 'apuntado en su ficha', banco: 'según sus pagos en el banco', supuesto: 'supuesto: el 7 del mes siguiente (apunta en su ficha cuándo paga)' };
 const eurM = n => Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });  /* en el mensaje, siempre 9.232,43 */
-function textoRecordar(x, iban) {
+function textoRecordar(x, iban, url) {
   const fs = (x.facturas || []).map(f => '• Factura ' + numGolden(f.serie, f.numero) + ' del ' + fechaES(f.fecha) + ': ' + eurM(f.pend) + ' €' + (Number(f.pend) < Number(f.total) - 0.009 ? ' (de ' + eurM(f.total) + ' €; el resto ya está pagado a cuenta)' : ''));
   const cos = costumbreRec(x);
-  return [saludoHora() + ', ' + nomRec(x) + ':', '', 'Os escribimos de Ferjusanz para recordaros, con toda confianza, lo que tenemos pendiente de cobro:', ...fs, 'Total pendiente: ' + eurM(x.debe) + ' €.', '',
+  return [saludoHora() + ', ' + nomRec(x) + ':', '', 'Os escribimos de Ferjusanz para recordaros, con toda confianza, lo que tenemos pendiente de cobro:', ...fs, 'Total pendiente: ' + eurM(x.debe) + ' €.', '', ...(url ? ['Podéis ver y descargar todas vuestras facturas aquí: ' + url, ''] : []),
     ...(cos ? ['Normalmente nos pagáis ' + cos + ', por eso os lo recordamos ahora.', ''] : []),
     'Podéis hacer una transferencia a la cuenta de ' + EMPRESA.nombre + (iban ? ' (IBAN ' + ibanBonito(iban) + ')' : '') + ', poniendo el número de factura, o pagárselo al repartidor en la próxima entrega.', '',
     'Si ya está pagado, decídnoslo y lo comprobamos. ¡Muchas gracias!', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
@@ -11711,15 +11756,39 @@ async function cobrosRecordar() { const r = await sb.rpc('cobros_recordar', {});
 /* Mensaje ya redactado con «Copiar» y «Enviar por WhatsApp» (abre WhatsApp con el texto; se envía a mano) */
 function bloqueRecordar(x, alAvisar, abierto) {
   const ta = h('textarea', { rows: 10, style: 'width:100%;font-size:14px;margin-top:6px' }); ta.value = 'Preparando…';
-  cargaIban().then(ib => { ta.value = textoRecordar(x, ib); });
+  let hecho = false; const prepara = () => { if (hecho) return; hecho = true; Promise.all([cargaIban(), x.cliente_id ? enlaceFacturasCliente(x.cliente_id).catch(() => null) : null]).then(([ib, u]) => { ta.value = textoRecordar(x, ib, u); }); };  /* el enlace se crea al abrir el mensaje, no para todos a la vez */
   const apuntar = async como => { try { const r = await sb.from('cobro_avisos').insert({ codigo: x.codigo, importe: x.debe, como }); if (!r.error) { x.ultimo_aviso = hoy(); x.toca_hoy = false; if (alAvisar) alAvisar(); } } catch (e) { } };
   const avisos = [x.pago_sin_confirmar && veCifras() ? '💡 El banco tiene un pago suyo del ' + fechaES(x.pago_sin_confirmar) + ' sin confirmar: míralo en Más › 🏦 Banco antes de mandarlo.' : null, x.ultimo_aviso ? '✉️ Último aviso mandado el ' + fechaES(x.ultimo_aviso) + '.' : null].filter(Boolean);
-  return h('details', { open: !!abierto, onclick: e => e.stopPropagation(), style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '✉️ Mensaje para recordarle el pago'),
+  if (abierto) prepara();
+  return h('details', { open: !!abierto, onclick: e => e.stopPropagation(), ontoggle: e => { if (e.currentTarget.open) prepara(); }, style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '✉️ Mensaje para recordarle el pago'),
     ...avisos.map(t => h('div', { class: 'sub' }, t)), ta,
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
       h('button', { class: 'small', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast('Mensaje copiado: pégalo en WhatsApp o en un correo', 'ok'); apuntar('copiado'); } catch (e) { ta.select(); toast('Mantén pulsado el texto para copiarlo', 'err'); } } }, '📋 Copiar'),
       h('button', { class: 'small guardar', onclick: () => { abrirWhatsApp(telWa(x.telefono), ta.value); apuntar('whatsapp'); } }, '📲 Enviar por WhatsApp' + (telWa(x.telefono) ? '' : ' (elige el chat)'))),
     h('div', { class: 'sub' }, 'Nunca se manda solo: lo envías tú. Al pulsar un botón queda apuntado que se le ha avisado hoy y deja de salir en «Hoy toca recordar». Puedes cambiar el texto antes.'));
+}
+/* 📤 Mandar al cliente su página con sus facturas, lo que debe y sus albaranes (Tito, 6/12/2026: «que se pueda enviar por WhatsApp y también
+   por correo… muchas veces me dice un cliente: no me han mandado la factura»). Lo manda una persona con el botón; nunca sale solo. */
+async function enlaceFacturasCliente(cid) { const r = await sb.rpc('crear_enlace_cliente', { p_cliente: cid, p_nuevo: false }); if (r.error) throw r.error; return urlPortal(r.data); }
+function textoFacturasCliente(nombre, url, debe) {
+  return [saludoHora() + ', ' + nombre + ':', '', 'Aquí tenéis vuestras facturas de Ferjusanz y lo que tenéis pendiente. Pinchando en cada factura la podéis ver entera y descargar en PDF:', url, '',
+    ...(Number(debe) > 0.009 ? ['Ahora mismo tenéis pendiente de pago ' + eurM(debe) + ' €.', ''] : []),
+    'Es una página privada, solo para vosotros. Guardadla y la tendréis siempre al día.', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
+}
+function bloqueEnviarFacturas(c, debe) {
+  const ta = h('textarea', { rows: 9, style: 'width:100%;font-size:14px;margin-top:6px' }); ta.value = 'Preparando el enlace…'; let listo = false;
+  const nombre = String(c.nombre_comercial || c.nombre || '').trim();
+  const det = h('details', { onclick: e => e.stopPropagation(), style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:#1d4ed8' }, '📤 Mandarle sus facturas y lo que debe (WhatsApp o correo)'),
+    h('div', { class: 'sub' }, 'Le llega un enlace a su página privada: ve lo que debe, todas sus facturas (pagadas y pendientes, cada una se abre y se baja en PDF) y los albaranes sin facturar.'), ta,
+    h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
+      h('button', { class: 'small guardar', onclick: () => { if (!listo) return; abrirWhatsApp(telWa(c.telefono), ta.value); } }, '📲 WhatsApp' + (telWa(c.telefono) ? '' : ' (elige el chat)')),
+      h('button', { class: 'small', onclick: () => { if (!listo) return; const hh = new Date().getHours(); if ((hh >= 21 || hh < 7) && !window.confirm('Es de noche: mejor mandarlo mañana por la mañana. ¿Abrir el correo igualmente?')) return;
+        location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent('Vuestras facturas de Ferjusanz') + '&body=' + encodeURIComponent(ta.value); } }, '✉️ Correo' + (c.email ? '' : ' (pon su correo)')),
+      h('button', { class: 'small ghost', onclick: async () => { if (!listo) return; try { await navigator.clipboard.writeText(ta.value); toast('Copiado', 'ok'); } catch (e) { ta.select(); } } }, '📋 Copiar'),
+      h('button', { class: 'small ghost', onclick: async () => { if (!listo) return; window.open(ta.value.match(/https?:\/\/\S+/)[0], '_blank'); } }, '👀 Ver su página')),
+    h('div', { class: 'sub' }, 'Nunca se manda solo: lo envías tú. El enlace es siempre el mismo para este cliente.'));
+  det.addEventListener('toggle', async () => { if (!det.open || listo) return; try { if (!c.email || !c.telefono) { const q = await sb.from('clientes').select('email,telefono').eq('id', c.id).maybeSingle(); if (q.data) { c.email = c.email || q.data.email; c.telefono = c.telefono || q.data.telefono; } } const u = await enlaceFacturasCliente(c.id); ta.value = textoFacturasCliente(nombre, u, debe); listo = true; } catch (e) { ta.value = isNetErr(e) ? 'Sin conexión.' : 'No se pudo crear el enlace: ' + msgErr(e); } });
+  return det;
 }
 /* Una tarjeta por cliente que debe: total, vencido, nº de facturas, la más antigua, cuándo paga, último pago, próximo aviso y el mensaje */
 function tarjetaDeudor(x, repintar) {
@@ -11732,7 +11801,7 @@ function tarjetaDeudor(x, repintar) {
     h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto) + (x.ultimo_pago && veCifras() ? ' · último pago en el banco: ' + fechaES(x.ultimo_pago) : '')),
     x.pago_banco && veCifras() ? h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '🏦 Ha pagado ' + eur(x.pago_banco_importe) + ' € el ' + fechaES(x.pago_banco) + ' (banco): falta que Golden lo dé por cobrado.') : null,
     h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso)),
-    bloqueRecordar(x, repintar));
+    bloqueRecordar(x, repintar), x.cliente_id ? bloqueEnviarFacturas({ id: x.cliente_id, nombre_comercial: x.nombre_comercial, nombre: x.nombre_fiscal, telefono: x.telefono }, x.debe) : null);
 }
 /* Albaranes de Golden que aún no están en ninguna factura (Golden no dice si se han cobrado) */
 async function albaranesSueltos(codigo) {
