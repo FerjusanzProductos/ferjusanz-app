@@ -68,7 +68,7 @@ const CLI = { 'NIÑATA': 'La Niñata', COSAN: 'Restaurante Santa Cruz', CATA: 'C
   MIGUEL: 'Restaurante Casa Miguel', ORGAZ: 'Restaurante Orgaz', LUSO2: 'Restaurante Luso Ponte', BPARIS: 'Bar París',
   ANGELES: 'Restaurante Los Ángeles', MECU: 'Mesón del Curro', RESE: 'Restaurante Senna', BAGA: 'Bar La Gamba',
   HEOT: 'El Zamorano', CECA: 'Hostal Campos', PVP: 'Bar La Torre', ELTEOLI: 'Restaurante El Término', COLONIA: 'La Colonia',
-  LANCHAS: 'Bar Lanchas', RETU: 'Restaurante Retuerta', UCLES: 'Bar Uclés', BAAND: 'Bar Andorra', DEFINES: 'Bar Delfines' };
+  LANCHAS: 'Bar Lanchas', RETU: 'Restaurante Retuerta', UCLES: 'Bar Uclés', BAAND: 'Bar Andorra', DEFINES: 'Bar Delfines', VEGAS: 'Mesón Las Vegas' }; // VEGAS añadido 6/12 (Duarte no: ya tiene su lista del 26/11)
 // Lo que ya compra (descripción de Golden) → qué se quita de su lista
 const MAPA = [[/huevo/i, ['HUEVOS']], [/naranja/i, ['ZUMO']], [/lim[oó]n/i, ['Limón nuevo']], [/pi[ñn]a/i, ['Piña']],
   [/champi/i, ['Champiñón (caja de 2,5 kg aprox.)']], [/pimiento italiano/i, ['Pimiento verde italiano']],

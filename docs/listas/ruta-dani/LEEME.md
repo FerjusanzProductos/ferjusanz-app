@@ -26,3 +26,4 @@ Generado con `node docs/listas/verdura-fruta-ruta.mjs`. «Ya nos compra»: Golde
 | Bar Uclés (UCLES) | 601 519 340 | martes | Patata Agria 0,68 | — | Ferjusanz_Precios_Bar_Ucles.pdf/.jpg/_texto.txt |
 | Bar Andorra (BAAND) | 657 350 164 | lunes | Patata Agria 0,6 | — | Ferjusanz_Precios_Bar_Andorra.pdf/.jpg/_texto.txt |
 | Bar Delfines (DEFINES) | 637 628 195 / 626 208 905 / 605 953 341 / 671 221 322 | martes | Patata Agria 0,76 | — | Ferjusanz_Precios_Bar_Delfines.pdf/.jpg/_texto.txt |
+| Mesón Las Vegas (VEGAS) | 620 863 039 (y 615 22 74 17, gestoría) | lunes | Patata Agria 0,76 · Cebollas 0,9 · Limones 1ª 2 · Melón 1,65 · Clementina 2,1 · Tomate Rambo 1,9 · Berenjenas 1,5 · Puerros 2 · Perejil 0 | Limón nuevo, Mandarina, Tomate ensalada, Berenjena, Puerro | Ferjusanz_Precios_Meson_Las_Vegas.pdf/.jpg/_texto.txt |
