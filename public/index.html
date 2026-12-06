@@ -11883,13 +11883,15 @@ function bloqueMensajeCliente(o) {
     h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:' + (o.color || 'var(--verde-osc)') }, o.titulo), ...(o.notas || []).map(t => h('div', { class: 'sub' }, t)), est, ta,
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, bWa, bPdf,
       h('button', { class: 'small', onclick: () => { if (!listo || deNoche()) return;
-        location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(ta.value); if (o.alEnviar) o.alEnviar('correo'); } }, '✉️ Correo'),
+        location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); if (o.alEnviar) o.alEnviar('correo'); } }, '✉️ Correo'),
       h('button', { class: 'small ghost', onclick: async () => { if (!listo) return; if (await copiar()) { toast('Copiado', 'ok'); if (o.alEnviar) o.alEnviar('copiado'); } else ta.select(); } }, '📋 Copiar'),
       h('button', { class: 'small ghost', onclick: () => { if (tok) window.open(urlPortal(tok), '_blank'); } }, '👀 Su página'), cw),
     h('div', { class: 'sub' }, 'Nunca se manda solo: lo envías tú. «📎 Con el PDF» adjunta la copia de sus facturas pendientes: elige ' + waNom() + ' (o Gmail) y el chat. El correo con «✉️» va sin PDF, con el enlace.'));
   if (o.abierto) prepara();
   return det;
 }
+/* En el correo el enlace siempre se puede pinchar: se quita la frase para WhatsApp */
+const sinAvisoWa = t => String(t).replace(/ Si el enlace no se puede pinchar[^\n]*/g, '').replace(/\n\(Si no se puede pinchar[^)\n]*\)/g, '');
 /* Mensaje cordial ya redactado para recordar el pago */
 function bloqueRecordar(x, alAvisar, abierto) {
   const apuntar = async como => { try { const r = await sb.from('cobro_avisos').insert({ codigo: x.codigo, importe: x.debe, como }); if (!r.error) { x.ultimo_aviso = hoy(); x.toca_hoy = false; if (alAvisar) alAvisar(); } } catch (e) { } };
