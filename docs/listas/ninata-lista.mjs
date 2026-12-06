@@ -27,9 +27,10 @@ const L = [
   ['Berenjena', 0.80, 'kg', 0.60, 'Berenjena'],                // Madremía 2/12
   ['Cebolla morada', 1.20, 'kg', 0.40],                              // Ibérica Patatas 2/12
   ['Puerro', 1.30, 'kg'],                                      // 3/12
-  ['Zanahoria', 0.58, 'kg'],                                   // Madremía 2/12
+  ['Zanahoria', 0.58, 'kg', 0.37],  // Tito 6/12: a 0,95                                   // Madremía 2/12
   ['Pepino', 1.20, 'kg'],                                      // Madremía 2/12
   ['Calabaza', 0.60, 'kg'],                                    // Pataleta 12/11
+  ['Repollo', 0.70, 'kg', 0.40],                               // 2/12; Tito 6/12: + 0,40
   ['Champiñón (caja de 2,5 kg aprox.)', 7.00, 'caja', 1.50],   // 2,80/kg 2/12; + 0,60 por kilo
   ['Lechugas y hierbas'],
   ['Lechuga iceberg', 0.43, 'pieza', 0.60, 'Lechuga iceberg'], // caja de 10 a 4,25 el 4/12
