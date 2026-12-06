@@ -16,7 +16,7 @@ const MES = `to_char(case when f.serie = 'P' and extract(day from f.fecha) <= 7 
 // Solo meses cerrados: las facturas P del mes en curso aún no están hechas.
 const CERRADO = `(case when f.serie = 'P' and extract(day from f.fecha) <= 7 then f.fecha - interval '1 month' else f.fecha end) < date_trunc('month', current_date)`;
 
-const [[g], lineas, abonos, extra, compras, personal, fijos, deudas, deudasTodo, nombresPro] = await Promise.all([
+const [[g], lineas, abonos, extra, compras, personal, fijos, deudas, deudasTodo, nombresPro, bancoG] = await Promise.all([
   sql(`select max(fecha)::text hasta from golden_facturas where not borrador`),
   sql(`select ${MES} m, upper(trim(f.cliente_nombre)) c, coalesce(l.producto_codigo, '') p,
          round(sum(l.neto), 2) v, round(sum(l.coste) filter (where l.coste > 0), 2) k, round(sum(l.neto) filter (where l.coste > 0), 2) vk,
@@ -41,6 +41,8 @@ const [[g], lineas, abonos, extra, compras, personal, fijos, deudas, deudasTodo,
          from golden_tesoreria t where tipo = 'C' and estado = 'PEN') c
        where total > 0.009 group by nombre order by 2 desc`),
   sql(`select producto_codigo p, mode() within group (order by descripcion) d from golden_lineas where producto_codigo is not null group by 1`),
+  // Salidas de la cuenta de la S.L. (4501) por tipo de gasto (Tito, 6/12/2026: «Gastos y cobros con todo»), del fichero C43 (vista v_banco_gastos)
+  sql(`select to_char(fecha, 'YYYY-MM') m, grupo g, en_resultado r, round(sum(importe), 2) v from v_banco_gastos where cuenta like '%4501' group by 1, 2, 3`).catch(() => []),
 ]);
 
 const meses = [...new Set(lineas.map(x => x.m))].sort();
@@ -68,7 +70,7 @@ const D = {
   ab: abonos.filter(x => mi[x.m] != null).map(x => [mi[x.m], x.c, x.n, n(x.v)]),
   ex: extra.map(x => [mi[x.m] ?? -1, x.fecha, x.numero, n(x.v), (x.d || '').replace(/\s+/g, ' ').trim()]),
   co: compras.filter(x => mi[x.m] != null).map(x => [mi[x.m], x.p, n(x.v)]),
-  pe: pers, fi: fij, fu: fuera,
+  pe: pers, fi: fij, fu: fuera, bg: bancoG.filter(x => mi[x.m] != null).map(x => [mi[x.m], x.g, x.r ? 1 : 0, n(x.v)]),
   de: deudas.map(x => [x.nombre, n(x.total), x.desde]),
   dt: deudasTodo.map(x => [x.nombre, n(x.total), n(x.viejo), x.desde, Number(x.n)]),
 };
@@ -308,6 +310,10 @@ function tabGastos(r) {
   const fuL = Object.entries(fu).sort((a, b) => b[1] - a[1]);
   if (fuL.length) out.push(h('div', {}, h('h3', {}, 'Pagos del banco que no son gasto del año'), h('span', { class: 'sub' }, 'Salen de la cuenta, pero no restan en el resultado: deudas de 2025, pagos a los socios fuera de nómina, IVA a Hacienda…'),
     h('div', { class: 'lista' }, ...fuL.map(([c, v]) => fila(c, eur(v), null, null)))));
+  const bg = {}; for (const [m, g, rr, v] of D.bg || []) if (periodo().includes(m)) { const k = rr || !(D.bg || []).some(z => z[1] === g && z[2]) ? g : g + ' (parte que no resta, p. ej. alquiler ya en gastos fijos)'; const x = bg[k] || (bg[k] = { t: 0, r: rr }); x.t += v; }
+  const bgL = Object.entries(bg).sort((a, b) => b[1].t - a[1].t), bgT = bgL.reduce((a, [, x]) => a + x.t, 0);
+  if (bgL.length) out.push(h('div', {}, h('h3', {}, 'Todo lo que sale del banco, por tipo · ' + eur(bgT)), h('span', { class: 'sub' }, 'Cuenta de la S.L. (…4501), del fichero del banco (con IVA). Para cuadrar: el género ya está en el coste, las nóminas y la Seguridad Social en Personal.'),
+    h('div', { class: 'lista' }, ...bgL.map(([g, x]) => fila(g, eur(x.t), x.r ? 'gasto del año' : 'no resta aquí (va en otra parte o no es gasto)', null)))));
   const comp = Object.entries(r.compras).sort((a, b) => b[1] - a[1]), totC = comp.reduce((a, x) => a + x[1], 0), maxC = comp[0]?.[1] || 1;
   out.push(h('div', {}, h('h3', {}, 'Coste de la mercancía · ' + eur(r.k)), h('span', { class: 'sub' }, 'A quién se le compra (compras de Golden del periodo: ' + eur(totC) + '; el coste de lo vendido sale de cada línea de venta).'),
     h('div', { class: 'lista' }, ...comp.slice(0, 15).map(([p, v]) => fila(p, eur(v), pct(v, totC) + ' de las compras', null, mini(v, maxC, 'barra'))))));
