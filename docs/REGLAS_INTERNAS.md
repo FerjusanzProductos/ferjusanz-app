@@ -246,6 +246,11 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 - **Facturas anuladas por una rectificativa (Tito, 26/11/2026)**: si a una factura pendiente le sigue un abono (rectificativa, importe negativo) del mismo cliente por el mismo importe, la factura **no es deuda** aunque Golden la siga dejando «pendiente». Caso real: Cafetería El 93 (C/ Cartagena 93), P/19508 de 279,65 € anulada con R/41 porque el local había cambiado de dueño. En la copia de la app queda con estado `AN` (anulada) y no sale en deudas, panel ni app. En Golden conviene marcarla cobrada.
 
+## Cobros con datáfono: mirar siempre la cuenta del propio cliente (Tito, 6/12/2026)
+- Cuando un cliente dice que pagó con tarjeta, o se revisa si pagó, se mira **su historial con su datáfono de siempre** (p. ej. La Niñata, el 369214119): cada día con albarán suyo, lo que liquidó ese aparato menos su albarán. Si sobra justo (o a céntimos) una factura suya pendiente, y lo que sobra no sale de otros albaranes de ese día, **esa factura está pagada** ese día.
+- Nunca dar algo por pagado solo porque la suma del día cuadra con combinaciones de varios clientes: casi siempre cuadra por casualidad. Lo dudoso, a Carmen o Tito, nunca como pagado.
+- El banco da una suma por aparato y día (Comercia Global Payments, «ON <aparato> <DDMM>», abonado al día siguiente).
+
 ## Cuándo paga cada cliente (Tito, 24/11/2026)
 - Se apunta en la ficha del cliente › «📅 Cuándo paga»: al contado, cada semana (qué día), cada 15 días o al mes (qué día del mes siguiente), y una nota (transferencia, efectivo, quién lo trae…).
 - Con eso la app avisa en Cobros › Deudas › «📅 Avisos de cobro» (y el Panel Ferjusanz cada mañana): **le toca pagar en 7 días**, **se ha pasado su fecha** y **han pagado esta semana** (lo marcado como cobrado en Golden).
