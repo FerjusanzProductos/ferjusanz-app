@@ -15321,7 +15321,7 @@ const PRES_FOTO_REAL = [[/^patata pelada|baston/, 'patatapelada'], [/patata/, 'p
   [/cebolla|ajo|puerro/, 'cebolla'], [/champi/, 'champinon'], [/seta|boletus/, 'setas'], [/legumbre|alubia|garbanzo|lenteja/, 'legumbres'], [/aguacate/, 'aguacate'], [/limon/, 'limon'], [/fresa/, 'fresas'],
   [/verdura|hortaliza|pimiento/, 'verdura'], [/agricultor/, 'agricultores'], [/reparto|furgoneta|puerta/, 'reparto'], [/precio|carga|camion/, 'cargar']];
 const presFotoReal = (() => { const memo = {}; return nombre => { const k = (PRES_FOTO_REAL.find(x => x[0].test(sinTilde(String(nombre || '').toLowerCase()))) || [])[1]; if (!k) return Promise.resolve(null);
-  return memo[k] = memo[k] || fetch('pres/p-' + k + '.jpg').then(r => r.ok ? r.blob() : null).then(b => b && new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok({ u: fr.result, w: 480, h: 360 }); fr.onerror = () => ok(null); fr.readAsDataURL(b); })).catch(() => null); }; })();
+  return memo[k] = memo[k] || fetch('pres/p-' + k + '.jpg').then(r => r.ok ? r.blob() : null).then(b => b && new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok({ u: fr.result, w: 480, h: 360 }); fr.onerror = () => ok(null); fr.readAsDataURL(b); })).catch(() => null).then(f => { if (!f) delete memo[k]; return f; }); }; })(); // si falla (sin conexión), se reintenta la próxima vez
 async function presConFotosReales(d) {
   const fotos = Object.assign({}, d.fotos || {});
   for (const x of (d.items || []).filter(Boolean)) if (!fotos[x] || fotos[x].dib) { const f = await presFotoReal(x); if (f) fotos[x] = f; }

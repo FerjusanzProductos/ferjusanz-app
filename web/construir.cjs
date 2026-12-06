@@ -933,7 +933,7 @@ function tarjeta() {
   const fer = WHATSAPP.find(w => w.nombre === 'Fernando');
   // Tarjeta de visita virtual arriba (Tito, 25/11/2026: «nada de papel… que se pueda enviar… enlace directo a la web»).
   const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}
-  <figure class="tarjeta-virtual" style="margin:0 0 16px"><img src="/fotos/2026/11/tarjeta-visita.jpg" alt="Tarjeta de visita de Ferjusanz: pedidos y WhatsApp 609 100 690, Fernando Sanz 609 567 354, www.ferjusanz-frutas-verduras.es" width="1100" height="740" style="width:100%;height:auto;border-radius:14px;box-shadow:0 8px 30px rgb(0 0 0/.35)"></figure>
+  <figure class="tarjeta-virtual" style="margin:0 0 16px"><img src="/fotos/2026/12/tarjeta-visita.jpg" alt="Tarjeta de visita de Ferjusanz: pedidos y WhatsApp 609 100 690, Fernando Sanz 609 567 354, www.ferjusanz-frutas-verduras.es" width="1100" height="740" style="width:100%;height:auto;border-radius:14px;box-shadow:0 8px 30px rgb(0 0 0/.35)"></figure>
   <a class="btn btn-wa" style="font-size:1.2em;min-height:64px;width:100%" href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>Pedir precio por WhatsApp <small>(Fernando, 609 567 354)</small></span></a>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0">
     <a class="btn btn-borde" style="min-height:58px" href="#primer-pedido">📝 <span>Lo que gasto<br><small>formulario rápido</small></span></a>
