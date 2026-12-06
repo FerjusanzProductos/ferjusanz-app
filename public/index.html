@@ -17817,11 +17817,12 @@ async function ljBanco(desde, hasta) {
 async function bancoSubir(file, alTerminar, paso) {
   paso = paso || (() => { });
   if (/\.(pdf|jpe?g|png|heic|webp|docx?)$/i.test(file.name) || /^(image\/|application\/pdf)/.test(file.type || '')) throw new Error('«' + file.name + '» es un PDF o una foto, no el fichero del banco. Elige el fichero de movimientos que da el banco: Norma 43 (.n43 o .txt) o Excel (.xls, .xlsx, .csv).');
+  if (/\.(zip|rar|7z)$/i.test(file.name)) throw new Error('«' + file.name + '» está comprimido. Ábrelo en la app «Archivos» (o «Mis archivos») del móvil, extrae el fichero de dentro y sube ese.');
   const buf = await file.arrayBuffer(); const txt = bancoTexto(new Uint8Array(buf.slice(0, 2e6)));
   let movs, origen, cuenta = '';
   if (/\.(n43|aeb|q43|c43|txt|dat)$/i.test(file.name) || bancoEsN43(txt)) {
     if (!bancoEsN43(txt)) throw new Error('Este fichero no parece Norma 43. Si el banco te da Excel, sube el Excel.');
-    movs = bancoLeerN43(bancoTexto(new Uint8Array(buf))); origen = 'norma43'; cuenta = movs.length ? movs[0].cuenta : '';
+    movs = bancoLeerN43(bancoTexto(new Uint8Array(buf))); origen = 'norma43'; { const cs = [...new Set(movs.map(m => m.cuenta).filter(Boolean))]; cuenta = cs.length > 1 ? 'varias' : cs[0] || ''; }   /* el C43 trae las 3 cuentas */
   } else { const r = await bancoLeerExcel(file); movs = r.movs; cuenta = r.cuenta; origen = 'excel'; }
   if (!movs.length) throw new Error('No he encontrado movimientos en el fichero.');
   if (origen === 'excel' && !cuenta) {   // el Excel no dice la cuenta: si solo hay una conocida, es esa
@@ -18026,7 +18027,39 @@ function vistaBanco() {
   }
   $app.replaceChildren(shell('Banco', h('div', {},
     h('p', { class: 'sub' }, 'Sube el fichero del banco (Norma 43 o el Excel, un movimiento por línea). La app propone de quién es cada movimiento (cliente o proveedor, con NIF y CP) y qué factura paga; tú lo confirmas o lo corriges. Si subes dos veces el mismo fichero, no se repite nada. Sale en «Informes para Jorge».'),
-    fic, bSubir, selMes, cont), { volver: volverIni })); renderBanner(); cargar();
+    fic, bSubir, guiaFicheroBanco(), selMes, cont), { volver: volverIni })); renderBanner(); cargar();
+}
+/* 📋 Cómo sacar el fichero del banco, aquí mismo, para que lo pueda hacer Tito o Carmen (Tito, 6/12/2026: «Detállalo ahí en el momento de poner los ficheros»).
+   Dice hasta qué día está cargada cada cuenta y desde qué día hay que pedirlo. Si lleva más de 6 días sin cargar, sale abierto. */
+function guiaFicheroBanco() {
+  const ult = h('div', { class: 'aviso-card', style: 'margin:6px 0' }, '⏳ Mirando hasta qué día está cargado…');
+  const paso = (n, t) => h('li', { style: 'margin:6px 0' }, h('b', {}, n + '. '), ...t);
+  const b = t => h('b', {}, t);
+  const det = h('details', { class: 'card', style: 'margin:8px 0;border-left:5px solid #1d4ed8' },
+    h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '📋 Cómo sacar el fichero del banco (paso a paso, para Tito o Carmen)'),
+    ult,
+    h('p', { style: 'margin:6px 0' }, b('¿Cuándo? '), 'Cada ', b('lunes'), ', con lo de la semana anterior. Si un lunes no se puede, otro día: pide siempre ', b('desde el día que pone arriba'), ' hasta hoy. Si se repite algún día no pasa nada: la app no duplica movimientos.'),
+    h('p', { style: 'margin:6px 0' }, b('¿Dónde? '), 'En la web de CaixaBank (CaixaBankNow), con el usuario de la empresa. En el móvil: Chrome › menú ⋮ (arriba a la derecha) › «Sitio para ordenador».'),
+    h('ol', { style: 'padding-left:18px;margin:6px 0' },
+      paso(1, ['Entra en ', h('a', { href: 'https://www.caixabank.es', target: '_blank', rel: 'noopener' }, 'caixabank.es'), ' › acceso clientes, con el usuario de la empresa.']),
+      paso(2, ['Menú ', b('«Ficheros»'), ' › ', b('«Hacer una nueva petición»'), ' › ', b('«Movimientos de mis cuentas»'), '.']),
+      paso(3, ['Formato: ', b('«C43 con referencias SEPA y conceptos adicionales»'), ' (es la Norma 43). No elijas Excel ni PDF.']),
+      paso(4, ['Cuentas: ', b('todas'), ' (…4501 de la S.L., …1450 de la C.B. y …8774). Un solo fichero trae las tres.']),
+      paso(5, ['Fechas: ', b('desde el día que pone arriba'), ' hasta hoy. Mejor aún: elige ', b('«Periódica semanal»'), ' (los lunes) y así solo se firma una vez y llega sola cada semana.']),
+      paso(6, ['Lo ', b('firma Fernando (el padre)'), ' con CaixaBank Sign en su móvil. Sin su firma no sale.']),
+      paso(7, ['Cuando esté lista (a veces tarda unos minutos), descárgala desde ese mismo apartado «Ficheros». Se guarda en ', b('Descargas'), ' del móvil o del ordenador.']),
+      paso(8, ['Aquí arriba, ', b('«📥 Subir fichero del banco»'), ' › elige ese fichero en Descargas › la app dice cuántos son nuevos › ', b('Aceptar'), '. O mándaselo a Claude por el chat y lo carga él.'])),
+    h('p', { style: 'margin:6px 0' }, b('Después: '), 'cada mañana Claude propone de quién es cada entrada (cliente y factura). ', b('Carmen'), ' las confirma en «⚠️ Sin confirmar» (toca cada una y pulsa confirmar). Al confirmarlas salen en Deudas, en la ficha del cliente y en «Informes para Jorge».'),
+    h('p', { class: 'sub', style: 'margin:6px 0' }, 'Si algo falla: «es un PDF o una foto» → has bajado el extracto, no el fichero C43; «no parece Norma 43» → elegiste otro formato; «ya estaba subido» → ese periodo ya está cargado, no hay que hacer nada; si el menú de CaixaBank se llama distinto, busca «Ficheros» o «Norma 43». El Excel de una sola cuenta (app de CaixaBank › cuenta › movimientos) también vale, pero mejor el C43: trae las tres cuentas y los nombres completos.'));
+  (async () => { try {
+    const q = await sb.from('banco_movimientos').select('cuenta,fecha').order('fecha', { ascending: false }).limit(1000); if (q.error) throw q.error;
+    const por = {}; (q.data || []).forEach(m => { const k = String(m.cuenta).slice(-4); if (!por[k] || m.fecha > por[k]) por[k] = m.fecha; });
+    const ks = Object.keys(por); if (!ks.length) { ult.textContent = 'Aún no hay nada cargado: pide desde el 1 de enero.'; det.open = true; return; }
+    const ultimo = ks.map(k => por[k]).sort()[ks.length - 1], dias = Math.round((new Date(hoy()) - new Date(ultimo)) / 864e5);
+    ult.replaceChildren(h('div', {}, '📅 Cargado hasta el ', h('b', {}, fechaES(ultimo)), ' (hace ' + dias + (dias === 1 ? ' día' : ' días') + ').'), h('div', {}, '👉 Pide el fichero ', h('b', {}, 'desde el ' + fechaES(ultimo)), ' hasta hoy.'), h('div', { class: 'sub' }, 'Último movimiento de cada cuenta: ' + ks.sort().map(k => '…' + k + ' ' + fechaES(por[k])).join(' · ') + ' (una cuenta con pocos movimientos puede ir más atrás: es normal).'));
+    if (dias > 6) { det.open = true; ult.style.background = 'rgba(220,38,38,.08)'; ult.prepend(h('div', { style: 'font-weight:700;color:var(--rojo)' }, '⚠️ Toca bajar el fichero del banco.')); }
+  } catch (e) { ult.textContent = isNetErr(e) ? 'Sin conexión: no sé hasta qué día está cargado.' : 'No sé hasta qué día está cargado.'; } })();
+  return det;
 }
 
 function vistaCopia() {
