@@ -858,7 +858,7 @@ const formTarifa = volver => `<form id="primer-pedido" class="formulario primer-
   __PP_PRODUCTOS__
   </fieldset>
   <fieldset class="pp-audio" id="pp-audio"><legend>¿Prefiere contárnoslo en un audio?</legend>
-  <p class="nota">Grabe un audio con lo que suele pedir y lo escuchamos nosotros.</p>
+  <p class="nota">Grabe un audio con lo que suele pedir y lo escuchamos nosotros. ${volver === '/tarjeta/' ? `O mándelo por WhatsApp a Fernando: <a href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">609 567 354</a>.` : ''}</p>
   <button type="button" id="pp-grabar" class="btn btn-borde" hidden>🎙️ Grabar audio</button>
   <span id="pp-estado" class="nota" aria-live="polite"></span>
   <audio id="pp-oir" controls hidden></audio>
@@ -920,10 +920,11 @@ function listaOfertas() {
 // Sin precios: el precio se lo pasa Fernando después por WhatsApp. La app la abre en /tarjeta (redirige aquí).
 // Texto ya escrito al pinchar el WhatsApp de Tito desde la tarjeta (Tito, 6/12/2026).
 // Fotos tipo folleto en la tarjeta (Tito, 6/12/2026: «que se vean productos, fotos, como si fuera un folleto»).
-const GALERIA_TARJETA = [['/fotos/2026/11/novedad-2026-11-17-tomate-raf-v2.jpg', 'Tomate RAF'], ['/fotos/2026/11/novedad-2026-11-17-aguacate-hass-v2.jpg', 'Aguacate Hass'], ['/fotos/2026/11/novedad-2026-11-17-patata-baston-grueso-v3.jpg', 'Patata pelada en bastón'],
-  ['/fotos/2026/11/novedad-2026-11-21-boletus.jpg', 'Boletus'], ['/fotos/2026/11/novedad-2026-11-17-champinon-grande-v2.jpg', 'Champiñón grande'], ['/fotos/2026/11/novedad-2026-11-17-fresas-v2.jpg', 'Fresas'],
-  ['/fotos/2026/11/novedad-2026-11-17-naranja-zumo-v2.jpg', 'Naranja de zumo'], ['/fotos/2026/11/novedad-2026-11-21-tomate-cherry-de-colores.jpg', 'Cherry de colores'], ['/fotos/2026/11/novedad-2026-11-26-pimiento-rojo-grande-v2.jpg', 'Pimiento rojo'],
-  ['/fotos/2026/11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg', 'Alubias'], ['/fotos/2026/11/novedad-2026-11-26-granada-mollar-de-elche-d-o-p.jpg', 'Granada de Elche'], ['/fotos/2026/11/huevos-ferjusanz.jpg', 'Huevos']];
+const GALERIA_TARJETA = [['/fotos/2026/11/novedad-2026-11-21-patata-en-saco.jpg', 'Patata en saco'], ['/fotos/2026/11/novedad-2026-11-17-patata-baston-grueso-v3.jpg', 'Patata pelada y cortada'], ['/fotos/2026/11/huevos-ferjusanz.jpg', 'Huevos'],
+  ['/fotos/2026/11/novedad-2026-11-17-naranja-zumo-v2.jpg', 'Naranja de zumo'], ['/fotos/2026/11/novedad-2026-11-17-naranja-mesa-v2.jpg', 'Naranja de mesa'], ['/fotos/2026/11/novedad-2026-11-24-limon-v3.jpg', 'Limón'],
+  ['/fotos/2026/11/novedad-2026-11-17-tomate-raf-v2.jpg', 'Tomate RAF'], ['/fotos/2026/11/novedad-2026-11-17-aguacate-hass-v2.jpg', 'Aguacate Hass'], ['/fotos/2026/11/novedad-2026-11-17-cebolla-morada-v2.jpg', 'Cebolla morada'],
+  ['/fotos/2026/11/novedad-2026-11-21-boletus.jpg', 'Boletus'], ['/fotos/2026/11/novedad-2026-11-17-champinon-grande-v2.jpg', 'Champiñón'], ['/fotos/2026/11/novedad-2026-11-17-fresas-v2.jpg', 'Fresas'],
+  ['/fotos/2026/11/novedad-2026-11-21-tomate-cherry-de-colores.jpg', 'Cherry de colores'], ['/fotos/2026/11/novedad-2026-11-26-pimiento-rojo-grande-v2.jpg', 'Pimiento rojo'], ['/fotos/2026/11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg', 'Legumbres']];
 const PIDE_PRECIO = 'Hola Fernando, quiero que me mandes precio de los siguientes productos: ';
 function tarjeta() {
   const m = miga('/tarjeta/', 'Tarjeta');
@@ -948,7 +949,8 @@ function tarjeta() {
     <div><strong>6</strong><span>días de reparto a la semana, sin pedido mínimo</span></div>
   </div></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px">${[['novedad-2026-11-15-nuestras-furgonetas-listas-a-primera-hor', 'Nuestras furgonetas'], ['novedad-2026-11-26-nuestro-camion-refrigerado', 'Camión refrigerado'], ['novedad-2026-11-26-listo-para-cargar', 'Pedidos listos para cargar']].map(([f, t]) => `<figure style="margin:0"><img src="/fotos/2026/11/${f}.jpg" alt="${t}" loading="lazy" width="400" height="400" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><figcaption style="font-size:.8em;text-align:center;margin-top:4px;opacity:.85">${t}</figcaption></figure>`).join('')}</div>
-  <h2 id="productos-foto" style="margin:8px 0 10px">Algunos de nuestros productos</h2>
+  <h2 id="productos-foto" style="margin:8px 0 4px">Más de 200 productos</h2>
+  <p style="margin:0 0 10px">Patatas, frutas, verduras, huevos, setas, champiñones y legumbres. Algunos de ellos:</p>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px">${GALERIA_TARJETA.map(([f, t]) => `<figure style="margin:0"><img src="${f}" alt="${t}" loading="lazy" width="400" height="400" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><figcaption style="font-size:.8em;text-align:center;margin-top:4px;line-height:1.2">${t}</figcaption></figure>`).join('')}</div>
   <p style="margin:0 0 20px"><a class="btn btn-borde" href="/productos/">🥬 <span>Ver los más de 200 productos</span></a></p>
   <script>(function(){var b=document.getElementById('enviar-tarjeta');if(!b)return;var u=location.origin+'/tarjeta/',t='Te paso Ferjusanz, proveedor de patatas, frutas, verduras, huevos, setas y legumbres para hostelería y colectividades. Aquí se ven sus productos, se pide precio por WhatsApp o se manda lo que gastamos: ';b.addEventListener('click',function(){if(navigator.share){navigator.share({title:'Ferjusanz',text:t,url:u}).catch(function(){});}else{location.href='https://wa.me/?text='+encodeURIComponent(t+u);}});})();</script>
