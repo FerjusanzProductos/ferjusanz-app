@@ -24,7 +24,7 @@ const L = [
   ['Tomate rosa', 2.75, 'kg', 0.50],                           // Green Selec 1/12; Tito 6/12: + 0,50
   ['Tomate raf', 1.90, 'kg', 0.50],                            // Madremía 26/11; Tito 6/12: + 0,50                          // 28/11
   ['Verduras'],
-  ['Calabacín', 1.35, 'kg', 0.40, 'Calabacín'],                // 3/12
+  ['Calabacín', 1.35, 'kg', 0.20, 'Calabacín'],                // 3/12; Tito 6/12: a 1,55
   ['Berenjena', 0.80, 'kg', 0.60, 'Berenjena'],                // Madremía 2/12
   ['Cebolla morada', 1.20, 'kg', 0.40],                              // Ibérica Patatas 2/12
   ['Puerro', 1.30, 'kg'],                                      // 3/12
