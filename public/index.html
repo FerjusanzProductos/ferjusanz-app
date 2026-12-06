@@ -4914,16 +4914,24 @@ async function abrirFacturaGolden(f) {
     cuerpo.replaceChildren(...(kids.length ? kids : [h('p', { class: 'vacio' }, 'Sin líneas.')]));
   } catch (e) { cuerpo.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
 }
-const filaFacturaGolden = (f, sinCobrar) => h('div', { class: 'card tap', onclick: () => abrirFacturaGolden(f) }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, (f.compra ? 'Compra ' : 'Factura ') + f.numero + (f.su_numero ? ' · su nº ' + f.su_numero : '')), h('div', { class: 'sub' }, fechaES(f.fecha) + (f.cliente_nombre ? ' · ' + f.cliente_nombre : ''))), h('div', { style: 'text-align:right' }, h('b', {}, eur(f.total) + '\u00a0€'), f.borrador ? h('div', {}, h('span', { class: 'badge' }, 'Borrador')) : null, sinCobrar ? h('div', {}, h('span', { class: 'badge', style: 'background:var(--rojo);color:#fff' }, 'Sin cobrar')) : null)));
+const filaFacturaGolden = (f, sinCobrar, pago) => h('div', { class: 'card tap', onclick: () => abrirFacturaGolden(f) }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, (f.compra ? 'Compra ' : 'Factura ') + f.numero + (f.su_numero ? ' · su nº ' + f.su_numero : '')), h('div', { class: 'sub' }, fechaES(f.fecha) + (f.cliente_nombre ? ' · ' + f.cliente_nombre : '')), pago ? h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, pago) : null), h('div', { style: 'text-align:right' }, h('b', {}, eur(f.total) + '\u00a0€'), f.borrador ? h('div', {}, h('span', { class: 'badge' }, 'Borrador')) : null, sinCobrar ? h('div', {}, h('span', { class: 'badge', style: 'background:var(--rojo);color:#fff' }, 'Sin cobrar')) : null)));
 /* Para la ficha del cliente */
 function panelGoldenCliente(c) {
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando historial de Golden…'));
-  (async () => { try { const [r, tq] = await Promise.all([sb.from('golden_facturas').select('*').ilike('cliente_codigo', c.codigo).order('fecha', { ascending: false }).limit(500), sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').ilike('codigo', c.codigo).order('vencimiento')]); if (r.error) throw r.error; const fs = (r.data || []).filter(f => !f.borrador); const tot = fs.reduce((a, f) => a + Number(f.total || 0), 0);
+  (async () => { try { const [r, tq, cq, bq, aq] = await Promise.all([sb.from('golden_facturas').select('*').ilike('cliente_codigo', c.codigo).order('fecha', { ascending: false }).limit(500), sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').ilike('codigo', c.codigo).order('vencimiento'),
+      sb.from('golden_tesoreria').select('serie,numero,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).limit(1000), c.id && BANCO_APP && veCifras() ? sb.from('banco_movimientos').select('fecha,estado,facturas').eq('cliente_id', c.id).eq('tipo', 'entrada').limit(500) : { data: [] },
+      sb.from('golden_albaranes').select('serie,numero,fecha,total,facturado,factura').ilike('cliente_codigo', c.codigo).order('fecha', { ascending: false }).limit(300)]);
+    /* ✔ Pagada: con fecha y de dónde sale (Golden la da por cobrada, o el banco con su nº de factura) (Tito, 6/12/2026: «Facturas y pago. Que salga pagado») */
+    const pagoG = {}; ((cq && cq.data) || []).forEach(t => { pagoG[numGolden(t.serie, t.numero)] = t.fecha_cobro_pago; }); const pagoB = {}; ((bq && bq.data) || []).forEach(m => (m.facturas || []).forEach(f => { if (f.numero && (!pagoB[f.numero] || m.estado === 'confirmado')) pagoB[f.numero] = m; }));
+    const albDe = {}; ((aq && aq.data) || []).forEach(a => { if (a.factura) (albDe[a.factura] = albDe[a.factura] || []).push(a.serie + '/' + a.numero); });
+    const textoPagoF = f => { const b = pagoB[f.numero], g = pagoG[f.numero]; const alb = albDe[f.numero] ? ' · albaranes ' + albDe[f.numero].join(', ') : ''; if (b) return '✔ Pagada el ' + fechaES(b.fecha) + ' (banco' + (b.estado === 'confirmado' ? '' : ', sin confirmar') + ')' + (g ? ' · cobrada en Golden' : '') + alb; if (g !== undefined) return '✔ Pagada' + (g ? ' · Golden la marcó el ' + fechaES(g) : ' (Golden)') + alb; return alb ? alb.slice(3) : null; };
+    const sueltosC = ((aq && aq.data) || []).filter(a => !a.facturado && Number(a.total)); if (r.error) throw r.error; const fs = (r.data || []).filter(f => !f.borrador); const tot = fs.reduce((a, f) => a + Number(f.total || 0), 0);
     // Lo que nos debe según Golden (Fernando, 18/11/2026: «cuando busco la definitiva no sé cuánto debe»). Sin permiso de tesorería, no sale.
     const ts = tq.error ? [] : (tq.data || []).filter(t => pendGolden(t) > 0.009), debe = ts.reduce((a, t) => a + pendGolden(t), 0), hoyS = hoy(), pend = new Set(ts.map(t => numGolden(t.serie, t.numero)));
     const deuda = ts.length ? h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, 'Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(debe) + '\u00a0€')), h('div', { class: 'sub' }, ts.length + (ts.length === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + ' en Golden · toca una para verla'),
       ...ts.map(t => conNota(t, h('div', { class: 'card fila tap', onclick: () => verFacturaPendiente(t) }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, 'Fra. ' + numGolden(t.serie, t.numero)), h('div', { class: 'sub' }, 'Vence el ' + fechaES(t.vencimiento))), h('b', { style: t.vencimiento < hoyS ? 'color:var(--rojo)' : '' }, (pendGolden(t) < Number(t.total) - 0.009 ? eur(pendGolden(t)) + '\u00a0€ de ' + eur(t.total) : eur(t.total)) + '\u00a0€'))))) : null;
-    cont.replaceChildren(h('div', { class: 'letra' }, 'Historial de Golden (2026)'), deuda, fs.length ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, fs.length + ' facturas · ' + eur(tot) + '\u00a0€ en total') : null, ...(fs.length ? fs.map(f => filaFacturaGolden(f, pend.has(f.numero))) : [h('p', { class: 'vacio' }, 'No hay facturas de Golden de este cliente en 2026.')]));
+    cont.replaceChildren(h('div', { class: 'letra' }, 'Historial de Golden (2026)'), deuda, fs.length ? h('div', { class: 'sub', style: 'margin-bottom:6px' }, fs.length + ' facturas · ' + eur(tot) + '\u00a0€ en total') : null, ...(fs.length ? fs.map(f => filaFacturaGolden(f, pend.has(f.numero), pend.has(f.numero) ? (albDe[f.numero] ? 'albaranes ' + albDe[f.numero].join(', ') : null) : textoPagoF(f))) : [h('p', { class: 'vacio' }, 'No hay facturas de Golden de este cliente en 2026.')]),
+      sueltosC.length ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '📦 Albaranes sin facturar (' + sueltosC.length + ')'), ...sueltosC.map(a => filaAlbaranSuelto(a))) : null);
   } catch (e) { cont.replaceChildren(h('p', { class: 'sub' }, /golden_|relation|schema cache/i.test((e && e.message) || '') ? 'Historial de Golden aún sin cargar (Parte 35).' : (isNetErr(e) ? 'Necesitas conexión.' : msgErr(e)))); } })();
   return cont;
 }
@@ -6041,8 +6049,30 @@ function vistaCliente() {
   }
   /* Lo que debe según Golden, arriba del todo y en rojo (Fernando, 18/11/2026: «si debe algo que salga aquí al principio y en rojo») */
   const banDebe = h('div', {}); /* se rellena aparte, sin volver a pintar, para no borrar lo que se esté escribiendo */
-  async function cargaDebe() { if (!id || !c || !c.codigo || !esOficina()) return; const q = await sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').ilike('codigo', c.codigo); q.data = (q.data || []).filter(x => pendGolden(x) > 0.009); if (q.error || !q.data.length) return; const n = q.data.length, t = q.data.reduce((a, x) => a + pendGolden(x), 0);
-    banDebe.replaceChildren(h('div', { class: 'card tap', style: 'border-left:5px solid var(--rojo)', onclick: () => { if (!puedeSalir()) return; pestana = 'fact'; pintar(); } }, h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(t) + '\u00a0€')), h('div', { class: 'sub' }, n + (n === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + ' en Golden · toca para verlas'))); }
+  /* 📣 Resumen de lo que debe (Tito, 6/12/2026: «Pendiente y debe cuando busco en cliente… Facturas y pago. Que salga pagado… sus albaranes»):
+     cuánto, desde cuándo, cuándo suele pagar, último pago, cada factura pendiente (⏳ en plazo / 🔴 vencida), albaranes sin facturar y el mensaje para recordárselo. */
+  async function cargaDebe() { if (!id || !c || !c.codigo || !esOficina()) return;
+    const [rs, als, uc] = await Promise.all([cobrosRecordar().catch(() => []), albaranesSueltos(c.codigo).catch(() => []),
+      sb.from('golden_tesoreria').select('serie,numero,total,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).not('fecha_cobro_pago', 'is', null).order('fecha_cobro_pago', { ascending: false }).limit(1)]);
+    const x = rs.find(r => String(r.codigo || '').toUpperCase() === String(c.codigo).toUpperCase()), ult = ((uc && uc.data) || [])[0], hoyS = hoy();
+    const nombres = h('div', { class: 'sub' }, [c.nombre_comercial && 'Nombre comercial: ' + c.nombre_comercial, c.nombre && 'Nombre fiscal: ' + c.nombre, c.nif && 'NIF ' + c.nif].filter(Boolean).join(' · '));
+    const sAl = als.reduce((a, z) => a + Number(z.total), 0);
+    const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado.'), ...als.map(a => filaAlbaranSuelto(a))) : null;
+    const ultG = ult ? h('div', { class: 'sub' }, '✔ Último cobro marcado en Golden: ' + fechaES(ult.fecha_cobro_pago) + ' (Fra. ' + numGolden(ult.serie, ult.numero) + ', ' + eur(ult.total) + '\u00a0€)') : null;
+    const verFact = h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => { if (!puedeSalir()) return; pestana = 'fact'; pintar(); } }, '🧾 Ver todas sus facturas y pagos');
+    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, sueltos, verFact)); return; }
+    const cos = costumbreRec(x);
+    const filaF = f => { const prev = fechaPrevista(f.fecha, x.frec, x.dia), venc = prev < hoyS;
+      return h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => verFacturaPendiente({ serie: f.serie, numero: f.numero }) },
+        h('div', {}, h('div', { style: 'font-weight:700' }, 'Fra. ' + numGolden(f.serie, f.numero) + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: venc ? 'color:var(--rojo);font-weight:700' : '' }, venc ? '🔴 Vencida: tenía que pagarla hacia el ' + fechaES(prev) : '⏳ Pendiente: le toca hacia el ' + fechaES(prev))),
+        h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', { style: venc ? 'color:var(--rojo)' : '' }, eur(f.pend) + '\u00a0€'), Number(f.pend) < Number(f.total) - 0.009 ? h('div', { class: 'sub' }, 'de ' + eur(f.total) + ' · resto a cuenta') : null)); };
+    banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' },
+      h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(x.debe) + '\u00a0€')), nombres,
+      h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura' : ' facturas') + ' sin cobrar desde el ' + fechaES(x.mas_antigua) + (Number(x.vencido) > 0 ? ' · vencido ' + eur(x.vencido) + '\u00a0€' : ' · todo en plazo')),
+      h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto)),
+      !veCifras() ? null : h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
+      h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso) + (x.ultimo_aviso ? ' · último aviso mandado el ' + fechaES(x.ultimo_aviso) : '')),
+      h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), verFact)); }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
   const banBanco = h('div', {});
   async function cargaBanco() { if (!id || !esOficina() || !veCifras() || !BANCO_APP) return;
@@ -7057,6 +7087,8 @@ function vistaMas() {
     if (pool['Productos'] && esOficina() && navigator.onLine) sb.from('productos').select('id', { count: 'exact', head: true }).ilike('codigo', 'PA-%').then(r => { const cc = pool['Productos'].querySelector('.c'); if (!r.error && r.count && cc) { cc.append(h('span', { class: 'insig' }, String(r.count))); pool['Productos'].onclick = () => go('catalogo', { q: 'PA-' }); } });
     /* Cobros que Carmen tiene que marcar en Golden (Tito, 5/12/2026): número en rojo en Deudas */
     if (pool['Deudas'] && esOficina() && navigator.onLine) sb.from('golden_cobros_confirmados').select('numero', { count: 'exact', head: true }).eq('pendiente_golden', true).then(r => { const cc = pool['Deudas'].querySelector('.c'); if (!r.error && r.count && cc) cc.append(h('span', { class: 'insig' }, String(r.count))); });
+    /* 📣 A quién toca recordar el pago hoy (Tito, 6/12/2026): número naranja en Deudas */
+    if (pool['Deudas'] && esOficina() && navigator.onLine) cobrosRecordar().then(rs => { const n = rs.filter(x => x.toca_hoy).length, cc = pool['Deudas'].querySelector('.c'); if (n && cc) cc.append(h('span', { class: 'insig', style: 'background:#ea580c', title: 'Hoy toca recordar el pago a ' + n }, '📣' + n)); }).catch(() => { });
     if (pool['Pedidos entrantes'] && navigator.onLine) sb.from('whatsapp_pedidos').select('id', { count: 'exact', head: true }).eq('estado', 'nuevo').then(r => { const cc = pool['Pedidos entrantes'].querySelector('.c'); if (!r.error && r.count && cc) cc.append(h('span', { class: 'insig' }, r.count > 99 ? '99+' : String(r.count))); });
     grandes.forEach(n => { const l = n.querySelector('.l'); const t = lab(n); if (l && GRANDE_TXT[t]) { n.title = t; l.textContent = GRANDE_TXT[t]; } });
     /* «Como Golden»: los nombres de Golden Soft (Artículos, Albaranes de venta, Cartera…) */
@@ -7242,7 +7274,10 @@ function vistaCobros() {
         esOficina() ? h('button', { class: 'peligro small', style: 'margin-top:8px', onclick: async () => { if (!await confirmar('¿ELIMINAR este cobro de ' + eur(c.importe) + '\u00a0€ de ' + nombreCli(cl) + '?\nEl albarán volverá a salir como pendiente de cobro. Queda copia en el historial.')) return; if (!navigator.onLine) { toast('Necesitas conexión.', 'err'); return; } const r = await sb.from('cobros').delete().eq('id', c.id); if (r.error) toast(msgErr(r.error), 'err'); else { toast('Cobro eliminado', 'ok'); cargar(); } } }, 'Eliminar cobro') : null)); });
     cont.replaceChildren(...kids);
   }
-  $app.replaceChildren(shell('Cobros', h('div', {}, chipsModo, h('div', { id: 'barraCobros' }), cont))); renderBanner(); pintarChips();
+  /* 💶 Lo real (Golden + banco): quién debe y cuánto, con su mensaje para recordarle (Tito, 6/12/2026: «Lo mismo en deudas. En la pantalla general de cobros») */
+  const realG = esOficina() ? h('details', { class: 'card', style: 'border-left:5px solid var(--rojo)', ontoggle: e => { const d = e.currentTarget; if (d.open && !d.dataset.ok) { d.dataset.ok = 1; d.append(panelDeudores()); } } },
+    h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '💶 Quién nos debe de verdad (Golden) y a quién toca recordar')) : null;
+  $app.replaceChildren(shell('Cobros', h('div', {}, realG, chipsModo, h('div', { id: 'barraCobros' }), cont))); renderBanner(); pintarChips();
   const barra = document.getElementById('barraCobros');
   const montar = () => barra.replaceChildren(...(modo === 'pend' ? [chipsFiltro, buscar2] : [inpFecha]));
   const _pc = pintarChips; pintarChips = () => { _pc(); montar(); };
@@ -11613,6 +11648,91 @@ const PAGO_DIA_MES = 7;  /* si paga al mes y no hay día apuntado: la primera se
 function frecBanco(b) { if (!b || b.pagos < 3 || !b.cada_dias) return null; return b.cada_dias <= 10 ? ['semanal', null] : b.cada_dias <= 20 ? ['quincenal', null] : b.cada_dias <= 45 ? ['mensual', b.dia_mes] : null; }
 function textoBanco(b) { if (!b || !b.pagos) return ''; const f = frecBanco(b); return (f ? 'suele pagar ' + (f[0] === 'mensual' ? 'al mes, hacia el día ' + f[1] : f[0] === 'semanal' ? (b.cada_dias <= 3 ? 'varias veces por semana' : 'cada semana') : 'cada 15 días') + ' · ' : '') + 'último pago el ' + fechaES(b.ultimo) + ' (' + eur(b.ultimo_importe) + '\u00a0€)'; }
 function textoPago(frec, dia) { if (!frec) return ''; return PAGO_NOM[frec] + (frec === 'mensual' && dia ? ', el día ' + dia + ' del mes siguiente' : frec === 'semanal' && dia && dia <= 7 ? ', los ' + DIA_SEM[dia] : ''); }
+/* 📣 Quién debe y recordarle el pago (Tito, 6/12/2026: «Listado de lo que deben… Albaranes sueltos sin estar cobrados… Redactado debajo de cada cliente
+   que debe un mensaje cordial… recordamos su día de fecha en la que suele pagar… programado… que se vaya actualizando»).
+   Sale de cobros_recordar() (Golden + banco, supabase/migrations/20261247a_deudas_avisos.sql). NUNCA se manda nada solo: lo manda una persona con el botón, cada vez. */
+let EMP_IBAN = null;
+async function cargaIban() { if (EMP_IBAN != null) return EMP_IBAN; try { const e = await sb.from('empresa').select('iban').maybeSingle(); EMP_IBAN = (e.data && e.data.iban) || ''; } catch (x) { EMP_IBAN = ''; } return EMP_IBAN; }
+const saludoHora = () => { const hh = new Date().getHours(); return hh >= 6 && hh < 14 ? 'Buenos días' : hh >= 14 && hh < 21 ? 'Buenas tardes' : 'Buenas noches'; };
+const nomRec = x => String(x.nombre_comercial || x.nombre_fiscal || x.codigo || '').trim();
+const telWa = t => { const m = String(t || '').replace(/[\s.\-]/g, '').match(/(?:\+?34)?([67]\d{8})/); return m ? m[1] : ''; };
+function costumbreRec(x) { if (!x || x.origen === 'supuesto') return ''; return x.frec === 'mensual' && x.dia ? 'hacia el día ' + x.dia + ' de cada mes' : x.frec === 'semanal' ? (x.dia ? 'los ' + DIA_SEM[x.dia] : 'cada semana') : x.frec === 'quincenal' ? 'cada 15 días' : x.frec === 'contado' ? 'al recibir el pedido' : x.frec === 'mensual' ? 'una vez al mes' : ''; }
+const ORIGEN_REC = { ficha: 'apuntado en su ficha', banco: 'según sus pagos en el banco', supuesto: 'supuesto: el 7 del mes siguiente (apunta en su ficha cuándo paga)' };
+const eurM = n => Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });  /* en el mensaje, siempre 9.232,43 */
+function textoRecordar(x, iban) {
+  const fs = (x.facturas || []).map(f => '• Factura ' + numGolden(f.serie, f.numero) + ' del ' + fechaES(f.fecha) + ': ' + eurM(f.pend) + ' €' + (Number(f.pend) < Number(f.total) - 0.009 ? ' (de ' + eurM(f.total) + ' €; el resto ya está pagado a cuenta)' : ''));
+  const cos = costumbreRec(x);
+  return [saludoHora() + ', ' + nomRec(x) + ':', '', 'Os escribimos de Ferjusanz para recordaros, con toda confianza, lo que tenemos pendiente de cobro:', ...fs, 'Total pendiente: ' + eurM(x.debe) + ' €.', '',
+    ...(cos ? ['Normalmente nos pagáis ' + cos + ', por eso os lo recordamos ahora.', ''] : []),
+    'Podéis hacer una transferencia a la cuenta de ' + EMPRESA.nombre + (iban ? ' (IBAN ' + ibanBonito(iban) + ')' : '') + ', poniendo el número de factura, o pagárselo al repartidor en la próxima entrega.', '',
+    'Si ya está pagado, decídnoslo y lo comprobamos. ¡Muchas gracias!', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
+}
+async function cobrosRecordar() { const r = await sb.rpc('cobros_recordar', {}); if (r.error) throw r.error; return r.data || []; }
+/* Mensaje ya redactado con «Copiar» y «Enviar por WhatsApp» (abre WhatsApp con el texto; se envía a mano) */
+function bloqueRecordar(x, alAvisar, abierto) {
+  const ta = h('textarea', { rows: 10, style: 'width:100%;font-size:14px;margin-top:6px' }); ta.value = 'Preparando…';
+  cargaIban().then(ib => { ta.value = textoRecordar(x, ib); });
+  const apuntar = async como => { try { const r = await sb.from('cobro_avisos').insert({ codigo: x.codigo, importe: x.debe, como }); if (!r.error) { x.ultimo_aviso = hoy(); x.toca_hoy = false; if (alAvisar) alAvisar(); } } catch (e) { } };
+  const avisos = [x.pago_sin_confirmar && veCifras() ? '💡 El banco tiene un pago suyo del ' + fechaES(x.pago_sin_confirmar) + ' sin confirmar: míralo en Más › 🏦 Banco antes de mandarlo.' : null, x.ultimo_aviso ? '✉️ Último aviso mandado el ' + fechaES(x.ultimo_aviso) + '.' : null].filter(Boolean);
+  return h('details', { open: !!abierto, onclick: e => e.stopPropagation(), style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '✉️ Mensaje para recordarle el pago'),
+    ...avisos.map(t => h('div', { class: 'sub' }, t)), ta,
+    h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
+      h('button', { class: 'small', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast('Mensaje copiado: pégalo en WhatsApp o en un correo', 'ok'); apuntar('copiado'); } catch (e) { ta.select(); toast('Mantén pulsado el texto para copiarlo', 'err'); } } }, '📋 Copiar'),
+      h('button', { class: 'small guardar', onclick: () => { abrirWhatsApp(telWa(x.telefono), ta.value); apuntar('whatsapp'); } }, '📲 Enviar por WhatsApp' + (telWa(x.telefono) ? '' : ' (elige el chat)'))),
+    h('div', { class: 'sub' }, 'Nunca se manda solo: lo envías tú. Al pulsar un botón queda apuntado que se le ha avisado hoy y deja de salir en «Hoy toca recordar». Puedes cambiar el texto antes.'));
+}
+/* Una tarjeta por cliente que debe: total, vencido, nº de facturas, la más antigua, cuándo paga, último pago, próximo aviso y el mensaje */
+function tarjetaDeudor(x, repintar) {
+  const fis = x.nombre_fiscal && sinTilde(x.nombre_fiscal) !== sinTilde(nomRec(x)) ? x.nombre_fiscal : '';
+  const cos = costumbreRec(x);
+  return h('div', { class: 'card tap', style: 'border-left:5px solid ' + (x.toca_hoy ? '#ea580c' : Number(x.vencido) > 0 ? 'var(--rojo)' : 'var(--ambar)'), onclick: () => x.cliente_id ? go('cliente', { id: x.cliente_id }) : null },
+    h('div', { class: 'fila' }, h('div', { style: 'min-width:0' }, h('div', { class: 'nombre', style: 'font-size:16px' }, nomRec(x)), fis ? h('div', { class: 'sub' }, fis) : null,
+      h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura' : ' facturas') + ' · la más antigua del ' + fechaES(x.mas_antigua))),
+      h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', { style: 'font-size:18px;color:var(--rojo)' }, eur(x.debe) + ' €'), Number(x.vencido) > 0 ? h('div', { style: 'color:var(--rojo);font-size:13px;font-weight:700' }, 'vencido ' + eur(x.vencido) + ' €') : h('div', { class: 'sub' }, 'aún en plazo'))),
+    h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto) + (x.ultimo_pago && veCifras() ? ' · último pago en el banco: ' + fechaES(x.ultimo_pago) : '')),
+    x.pago_banco && veCifras() ? h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '🏦 Ha pagado ' + eur(x.pago_banco_importe) + ' € el ' + fechaES(x.pago_banco) + ' (banco): falta que Golden lo dé por cobrado.') : null,
+    h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso)),
+    bloqueRecordar(x, repintar));
+}
+/* Albaranes de Golden que aún no están en ninguna factura (Golden no dice si se han cobrado) */
+async function albaranesSueltos(codigo) {
+  let q = sb.from('golden_albaranes').select('serie,numero,fecha,cliente_codigo,nombre_fiscal,nombre_comercial,total,a_cuenta,forma_pago').eq('facturado', false).neq('total', 0).order('fecha');
+  if (codigo) q = q.ilike('cliente_codigo', codigo); const r = await q.limit(2000); if (r.error) throw r.error; return r.data || [];
+}
+function filaAlbaranSuelto(a, conNombre) { const viejo = a.fecha < hoy().slice(0, 8) + '01';
+  return h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, (conNombre ? (a.nombre_comercial || a.nombre_fiscal || a.cliente_codigo) + ' · ' : '') + 'Alb. ' + a.serie + '/' + a.numero), h('div', { class: 'sub', style: viejo ? 'color:var(--rojo)' : '' }, fechaES(a.fecha) + (viejo ? ' · de un mes anterior: revisar si está cobrado' : ' · se factura a fin de mes') + (Number(a.a_cuenta) ? ' · a cuenta ' + eur(a.a_cuenta) + ' €' : ''))),
+    h('b', { style: 'white-space:nowrap' + (viejo ? ';color:var(--rojo)' : '') }, eur(a.total) + ' €')); }
+/* Panel completo de quién debe: «Hoy toca recordar», la lista de deudores y los albaranes sin facturar. Para Deudas y Cobros (oficina). */
+function panelDeudores(opc) {
+  opc = opc || {}; const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando lo que deben (Golden y banco)…'));
+  let rs = [], albs = [], txt = '';
+  const busca = h('input', { placeholder: 'Buscar cliente que debe…', oninput: debounce(() => { txt = sinTilde(busca.value); pintar(); }, 200) });
+  const lista = h('div', {});
+  function pintar() {
+    const toca = rs.filter(x => x.toca_hoy), tot = rs.reduce((a, x) => a + Number(x.debe), 0), ven = rs.reduce((a, x) => a + Number(x.vencido), 0);
+    const vis = filtraBusca(rs, txt, x => [x.nombre_comercial, x.nombre_fiscal, x.codigo].join(' '));
+    lista.replaceChildren(...vis.map(x => tarjetaDeudor(x, pintar)), vis.length ? null : h('p', { class: 'vacio' }, rs.length ? 'Nadie con ese nombre.' : 'Nadie debe nada en Golden.'));
+    const viejos = albs.filter(a => a.fecha < hoy().slice(0, 8) + '01'), mes = albs.filter(a => a.fecha >= hoy().slice(0, 8) + '01'), sum = a => a.reduce((s, x) => s + Number(x.total), 0);
+    cont.replaceChildren(
+      h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, 'Nos deben (Golden)'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(tot) + ' €')),
+        h('div', { class: 'sub' }, rs.length + (rs.length === 1 ? ' cliente' : ' clientes') + ' · ' + rs.reduce((a, x) => a + x.n_facturas, 0) + ' facturas · ya tenían que haber pagado ' + eur(ven) + ' € (según cuándo suele pagar cada uno)'),
+        albs.length ? h('div', { class: 'sub' }, '📦 Además, ' + albs.length + ' albaranes sin facturar: ' + eur(sum(albs)) + ' € (abajo)') : null),
+      toca.length ? h('div', { class: 'card', style: 'border-left:5px solid #ea580c;background:rgba(234,88,12,.08)' }, h('div', { class: 'nombre', style: 'color:#ea580c' }, '📣 Hoy toca recordar el pago (' + toca.length + ')'),
+        h('div', { class: 'sub' }, 'Ya ha llegado su día de pago y no consta que hayan pagado. Abre el mensaje de cada uno, revísalo y mándalo tú. Al mandarlo sale de aquí; si paga (Golden o banco confirmado), también.'),
+        ...toca.map(x => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => { busca.value = nomRec(x); txt = sinTilde(busca.value); pintar(); busca.scrollIntoView({ block: 'start' }); } },
+          h('div', {}, h('div', { style: 'font-weight:700' }, nomRec(x)), h('div', { class: 'sub' }, 'su día: ' + fechaES(x.avisar_desde) + (x.ultimo_aviso ? ' · último aviso ' + fechaES(x.ultimo_aviso) : ''))), h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.debe) + ' €')))) : h('div', { class: 'sub', style: 'margin:6px 0' }, '📣 Hoy no toca recordar a nadie.'),
+      h('div', { class: 'letra' }, 'Quién debe y cuánto (' + rs.length + ')'), busca, lista,
+      albs.length ? h('details', { class: 'card', open: !!opc.abrirAlb }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 Albaranes sin facturar en Golden (' + albs.length + ' · ' + eur(sum(albs)) + ' €)'),
+        h('div', { class: 'sub' }, 'Albaranes sueltos que aún no están en ninguna factura. Golden no dice si se han cobrado: los de este mes se facturan a fin de mes; los de meses anteriores (en rojo) hay que mirarlos.'),
+        viejos.length ? h('div', { class: 'letra' }, 'De meses anteriores (' + viejos.length + ' · ' + eur(sum(viejos)) + ' €)') : null, ...viejos.map(a => filaAlbaranSuelto(a, true)),
+        mes.length ? h('div', { class: 'letra' }, 'De este mes (' + mes.length + ' · ' + eur(sum(mes)) + ' €)') : null, ...mes.map(a => filaAlbaranSuelto(a, true))) : null);
+  }
+  /* recargar(): pone los datos al día sin borrar lo que se ve (Deudas se refresca sola cada poco) */
+  let pidiendo = null;
+  cont.recargar = () => pidiendo || (pidiendo = (async () => { try { [rs, albs] = await Promise.all([cobrosRecordar(), albaranesSueltos().catch(() => [])]); if (!cont.querySelector('details[open] textarea')) pintar(); }
+    catch (e) { if (!rs.length) cont.replaceChildren(h('p', { class: 'sub' }, isNetErr(e) ? 'Necesitas conexión para ver quién debe.' : /cobros_recordar|function|schema cache/i.test((e && e.message) || '') ? 'Falta actualizar la base de datos (cobros_recordar).' : msgErr(e))); } finally { pidiendo = null; } })());
+  cont.recargar(); return cont;
+}
 function fechaPrevista(ff, frec, dia) {  /* ff = fecha de la factura (AAAA-MM-DD) → día en que le toca pagar */
   if (!ff) return null; const d = new Date(ff + 'T12:00:00');
   if (frec === 'contado') return ff;
@@ -11878,16 +11998,17 @@ async function sinArchivados(filas) {
 }
 function vistaDeudas() {
   state.view = 'deudas';
-  let modo = LS.get('fj_deudas_modo', 'albaranes'); if ((modo === 'proveedores' && !puedeCompras()) || (modo === 'pago' && !esOficina())) modo = 'albaranes'; let filas = [], dias = {}, facturas = [], cache = false, gold = [], gcli = {}, gfac = [], clis = [], tipoDe = {}, gpag = [], gmar = [], bpc = {}, fPago = LS.get('fj_deu_fpago', 'todos');
+  let modo = LS.get('fj_deudas_modo', esOficina() ? 'clientes' : 'albaranes'); if ((modo === 'proveedores' && !puedeCompras()) || (modo === 'pago' && !esOficina())) modo = 'albaranes'; let filas = [], dias = {}, facturas = [], cache = false, gold = [], gcli = {}, gfac = [], clis = [], tipoDe = {}, gpag = [], gmar = [], bpc = {}, fPago = LS.get('fj_deu_fpago', 'todos'), panelD = null;
   const cont = h('div', { class: 'deu' }), chips = h('div', { class: 'chips' }), pa = h('div', { class: 'pa' }), pb = h('div', { class: 'pb' }), pc = h('div', { class: 'pc' }), pd = h('div', { class: 'deu-pago' });
   const buscar3 = h('input', { placeholder: 'Buscar cliente…', oninput: debounce(() => pintar(), 200) });
   const buscar2 = h('input', { placeholder: 'Buscar cliente…', oninput: debounce(() => pintar(), 200) });
   const r2 = n => Math.round(n * 100) / 100;
   const plazoDe = f => dias[f.cliente_id] != null ? Number(dias[f.cliente_id]) : (f.forma_pago === 'contado' ? 0 : 30);
   const venceDe = f => { const d = new Date(String(f.fecha_entrega).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + plazoDe(f)); return hoy(d); };
-  const pintarChips = () => chips.replaceChildren(...[['albaranes', 'Albaranes por cobrar'], ['clientes', 'Clientes con deuda']].concat(esOficina() ? [['pago', 'Cómo paga cada cliente']] : [], puedeCompras() ? [['proveedores', 'Facturas por pagar']] : []).map(([m, n]) => h('button', { class: 'chip' + (modo === m ? ' on' : ''), onclick: () => { modo = m; LS.set('fj_deudas_modo', m); pintarChips(); mostrar(); } }, n)));
+  const pintarChips = () => chips.replaceChildren(...[['albaranes', 'Facturas por cobrar'], ['clientes', esOficina() ? '📣 Quién debe y avisos' : 'Clientes con deuda']].concat(esOficina() ? [['pago', 'Cómo paga cada cliente']] : [], puedeCompras() ? [['proveedores', 'Facturas por pagar']] : []).map(([m, n]) => h('button', { class: 'chip' + (modo === m ? ' on' : ''), onclick: () => { modo = m; LS.set('fj_deudas_modo', m); pintarChips(); mostrar(); } }, n)));
   function mostrar() { pa.style.display = modo === 'albaranes' ? '' : 'none'; pb.style.display = modo === 'clientes' ? '' : 'none'; pc.style.display = modo === 'proveedores' ? '' : 'none'; pd.style.display = modo === 'pago' ? '' : 'none'; cont.className = 'deu' + (modo === 'proveedores' || modo === 'pago' ? '' : ' dos'); }
   async function cargar() {
+    if (panelD) panelD.recargar();
     try {
       if (!navigator.onLine) throw new TypeError('network');
       const r = await sb.from('v_pedidos_importe').select('*').eq('estado', 'terminado').gt('pendiente', 0.009).order('fecha_entrega').range(0, 4999); if (r.error) throw r.error; filas = await sinArchivados(r.data); LS.set('fj_cobros_pend', filas); cache = false;
@@ -11952,7 +12073,9 @@ function vistaDeudas() {
         ...gmar.map(x => h('div', { class: 'fila', style: 'min-height:44px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || x.codigo || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + (x.fecha_cobro ? ' · pagada el ' + fechaES(x.fecha_cobro) : ''))), x.total ? h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.total) + ' €') : null))) : null;
       pa.prepend(...(marcar ? [marcar] : []), avisoCobro, resG, h('div', { class: 'letra' }, 'Facturas por cobrar en Golden (' + gs.length + ')'), ...gs.map(filaG), ...(ps.length ? [h('div', { class: 'letra' }, 'Albaranes de la app (pruebas)')] : []));
       if (!cl.length) pb.replaceChildren(buscar2);
-      buscar2.after(h('div', { class: 'letra' }, 'Clientes con deuda en Golden (' + gc.length + ')'), ...gc.map(c => h('div', { class: 'card tap', style: c.v ? 'border-left:5px solid var(--rojo)' : '', onclick: () => hoja(c.n + ' · debe ' + eur(r2(c.t)) + '\u00a0€', h('div', {}, ...c.ls.map(filaG))) }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:16px' }, c.n), h('div', { class: 'sub' }, c.ls.length + (c.ls.length === 1 ? ' factura' : ' facturas') + (tipoDe[String(c.ls[0].codigo).toUpperCase()] ? ' · paga: ' + tipoDe[String(c.ls[0].codigo).toUpperCase()].toLowerCase() : '') + ' · toca para verlas'), (() => { const cc = clis.find(z => String(z.codigo || '').toUpperCase() === String(c.ls[0].codigo || '').toUpperCase()); const b = cc && bpc[cc.id]; return b ? h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, '🏦 ' + textoBanco(b)) : null; })()),
+      /* 📣 Quién debe, cuánto, cuándo paga y su mensaje para recordarle (Tito, 6/12/2026): panel de Golden + banco */
+      if (esOficina()) { panelD = panelD || panelDeudores(); pb.prepend(panelD); if (cl.length) buscar2.before(h('div', { class: 'letra' }, 'De la app (pruebas)')); else buscar2.remove(); }
+      else buscar2.after(h('div', { class: 'letra' }, 'Clientes con deuda en Golden (' + gc.length + ')'), ...gc.map(c => h('div', { class: 'card tap', style: c.v ? 'border-left:5px solid var(--rojo)' : '', onclick: () => hoja(c.n + ' · debe ' + eur(r2(c.t)) + '\u00a0€', h('div', {}, ...c.ls.map(filaG))) }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:16px' }, c.n), h('div', { class: 'sub' }, c.ls.length + (c.ls.length === 1 ? ' factura' : ' facturas') + (tipoDe[String(c.ls[0].codigo).toUpperCase()] ? ' · paga: ' + tipoDe[String(c.ls[0].codigo).toUpperCase()].toLowerCase() : '') + ' · toca para verlas'), (() => { const cc = clis.find(z => String(z.codigo || '').toUpperCase() === String(c.ls[0].codigo || '').toUpperCase()); const b = cc && bpc[cc.id]; return b ? h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, '🏦 ' + textoBanco(b)) : null; })()),
         h('div', { style: 'text-align:right' }, h('b', { style: 'font-size:18px;color:var(--rojo)' }, eur(r2(c.t)) + '\u00a0€'), c.v ? h('div', { style: 'color:var(--rojo);font-size:13px;font-weight:700' }, 'vencido\u00a0' + eur(r2(c.v)) + '\u00a0€') : null)))), ...(cl.length ? [h('div', { class: 'letra' }, 'De la app (pruebas)')] : []));
     }
     const tf = r2(facturas.reduce((a, f) => a + Number(f.importe || 0), 0));
@@ -17675,13 +17798,18 @@ async function ljBanco(desde, hasta) {
   let dd; try { dd = await bancoDatos(desde, hasta); }
   catch (e) { if (/banco_|schema cache|relation|PGRST205|42P01/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || ''))) return { filas: [['Fecha']], n: 0, aviso: '', nota: 'El banco todavía no está creado en la base de datos: no se manda.' }; throw e; }
   const { movs, per } = dd;
-  const filas = [['Fecha', 'Fecha valor', 'Entra / Sale', 'Importe', 'Concepto del banco', 'Cliente / Proveedor / Otro', 'Nombre', 'NIF', 'Código postal', 'Factura(s)', 'Estado', 'Cambios después de confirmar']];
+  /* Tipo de gasto de cada salida (v_banco_gastos) y resumen al final (Tito, 6/12/2026: «que el informe de Jorge recoja cobros y gastos del banco completos») */
+  const gas = {}; try { (await gesTodas(() => sb.from('v_banco_gastos').select('id,grupo,gasto').gte('fecha', desde).lte('fecha', hasta))).forEach(g => { gas[g.id] = g; }); } catch (e) { }
+  const filas = [['Fecha', 'Fecha valor', 'Entra / Sale', 'Importe', 'Concepto del banco', 'Tipo de gasto', 'Cliente / Proveedor / Otro', 'Nombre', 'NIF', 'Código postal', 'Factura(s)', 'Estado', 'Cambios después de confirmar']];
   let ent = 0, sal = 0, pend = 0;
   movs.forEach(m => { if (m.tipo === 'entrada') ent += m.importe; else sal += m.importe; const ok = m.estado === 'confirmado'; if (!ok) pend++;
     const pr = !ok && m.persona;   // propuesto por scripts/banco/subir-banco.mjs (nombre o factura): sale, marcado como propuesta
-    filas.push([fechaES(m.fecha), m.fecha_valor ? fechaES(m.fecha_valor) : '', m.tipo === 'entrada' ? 'Entra' : 'Sale', gesNum(m.importe), m.concepto, ok || pr ? ({ cliente: 'Cliente', proveedor: 'Proveedor', otro: 'Otro' }[m.quien_tipo] || '') : '',
+    filas.push([fechaES(m.fecha), m.fecha_valor ? fechaES(m.fecha_valor) : '', m.tipo === 'entrada' ? 'Entra' : 'Sale', gesNum(m.importe), m.concepto, gas[m.id] ? gas[m.id].grupo + ' · ' + gas[m.id].gasto : '', ok || pr ? ({ cliente: 'Cliente', proveedor: 'Proveedor', otro: 'Otro' }[m.quien_tipo] || '') : '',
       ok || pr ? m.persona || '' : '', ok || pr ? m.nif || '' : '', ok || pr ? m.cp || '' : '', ok || pr ? bancoFactTxt(m.facturas) : '', ok ? 'Confirmado' : pr ? 'PROPUESTO (sin confirmar)' : 'SIN CONFIRMAR', m.cambios.filter(c => c.accion !== 'confirmado').map(c => bancoTextoCambio(c, per)).join(' | ')]); });
   filas.push([]); filas.push(['', '', 'Entradas', gesNum(ent)]); filas.push(['', '', 'Salidas', gesNum(sal)]); filas.push(['', '', 'Diferencia', gesNum(ent - sal)]);
+  const sumE = {}, sumS = {}; movs.forEach(m => { if (m.tipo === 'entrada') { const k = m.persona ? ({ cliente: 'Cobros de clientes', proveedor: 'Abonos de proveedores', otro: 'Datáfono, efectivo, traspasos y otros' }[m.quien_tipo] || 'Otras entradas') + (m.estado === 'confirmado' ? '' : ' (propuesto, sin confirmar)') : 'Entradas sin identificar'; sumE[k] = (sumE[k] || 0) + m.importe; } else { const k = gas[m.id] ? gas[m.id].grupo : 'Por identificar'; sumS[k] = (sumS[k] || 0) + m.importe; } });
+  filas.push([]); filas.push(['', '', 'ENTRADAS POR TIPO']); Object.entries(sumE).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => filas.push(['', '', k, gesNum(v)]));
+  filas.push([]); filas.push(['', '', 'SALIDAS POR TIPO DE GASTO']); Object.entries(sumS).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => filas.push(['', '', k, gesNum(v)]));
   return { filas, n: movs.length, aviso: pend ? '⚠️ ' + pend + ' movimiento(s) del banco SIN CONFIRMAR (salen sin nombre). Confírmalos en Más › «🏦 Banco».' : '',
     nota: 'Entradas ' + eur(ent) + '\u00a0€ · Salidas ' + eur(sal) + '\u00a0€ · ' + (movs.length - pend) + ' de ' + movs.length + ' confirmados' };
 }
@@ -17788,10 +17916,43 @@ function bancoFormulario(M, m, prop, alGuardar) {
     chips, cuerpo, comCampo('Nota', nota), conf ? comCampo('Motivo del cambio', motivo) : null, bOk, bDes);
 }
 /* ---------- Pantalla ---------- */
+/* 📊 Salidas del banco por tipo de gasto (Tito, 6/12/2026: «Gastos y cobros con todo. Recuerda lo de las nóminas y gastos de oficina»).
+   Clasificadas en la base (vista v_banco_gastos, mismas reglas que la Cuenta de resultados). Cuentas: 4501 = la de la S.L.; 1450 y 8774 se enseñan aparte. */
+const BANCO_CUENTA_NOM = { '4501': 'S.L. (…4501)', '1450': 'cuenta …1450', '8774': 'cuenta …8774' };
+function panelGastosBanco(mes) {
+  const cont = h('div', {}, h('p', { class: 'vacio' }, 'Clasificando las salidas…')); cont.dataset.mes = mes;
+  let cta = LS.get('fj_banco_gcta', '4501'), anio = LS.get('fj_banco_ganio', false), G = null, nom = null;
+  async function cargar() {
+    const [y, mm] = mes.split('-').map(Number), desde = anio ? y + '-01-01' : mes + '-01', hasta = mes + '-' + String(new Date(y, mm, 0).getDate()).padStart(2, '0');
+    try { G = await gesTodas(() => sb.from('v_banco_gastos').select('cuenta,fecha,importe,concepto,grupo,gasto,en_resultado,persona').gte('fecha', desde).lte('fecha', hasta).order('fecha'));
+      nom = null; if (veSueldos()) { const q = await sb.from('gastos_personal').select('mes,liquido').gte('mes', desde).lte('mes', hasta); if (!q.error) nom = (q.data || []).reduce((a, x) => a + Number(x.liquido || 0), 0); }
+      pintar(); }
+    catch (e) { cont.replaceChildren(h('p', { class: 'sub' }, isNetErr(e) ? 'Necesitas conexión.' : /v_banco_gastos|schema cache/i.test((e && e.message) || '') ? 'Falta actualizar la base de datos (v_banco_gastos).' : msgErr(e))); }
+  }
+  function pintar() {
+    const ls = G.filter(m => cta === 'todas' || String(m.cuenta).endsWith(cta)), por = {};
+    ls.forEach(m => { const g = por[m.grupo] || (por[m.grupo] = { t: 0, n: 0, res: m.en_resultado, sub: {}, ls: [] }); g.t += Number(m.importe); g.n++; g.ls.push(m); g.sub[m.gasto] = (g.sub[m.gasto] || 0) + Number(m.importe); });
+    const gs = Object.entries(por).sort((a, b) => b[1].t - a[1].t), tot = ls.reduce((a, m) => a + Number(m.importe), 0), enRes = ls.filter(m => m.en_resultado).reduce((a, m) => a + Number(m.importe), 0);
+    const SUELDOS_G = ['Nóminas', 'Seguridad Social e IRPF'];  /* el detalle de cada nómina, solo quien ve sueldos */
+    const chip = (v, t, on, f) => h('button', { class: 'chip' + (on ? ' on' : ''), onclick: f }, t);
+    cont.replaceChildren(
+      h('div', { class: 'chips' }, ...['4501', '1450', '8774', 'todas'].map(c => chip(c, c === 'todas' ? 'Todas las cuentas' : BANCO_CUENTA_NOM[c], cta === c, () => { cta = c; LS.set('fj_banco_gcta', c); pintar(); }))),
+      h('div', { class: 'chips' }, chip(0, 'Este mes', !anio, () => { anio = false; LS.set('fj_banco_ganio', false); cargar(); }), chip(1, 'Desde enero hasta este mes', anio, () => { anio = true; LS.set('fj_banco_ganio', true); cargar(); })),
+      h('div', { class: 'card' }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, 'Sale del banco'), h('div', { class: 'tot-num', style: 'color:#b91c1c' }, eur(tot) + ' €')),
+        h('div', { class: 'sub' }, 'De eso, gastos de la empresa (los que restan en la Cuenta de resultados): ' + eur(enRes) + ' €. El resto es género a proveedores, nóminas y Seguridad Social, préstamo, Hacienda o traspasos.')),
+      ...gs.map(([g, x]) => h('details', { class: 'card' }, h('summary', { style: 'min-height:44px;cursor:pointer' }, h('span', { style: 'font-weight:700' }, g), ' · ', h('b', {}, eur(x.t) + ' €'), h('span', { class: 'sub' }, ' · ' + x.n + (x.n === 1 ? ' pago' : ' pagos') + (x.res ? '' : ' · no resta en el resultado'))),
+        g === 'Nóminas' && nom != null ? h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, 'Según las nóminas apuntadas (Gastos de personal), líquido de estos meses: ' + eur(nom) + ' €' + (Math.abs(nom - x.t) > 1 ? ' · diferencia con el banco: ' + eur(x.t - nom) + ' € (otras cuentas, adelantos o meses que faltan)' : ' · cuadra con el banco')) : null,
+        ...(SUELDOS_G.includes(g) && !veSueldos() ? [h('div', { class: 'sub' }, 'El detalle de cada nómina solo lo ve quien tiene permiso de sueldos.')] : Object.entries(x.sub).sort((a, b) => b[1] - a[1]).map(([c, v]) => h('div', { class: 'fila', style: 'padding:3px 0' }, h('span', {}, c), h('b', {}, eur(v) + '\u00a0€')))),
+        ...(SUELDOS_G.includes(g) && !veSueldos() ? [] : [h('div', { class: 'letra' }, 'Pagos'), ...x.ls.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 200).map(m => h('div', { class: 'fila', style: 'min-height:36px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { class: 'sub' }, fechaES(m.fecha) + ' · …' + String(m.cuenta).slice(-4)), h('div', { style: 'font-size:13px;word-break:break-word' }, m.persona || String(m.concepto || '').slice(0, 110))), h('b', { style: 'white-space:nowrap' }, eur(m.importe) + ' €')))]))),
+      gs.length ? null : h('p', { class: 'vacio' }, 'No hay salidas en este periodo.'),
+      h('div', { class: 'sub' }, 'La 4501 es la cuenta de la S.L. (la de la Cuenta de resultados). «Por identificar»: díselo a Claude y lo clasifica.'));
+  }
+  cargar(); return cont;
+}
 function vistaBanco() {
   state.view = 'banco'; if (!esOficina() || !BANCO_APP) { go('inicio'); return; }
   const mesHoy = hoy().slice(0, 7);
-  let mes = LS.get('fj_banco_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = LS.get('fj_banco_filtro', 'pend'); let datos = null, M = null, props = {}, buscando = false;
+  let mes = LS.get('fj_banco_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = LS.get('fj_banco_filtro', 'pend'); let datos = null, M = null, props = {}, buscando = false, gastosEl = null;
   const MESES_B = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')); const etqMes = h('b', { style: 'flex:1;text-align:center;font-size:18px' });
   const bSig = h('button', { class: 'ghost', style: 'min-height:48px;width:64px;flex:none', onclick: () => mover(1) }, '▶');
@@ -17852,15 +18013,16 @@ function vistaBanco() {
     const ent = todos.filter(m => m.tipo === 'entrada').reduce((a, m) => a + m.importe, 0), sal = todos.filter(m => m.tipo === 'salida').reduce((a, m) => a + m.importe, 0);
     const pend = todos.filter(m => m.estado !== 'confirmado'); const seguras = pend.filter(m => props[m.id] && props[m.id].nivel === 'alta' && props[m.id].persona && props[m.id].persona.nif && props[m.id].persona.cp).length;
     if (filtro === 'pend' && !pend.length && todos.length) filtro = 'todo';
-    const lista = todos.filter(m => filtro === 'todo' ? true : filtro === 'pend' ? m.estado !== 'confirmado' : filtro === 'conf' ? m.estado === 'confirmado' : m.tipo === filtro);
+    if (filtro === 'gastos') gastosEl = gastosEl && gastosEl.dataset.mes === mes ? gastosEl : panelGastosBanco(mes);
+    const lista = filtro === 'gastos' ? [] : todos.filter(m => filtro === 'todo' ? true : filtro === 'pend' ? m.estado !== 'confirmado' : filtro === 'conf' ? m.estado === 'confirmado' : m.tipo === filtro);
     const cifra = (t, v, col) => h('div', { style: 'flex:1;text-align:center' }, h('div', { class: 'sub' }, t), h('b', { style: 'font-size:17px;color:' + col }, eur(v) + '\u00a0€'));
     cont.replaceChildren(...[
       h('div', { class: 'card', style: 'display:flex;gap:6px' }, cifra('Entra', ent, '#15803d'), cifra('Sale', sal, '#b91c1c'), h('div', { style: 'flex:1;text-align:center' }, h('div', { class: 'sub' }, 'Confirmados'), h('b', { style: 'font-size:17px' }, (todos.length - pend.length) + ' / ' + todos.length))),
       buscando ? h('div', { class: 'card', style: 'background:#e0f2fe;border-color:#38bdf8;font-weight:600' }, '⏳ Buscando de quién es cada movimiento y qué factura paga…') : null,
       pend.length ? h('div', { class: 'aviso-card' }, '⚠️ ' + pend.length + ' movimiento(s) sin confirmar. Toca cada uno: la app te propone de quién es y qué factura paga.') : null,
       seguras ? h('button', { class: 'guardar', style: 'width:100%;background:#15803d;background-image:none;margin:6px 0', onclick: confirmarSeguras }, '✔ Confirmar las ' + seguras + ' propuestas seguras (verdes)') : null,
-      h('div', { class: 'chips' }, ...[['pend', '⚠️ Sin confirmar' + (pend.length ? ' (' + pend.length + ')' : '')], ['conf', '✔ Confirmados'], ['entrada', '➕ Entradas'], ['salida', '➖ Salidas'], ['todo', 'Todo']].map(([v, t]) => h('button', { class: 'chip' + (filtro === v ? ' on' : ''), onclick: () => { filtro = v; LS.set('fj_banco_filtro', v); pintar(); } }, t))),
-      ...(lista.length ? lista.map(tarjeta) : [h('p', { class: 'vacio' }, todos.length ? 'No hay movimientos con este filtro.' : 'No hay movimientos del banco en este mes. Sube el fichero del banco (arriba).')])].filter(Boolean));
+      h('div', { class: 'chips' }, ...[['pend', '⚠️ Sin confirmar' + (pend.length ? ' (' + pend.length + ')' : '')], ['conf', '✔ Confirmados'], ['entrada', '➕ Entradas'], ['salida', '➖ Salidas'], ['gastos', '📊 Gastos por tipo'], ['todo', 'Todo']].map(([v, t]) => h('button', { class: 'chip' + (filtro === v ? ' on' : ''), onclick: () => { filtro = v; LS.set('fj_banco_filtro', v); pintar(); } }, t))),
+      ...(filtro === 'gastos' ? [gastosEl] : lista.length ? lista.map(tarjeta) : [h('p', { class: 'vacio' }, todos.length ? 'No hay movimientos con este filtro.' : 'No hay movimientos del banco en este mes. Sube el fichero del banco (arriba).')])].filter(Boolean));
   }
   $app.replaceChildren(shell('Banco', h('div', {},
     h('p', { class: 'sub' }, 'Sube el fichero del banco (Norma 43 o el Excel, un movimiento por línea). La app propone de quién es cada movimiento (cliente o proveedor, con NIF y CP) y qué factura paga; tú lo confirmas o lo corriges. Si subes dos veces el mismo fichero, no se repite nada. Sale en «Informes para Jorge».'),
