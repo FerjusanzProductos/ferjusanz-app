@@ -11844,11 +11844,12 @@ function bloqueMensajeCliente(o) {
   const copiar = async () => { try { await navigator.clipboard.writeText(ta.value); return true; } catch (e) { return false; } };
   const soloTexto = sinApuntar => { abrirWhatsApp(telWa(c.telefono), ta.value, waPkg()); if (!sinApuntar && o.alEnviar) o.alEnviar('whatsapp'); };
   /* El PDF eligiendo el chat (lo de antes): queda en «Más opciones» */
-  const conPdfEligiendo = async () => { if (!listo || deNoche()) return;
+  /* otro = mandárselo a otra persona (Dani, Cristian, el padre…), no al cliente (Tito, 6/12/2026): ni horario de clientes ni cuenta como aviso mandado */
+  const conPdfEligiendo = async otro => { if (!listo || (!otro && deNoche())) return;
     if (pdf && navigator.canShare && navigator.canShare({ files: [pdf] })) { await copiar(); toast('Elige ' + waNom() + ' y el chat. Si no sale el texto, mantén pulsado y «Pegar»', 'ok');
-      try { await navigator.share({ files: [pdf], text: ta.value, title: 'Facturas de Ferjusanz' }); if (o.alEnviar) o.alEnviar('whatsapp'); } catch (e) { if (!e || e.name !== 'AbortError') toast('No se pudo adjuntar el PDF', 'err'); } return; }
+      try { await navigator.share({ files: [pdf], text: ta.value, title: 'Facturas de Ferjusanz' }); if (o.alEnviar && !otro) o.alEnviar('whatsapp'); } catch (e) { if (!e || e.name !== 'AbortError') toast('No se pudo adjuntar el PDF', 'err'); } return; }
     if (pdf) { const u = URL.createObjectURL(pdf), a = h('a', { href: u, download: pdf.name }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas: adjúntalo en el chat con el clip 📎', 'ok'); }
-    soloTexto(); };
+    if (otro) abrirWhatsApp('', ta.value, waPkg()); else soloTexto(); };
   const b64 = f => f.arrayBuffer().then(ab => { let bin = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); });
   const porCorreo = async () => { const f = pdf || (pdfP ? await Promise.race([pdfP, new Promise(r => setTimeout(() => r(null), 15000))]) : null);
     const r = await sb.functions.invoke('cliente-correo', { body: { cliente_id: c.id, asunto: o.asunto || 'Ferjusanz', texto: sinAvisoWa(ta.value), pdf: f ? await b64(f) : null, nombre_pdf: f ? f.name : null } });
@@ -11874,9 +11875,11 @@ function bloqueMensajeCliente(o) {
     h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer;color:' + (o.color || '#1d4ed8') }, o.titulo), ...(o.notas || []).map(t => h('div', { class: 'sub' }, t)), est, ta,
     bPrin, dest,
     h('div', { style: 'display:flex;gap:6px;margin-top:6px' },
+      h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: () => conPdfEligiendo(true) }, '👥 A otra persona'),
       h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: async () => { if (!listo) return; if (await copiar()) { toast('Copiado: pégalo donde quieras', 'ok'); if (o.alEnviar) o.alEnviar('copiado'); } else ta.select(); } }, '📋 Copiar')),
+    h('div', { class: 'sub', style: 'margin-top:2px' }, '👥 «A otra persona»: el mismo mensaje con el PDF por ' + waNom() + ' a quien elijas (Dani, Cristian, tu padre…).'),
     h('details', { style: 'margin-top:6px' }, h('summary', { class: 'sub', style: 'cursor:pointer;min-height:32px' }, 'Más opciones'),
-      h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:4px' }, peq('📎 ' + waNom() + ' con el PDF (eligiendo el chat)', conPdfEligiendo), peq('✉️ Abrir en mi correo', () => { if (!listo || deNoche()) return; location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); if (o.alEnviar) o.alEnviar('correo'); }), peq('👀 Ver su página', () => { if (tok) window.open(urlPortal(tok), '_blank'); }), cw)),
+      h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:4px' }, peq('📎 ' + waNom() + ' con el PDF (eligiendo el chat)', () => conPdfEligiendo(false)), peq('✉️ Abrir en mi correo', () => { if (!listo || deNoche()) return; location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); if (o.alEnviar) o.alEnviar('correo'); }), peq('👀 Ver su página', () => { if (tok) window.open(urlPortal(tok), '_blank'); }), cw)),
     h('div', { class: 'sub', style: 'margin-top:4px' }, 'Nunca se manda solo: lo envías tú. Lleva lo que debe, el número de cuenta y el enlace a su página (sus facturas pagadas y pendientes, cada una en PDF, y sus albaranes).'));
   if (o.abierto) prepara();
   return det;
