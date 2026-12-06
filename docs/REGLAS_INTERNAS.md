@@ -251,6 +251,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Con eso la app avisa en Cobros › Deudas › «📅 Avisos de cobro» (y el Panel Ferjusanz cada mañana): **le toca pagar en 7 días**, **se ha pasado su fecha** y **han pagado esta semana** (lo marcado como cobrado en Golden).
 - Si no está apuntado, la fecha es **supuesta**: factura de fin de mes = al mes, **día 7 del mes siguiente** («la primera semana»).
 - Las fechas de cobro de Golden **no sirven** para saber el día real de pago: las facturas de albaranes ya pagados salen cobradas el mismo día de la factura, y el resto el día en que se marcó. El día real lo da el **banco** (Más › «🏦 Banco», subiendo el fichero de movimientos).
+- **Cuentas del banco** (Tito, 6/12/2026): se trabaja con la de la **S.L. (CaixaBank …4501)**: los clientes pagan ahí y es la que sale en los mensajes y facturas. La de la **C.B. (…1450)** ya casi no se usa (saldo 0 € el 1/12/2026), pero lo que entre en ella se vigila: si un cliente paga una factura de la S.L. a la C.B., avisarle de la cuenta buena y pasar el dinero a la S.L. La …8774 lleva recibos de casa (IBI, luz, agua), no es de la empresa. En la app, Más › Banco abre con la S.L.
 
 ## Clientes que no se contactan (Fernando, 18/11/2026)
 - Las tareas comerciales (Comercial del día, Plan de la semana, Leads) **solo proponen clientes con `activo = true`**. Los inactivos no salen en «a quién llamo», «clientes a recuperar» ni «clientes que se enfrían».
