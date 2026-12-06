@@ -30,7 +30,7 @@ begin
   )
   select jsonb_build_object('ok', true,
     'iban', (select iban from empresa limit 1), 'nif_empresa', (select nif from empresa limit 1),
-    'debe', coalesce((select sum(pend) from f where estado = 'PEN' and not conf), 0),
+    'debe', coalesce((select sum(pend) from t where estado = 'PEN' and not conf), 0),   -- todo lo pendiente, sea de la fecha que sea
     'facturas', coalesce((select jsonb_agg(jsonb_build_object('numero', numero, 'fecha', fecha, 'base', base, 'total', total,
         'estado', case when estado = 'PEN' and not conf and pend > 0.009 then 'pendiente' when estado = 'AN' then 'anulada' when estado is null then 'sin dato' else 'pagada' end,
         'pend', case when estado = 'PEN' and not conf then pend end, 'pagada_el', case when estado = 'CO' then fecha_cobro_pago end, 'albaranes', albaranes)
