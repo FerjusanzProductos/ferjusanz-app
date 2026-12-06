@@ -18132,8 +18132,9 @@ function previsionBanco() {
   hasta = LS.get('fj_prev_hasta_k', 0); hasta = (OPC[hasta] || OPC[0])[0];
   async function cargar() {
     try {
-      const [sal, rs, mv] = await Promise.all([saldosCierreBanco(['4501', '1450']), cobrosRecordar(),
-        gesTodas(() => sb.from('banco_movimientos').select('cuenta,fecha,tipo,importe,quien_tipo,concepto').or('cuenta.like.%4501,cuenta.like.%1450').gte('fecha', menosMeses(hoyS, 3)).lte('fecha', hoyS))]);
+      const [sal, rs] = await Promise.all([saldosCierreBanco(['4501', '1450']), cobrosRecordar()]);
+      const d0 = menosMeses(masDias((sal['4501'] || {}).fecha || hoyS, 1), 3);   /* desde el principio de la ventana del 3.er mes */
+      const mv = await gesTodas(() => sb.from('banco_movimientos').select('id,cuenta,fecha,tipo,importe').or('cuenta.like.%4501,cuenta.like.%1450').gte('fecha', d0).lte('fecha', hoyS).order('fecha').order('id'));
       R = { sal, rs, mv }; pintar();
     } catch (e) { el.replaceChildren(h('div', { class: 'card sub' }, isNetErr(e) ? 'Sin conexión: no puedo calcular la previsión.' : 'No se ha podido calcular la previsión (' + msgErr(e) + ').')); }
   }
