@@ -12,53 +12,54 @@ returns text language sql immutable set search_path = public as $$
                split_part(concepto, ' · ', 3) p3, split_part(concepto, ' · ', 4) p4) x;
 $$;
 
+-- plpgsql «el primero que encaje y fuera»: con VALUES miraba todas las reglas en cada fila y el año tardaba 10 s.
+drop function if exists public.banco_clase(text, numeric) cascade;
 create or replace function public.banco_clase(concepto text, importe numeric)
 returns table(grupo text, gasto text, en_resultado boolean)
-language sql immutable set search_path = public as $$
-  with k as (select banco_clave(concepto) k)
-  select g, c, r from k, lateral (select * from (values
-    (1, k ~ '^(\S+ / )?(NOMINA|SUELDO|SIELDO)', 'Nóminas', 'Nóminas (transferencias)', false),
-    (2, k ~ '(TGSS|SEGURIDAD SOCIAL)', 'Seguridad Social e IRPF', 'Seguridad Social (TGSS)', false),
-    (3, k ~ 'I\.?R\.?P\.?F\.? MOD\.? ?111', 'Seguridad Social e IRPF', 'IRPF de las nóminas (modelo 111)', false),
-    (4, k ~ '^LIQUIDACION/FINIQ', 'Personal (otros)', 'Finiquito', true),
-    (5, k ~ '^EUROPREVEN', 'Personal (otros)', 'Prevención de riesgos laborales', true),
-    (6, k ~ '^PREVENTIA', 'Personal (otros)', 'Formación', true),
-    (10, k ~ '^(PAGARE|FRUTAS|FRUTS|PATATAS|EUROPATATAS|PALACIOS ROCA|COMERCIO DE PATAT|GREEN SELECT|HIJOS DE SINFOROS|MANGUAN|EJ GALVEZ|MORENO HUERTA|CENTRIMERCA|HERMANOS BONILLA|RIEGO FRESH|FRUITS CMR|JOSE M NADADOR|EUROPEA DE FRUTAS|RIAZA|IBERICA DE PATATA|CIA FRU VER|TORRES HNOS|FACTURAS? |FAC\.|ALB\. N|MITAD FACTURA|SEGUNDA MITAD|PAGO FACTURA)'
-        or k ~ '/ (EL PARLENO|COMERCIAL PATALETA|PYFEM|RECTIFICADOS CAS|HERMANOS FERNANDEZ)', 'Proveedores (mercancía)', 'Pagos a proveedores de género', false),
-    (11, k = 'MERCAMADRID' and round(importe, 2) <> 68.40, 'Proveedores (mercancía)', 'Compras con tarjeta en los puestos', false),
-    (20, k ~ '^TELEFURGO', 'Furgonetas', 'Alquiler de furgonetas (Telefurgo)', true),
-    (21, k ~ '^TRANSOLVER', 'Furgonetas', 'Leasing (Transolver)', true),
-    (22, k ~ '^(KINTO|PAGO LEASING FERN|RCI BANQUE)', 'Furgonetas', 'Renting / leasing de furgoneta', true),
-    (23, k ~ '^PAGO DE FURGONETA', 'Furgonetas', 'Pago de furgoneta', true),
-    (24, k ~ '^(FACTURA TOYOTA|AUTOS SANCHEZ|ACR HORTALEZA)', 'Furgonetas', 'Taller', true),
-    (25, k ~ '^AGUILA NEUMATICOS', 'Furgonetas', 'Neumáticos', true),
-    (26, k ~ '^ITV', 'Furgonetas', 'ITV', true),
-    (27, k ~ '^(CASTELLANA DE AUT|VIA T)', 'Furgonetas', 'Peajes y Vía T', true),
-    (28, k ~ '^(HNOS LLORENTE|GASOLINERA|E\.? ?S\.|ES AUTOVIA|ESTACION|MOEVE|CEPSA|SEMUTRANSA|REPSOL|GALP|BP )', 'Furgonetas', 'Gasoil', true),
-    (30, k ~ '^MERCAMADRID PUNTO', 'Mercamadrid', 'Entradas a Mercamadrid', true),
-    (31, k ~ '^MERCAMADRID' and round(importe, 2) = 68.40, 'Mercamadrid', 'Abono de parking', true),
-    (40, k ~ '^(DELOLEGAL|PECO ROJO|FISCONSA|GOLDEN SOFT|SEVIAM|.*MYBOX)', 'Gestoría y servicios', 'Gestoría, Golden y servicios', true),
-    (41, k ~ '^(VODAFONE|ORANGE)', 'Oficina', 'Teléfonos', true),
-    (42, k ~ '^(GOOGLE|TIKTOK)', 'Oficina', 'Google y TikTok', true),
-    (43, k ~ '^(FERRETERIA|LAUDELAN|MANTENIMIENTO|COMPRA CON TARJETA|ESTANCO)', 'Oficina', 'Compras pequeñas con tarjeta', true),
-    (44, k ~ '^(HIDROGESTION|COMERCIALIZADORA REGULADA|CANAL DE ISABEL|IBERDROLA|ENDESA|NATURGY)', 'Oficina', 'Luz, gas y agua', true),
-    (45, k ~ '^(ALQUILER DESPACHO|PARTE PROPORCIONA)', 'Oficina', 'Alquiler (ya en gastos fijos)', false),
-    (50, k ~ '^(AXA|ALLIANZ|ZURICH|OCCIDENT|MAPFRE)', 'Seguros', 'Seguros', true),
-    (51, k ~ '^(RESTAURANTE|BURGER|NARCEA|MACHUPICHU|ASADOR|BAR |LA BARRIKA|CASTILLEJO|ALDEA DEL FRESNO|SANSE I)', 'Comidas', 'Desayunos y comidas', true),
-    (52, k ~ '^MASTER CORPORATE', 'Tarjeta de empresa', 'Recibo de la tarjeta Mastercard', true),
-    (53, k ~ '^(SERVICIO FACTURAS|SERV\.|INTERES\.|PRECIO|CUOTA T\.|LIQUIDACION CTA|PAGO TIMBRES|T\.PLANAMYCOMMERCE|PR\.|TARIFA PLANA|MANTENIMIENTO TPV|V\.NEGOCIOS|C\.AGROBANK)', 'Banco', 'Comisiones, intereses y datáfono', true),
-    (54, k ~ '^(ITP|PAGO AYTO|AYUNTAMIENTO|ORGANISMO AUTONOMO)', 'Impuestos y tasas', 'Ayuntamiento (IBI, tasas) e ITP', true),
-    (55, k ~ '^DIF\.INGRESO CAJERO', 'Descuadres', 'Descuadre al ingresar efectivo', true),
-    (56, k ~ '^DEVOLUCI[OÓ]N CHEQUE|^PRECIO DEVOL', 'Banco', 'Cheques devueltos', true),
-    (59, k ~ 'ERROR CUENTA BANCARIA', 'Fuera de resultados', 'Devoluciones a clientes (pagaron a otra cuenta)', false),
-    (60, k ~ 'PRESTAMO', 'Fuera de resultados', 'Préstamo (cuotas)', false),
-    (61, k ~ '^LUBRIMATIC', 'Fuera de resultados', 'Lubrimatic (deuda de 2025)', false),
-    (62, k ~ '^(TRASPASO A FERNAN|FERNANDO SANZ|TRASFE A FERNANDO|JULIAN SANZ|TRASPASO )', 'Fuera de resultados', 'Pagos a los socios fuera de nómina', false),
-    (63, k ~ '(IMPUESTOS|PAGO HACIENDA|I\.V\.A\.|MODELO 303|MOD\. ?115|MOD\. ?303)', 'Fuera de resultados', 'Hacienda (IVA y retenciones del alquiler)', false),
-    (64, k ~ 'DETIR|EMBARGOS', 'Fuera de resultados', 'Anticipos devueltos y embargos', false),
-    (65, k ~ '^(FERJUSANZ|PAGO TRASPASOS)', 'Fuera de resultados', 'Traspasos a otra cuenta', false),
-    (99, true, 'Por identificar', 'Sin clasificar', true)
-  ) v(o, ok, g, c, r) where ok order by o limit 1) x;
+language plpgsql immutable set search_path = public as $$
+declare k text := banco_clave(concepto);
+begin
+  if k ~ '^(\S+ / )?(NOMINA|SUELDO|SIELDO)' then grupo := 'Nóminas'; gasto := 'Nóminas (transferencias)'; en_resultado := false; return next; return; end if;
+  if k ~ '(TGSS|SEGURIDAD SOCIAL)' then grupo := 'Seguridad Social e IRPF'; gasto := 'Seguridad Social (TGSS)'; en_resultado := false; return next; return; end if;
+  if k ~ 'I\.?R\.?P\.?F\.? MOD\.? ?111' then grupo := 'Seguridad Social e IRPF'; gasto := 'IRPF de las nóminas (modelo 111)'; en_resultado := false; return next; return; end if;
+  if k ~ '^LIQUIDACION/FINIQ' then grupo := 'Personal (otros)'; gasto := 'Finiquito'; en_resultado := true; return next; return; end if;
+  if k ~ '^EUROPREVEN' then grupo := 'Personal (otros)'; gasto := 'Prevención de riesgos laborales'; en_resultado := true; return next; return; end if;
+  if k ~ '^PREVENTIA' then grupo := 'Personal (otros)'; gasto := 'Formación'; en_resultado := true; return next; return; end if;
+  if k ~ '^(PAGARE|FRUTAS|FRUTS|PATATAS|EUROPATATAS|PALACIOS ROCA|COMERCIO DE PATAT|GREEN SELECT|HIJOS DE SINFOROS|MANGUAN|EJ GALVEZ|MORENO HUERTA|CENTRIMERCA|HERMANOS BONILLA|RIEGO FRESH|FRUITS CMR|JOSE M NADADOR|EUROPEA DE FRUTAS|RIAZA|IBERICA DE PATATA|CIA FRU VER|TORRES HNOS|FACTURAS? |FAC\.|ALB\. N|MITAD FACTURA|SEGUNDA MITAD|PAGO FACTURA)' or k ~ '/ (EL PARLENO|COMERCIAL PATALETA|PYFEM|RECTIFICADOS CAS|HERMANOS FERNANDEZ)' then grupo := 'Proveedores (mercancía)'; gasto := 'Pagos a proveedores de género'; en_resultado := false; return next; return; end if;
+  if k = 'MERCAMADRID' and round(importe, 2) <> 68.40 then grupo := 'Proveedores (mercancía)'; gasto := 'Compras con tarjeta en los puestos'; en_resultado := false; return next; return; end if;
+  if k ~ '^TELEFURGO' then grupo := 'Furgonetas'; gasto := 'Alquiler de furgonetas (Telefurgo)'; en_resultado := true; return next; return; end if;
+  if k ~ '^TRANSOLVER' then grupo := 'Furgonetas'; gasto := 'Leasing (Transolver)'; en_resultado := true; return next; return; end if;
+  if k ~ '^(KINTO|PAGO LEASING FERN|RCI BANQUE)' then grupo := 'Furgonetas'; gasto := 'Renting / leasing de furgoneta'; en_resultado := true; return next; return; end if;
+  if k ~ '^PAGO DE FURGONETA' then grupo := 'Furgonetas'; gasto := 'Pago de furgoneta'; en_resultado := true; return next; return; end if;
+  if k ~ '^(FACTURA TOYOTA|AUTOS SANCHEZ|ACR HORTALEZA)' then grupo := 'Furgonetas'; gasto := 'Taller'; en_resultado := true; return next; return; end if;
+  if k ~ '^AGUILA NEUMATICOS' then grupo := 'Furgonetas'; gasto := 'Neumáticos'; en_resultado := true; return next; return; end if;
+  if k ~ '^ITV' then grupo := 'Furgonetas'; gasto := 'ITV'; en_resultado := true; return next; return; end if;
+  if k ~ '^(CASTELLANA DE AUT|VIA T)' then grupo := 'Furgonetas'; gasto := 'Peajes y Vía T'; en_resultado := true; return next; return; end if;
+  if k ~ '^(HNOS LLORENTE|GASOLINERA|E\.? ?S\.|ES AUTOVIA|ESTACION|MOEVE|CEPSA|SEMUTRANSA|REPSOL|GALP|BP )' then grupo := 'Furgonetas'; gasto := 'Gasoil'; en_resultado := true; return next; return; end if;
+  if k ~ '^MERCAMADRID PUNTO' then grupo := 'Mercamadrid'; gasto := 'Entradas a Mercamadrid'; en_resultado := true; return next; return; end if;
+  if k ~ '^MERCAMADRID' and round(importe, 2) = 68.40 then grupo := 'Mercamadrid'; gasto := 'Abono de parking'; en_resultado := true; return next; return; end if;
+  if k ~ '^(DELOLEGAL|PECO ROJO|FISCONSA|GOLDEN SOFT|SEVIAM|.*MYBOX)' then grupo := 'Gestoría y servicios'; gasto := 'Gestoría, Golden y servicios'; en_resultado := true; return next; return; end if;
+  if k ~ '^(VODAFONE|ORANGE)' then grupo := 'Oficina'; gasto := 'Teléfonos'; en_resultado := true; return next; return; end if;
+  if k ~ '^(GOOGLE|TIKTOK)' then grupo := 'Oficina'; gasto := 'Google y TikTok'; en_resultado := true; return next; return; end if;
+  if k ~ '^(FERRETERIA|LAUDELAN|MANTENIMIENTO|COMPRA CON TARJETA|ESTANCO)' then grupo := 'Oficina'; gasto := 'Compras pequeñas con tarjeta'; en_resultado := true; return next; return; end if;
+  if k ~ '^(HIDROGESTION|COMERCIALIZADORA REGULADA|CANAL DE ISABEL|IBERDROLA|ENDESA|NATURGY)' then grupo := 'Oficina'; gasto := 'Luz, gas y agua'; en_resultado := true; return next; return; end if;
+  if k ~ '^(ALQUILER DESPACHO|PARTE PROPORCIONA)' then grupo := 'Oficina'; gasto := 'Alquiler (ya en gastos fijos)'; en_resultado := false; return next; return; end if;
+  if k ~ '^(AXA|ALLIANZ|ZURICH|OCCIDENT|MAPFRE)' then grupo := 'Seguros'; gasto := 'Seguros'; en_resultado := true; return next; return; end if;
+  if k ~ '^(RESTAURANTE|BURGER|NARCEA|MACHUPICHU|ASADOR|BAR |LA BARRIKA|CASTILLEJO|ALDEA DEL FRESNO|SANSE I)' then grupo := 'Comidas'; gasto := 'Desayunos y comidas'; en_resultado := true; return next; return; end if;
+  if k ~ '^MASTER CORPORATE' then grupo := 'Tarjeta de empresa'; gasto := 'Recibo de la tarjeta Mastercard'; en_resultado := true; return next; return; end if;
+  if k ~ '^(SERVICIO FACTURAS|SERV\.|INTERES\.|PRECIO|CUOTA T\.|LIQUIDACION CTA|PAGO TIMBRES|T\.PLANAMYCOMMERCE|PR\.|TARIFA PLANA|MANTENIMIENTO TPV|V\.NEGOCIOS|C\.AGROBANK)' then grupo := 'Banco'; gasto := 'Comisiones, intereses y datáfono'; en_resultado := true; return next; return; end if;
+  if k ~ '^(ITP|PAGO AYTO|AYUNTAMIENTO|ORGANISMO AUTONOMO)' then grupo := 'Impuestos y tasas'; gasto := 'Ayuntamiento (IBI, tasas) e ITP'; en_resultado := true; return next; return; end if;
+  if k ~ '^DIF\.INGRESO CAJERO' then grupo := 'Descuadres'; gasto := 'Descuadre al ingresar efectivo'; en_resultado := true; return next; return; end if;
+  if k ~ '^DEVOLUCI[OÓ]N CHEQUE|^PRECIO DEVOL' then grupo := 'Banco'; gasto := 'Cheques devueltos'; en_resultado := true; return next; return; end if;
+  if k ~ 'ERROR CUENTA BANCARIA' then grupo := 'Fuera de resultados'; gasto := 'Devoluciones a clientes (pagaron a otra cuenta)'; en_resultado := false; return next; return; end if;
+  if k ~ 'PRESTAMO' then grupo := 'Fuera de resultados'; gasto := 'Préstamo (cuotas)'; en_resultado := false; return next; return; end if;
+  if k ~ '^LUBRIMATIC' then grupo := 'Fuera de resultados'; gasto := 'Lubrimatic (deuda de 2025)'; en_resultado := false; return next; return; end if;
+  if k ~ '^(TRASPASO A FERNAN|FERNANDO SANZ|TRASFE A FERNANDO|JULIAN SANZ|TRASPASO )' then grupo := 'Fuera de resultados'; gasto := 'Pagos a los socios fuera de nómina'; en_resultado := false; return next; return; end if;
+  if k ~ '(IMPUESTOS|PAGO HACIENDA|I\.V\.A\.|MODELO 303|MOD\. ?115|MOD\. ?303)' then grupo := 'Fuera de resultados'; gasto := 'Hacienda (IVA y retenciones del alquiler)'; en_resultado := false; return next; return; end if;
+  if k ~ 'DETIR|EMBARGOS' then grupo := 'Fuera de resultados'; gasto := 'Anticipos devueltos y embargos'; en_resultado := false; return next; return; end if;
+  if k ~ '^(FERJUSANZ|PAGO TRASPASOS)' then grupo := 'Fuera de resultados'; gasto := 'Traspasos a otra cuenta'; en_resultado := false; return next; return; end if;
+  grupo := 'Por identificar'; gasto := 'Sin clasificar'; en_resultado := true; return next; return;
+end;
 $$;
 
 -- Una fila por salida del banco, con su tipo de gasto. security_invoker: con los permisos de quien mira (banco: oficina y admin).

@@ -310,7 +310,7 @@ function tabGastos(r) {
   const fuL = Object.entries(fu).sort((a, b) => b[1] - a[1]);
   if (fuL.length) out.push(h('div', {}, h('h3', {}, 'Pagos del banco que no son gasto del año'), h('span', { class: 'sub' }, 'Salen de la cuenta, pero no restan en el resultado: deudas de 2025, pagos a los socios fuera de nómina, IVA a Hacienda…'),
     h('div', { class: 'lista' }, ...fuL.map(([c, v]) => fila(c, eur(v), null, null)))));
-  const bg = {}; for (const [m, g, rr, v] of D.bg || []) if (periodo().includes(m)) { const x = bg[g] || (bg[g] = { t: 0, r: rr }); x.t += v; }
+  const bg = {}; for (const [m, g, rr, v] of D.bg || []) if (periodo().includes(m)) { const k = rr || !(D.bg || []).some(z => z[1] === g && z[2]) ? g : g + ' (parte que no resta, p. ej. alquiler ya en gastos fijos)'; const x = bg[k] || (bg[k] = { t: 0, r: rr }); x.t += v; }
   const bgL = Object.entries(bg).sort((a, b) => b[1].t - a[1].t), bgT = bgL.reduce((a, [, x]) => a + x.t, 0);
   if (bgL.length) out.push(h('div', {}, h('h3', {}, 'Todo lo que sale del banco, por tipo · ' + eur(bgT)), h('span', { class: 'sub' }, 'Cuenta de la S.L. (…4501), del fichero del banco (con IVA). Para cuadrar: el género ya está en el coste, las nóminas y la Seguridad Social en Personal.'),
     h('div', { class: 'lista' }, ...bgL.map(([g, x]) => fila(g, eur(x.t), x.r ? 'gasto del año' : 'no resta aquí (va en otra parte o no es gasto)', null)))));

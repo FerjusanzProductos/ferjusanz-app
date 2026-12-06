@@ -6122,8 +6122,8 @@ function vistaCliente() {
     banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' },
       h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(x.debe) + '\u00a0€')), nombres,
       h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura' : ' facturas') + ' sin cobrar desde el ' + fechaES(x.mas_antigua) + (Number(x.vencido) > 0 ? ' · vencido ' + eur(x.vencido) + '\u00a0€' : ' · todo en plazo')),
-      h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + ' (' + ORIGEN_REC[x.origen] + ')' : ORIGEN_REC.supuesto)),
-      h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
+      h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto)),
+      !veCifras() ? null : h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
       h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso) + (x.ultimo_aviso ? ' · último aviso mandado el ' + fechaES(x.ultimo_aviso) : '')),
       h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF), sueltos, bloqueRecordar(x, () => cargaDebe().catch(() => { }), x.toca_hoy), verFact)); }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
@@ -11747,7 +11747,7 @@ function bloqueRecordar(x, alAvisar, abierto) {
   const ta = h('textarea', { rows: 10, style: 'width:100%;font-size:14px;margin-top:6px' }); ta.value = 'Preparando…';
   cargaIban().then(ib => { ta.value = textoRecordar(x, ib); });
   const apuntar = async como => { try { const r = await sb.from('cobro_avisos').insert({ codigo: x.codigo, importe: x.debe, como }); if (!r.error) { x.ultimo_aviso = hoy(); x.toca_hoy = false; if (alAvisar) alAvisar(); } } catch (e) { } };
-  const avisos = [x.pago_sin_confirmar ? '💡 El banco tiene un pago suyo del ' + fechaES(x.pago_sin_confirmar) + ' sin confirmar: míralo en Más › 🏦 Banco antes de mandarlo.' : null, x.ultimo_aviso ? '✉️ Último aviso mandado el ' + fechaES(x.ultimo_aviso) + '.' : null].filter(Boolean);
+  const avisos = [x.pago_sin_confirmar && veCifras() ? '💡 El banco tiene un pago suyo del ' + fechaES(x.pago_sin_confirmar) + ' sin confirmar: míralo en Más › 🏦 Banco antes de mandarlo.' : null, x.ultimo_aviso ? '✉️ Último aviso mandado el ' + fechaES(x.ultimo_aviso) + '.' : null].filter(Boolean);
   return h('details', { open: !!abierto, onclick: e => e.stopPropagation(), style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '✉️ Mensaje para recordarle el pago'),
     ...avisos.map(t => h('div', { class: 'sub' }, t)), ta,
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
@@ -11763,8 +11763,8 @@ function tarjetaDeudor(x, repintar) {
     h('div', { class: 'fila' }, h('div', { style: 'min-width:0' }, h('div', { class: 'nombre', style: 'font-size:16px' }, nomRec(x)), fis ? h('div', { class: 'sub' }, fis) : null,
       h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura' : ' facturas') + ' · la más antigua del ' + fechaES(x.mas_antigua))),
       h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', { style: 'font-size:18px;color:var(--rojo)' }, eur(x.debe) + ' €'), Number(x.vencido) > 0 ? h('div', { style: 'color:var(--rojo);font-size:13px;font-weight:700' }, 'vencido ' + eur(x.vencido) + ' €') : h('div', { class: 'sub' }, 'aún en plazo'))),
-    h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + ' (' + ORIGEN_REC[x.origen] + ')' : ORIGEN_REC.supuesto) + (x.ultimo_pago ? ' · último pago en el banco: ' + fechaES(x.ultimo_pago) : '')),
-    x.pago_banco ? h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '🏦 Ha pagado ' + eur(x.pago_banco_importe) + ' € el ' + fechaES(x.pago_banco) + ' (banco): falta que Golden lo dé por cobrado.') : null,
+    h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto) + (x.ultimo_pago && veCifras() ? ' · último pago en el banco: ' + fechaES(x.ultimo_pago) : '')),
+    x.pago_banco && veCifras() ? h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '🏦 Ha pagado ' + eur(x.pago_banco_importe) + ' € el ' + fechaES(x.pago_banco) + ' (banco): falta que Golden lo dé por cobrado.') : null,
     h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso)),
     bloqueRecordar(x, repintar));
 }
@@ -18011,7 +18011,8 @@ function panelGastosBanco(mes) {
   function pintar() {
     const ls = G.filter(m => cta === 'todas' || String(m.cuenta).endsWith(cta)), por = {};
     ls.forEach(m => { const g = por[m.grupo] || (por[m.grupo] = { t: 0, n: 0, res: m.en_resultado, sub: {}, ls: [] }); g.t += Number(m.importe); g.n++; g.ls.push(m); g.sub[m.gasto] = (g.sub[m.gasto] || 0) + Number(m.importe); });
-    const gs = Object.entries(por).sort((a, b) => b[1].t - a[1].t), tot = ls.reduce((a, m) => a + Number(m.importe), 0), enRes = gs.filter(([, g]) => g.res).reduce((a, [, g]) => a + g.t, 0);
+    const gs = Object.entries(por).sort((a, b) => b[1].t - a[1].t), tot = ls.reduce((a, m) => a + Number(m.importe), 0), enRes = ls.filter(m => m.en_resultado).reduce((a, m) => a + Number(m.importe), 0);
+    const SUELDOS_G = ['Nóminas', 'Seguridad Social e IRPF'];  /* el detalle de cada nómina, solo quien ve sueldos */
     const chip = (v, t, on, f) => h('button', { class: 'chip' + (on ? ' on' : ''), onclick: f }, t);
     cont.replaceChildren(
       h('div', { class: 'chips' }, ...['4501', '1450', '8774', 'todas'].map(c => chip(c, c === 'todas' ? 'Todas las cuentas' : BANCO_CUENTA_NOM[c], cta === c, () => { cta = c; LS.set('fj_banco_gcta', c); pintar(); }))),
@@ -18020,8 +18021,8 @@ function panelGastosBanco(mes) {
         h('div', { class: 'sub' }, 'De eso, gastos de la empresa (los que restan en la Cuenta de resultados): ' + eur(enRes) + ' €. El resto es género a proveedores, nóminas y Seguridad Social, préstamo, Hacienda o traspasos.')),
       ...gs.map(([g, x]) => h('details', { class: 'card' }, h('summary', { style: 'min-height:44px;cursor:pointer' }, h('span', { style: 'font-weight:700' }, g), ' · ', h('b', {}, eur(x.t) + ' €'), h('span', { class: 'sub' }, ' · ' + x.n + (x.n === 1 ? ' pago' : ' pagos') + (x.res ? '' : ' · no resta en el resultado'))),
         g === 'Nóminas' && nom != null ? h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, 'Según las nóminas apuntadas (Gastos de personal), líquido de estos meses: ' + eur(nom) + ' €' + (Math.abs(nom - x.t) > 1 ? ' · diferencia con el banco: ' + eur(x.t - nom) + ' € (otras cuentas, adelantos o meses que faltan)' : ' · cuadra con el banco')) : null,
-        ...Object.entries(x.sub).sort((a, b) => b[1] - a[1]).map(([c, v]) => h('div', { class: 'fila', style: 'padding:3px 0' }, h('span', {}, c), h('b', {}, eur(v) + ' €'))),
-        h('div', { class: 'letra' }, 'Pagos'), ...x.ls.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 200).map(m => h('div', { class: 'fila', style: 'min-height:36px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { class: 'sub' }, fechaES(m.fecha) + ' · …' + String(m.cuenta).slice(-4)), h('div', { style: 'font-size:13px;word-break:break-word' }, m.persona || String(m.concepto || '').slice(0, 110))), h('b', { style: 'white-space:nowrap' }, eur(m.importe) + ' €'))))),
+        ...(SUELDOS_G.includes(g) && !veSueldos() ? [h('div', { class: 'sub' }, 'El detalle de cada nómina solo lo ve quien tiene permiso de sueldos.')] : Object.entries(x.sub).sort((a, b) => b[1] - a[1]).map(([c, v]) => h('div', { class: 'fila', style: 'padding:3px 0' }, h('span', {}, c), h('b', {}, eur(v) + '\u00a0€')))),
+        ...(SUELDOS_G.includes(g) && !veSueldos() ? [] : [h('div', { class: 'letra' }, 'Pagos'), ...x.ls.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 200).map(m => h('div', { class: 'fila', style: 'min-height:36px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { class: 'sub' }, fechaES(m.fecha) + ' · …' + String(m.cuenta).slice(-4)), h('div', { style: 'font-size:13px;word-break:break-word' }, m.persona || String(m.concepto || '').slice(0, 110))), h('b', { style: 'white-space:nowrap' }, eur(m.importe) + ' €')))]))),
       gs.length ? null : h('p', { class: 'vacio' }, 'No hay salidas en este periodo.'),
       h('div', { class: 'sub' }, 'La 4501 es la cuenta de la S.L. (la de la Cuenta de resultados). «Por identificar»: díselo a Claude y lo clasifica.'));
   }
