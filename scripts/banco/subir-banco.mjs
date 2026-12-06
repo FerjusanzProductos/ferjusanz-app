@@ -4,7 +4,7 @@
 // Después:
 //   1. Propone de quién es cada ENTRADA sin confirmar (cliente por NIF o nombre, datáfono, efectivo, cheque) y las facturas de Golden que paga.
 //      Se queda «sin confirmar»: Carmen lo confirma en la app (sale en «Informes para Jorge» con nombre, NIF y CP al confirmarlo).
-//   2. Si una factura que Golden da pendiente sale pagada en el banco (nombre + nº de factura o importe justo), la apunta en
+//   2. Si una factura que Golden da pendiente sale pagada en el banco (con el nº de factura escrito en el concepto y el importe justo), la apunta en
 //      golden_cobros_confirmados: sale en la lista naranja de Carmen «marcar como cobradas en Golden».
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/banco/subir-banco.mjs <fichero> [real|pruebas] [--guardar]
 //      Sin --guardar solo cuenta lo que haría.
@@ -132,6 +132,7 @@ if (GUARDAR) for (let i = 0; i < props.length; i += 300) {
 // ---------- 3. Facturas que Golden da pendientes y el banco dice pagadas ----------
 const pagadas = [];
 props.forEach(({ m, p }) => { const fs = (p.facturas || []).filter(f => f.estado === 'PEN'); if (!fs.length || fs.length !== p.facturas.length) return;
+  if (!fs.every(f => new RegExp('(^|[^0-9])' + f.numero + '([^0-9]|$)').test(m.concepto))) return;   // solo con el nº de factura escrito en el banco; la suma justa se queda en propuesta
   if (Math.abs(fs.reduce((a, f) => a + f.total, 0) - m.importe) > 0.05) return;
   fs.forEach(f => pagadas.push({ serie: f.serie, numero: f.numero, codigo: f.codigo, fecha_cobro: m.fecha, importe: f.total,   // céntimos de redondeo: manda Golden
     nota: 'Banco ' + m.fecha.split('-').reverse().join('/') + ': ' + m.importe.toFixed(2).replace('.', ',') + ' € de ' + (p.cliente.nombre_comercial || p.persona) + ' (subir-banco)', cli: p.cliente.nombre_comercial || p.persona })); });
