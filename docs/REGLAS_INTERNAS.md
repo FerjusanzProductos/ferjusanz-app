@@ -246,10 +246,11 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 - **Facturas anuladas por una rectificativa (Tito, 26/11/2026)**: si a una factura pendiente le sigue un abono (rectificativa, importe negativo) del mismo cliente por el mismo importe, la factura **no es deuda** aunque Golden la siga dejando «pendiente». Caso real: Cafetería El 93 (C/ Cartagena 93), P/19508 de 279,65 € anulada con R/41 porque el local había cambiado de dueño. En la copia de la app queda con estado `AN` (anulada) y no sale en deudas, panel ni app. En Golden conviene marcarla cobrada.
 
-## Cobros con datáfono (Tito, 6/12/2026)
-- **Vale lo que dice quien cobró** (Dani, Cristian…): si dice que lo cobró con datáfono tal día, se da por pagado ese día. Los datos del banco solo sirven de apoyo.
-- **No fiarse de «su datáfono de siempre»**: hay varios (369214119, 369240668, 369240726, 369240825) y cualquiera puede cobrar a cualquier cliente. El banco da una sola suma por aparato y día (Comercia Global Payments, «ON <aparato> <DDMM>», abonado al día siguiente), así que no dice qué cliente pagó.
-- Nunca dar algo por pagado solo porque las sumas cuadran: casi siempre cuadran por casualidad. Lo dudoso se pregunta a quien cobró o a Carmen.
+## Cobros con datáfono: manda el banco (Tito, 6/12/2026: «no te fíes de lo que dicen los trabajadores… te tienes que fiar de lo que salga reflejado ahí… y no te fíes de lo de Golden»)
+- **Manda lo que sale en el banco**, no lo que digan los trabajadores ni lo que tenga Golden. A Carmen se le puede pasar marcar un cobro con datáfono: hay que buscarlo y apuntarlo.
+- Hay varios datáfonos (369214119, 369240668, 369240726, 369240825; antes 351544929) y **cualquiera puede cobrar a cualquier cliente**. El banco da una sola suma por aparato y día de venta («ON <aparato> <DDMM> · FACTURAC.COMERCIOS», abonada al día siguiente).
+- Se revisa solo cada mañana (L-V) con `scripts/banco/datafono-cruce.py --guardar` (tarea «Avisos de cobro»). **SEGURO** (se apunta en la lista naranja de Carmen): el cliente tuvo reparto ese día y la liquidación de un datáfono = su deuda + su pedido del día (o la deuda sola el día del albarán), con hasta 10 céntimos de diferencia por tecleo, y **ningún otro grupo de albaranes de ese día** llega a esa cantidad. **DUDOSO** (solo se enseña): coincide pero el cliente no tuvo reparto ese día.
+- Nunca dar algo por pagado solo porque una suma de varios clientes cuadra: el «placebo» del script (los mismos cobros contra otra semana) demuestra que eso sale por casualidad casi siempre.
 
 ## Cuándo paga cada cliente (Tito, 24/11/2026)
 - Se apunta en la ficha del cliente › «📅 Cuándo paga»: al contado, cada semana (qué día), cada 15 días o al mes (qué día del mes siguiente), y una nota (transferencia, efectivo, quién lo trae…).
