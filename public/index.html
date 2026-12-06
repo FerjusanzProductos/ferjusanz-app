@@ -12503,13 +12503,13 @@ function vistaDeudas() {
   function mostrar() { pa.style.display = modo === 'albaranes' ? '' : 'none'; pb.style.display = modo === 'clientes' ? '' : 'none'; pc.style.display = modo === 'proveedores' ? '' : 'none'; pd.style.display = modo === 'pago' ? '' : 'none'; cont.className = 'deu' + (modo === 'proveedores' || modo === 'pago' ? '' : ' dos'); }
   async function cargar() {
     if (panelD) panelD.recargar();
-    try {
-      if (!navigator.onLine) throw new TypeError('network');
-      const r = await sb.from('v_pedidos_importe').select('*').eq('estado', 'terminado').gt('pendiente', 0.009).order('fecha_entrega').range(0, 4999); if (r.error) throw r.error; filas = await sinArchivados(r.data); LS.set('fj_cobros_pend', filas); cache = false;
-      try { dias = {}; const idc = Array.from(new Set(filas.map(f => f.cliente_id))); for (let i = 0; i < idc.length; i += 80) { const q = await sb.from('clientes').select('id,dias_pago').in('id', idc.slice(i, i + 80)); if (q.error) throw q.error; q.data.forEach(c => { dias[c.id] = c.dias_pago; }); } LS.set('fj_cobros_dias', dias); } catch (e2) { dias = LS.get('fj_cobros_dias', {}); }
-      const fa = !puedeCompras() ? { error: 1 } : await sb.from('documentos_compra').select('id,fecha,tipo,importe,nota,pagada,ruta,proveedores(nombre)').neq('pagada', true).neq('archivado', true).order('fecha').range(0, 2000); facturas = fa.error ? [] : fa.data;
+    /* Rapidez (Tito, 6/12/2026: «va muy lento»): lo de Golden, cómo paga y el banco se piden a la vez, no uno detrás de otro */
+    /* Para deducir cómo paga cada cliente: sus facturas de Golden de los últimos 5 meses */
+    const pPago = esOficina() && navigator.onLine ? (async () => { try { const d = new Date(); d.setDate(d.getDate() - 150); const [gf, cs] = await Promise.all([gesTodas(() => sb.from('golden_facturas').select('cliente_codigo,serie,fecha').eq('borrador', false).gte('fecha', hoy(d))), sb.from('clientes').select('id,codigo,nombre,nombre_comercial,forma_pago,activo,pago_frecuencia,pago_dia,pago_nota').range(0, 4999)]); gfac = gf; clis = cs.error ? [] : cs.data; } catch (e4) { } })() : null;
+    /* 🏦 Cómo paga según el banco (6/12/2026) */
+    const pBanco = esOficina() && veCifras() && navigator.onLine && BANCO_APP ? (async () => { try { const bq = await sb.from('v_banco_pagos_cliente').select('*'); bpc = {}; (bq.data || []).forEach(b => { bpc[b.cliente_id] = b; }); } catch (e7) { } })() : null;
       /* Lo real: facturas sin cobrar en Golden (Fernando, 18/11/2026: «¿A qué esperas?»). Solo quien puede leer la tesorería de Golden. */
-      try { gold = await gesTodas(() => sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').order('vencimiento')); gcli = {};
+      const pGold = (async () => { try { gold = await gesTodas(() => sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').order('vencimiento')); gcli = {};
         if (gold.length) { const cs = await sb.from('clientes').select('codigo,nombre_comercial').in('codigo', [...new Set(gold.map(x => x.codigo))]); (cs.data || []).forEach(c => { if (c.nombre_comercial) gcli[c.codigo] = c.nombre_comercial; }); }
         try { const pq = await sb.from('golden_tesoreria').select('codigo,nombre,serie,numero,total,fecha_factura,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').gte('fecha_cobro_pago', hoyMas(-7)).order('fecha_cobro_pago', { ascending: false }).limit(200); gpag = pq.error ? [] : (pq.data || []).filter(x => x.fecha_cobro_pago > x.fecha_factura); } catch (e5) { gpag = []; }  /* «han pagado»: marcados en Golden esta semana (no los de albaranes ya pagados) */
         /* Cobrados en la app que Carmen aún tiene que marcar en Golden (Tito, 5/12/2026); se quitan solos cuando Golden los trae cobrados */
@@ -12520,12 +12520,15 @@ function vistaDeudas() {
           const aq = await sb.from('cobros_golden').select('id,codigo,serie,numero,importe,forma,fecha,cobrado_por').eq('anulado', false).eq('en_golden', false).order('fecha');
           (aq.data || []).filter(x => !gmar.some(c => c.serie === x.serie && c.numero === x.numero && String(c.codigo).toUpperCase() === String(x.codigo).toUpperCase())).forEach(x => gmar.push({ serie: x.serie, numero: x.numero, codigo: x.codigo, fecha_cobro: x.fecha, total: x.importe, cg: x.id,
             nota: 'A cuenta: ' + eur(x.importe) + ' € en ' + x.forma + ((state.gente[x.cobrado_por] || {}).nombre ? ' (cobró ' + state.gente[x.cobrado_por].nombre + ')' : '') + '. Apúntalo en Golden como «a cuenta».' })); } catch (e6) { gmar = []; }
-        LS.set('fj_deudas_gold', [gold, gcli]); } catch (e3) { if (!isNetErr(e3)) gold = []; else [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); }
-    } catch (e) { if (!isNetErr(e)) { cont.replaceChildren(h('p', { class: 'err' }, msgErr(e))); return; } filas = LS.get('fj_cobros_pend', []); dias = LS.get('fj_cobros_dias', {}); [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); cache = true; }
-    /* Para deducir cómo paga cada cliente: sus facturas de Golden de los últimos 5 meses */
-    if (esOficina() && !cache) try { const d = new Date(); d.setDate(d.getDate() - 150); const [gf, cs] = await Promise.all([gesTodas(() => sb.from('golden_facturas').select('cliente_codigo,serie,fecha').eq('borrador', false).gte('fecha', hoy(d))), sb.from('clientes').select('id,codigo,nombre,nombre_comercial,forma_pago,activo,pago_frecuencia,pago_dia,pago_nota').range(0, 4999)]); gfac = gf; clis = cs.error ? [] : cs.data; } catch (e4) { }
-    /* 🏦 Cómo paga según el banco (6/12/2026) */
-    if (esOficina() && veCifras() && !cache && BANCO_APP) try { const bq = await sb.from('v_banco_pagos_cliente').select('*'); bpc = {}; (bq.data || []).forEach(b => { bpc[b.cliente_id] = b; }); } catch (e7) { }
+        LS.set('fj_deudas_gold', [gold, gcli]); } catch (e3) { if (!isNetErr(e3)) gold = []; else [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); } })();
+    try {
+      if (!navigator.onLine) throw new TypeError('network');
+      const r = await sb.from('v_pedidos_importe').select('*').eq('estado', 'terminado').gt('pendiente', 0.009).order('fecha_entrega').range(0, 4999); if (r.error) throw r.error; filas = await sinArchivados(r.data); LS.set('fj_cobros_pend', filas); cache = false;
+      try { dias = {}; const idc = Array.from(new Set(filas.map(f => f.cliente_id))); for (let i = 0; i < idc.length; i += 80) { const q = await sb.from('clientes').select('id,dias_pago').in('id', idc.slice(i, i + 80)); if (q.error) throw q.error; q.data.forEach(c => { dias[c.id] = c.dias_pago; }); } LS.set('fj_cobros_dias', dias); } catch (e2) { dias = LS.get('fj_cobros_dias', {}); }
+      const fa = !puedeCompras() ? { error: 1 } : await sb.from('documentos_compra').select('id,fecha,tipo,importe,nota,pagada,ruta,proveedores(nombre)').neq('pagada', true).neq('archivado', true).order('fecha').range(0, 2000); facturas = fa.error ? [] : fa.data;
+      await pGold;
+    } catch (e) { await pGold; if (!isNetErr(e)) { cont.replaceChildren(h('p', { class: 'err' }, msgErr(e))); return; } filas = LS.get('fj_cobros_pend', []); dias = LS.get('fj_cobros_dias', {}); if (!gold.length) [gold, gcli] = LS.get('fj_deudas_gold', [[], {}]); cache = true; }
+    await Promise.all([pPago, pBanco]);
     pintar();
   }
   function pintar() {
@@ -12610,6 +12613,7 @@ function vistaDeudas() {
         h('div', { style: 'text-align:right;white-space:nowrap' }, x.color === 'rojo' ? h('b', { style: 'color:var(--rojo);font-size:17px' }, 'Debe ' + eur(x.d) + '\u00a0€') : x.color === 'amarillo' ? h('b', { style: 'color:#a07800' }, conTes ? '✓ al día' : NOM[x.tp]) : x.color === 'verde' ? h('b', { style: 'color:var(--verde)' }, '✓ cobrado') : null)))));
   }
   cont.append(pa, pb, pc, pd);
+  if (esOficina()) { panelD = panelDeudores(); pb.append(panelD); }   /* «Quién debe» sale ya, sin esperar al resto (Tito, 6/12/2026) */
   $app.replaceChildren(shell('Deudas', h('div', {}, chips, cont))); renderBanner(); pintarChips(); mostrar(); cargar();
   state.refrescarCobros = cargar;
 }

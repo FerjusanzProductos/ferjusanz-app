@@ -8,12 +8,21 @@ rd = lambda f: list(csv.DictReader(open(f'{G}/{f}', encoding='utf-8-sig'), delim
 s = lambda v: (v or '').strip()
 CAMPOS = ['nif', 'direccion', 'codigo_postal', 'localidad', 'telefono', 'email']
 NOMBRES = {}
+RE_MAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+')
+assert RE_MAIL.search('Web: Info@Bar.es ').group(0) == 'Info@Bar.es' and not RE_MAIL.search('www.bar.es')
 def fichas(maestro, dirs_f, pers_f, ref):
     m = {r['Contador']: r for r in rd(maestro)}
     dirs, mails = {}, {}
     for d in rd(dirs_f): dirs.setdefault(d[ref], []).append(d)
     for p in rd(pers_f):
         if s(p['EMail']): mails.setdefault(p[ref], s(p['EMail']))
+    # Tito, 6/12/2026: en Golden muchos correos están escritos en «Pagina Web», «Fax», «Horario» o «Telefono2» de la ficha o la dirección
+    def correo(*filas):
+        for r in filas:
+            for k in ('Pagina Web', 'Fax', 'Horario', 'Telefono2', 'Telefono1'):
+                x = RE_MAIL.search(s(r.get(k)))
+                if x: return x.group(0).lower()
+        return ''
     out = []
     for c, g in m.items():
         ds = sorted(dirs.get(c, []), key=lambda d: (d['Fiscal'] != 'True', not s(d['Domicilio'])))
@@ -23,7 +32,7 @@ def fichas(maestro, dirs_f, pers_f, ref):
         if ref == 'Cliente': NOMBRES[s(g['Codigo'])] = (s(g['Nombre Fiscal']), s(f.get('Nombre Comercial')))
         out.append({'codigo': s(g['Codigo']), 'nif': s(g['CIF']), 'direccion': s(f.get('Domicilio')).replace(';', ', '),
                     'codigo_postal': cp if re.fullmatch(r'\d{5}', cp) else '', 'localidad': s(f.get('Poblacion')),
-                    'telefono': tel, 'email': mails.get(c, '')})
+                    'telefono': tel, 'email': mails.get(c, '') or correo(g, *ds)})
     return [{k: (v or None) for k, v in x.items()} for x in out if x['codigo']]
 def sql(tabla, filas):
     j = json.dumps(filas, ensure_ascii=False).replace("'", "''")
