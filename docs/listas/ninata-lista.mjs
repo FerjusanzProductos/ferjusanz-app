@@ -10,7 +10,7 @@ const web = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../../web/ofe
 const L = [
   ['Pimientos'],
   ['Pimiento rojo especial para asar', 1.40, 'kg', 0.80], // Tito 6/12: a 2,20            // Herederos C. Gómez 4/12
-  ['Pimiento verde especial para asar', 2.00, 'kg', 0.40],           // Herederos C. Gómez 4/12
+  ['Pimiento verde especial para asar', 2.00, 'kg', 0.10], // Tito 6/12: a 2,10           // Herederos C. Gómez 4/12
   ['Pimiento verde italiano', 1.40, 'kg', 0.40],                     // Madremía 2/12
   ['Pimiento rojo para cortar y picar (de segunda)', 1.10, 'kg', 0.40], // 27/11
   ['Pimiento verde para cortar y picar (de segunda)', 0.80, 'kg', 0.40], // 26/11
