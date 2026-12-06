@@ -928,16 +928,23 @@ function tarjeta() {
   // Tarjeta de visita virtual arriba (Tito, 25/11/2026: «nada de papel… que se pueda enviar… enlace directo a la web»).
   const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}
   <figure class="tarjeta-virtual" style="margin:0 0 16px"><img src="/fotos/2026/11/tarjeta-visita.jpg" alt="Tarjeta de visita de Ferjusanz: pedidos y WhatsApp 609 100 690, Fernando Sanz 609 567 354, www.ferjusanz-frutas-verduras.es" width="1100" height="740" style="width:100%;height:auto;border-radius:14px;box-shadow:0 8px 30px rgb(0 0 0/.35)"></figure>
-  <div class="acciones apiladas" style="margin-top:0"><a class="btn btn-wa" style="font-size:1.15em;min-height:60px" href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>Pedir precio por WhatsApp <small>(Fernando, 609 567 354)</small></span></a>
+  <div class="acciones apiladas" style="margin-top:0"><a class="btn btn-wa" style="font-size:1.15em;min-height:60px" href="${wa(fer.num, PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>Pedir precio por WhatsApp <small>(${fer.ver})</small></span></a>
     <a class="btn btn-borde" href="${DOMINIO}/">🌐 <span>Ver la web de Ferjusanz</span></a>
     <button type="button" class="btn btn-borde" id="enviar-tarjeta">📤 <span>Enviar esta tarjeta a otra persona</span></button></div>
+  <div class="cifras" style="margin:24px 0 12px;border-radius:14px;padding:0 18px" aria-label="Ferjusanz en cifras"><div class="cifras-in">
+    <div><strong>+60</strong><span>años en el sector</span></div>
+    <div><strong>3.ª</strong><span>generación de la familia</span></div>
+    <div><strong>+200</strong><span>productos frescos</span></div>
+    <div><strong>6</strong><span>días de reparto a la semana, sin pedido mínimo</span></div>
+  </div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px">${[['novedad-2026-11-15-nuestras-furgonetas-listas-a-primera-hor', 'Nuestras furgonetas'], ['novedad-2026-11-26-nuestro-camion-refrigerado', 'Camión refrigerado'], ['novedad-2026-11-26-listo-para-cargar', 'Pedidos listos para cargar']].map(([f, t]) => `<figure style="margin:0"><img src="/fotos/2026/11/${f}.jpg" alt="${t}" loading="lazy" width="400" height="400" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><figcaption style="font-size:.8em;text-align:center;margin-top:4px;opacity:.85">${t}</figcaption></figure>`).join('')}</div>
   <script>(function(){var b=document.getElementById('enviar-tarjeta');if(!b)return;var u=location.origin+'/tarjeta/',t='Ferjusanz: patatas, frutas, verduras, huevos, setas y legumbres para hostelería y colectividades. Tarjeta y contacto: ';b.addEventListener('click',function(){if(navigator.share){navigator.share({title:'Ferjusanz',text:t,url:u}).catch(function(){});}else{location.href='https://wa.me/?text='+encodeURIComponent(t+u);}});})();</script>
   <h1>Ferjusanz: patatas, frutas, verduras, huevos, setas, champiñones y legumbres para su negocio</h1>
   <p class="entradilla">${EMPRESA}: empresa familiar, tercera generación, ${ANIOS} sirviendo a restaurantes, bares, hoteles, colegios, residencias y fruterías de Madrid y Segovia.</p>
   ${formTarifa('/tarjeta/')}
   <h2 class="pp-separa">Quiénes somos y cómo trabajamos</h2>
   <div class="acciones apiladas"><a class="btn btn-wa" href="${wa(fer.num, 'Hola Fernando, he visto la tarjeta de Ferjusanz y quería información de: ')}" rel="nofollow">${I.wa}<span>Escribir a Fernando por WhatsApp <small>(${fer.ver})</small></span></a>
-    <a class="btn btn-wa" href="${wa('34609567354', PIDE_PRECIO)}" rel="nofollow">${I.wa}<span>O a Fernando hijo <small>(609 567 354)</small></span></a>
+    <a class="btn btn-wa" href="${wa('34609567354', 'Hola, he visto la tarjeta de Ferjusanz y quería información de: ')}" rel="nofollow">${I.wa}<span>O a Fernando hijo <small>(609 567 354)</small></span></a>
   <a class="btn btn-borde" href="tel:+34917632186">${I.tel}<span>Llamar a la oficina: ${TEL}</span></a>
   <a class="btn btn-borde" href="data:text/vcard;charset=utf-8,${encodeURIComponent(vcf)}" download="Ferjusanz.vcf"><span>📇 Guardar el contacto en el móvil</span></a></div>
   <div class="texto">

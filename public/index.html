@@ -3036,6 +3036,34 @@ async function qrPantalla(i) {
   document.addEventListener('keydown', esc);
   document.body.append(capa); capaAtras(capa, () => { try { wl && wl.release(); } catch (e) { } document.removeEventListener('keydown', esc); });
 }
+/* 📇 Enseñar la tarjeta en persona (Tito, 6/12/2026: «un posible cliente me dice: ¿tenéis tarjeta?… darle el máximo de información, demostrarle que somos una empresa seria»).
+   A pantalla completa, sin conexión (QR propio y logo de la app); el QR abre /tarjeta/ de la web. */
+function mostrarTarjeta() {
+  let wl = null; try { navigator.wakeLock && navigator.wakeLock.request('screen').then(x => { wl = x; }).catch(() => { }); } catch (e) { }
+  const cerrar = () => capa.remove();
+  const C = '#0d3a22', T = '#1c1c1a';
+  const tel = (n, t) => h('a', { href: 'tel:+34' + n.replace(/\D/g, ''), style: 'display:block;color:' + T + ';text-decoration:none;margin:2px 0' }, h('b', { style: 'font-size:22px;color:#7a1f1f;letter-spacing:.5px' }, n), ' · ' + t);
+  const tarjeta = h('div', { style: 'background:#f6f2ea;color:' + T + ';border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgb(0 0 0/.45);width:100%;max-width:520px' },
+    h('div', { style: 'height:8px;background:linear-gradient(90deg,#ffc94d,#ff8a2a,#e8452c)' }),
+    h('div', { style: 'padding:18px 18px 16px' },
+      h('img', { src: 'pres/logo.png', alt: 'Ferjusanz', style: 'display:block;width:72%;max-width:300px;height:auto;margin:0 auto 6px' }),
+      h('div', { style: 'text-align:center;font-size:12px;letter-spacing:.5px;color:#555' }, SOCIOS.ferjusanz.nombre),
+      h('div', { style: 'text-align:center;font-size:15px;margin:6px 0 12px' }, 'Mayorista para hostelería y colectividades · Madrid y Segovia'),
+      h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px' },
+        ...[['+60', 'años en el sector'], ['3.ª', 'generación de la familia'], ['+200', 'productos frescos'], ['6', 'días de reparto, sin pedido mínimo']].map(([n, t]) =>
+          h('div', { style: 'background:#fff;border-radius:10px;padding:8px;text-align:center' }, h('div', { style: 'font-size:24px;font-weight:800;color:' + C }, n), h('div', { style: 'font-size:12px;line-height:1.2' }, t)))),
+      h('img', { src: qrDataUrl(URL_TARJETA, 10), alt: 'QR de la tarjeta', style: 'display:block;width:78%;max-width:340px;aspect-ratio:1;margin:0 auto;image-rendering:pixelated;border-radius:8px' }),
+      h('div', { style: 'text-align:center;font-weight:700;color:' + C + ';margin:6px 0 12px' }, '📷 Escanee con la cámara: precios por WhatsApp, quiénes somos y la web'),
+      tel('609 100 690', 'pedidos y WhatsApp'), tel('609 567 354', 'Fernando Sanz'), tel('91 763 21 86', 'oficina'),
+      h('div', { style: 'margin-top:6px;font-size:14px' }, 'www.ferjusanz-frutas-verduras.es · ferjusanz@hotmail.com'),
+      h('div', { style: 'font-size:13px;color:#555;margin-top:2px' }, 'Lunes a viernes, de 4:30 a 14:00 · sábados, de 4:30 a 13:00')));
+  const B = (t, f, st) => h('button', { class: 'ghost', style: 'flex:1;min-height:50px;color:#fff;background:transparent;border:1px solid #ffffff88;' + (st || ''), onclick: f }, t);
+  const capa = h('div', { role: 'dialog', 'aria-label': 'Tarjeta de Ferjusanz', style: 'position:fixed;inset:0;z-index:99999;background:#0b1424;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)' },
+    tarjeta,
+    h('div', { style: 'display:flex;gap:8px;width:100%;max-width:520px' }, B('👤 Guardar mi contacto', () => qrPantalla(1)), B('💬 Mandársela', () => { cerrar(); hojaTarjeta(); })),
+    h('button', { class: 'guardar', style: 'width:100%;max-width:520px;min-height:52px', onclick: cerrar }, '✕ Cerrar'));
+  document.body.append(capa); capaAtras(capa, () => { try { wl && wl.release(); } catch (e) { } });
+}
 const botonesQR = () => h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin:10px 0' },
   ...QR_GRANDES.map((q, i) => h('button', { style: 'width:100%;min-height:56px;font-size:17px;position:static', onclick: () => qrPantalla(i) }, q[0] + ' ' + q[1])));
 function hojaTarjeta() {
@@ -7151,7 +7179,7 @@ function vistaMas() {
       puedeCompras() ? c('💲', 'Precios de compra del día', () => { LS.set('fj_precios_modo', 'hoy'); go('precios'); }, V) : null, c('♻️', 'Sobrante', () => go('sobrante'), V)),
     ...g('Entregas y pedidos', c('🚦', 'Camino de los pedidos', () => go('camino'), '#2f7d4a'), c('✅', 'Entregas', () => go('entregas'), '#2f7d4a'), c('🧾', 'Albaranes', () => go('albaranes'), '#2f7d4a'), c('📑', 'Lista de pedidos', () => go('pedidos'), '#2f7d4a'), esOficina() ? c('📥', 'Pedidos entrantes', () => go('whatsapp'), '#2f7d4a') : null, c('🗺️', 'Ruta', () => go('ruta'), '#2f7d4a')),
     ...g('Compras y mercancía', puedeCompras() ? c('📥', 'Facturas de proveedores', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }, A) : null, puedeCompras() ? c('🛒', 'Compras', () => go('compras'), A) : null, c('🔎', 'A quién compramos hoy', () => go('quien'), A), puedeCompras() ? c('🔎', 'Trazabilidad', () => go('traza'), A) : null),
-    ...g('Clientes y productos', c('👥', 'Clientes', () => { window.__cliFiscal = false; go('clientes'); }, Z), c('🥬', 'Productos', () => go('catalogo'), Z), esOficina() ? c('🔎', 'Productos sin reconocer', () => go('sinreconocer'), Z) : null, esOficina() ? c('📐', 'Formatos', () => go('formatos'), Z) : null, c('🌐', 'Portal de clientes', () => go('paginasclientes'), Z), c('📇', 'Tarjetas', () => go('comercial', { tab: 'tarjetas' }), Z)),
+    ...g('Clientes y productos', c('👥', 'Clientes', () => { window.__cliFiscal = false; go('clientes'); }, Z), c('🥬', 'Productos', () => go('catalogo'), Z), esOficina() ? c('🔎', 'Productos sin reconocer', () => go('sinreconocer'), Z) : null, esOficina() ? c('📐', 'Formatos', () => go('formatos'), Z) : null, c('🌐', 'Portal de clientes', () => go('paginasclientes'), Z), c('📇', 'Enseñar mi tarjeta', mostrarTarjeta, Z), c('📇', 'Tarjetas', () => go('comercial', { tab: 'tarjetas' }), Z)),
     ...g('Facturas y análisis', esOficina() && veCifras() ? c('📊', 'Panel de la empresa', () => go('panel'), Z) : null, esOficina() ? c('📤', 'Facturas para Golden', () => go('prefacturas'), Z) : null, esOficina() ? c('📄', 'Facturas de clientes', () => go('facturascli'), Z) : null, esOficina() && FACTURAR_APP ? c('🧾', 'Facturas (desde la app)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('facturasapp'), Z) : null, esOficina() ? c('🏢', 'Datos de la empresa', () => go('empresa'), Z) : null, esOficina() ? c('🧾', 'Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }, Z) : null, esOficina() ? c('🗂️', 'Histórico de Golden', () => go('golden'), Z) : null, esOficina() && veCifras() ? c('📊', 'Resumen y correo', () => go('resumen'), Z) : null, veMargenes() ? c('📈', 'Rentabilidad', () => go('rentabilidad'), Z) : null, veCobros() ? c('💶', veMargenes() ? 'Margen y cobros (Golden)' : 'Cobros y pagos (Golden)', () => go('goldenmargen'), Z) : null, esOficina() && CAJA_APP ? c('💵', 'Caja (efectivo)' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('caja'), Z) : null, esOficina() ? c('⛽', 'Gastos de reparto', () => go('gastosreparto'), Z) : null, veSueldos() && veMargenes() ? c('📒', 'Cuenta de resultados', () => go('pyg'), Z) : null, veSueldos() ? c('💼', 'Gastos de personal', () => go('personal'), Z) : null, esOficina() && veCifras() && BANCO_APP ? c('🏦', 'Banco' + (ES_PRUEBAS ? ' · PRUEBAS' : ''), () => go('banco'), Z) : null, esOficina() && veCifras() ? c('📤', 'Informes para Jorge', () => go('gestoria'), Z) : null, esOficina() ? c('🤝', 'Comercial', () => go('comercial'), Z) : null, esOficina() ? c('💶', 'Tarifas nuevas', () => go('tarifas'), Z) : null),
     ...g('Cobros y deudas', c('💰', 'Cobros', () => go('cobros'), '#b7791f'), c('🧮', 'Deudas', () => go('deudas'), '#b7791f')),
     ...g('Equipo y avisos', c('💬', 'Chat', () => go('chat'), M, state.chatNoLeidos ? String(state.chatNoLeidos) : ''), c('📢', 'Avisos y ofertas', () => go('avisos'), M), c('⚠️', 'Incidencias', () => go('incidencias'), R),
@@ -15701,6 +15729,7 @@ async function marcaCompartir(nombre) {
 }
 function tabMarca(el) {
   el.replaceChildren(
+    h('button', { style: 'width:100%;min-height:64px;font-size:19px;margin-bottom:10px', onclick: mostrarTarjeta }, '📇 Enseñar mi tarjeta (pantalla completa)'),
     h('div', { class: 'card' }, h('div', { class: 'nombre' }, '🔳 QR para que lo escaneen'), botonesQR(), h('button', { class: 'ghost', style: 'width:100%;min-height:48px', onclick: hojaTarjeta }, '💬 Enviar la tarjeta por WhatsApp')),
     h('p', { class: 'sub' }, 'Imágenes con el logo y fotos de Ferjusanz para mandar. «📤» abre WhatsApp, Gmail, Drive… del móvil.'),
     ...MARCA.map(([t, d, imgs, pdf]) => h('div', { class: 'card' },
@@ -18614,6 +18643,7 @@ const BUSCA_PANTALLAS = [
   ['🔎', 'Productos sin reconocer', 'productos sin reconocer enlazar nombres facturas', () => go('sinreconocer'), 'x'],
   ['📐', 'Formatos', 'formatos formato caja kilos peso cliente unidades bote bandeja compra venta se vende se compra', () => go('formatos'), 'o'],
   ['🌐', 'Portal de clientes', 'portal pagina clientes web qr enlace publicar albaranes', () => go('paginasclientes')],
+  ['📇', 'Enseñar mi tarjeta', 'tarjeta visita enseñar mostrar en persona qr pantalla completa', () => mostrarTarjeta()],
   ['📇', 'Tarjeta para clientes', 'tarjeta virtual qr whatsapp business clientes nuevos dar contacto', () => hojaTarjeta()],
   ['🤝', 'Tarjetas (Ferjusanz y Super 9)', 'tarjetas super 9 carniceria carne carlos zuñiga socio recomendado qr jpg pdf video', () => go('comercial', { tab: 'tarjetas' })],
   ['📲', 'Móviles y correos de clientes', 'moviles correos telefonos contactos clientes dejan qr whatsapp email', () => go('contactosportal'), 'o'],
