@@ -1,4 +1,5 @@
-// 6/12: la misma lista, sin nombre, para los fijos de la ruta de Dani que solo cogen patata y cebolla. Uso: node docs/listas/verdura-fruta-ruta.mjs
+// 6/12 (final): una lista y un texto para CADA cliente fijo de la ruta de Dani, quitando lo que ya nos compra (Golden, 9 meses). Salida en docs/listas/ruta-dani/.
+// Antes: la misma lista, sin nombre, para los fijos de la ruta de Dani que solo cogen patata y cebolla. Uso: node docs/listas/verdura-fruta-ruta.mjs
 // Antes: lista de verdura y fruta para La Niñata (cliente NIÑATA; ya nos compra patata, cebolla, ajo pelado y huevos), 5/12/2026.
 // Tito: lo de su libreta (pimiento rojo y verde, también de segunda, tomate ensalada, calabacín, cherry, cebolla morada) y algo más
 // (piña, puerro, lechugas, cebolleta, fruta); garbanzo + 0,20 €.
@@ -62,27 +63,80 @@ const ZUMO = 0.90; // Tito 6/12: naranja de zumo 1.ª cal. 5-6 (compra 0,50, Mad
 const HUE = 2.35, CAJA = +(HUE * 15).toFixed(2); // Tito 6/12: huevos L a 2,35 para los de la ruta de Dani, destacados arriba
 console.assert(CAJA === 35.25, 'caja de huevos');
 const e = n => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-// Dos listas: la general y la de los que ya cogen limón (en Golden, REMI), sin la línea del limón (siguen con su precio).
-for (const [sufijo, sinLimon] of [['', false], ['_ya_cogen_limon', true]]) {
-const tabla = filas.filter(f => !(sinLimon && f.n === 'Limón nuevo')).map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
-  `<tr${f.of ? ' class=of' : ''}><td>${f.n}</td><td class=p>${e(f.precio)}</td><td class=u>/ ${f.u}</td></tr>`).join('');
-const html = `<!doctype html><meta charset=utf-8><style>@page{size:A4;margin:10mm 0}*{box-sizing:border-box}body{margin:0;font:13.5px/1.4 Arial,sans-serif}
+// Clientes fijos de la ruta de Dani que solo cogen patata y cebolla (Tito 6/12): código Golden → nombre del bar
+const CLI = { 'NIÑATA': 'La Niñata', COSAN: 'Restaurante Santa Cruz', CATA: 'Cafetería Talgo', REMI: 'Restaurante Miguel Ángel',
+  MIGUEL: 'Restaurante Casa Miguel', ORGAZ: 'Restaurante Orgaz', LUSO2: 'Restaurante Luso Ponte', BPARIS: 'Bar París',
+  ANGELES: 'Restaurante Los Ángeles', MECU: 'Mesón del Curro', RESE: 'Restaurante Senna', BAGA: 'Bar La Gamba',
+  HEOT: 'El Zamorano', CECA: 'Hostal Campos', PVP: 'Bar La Torre', ELTEOLI: 'Restaurante El Término', COLONIA: 'La Colonia',
+  LANCHAS: 'Bar Lanchas', RETU: 'Restaurante Retuerta', UCLES: 'Bar Uclés', BAAND: 'Bar Andorra', DEFINES: 'Bar Delfines' };
+// Lo que ya compra (descripción de Golden) → qué se quita de su lista
+const MAPA = [[/huevo/i, ['HUEVOS']], [/naranja/i, ['ZUMO']], [/lim[oó]n/i, ['Limón nuevo']], [/pi[ñn]a/i, ['Piña']],
+  [/champi/i, ['Champiñón (caja de 2,5 kg aprox.)']], [/pimiento italiano/i, ['Pimiento verde italiano']],
+  [/pimiento rojo/i, ['Pimiento rojo especial para asar', 'Pimiento rojo para cortar y picar (de segunda)']],
+  [/pimiento verde/i, ['Pimiento verde especial para asar', 'Pimiento verde para cortar y picar (de segunda)']],
+  [/tomate (ensalada|rambo)/i, ['Tomate ensalada']], [/tomate pera/i, ['Tomate pera']], [/tomate rama/i, ['Tomate rama']],
+  [/cherr/i, ['Tomate cherry pera', 'Tomate cherry pera (bandeja de 250 g)']], [/tomate rosa/i, ['Tomate rosa']], [/raf/i, ['Tomate raf']],
+  [/calabac/i, ['Calabacín']], [/berenjena/i, ['Berenjena']], [/morada/i, ['Cebolla morada']], [/puerro/i, ['Puerro']],
+  [/zanahoria/i, ['Zanahoria']], [/pepino/i, ['Pepino']], [/calabaza/i, ['Calabaza']], [/repollo/i, ['Repollo']],
+  [/iceberg/i, ['Lechuga iceberg']], [/romana|lechuga bandeja/i, ['Lechuga romana (bandeja de 2)']], [/cogollo/i, ['Cogollos (bandeja de 3)']],
+  [/m[eé]zcl/i, ['Mézclum (bolsa de 500 g)']], [/cebolleta/i, ['Cebolleta']], [/garbanzo/i, ['Garbanzo castellano (saco de 10 kg)']],
+  [/mandarina|clementina/i, ['Mandarina']], [/manzana/i, ['Manzana Golden']], [/pera conf/i, ['Pera conferencia']],
+  [/banana|pl[aá]tano/i, ['Banana']], [/kiwi/i, ['Kiwi']]];
+const codigos = Object.keys(CLI).map(c => `'${c}'`).join(',');
+const r = await fetch('https://api.supabase.com/v1/projects/hvydnjaswdexttogsyen/database/query', { method: 'POST',
+  headers: { Authorization: 'Bearer proxy-injected', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ query: `select f.cliente_codigo c, l.descripcion d, (array_agg(l.precio order by f.fecha desc))[1]::float p from golden_lineas l join golden_facturas f on f.numero=l.factura_numero where f.fecha > current_date - 270 and not coalesce(l.repetida,false) and l.cantidad>0 and f.cliente_codigo in (${codigos}) group by 1,2` }) });
+const G = await r.json(); if (!Array.isArray(G) || G.length < 20) throw new Error('Golden no leído: ' + JSON.stringify(G).slice(0, 200));
+const D = new URL('ruta-dani/', import.meta.url).pathname; fs.mkdirSync(D, { recursive: true });
+for (const f of fs.readdirSync(D)) if (/\.(pdf|jpg|txt)$/.test(f)) fs.unlinkSync(D + f);
+const SEM = 'semana del 7 al 12 de diciembre de 2026';
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
+const resumen = [];
+for (const [cod, bar] of Object.entries(CLI)) {
+  const suyo = G.filter(x => x.c === cod), quita = new Set();
+  for (const x of suyo) for (const [re, q] of MAPA) if (re.test(x.d)) q.forEach(k => quita.add(k));
+  const hue = !quita.has('HUEVOS'), zumo = !quita.has('ZUMO');
+  const mias = filas.filter(f => f.sec || !quita.has(f.n)).filter((f, i, a) => !f.sec || (a[i + 1] && !a[i + 1].sec)); // fuera apartados vacíos
+  const hayTom = mias.some(f => f.n && /^Tomate/.test(f.n)), ens = mias.find(f => f.n === 'Tomate ensalada');
+  const tabla = mias.map(f => f.sec ? `<tr class=sec><td colspan=3>${f.sec}</td></tr>` :
+    `<tr${f.of ? ' class=of' : ''}><td>${f.n}</td><td class=p>${e(f.precio)}</td><td class=u>/ ${f.u}</td></tr>`).join('');
+  const html = `<!doctype html><meta charset=utf-8><style>@page{size:A4;margin:10mm 0}*{box-sizing:border-box}body{margin:0;font:13.5px/1.4 Arial,sans-serif}
 .li{width:210mm;padding:2mm 13mm 6mm;color:#000}.lg{color:#2e6b30;font-weight:bold;font-size:36px}.lm{color:#888}
 h1{font-size:22px;margin:4mm 0 0}table{width:100%;border-collapse:collapse;margin-top:2mm}.ley{margin:3mm 0 0;font-weight:bold}.ley span{display:inline-block;width:5mm;height:3.5mm;background:#fff3a8;border:1px solid #d9c650;vertical-align:-1px}
 td{padding:1mm 3mm;border-bottom:1px solid #e6e6e6}td.p{text-align:right;white-space:nowrap;width:28mm;font-weight:bold}td.u{width:26mm;white-space:nowrap;color:#555}tr{page-break-inside:avoid}
-tr.of td{}.hue{display:flex;flex-wrap:wrap;align-items:baseline;gap:1mm 7mm;background:#fff3a8;border:2px solid #e0a800;border-radius:3mm;padding:3mm 5mm;margin:4mm 0 1mm}.hue b{font-size:19px;color:#2e6b30}.hue span{font-size:19px;font-weight:bold}.hue small{width:100%;font-size:13px;color:#444}tr.of td{background:#fff3a8}tr.sec td{background:#2e6b30;color:#fff;font-weight:bold;border:0}.pi{margin-top:5mm;font-size:12.5px}.pi b{color:#2e6b30;font-size:14px}</style>
+.hue{display:flex;flex-wrap:wrap;align-items:baseline;gap:1mm 7mm;background:#fff3a8;border:2px solid #e0a800;border-radius:3mm;padding:3mm 5mm;margin:4mm 0 1mm}.hue b{font-size:19px;color:#2e6b30}.hue span{font-size:19px;font-weight:bold}.hue small{width:100%;font-size:13px;color:#444}tr.of td{background:#fff3a8}tr.sec td{background:#2e6b30;color:#fff;font-weight:bold;border:0}.pi{margin-top:5mm;font-size:12.5px}.pi b{color:#2e6b30;font-size:14px}</style>
 <div class=li><div class=lg>FERJUSANZ</div><div class=lm>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mercamadrid</div>
-<h1>Lista de precios de verdura y fruta</h1><div class=lm>Semana del 5 de diciembre de 2026 · Precios por unidad indicada. Precios según mercado.</div>
-<div class=hue><b>Huevos tamaño L</b><span>${e(HUE)} / docena</span><span>Caja de 15 docenas: ${e(CAJA)}</span><small>Precio llevando la caja de 15 docenas. Muy buenos, con la yema de color amarillo anaranjado.</small></div>
-<div class=hue><b>Naranja de zumo de 1.ª, calibre 5-6</b><span>${e(ZUMO)} / kg</span><small>Precio llevando la caja entera, que suele ser de 10 kg y algunas veces de 15 kg.</small></div>
-<p class=ley><span></span> En amarillo, lo que está en oferta o mejor de precio esta semana.</p><table>${tabla}</table>
+<h1>Lista de precios de verdura y fruta · ${bar}</h1><div class=lm>Precios aproximados para la ${SEM}: pueden moverse algo según mercado. Precio por la unidad indicada.</div>
+${hue ? `<div class=hue><b>Huevos tamaño L</b><span>${e(HUE)} / docena</span><span>Caja de 15 docenas: ${e(CAJA)}</span><small>Precio llevando la caja de 15 docenas. Muy buenos, con la yema de color amarillo anaranjado.</small></div>` : ''}
+${zumo ? `<div class=hue><b>Naranja de zumo de 1.ª, calibre 5-6</b><span>${e(ZUMO)} / kg</span><small>Precio llevando la caja entera, que suele ser de 10 kg y algunas veces de 15 kg.</small></div>` : ''}
+<p class=ley><span></span> En amarillo, lo que está en oferta o mejor de precio.</p><table>${tabla}</table>
 <p class=pi><b>Si no ve algún producto, pregúntenos y se lo buscamos · Ofertas de la semana en www.ferjusanz-frutas-verduras.es</b><br>
 Fernando Sanz · 609 567 354 (llamada o WhatsApp) · www.ferjusanz-frutas-verduras.es</p></div>`;
-const base = new URL('.', import.meta.url).pathname + 'Ferjusanz_Precios_verdura_y_fruta' + sufijo;
-const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
-await pg.setContent(html);
-await pg.pdf({ path: base + '.pdf', format: 'A4', printBackground: true });
-await pg.screenshot({ path: base + '.jpg', type: 'jpeg', quality: 88, fullPage: true });
-await b.close();
+  const base = D + 'Ferjusanz_Precios_' + bar.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_');
+  await pg.setContent(html);
+  await pg.pdf({ path: base + '.pdf', format: 'A4', printBackground: true });
+  await pg.screenshot({ path: base + '.jpg', type: 'jpeg', quality: 88, fullPage: true });
+  const destaca = [
+    zumo && '- Naranja de zumo de 1.ª, calibre 5-6: 0,90 € el kilo con la caja entera (suele ser de 10 kg, algunas veces de 15 kg).',
+    hue && '- Huevos tamaño L: 2,35 € la docena con la caja de 15 docenas (35,25 € la caja). Son muy buenos, con la yema de color amarillo anaranjado.',
+    ens && '- Tomate de ensalada: 1,40 € el kilo.'].filter(Boolean);
+  const notaTom = hayTom ? '\n\nEn los tomates, el precio del kilo es llevando la caja entera, de entre 5 y 7 kg.' : '';
+  const txt = `Muy buenas, ¿qué tal? Espero que estéis bien y que disfrutéis del puente.
+
+Soy Fernando Sanz, de Ferjusanz, y ahora llevo la parte comercial. Estamos intentando cuidar a los clientes de siempre, y por eso os escribo.
+
+Como sabéis, llevamos más de 30 años vendiendo fruta, verdura, patatas y huevos, y queremos que sepáis todo lo que os podemos llevar, no solo la patata. Os paso nuestra lista de precios para la semana que viene, del 7 al 12 de diciembre. Los precios van a estar más o menos ahí.
+
+Si lo conseguís mejor por otro lado, lo entendemos, y seguimos con la patata como siempre, sin ningún problema. ${destaca.length ? 'Pero para que lo tengáis en cuenta, hay cosas que os pueden salir muy bien:\n' + destaca.join('\n') : 'Pero lo tenéis ahí, por si algo os viene bien.'}${notaTom}
+
+Os lo dejamos junto con la patata, en el mismo reparto. Y cada semana tenemos ofertas, así que estad al tanto.
+
+Un saludo,
+Fernando Sanz – Ferjusanz
+`;
+  fs.writeFileSync(base + '_texto.txt', txt);
+  resumen.push({ cod, bar, compra: suyo.map(x => `${x.d} ${String(x.p).replace('.', ',')}`).join(' · '), quitado: [...quita].map(k => k === 'HUEVOS' ? 'huevos' : k === 'ZUMO' ? 'naranja de zumo' : k).join(', ') || '—', archivo: base.slice(D.length) });
 }
-filas.filter(f => !f.sec).forEach(f => console.log(f.n, f.precio));
+await b.close();
+// Tabla para Tito: docs/listas/ruta-dani/LEEME.md (teléfonos y días de la ficha y de los pedidos fijos).
+resumen.forEach(x => console.log(x.cod, '|', x.bar, '| quitado:', x.quitado));
