@@ -11880,7 +11880,7 @@ function repartoFac(f) { const albs = (f.albs || []).map(a => ({ ...a, total: Nu
   if (falta && !falta.length) falta = null;
   const sf = falta ? r2(falta.reduce((t, a) => t + a.total, 0)) : 0;
   return { falta, pagados: falta ? albs.filter(a => !falta.includes(a)) : [], aCuenta: r2(Number(f.total) - pend), resto: falta ? r2(pend - sf) : 0 }; }
-const mesDe = d => new Date(d + 'T12:00:00').toLocaleString('es-ES', { month: 'long' });
+const mesDe = d => new Date(d + 'T12:00:00').toLocaleString('es-ES', { month: 'long' }) + (String(d).slice(0, 4) !== hoy().slice(0, 4) ? ' de ' + String(d).slice(0, 4) : '');
 const albTxt = a => 'albarán ' + a.numero + ' del ' + fechaES(a.fecha).slice(0, 5) + ' (' + eur(a.total) + ' €)';
 const faltaTxt = (f, R) => R.falta.length > 2 && R.falta.length === (f.albs || []).length ? 'toda la factura (' + R.falta.length + ' albaranes)' : R.falta.map(albTxt).join(', ');
 /* Bloque rojo/amarillo de una factura pendiente */
