@@ -9,6 +9,7 @@ _Sacadas del historial de GitLab y de los documentos (📝). Versión normal v18
 - **Saldos, lo que entra en la C.B., previsión de saldo y gastos por tipo**: Más › 🏦 Banco (solo con permiso de cifras).
 - **Todo junto de Golden** (por cobrar y por pagar): Más › «Cobros y pagos (Golden)». **Informe para Jorge** (banco con tipo de gasto): Más › «Informes para Jorge».
 - Cada una de esas pantallas lleva abajo «📍 También lo ves en…» con botones a las demás.
+- **Mandar al cliente sus facturas y lo que debe**: en su ficha o en Deudas, «📤 Mandarle sus facturas…» (WhatsApp, correo o copiar). Le llega el enlace a **su página**, donde ve lo que debe, cada factura (se abre y se baja en PDF) y los albaranes sin facturar.
 
 ## Inicio
 - Menú corto: lo de cada día en grande arriba y el resto en rejilla, ordenado por uso. Los círculos antiguos siguen disponibles.
