@@ -17953,7 +17953,8 @@ function panelGastosBanco(mes) {
 function vistaBanco() {
   state.view = 'banco'; if (!esOficina() || !BANCO_APP) { go('inicio'); return; }
   const mesHoy = hoy().slice(0, 7);
-  let mes = LS.get('fj_banco_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = LS.get('fj_banco_filtro', 'pend'); let datos = null, M = null, props = {}, buscando = false, gastosEl = null;
+  let mes = LS.get('fj_banco_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = LS.get('fj_banco_filtro', 'pend'); let datos = null, M = null, props = {}, buscando = false, gastosEl = null, cta = LS.get('fj_banco_cta', '4501');  /* se trabaja con la S.L. (Tito, 6/12/2026) */
+  const resumenCtas = resumenCuentasBanco();
   const MESES_B = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')); const etqMes = h('b', { style: 'flex:1;text-align:center;font-size:18px' });
   const bSig = h('button', { class: 'ghost', style: 'min-height:48px;width:64px;flex:none', onclick: () => mover(1) }, '▶');
@@ -17987,7 +17988,7 @@ function vistaBanco() {
       bancoFormulario(M, m, props[m.id], () => { cerrar(); cargar(); }), hist));
   }
   async function confirmarSeguras() {
-    const ls = datos.movs.filter(m => m.estado !== 'confirmado' && props[m.id] && props[m.id].nivel === 'alta' && props[m.id].persona && props[m.id].persona.nif && props[m.id].persona.cp);
+    const ls = datos.movs.filter(m => (cta === 'todas' || String(m.cuenta).endsWith(cta)) && m.estado !== 'confirmado' && props[m.id] && props[m.id].nivel === 'alta' && props[m.id].persona && props[m.id].persona.nif && props[m.id].persona.cp);
     if (!ls.length) { toast('No hay propuestas seguras para confirmar de golpe', 'err'); return; }
     if (!await confirmar('Se confirman ' + ls.length + ' movimiento(s) en los que el NOMBRE coincide y la(s) factura(s) suman JUSTO el importe:\n\n' + ls.slice(0, 12).map(m => '· ' + eur(m.importe) + '\u00a0€ → ' + props[m.id].persona.nombre + ' (' + bancoFactTxt(props[m.id].facturas) + ')').join('\n') + (ls.length > 12 ? '\n…' : '') + '\n\nSus facturas quedarán marcadas como COBRADAS en «📄 Facturas de clientes».\n\n¿Confirmarlos?')) return;
     let ok = 0, mal = 0;
@@ -18010,15 +18011,17 @@ function vistaBanco() {
       quien, marcas.length ? h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, ...marcas) : null);
   }
   function pintar() {
-    const todos = datos.movs.slice().sort((a, b) => b.fecha.localeCompare(a.fecha) || String(b.created_at).localeCompare(String(a.created_at)));
+    const todos = datos.movs.filter(m => cta === 'todas' || String(m.cuenta).endsWith(cta)).sort((a, b) => b.fecha.localeCompare(a.fecha) || String(b.created_at).localeCompare(String(a.created_at)));
     const ent = todos.filter(m => m.tipo === 'entrada').reduce((a, m) => a + m.importe, 0), sal = todos.filter(m => m.tipo === 'salida').reduce((a, m) => a + m.importe, 0);
     const pend = todos.filter(m => m.estado !== 'confirmado'); const seguras = pend.filter(m => props[m.id] && props[m.id].nivel === 'alta' && props[m.id].persona && props[m.id].persona.nif && props[m.id].persona.cp).length;
     if (filtro === 'pend' && !pend.length && todos.length) filtro = 'todo';
     if (filtro === 'gastos') gastosEl = gastosEl && gastosEl.dataset.mes === mes ? gastosEl : panelGastosBanco(mes);
     const lista = filtro === 'gastos' ? [] : todos.filter(m => filtro === 'todo' ? true : filtro === 'pend' ? m.estado !== 'confirmado' : filtro === 'conf' ? m.estado === 'confirmado' : m.tipo === filtro);
     const cifra = (t, v, col) => h('div', { style: 'flex:1;text-align:center' }, h('div', { class: 'sub' }, t), h('b', { style: 'font-size:17px;color:' + col }, eur(v) + '\u00a0€'));
+    const chipsCta = h('div', { class: 'chips' }, ...[['4501', 'S.L. (…4501)'], ['1450', 'C.B. (…1450)'], ['8774', '…8774'], ['todas', 'Todas']].map(([v, t]) => { const n = datos.movs.filter(m => (v === 'todas' || String(m.cuenta).endsWith(v)) && m.estado !== 'confirmado').length; return h('button', { class: 'chip' + (cta === v ? ' on' : ''), onclick: () => { cta = v; LS.set('fj_banco_cta', v); pintar(); } }, t + (v !== 'todas' && n ? ' (⚠️ ' + n + ')' : '')); }));
     cont.replaceChildren(...[
-      h('div', { class: 'card', style: 'display:flex;gap:6px' }, cifra('Entra', ent, '#15803d'), cifra('Sale', sal, '#b91c1c'), h('div', { style: 'flex:1;text-align:center' }, h('div', { class: 'sub' }, 'Confirmados'), h('b', { style: 'font-size:17px' }, (todos.length - pend.length) + ' / ' + todos.length))),
+      filtro === 'gastos' ? null : chipsCta,
+      filtro === 'gastos' ? null : h('div', { class: 'card', style: 'display:flex;gap:6px' }, cifra('Entra', ent, '#15803d'), cifra('Sale', sal, '#b91c1c'), h('div', { style: 'flex:1;text-align:center' }, h('div', { class: 'sub' }, 'Confirmados'), h('b', { style: 'font-size:17px' }, (todos.length - pend.length) + ' / ' + todos.length))),
       buscando ? h('div', { class: 'card', style: 'background:#e0f2fe;border-color:#38bdf8;font-weight:600' }, '⏳ Buscando de quién es cada movimiento y qué factura paga…') : null,
       pend.length ? h('div', { class: 'aviso-card' }, '⚠️ ' + pend.length + ' movimiento(s) sin confirmar. Toca cada uno: la app te propone de quién es y qué factura paga.') : null,
       seguras ? h('button', { class: 'guardar', style: 'width:100%;background:#15803d;background-image:none;margin:6px 0', onclick: confirmarSeguras }, '✔ Confirmar las ' + seguras + ' propuestas seguras (verdes)') : null,
@@ -18027,7 +18030,30 @@ function vistaBanco() {
   }
   $app.replaceChildren(shell('Banco', h('div', {},
     h('p', { class: 'sub' }, 'Sube el fichero del banco (Norma 43 o el Excel, un movimiento por línea). La app propone de quién es cada movimiento (cliente o proveedor, con NIF y CP) y qué factura paga; tú lo confirmas o lo corriges. Si subes dos veces el mismo fichero, no se repite nada. Sale en «Informes para Jorge».'),
-    fic, bSubir, guiaFicheroBanco(), selMes, cont), { volver: volverIni })); renderBanner(); cargar();
+    fic, bSubir, guiaFicheroBanco(), resumenCtas, selMes, cont), { volver: volverIni })); renderBanner(); cargar();
+}
+/* 💰 Saldo de cada cuenta y lo que entra en la de la C.B. (Tito, 6/12/2026: «la mayoría va por la S.L. Por la de la C.B. no entra nada,
+   pero lo que entre quiero que salga… intuyo que hay dinero»). El saldo es el que trae el fichero del banco en su último movimiento. */
+function resumenCuentasBanco() {
+  const el = h('div', {});
+  (async () => { try {
+    const KS = ['4501', '1450', '8774'];
+    const [qs, e] = await Promise.all([Promise.all(KS.map(k => sb.from('banco_movimientos').select('fecha,saldo,importe,tipo').like('cuenta', '%' + k).not('saldo', 'is', null).order('fecha', { ascending: false }).limit(80))),
+      sb.from('banco_movimientos').select('fecha,importe,concepto,persona,quien_tipo,estado').like('cuenta', '%1450').eq('tipo', 'entrada').gte('fecha', hoyMas(-120)).order('fecha', { ascending: false }).limit(50)]);
+    if (e.error) throw e.error; const sal = {};
+    /* saldo de cierre: entre los movimientos del último día, el último de la cadena (su saldo no es el «saldo de antes» de ningún otro) */
+    qs.forEach((q, i) => { if (q.error) throw q.error; const ls = q.data || []; if (!ls.length) return; const dia = ls[0].fecha, del = ls.filter(m => m.fecha === dia), c = x => Math.round(Number(x) * 100);
+      const antes = new Set(del.map(m => c(m.saldo) - (m.tipo === 'entrada' ? 1 : -1) * c(m.importe))); sal[KS[i]] = del.find(m => !antes.has(c(m.saldo))) || del[0]; });
+    const NOM = { '4501': 'S.L. (…4501)', '1450': 'C.B. (…1450)', '8774': '…8774' };
+    const ent = e.data || [], sumE = ent.reduce((a, m) => a + Number(m.importe), 0);
+    el.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'nombre' }, '💰 Saldo de cada cuenta'),
+      ...KS.filter(k => sal[k]).map(k => h('div', { class: 'fila', style: 'padding:3px 0' }, h('span', {}, NOM[k] + ' · el ' + fechaES(sal[k].fecha)), h('b', { style: Number(sal[k].saldo) < 0 ? 'color:var(--rojo)' : '' }, eur(sal[k].saldo) + ' €'))),
+      h('div', { class: 'sub' }, 'Es el saldo que da el banco en el último movimiento cargado de cada cuenta (en negativo: tirando de la póliza de crédito).'),
+      ent.length ? h('details', { style: 'margin-top:6px;border-top:1px solid var(--borde);padding-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:#b45309' }, '⚠️ Ha entrado dinero en la cuenta de la C.B.: ' + ent.length + (ent.length === 1 ? ' ingreso' : ' ingresos') + ' en 4 meses (' + eur(sumE) + ' €)'),
+        h('div', { class: 'sub' }, 'Ahora se trabaja con la S.L. Si es un cliente pagando una factura de la S.L. a la cuenta de la C.B., avisarle de que pague a la de la S.L. (…4501) y pasar el dinero a la S.L.'),
+        ...ent.map(m => h('div', { class: 'fila', style: 'min-height:38px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { class: 'sub' }, fechaES(m.fecha) + (m.quien_tipo === 'cliente' ? ' · 🧑‍🍳 cliente' : '') + (m.estado === 'confirmado' ? ' · ✔' : '')), h('div', { style: 'font-size:13px;word-break:break-word' }, m.persona || String(m.concepto || '').slice(0, 110))), h('b', { style: 'white-space:nowrap;color:#b45309' }, eur(m.importe) + ' €')))) : h('div', { class: 'sub', style: 'margin-top:4px' }, '✔ En los últimos 4 meses no ha entrado nada en la cuenta de la C.B.')));
+  } catch (x) { el.replaceChildren(); } })();
+  return el;
 }
 /* 📋 Cómo sacar el fichero del banco, aquí mismo, para que lo pueda hacer Tito o Carmen (Tito, 6/12/2026: «Detállalo ahí en el momento de poner los ficheros»).
    Dice hasta qué día está cargada cada cuenta y desde qué día hay que pedirlo. Si lleva más de 6 días sin cargar, sale abierto. */
