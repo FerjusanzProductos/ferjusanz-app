@@ -11940,7 +11940,7 @@ async function tokenCliente(cid) { const r = await sb.rpc('crear_enlace_cliente'
 async function enlaceFacturasCliente(cid) { return urlPortal(await tokenCliente(cid)); }
 function textoFacturasCliente(persona, url, debe, iban, FAC) {
   return [saludoA(persona), '', 'Aquí tenéis vuestras facturas de Ferjusanz y lo que tenéis pendiente. Pinchando en cada factura la podéis ver entera y descargar en PDF:', url, '',
-    ...(Number(debe) > 0.009 ? ['Ahora mismo tenéis pendiente de pago ' + eurM(FAC && FAC.ok ? FAC.debe : debe) + ' €' + (lineasPend(FAC).length ? ':' : '.'), ...lineasPend(FAC), ''] : []),
+    ...(Number(FAC && FAC.ok ? FAC.debe : debe) > 0.009 ? ['Ahora mismo tenéis pendiente de pago ' + eurM(FAC && FAC.ok ? FAC.debe : debe) + ' €' + (lineasPend(FAC).length ? ':' : '.'), ...lineasPend(FAC), ''] : []),
     ...(iban ? ['Para pagar por transferencia: ' + EMPRESA.nombre + ', IBAN ' + ibanBonito(iban) + ' (poned el número de factura).', ''] : []),
     'Es una página privada, solo para vosotros. Guardadla y la tendréis siempre al día. Si el enlace no se puede pinchar, guardad este número en vuestros contactos o contestadnos con cualquier cosa y ya se podrá abrir.', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
 }
