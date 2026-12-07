@@ -11,7 +11,7 @@
    "seguimientos": 0,
    "proximo": "2026-12-10",
    "pide": "",
-   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto».",
+   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga.",
    "enviados": [
     {
      "fecha": "2026-11-28",
@@ -30,15 +30,17 @@
    "hilo": "1a21c130b77fcbab",
    "persona": "María Gil (directora)",
    "tema": "distribución alimentaria y supermercados",
-   "estado": "interesado",
+   "estado": "publica",
    "seguimientos": 0,
    "proximo": "2026-12-10",
    "pide": "Siguientes posibles (los que propuso ella): cómo elegir el surtido de frutas y verduras de un supermercado; qué frutas y verduras ganan protagonismo cada temporada.",
-   "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas.",
+   "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
    "enviados": [
     {
      "fecha": "2026-11-28",
-     "titulo": "Siete claves para reducir las mermas en la sección de fruta y verdura"
+     "titulo": "Siete claves para reducir las mermas en la sección de fruta y verdura",
+     "publicado": "2026-12-04",
+     "enlace": "https://financialfood.es/siete-claves-para-reducir-las-mermas-en-la-seccion-de-fruta-y-verdura-vistas-desde-mercamadrid/"
     },
     {
      "fecha": "2026-12-03",
@@ -216,8 +218,8 @@
    "persona": "Carmen Cabra",
    "tema": "fruta y hortaliza (revista profesional)",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-21",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -228,6 +230,11 @@
     {
      "fecha": "2026-11-28",
      "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+    },
+    {
+     "fecha": "2026-12-07",
+     "titulo": "Aguacate, mango y granadilla: la fruta tropical que sigue moviéndose en Mercamadrid en pleno invierno",
+     "archivo": "medios/2026-12-07-fruit-today.md"
     }
    ]
   },
@@ -238,14 +245,19 @@
    "persona": "",
    "tema": "red de Mercas y distribución alimentaria",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-21",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-07",
+     "titulo": "Puentes y festivos de diciembre: cómo se organiza la compra de fruta y verdura desde un mercado central",
+     "archivo": "medios/2026-12-07-distribucion-y-consumo.md"
     }
    ]
   },
@@ -256,14 +268,19 @@
    "persona": "",
    "tema": "alimentación e industria",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-21",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-07",
+     "titulo": "Setas y champiñón en invierno: cómo cuidar el producto más delicado entre el mercado y la cocina",
+     "archivo": "medios/2026-12-07-revista-alimentaria.md"
     }
    ]
   },
@@ -274,14 +291,19 @@
    "persona": "",
    "tema": "restauración organizada y hostelería",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-21",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-07",
+     "titulo": "La calabaza en la carta de invierno: cómo pedirla, guardarla y aprovecharla entera",
+     "archivo": "medios/2026-12-07-restauracion-news.md"
     }
    ]
   },
@@ -328,14 +350,19 @@
    "persona": "Marga Míguez",
    "tema": "hostelería de Madrid",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-21",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-07",
+     "titulo": "Pimiento verde, pimiento rojo y guindilla: lo que piden los bares de Madrid en invierno",
+     "archivo": "medios/2026-12-07-hosteleria-madrid.md"
     }
    ]
   },
@@ -346,14 +373,19 @@
    "persona": "",
    "tema": "comedores escolares, residencias, hospitales y catering",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-21",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-07",
+     "titulo": "Cerrar antes de Navidad y volver en enero: cómo organizar la fruta y la verdura del comedor en vacaciones",
+     "archivo": "medios/2026-12-07-restauracion-colectiva.md"
     }
    ]
   },
