@@ -23,6 +23,8 @@ Lo hace la tarea programada **«Captación: correos a posibles clientes (L-V 7:0
    - El folleto: «Le dejo nuestro folleto con todo lo que servimos: https://drive.google.com/file/d/1mky9W-lhj6M967azDOQ2Bp9zgDjvALrC/view» (o el de la web si `web/DIARIO.md` dice que ya está).
    - Firma: «Un saludo, / Fernando Sanz / Ferjusanz Productos Hortofrutícolas · Mercamadrid / 609 567 354 · www.ferjusanz-frutas-verduras.es».
    - Última línea: «Si no quiere recibir más correos nuestros, contésteme «baja» y no le escribiremos más.»
+   - **Siempre el folleto y la web** (Tito, 07/12/2026), también en los seguimientos: la línea del folleto y otra «Y aquí puede ver más: www.ferjusanz-frutas-verduras.es».
+   - **Que no parezca escrito con IA** (Tito, 07/12/2026): como lo escribiría Fernando desde el móvil. Frases cortas y normales, de usted, sin adornos ni palabras de folleto («soluciones», «calidad excepcional», «nos encantaría», «no dude en»), sin guiones largos, sin listas ni negritas, sin «no es X, es Y», sin tres adjetivos seguidos, sin preguntas retóricas. Cada correo distinto de los demás (no la misma plantilla cambiando el nombre). Antes del revisor, repasarlo con la skill `humanizer`.
    - El seguimiento: 2-3 líneas, recordando el primero y con otro detalle o algo de temporada, sin insistir.
    - **Antes de enviar**: el texto pasa por `node web/revisar-texto.cjs <archivo>.txt` hasta «Todo bien» (si no, se reescribe; nunca se toca el revisor).
    - Envío con el conector Gmail (ferjusanzfacturas@gmail.com), `send_message`. Seguimiento: respuesta en su hilo (`replyThreadId`).
