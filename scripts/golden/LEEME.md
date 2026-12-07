@@ -18,7 +18,7 @@ Golden Soft 4.5.7 (TeamSystem), módulo Facturación .Net, guarda todo en **SQL 
 
 ## Si deja de llegar
 - 18–20/11/2026: `_actualizado.txt` se movía pero los CSV no (la versión vieja del programa no avisaba si no conectaba con 192.168.1.30). Si vuelve a pasar, mirar `_error.txt`.
-- **Sábados y domingos no se trabaja** (Tito, 05/12/2026): el ordenador de Golden se apaga el viernes por la tarde y `_error.txt` del fin de semana es normal. Por eso la tarea diaria «Golden a la app» va solo de lunes a viernes (9:13); el lunes trae también lo del viernes tarde.
+- **Sábados y domingos no se trabaja** (Tito, 05/12/2026): el ordenador de Golden se apaga el viernes por la tarde y `_error.txt` del fin de semana es normal. Por eso la tarea diaria «Golden a la app» va solo de lunes a viernes (9:13); el lunes trae también lo del viernes tarde. **Los festivos igual** (Tito, 07/12/2026): el ordenador de Golden está apagado y `_error.txt` es normal; no avisar como fallo.
 - `_actualizado.txt` con más de 2 días: EQUIPO-2 apagado, dormido (suspensión puesta en «Nunca» el 18/11/2026), sin sesión abierta o Drive para ordenador parado.
 - Para reinstalar el programa del PC: pegar en PowerShell el contenido de `exportar.ps1` guardándolo en `%USERPROFILE%\ClaudeGolden\exportar.ps1` y `Start-ScheduledTask "Actualizar Golden para Claude"`.
 

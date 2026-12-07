@@ -71,7 +71,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Manzana caja** = **golden (105)** de calibre 24 aprox., en caja de unos **7 kg**.
 - **Melón** = **piel de sapo (93)**. Ahora viene de **BRASIL** (en España ya no es época): que conste en la procedencia del lote.
 - **Patata pelada**: la buena es la de **EL PARLEÑO**, no la de La Ibérica. El Parleño ha subido el precio.
-- **Huevos**: se compran a **PATATAS DEL OLMO** a **2,00 €/docena**; mandan la factura a final de mes.
+- **Huevos**: se compran a **PATATAS DEL OLMO** (PYFEM) a **1,85–2,00 €/docena** (noviembre 2026); mandan la factura a final de mes.
 - **Perejil** (y otros detalles): a veces se regala. En las listas puede quedar por debajo de la compra a propósito.
 - **Colectividades** (colegios, residencias, escuelas infantiles) gastan mucho **bananas, pera conferencia y pera de agua** de varios calibres.
 
@@ -232,7 +232,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Si una ficha provisional es un cliente que ya está en Golden: se usa el **código de Golden**; si había dos fichas, todo pasa a la de Golden y la provisional queda **inactiva** (no se borra).
 - Excepción: **Bar Delfín** y **Frutas Pedro** no están en Golden porque son clientes «sin IVA»; no se unen con «Bar Delfines» ni con «Frutas Pedro S.L.». **Mesón Jesús** («Falta poner 13») se factura en Golden a **LALI** (LALI ATM SL) pero se reparte en otra dirección: conserva su ficha.
 - Golden se lee solo cada día (`scripts/golden/LEEME.md`): rellena huecos, nunca borra.
-- **Patatas del Olmo** (proveedor): no está en Golden; se le compra de verdad, normalmente **huevos** (es primo de Fernando).
+- **Patatas del Olmo** (proveedor) = **PYFEM Patatas y Frutas S.L.** (Alcobendas; es primo de Fernando). En Golden desde sept. 2026; factura una vez al mes con sus albaranes. Se le compra **patata agria, huevos, cebolla gorda**, algo de ajo, cebolla morada y tomate pera. Precios de compra de **noviembre 2026** (factura 002681, 6.217,55 € + 4 % IVA): patata agria **0,39–0,42 €/kg**, huevos **1,85–2,00 €/doc**, cebolla gorda **0,40 €/kg**, ajo extra **2,40 €/kg**, tomate pera **0,55 €/kg**, cebolla morada **0,95–1,10 €/kg**. Guardados en `tarifas_compra` (7/12/2026).
 - **Mercasol Logística Norte SLU** (Tito, 26/11/2026): es del **primo del padre**. **No ir a por sus clientes** ni ofrecerles precios para quitárselos (p. ej. Taberna El Silo, que se dejó). Si un posible cliente compra a Mercasol, avisar a Tito antes de seguir.
 - Bulevar: el cliente bueno es **BULEVAR** (C/ López de Hoyos 401); BULE (Gran Vía de Hortaleza 62) ya no. Handyman: **HANDYMAN** (Made For You Iris Taberna SL); la ficha antigua HATA se borró (18/11/2026, Fernando).
 
