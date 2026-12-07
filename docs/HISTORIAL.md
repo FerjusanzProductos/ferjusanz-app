@@ -1044,3 +1044,7 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 
 ## 04/12/2026 · Cardenal Spínola y Virgen de Loreto
 - Tito quiere recuperar los dos colegios (TERKOR 2000 SA). Apuntado en sus fichas lo que dijo Susana (cocinera del Loreto) a Fernando padre, el margen casi nulo que dejaban en Golden y el precio de patata pelada que dio el padre (1,25 €/kg). Borrador de WhatsApp al jefe en `docs/colegios/terkor-jefe.txt` (pasa el revisor). Pendiente en PENDIENTES.
+
+## 07/12/2026 · Precios de compra de Patatas del Olmo
+- Tito: «Recoge los precios de compra de Patatas del Olmo». La factura 002681 (30/11, 6.466,25 €) solo trae totales por albarán; las líneas con precio salen de Golden (compra S/2303840, cuadra al céntimo). Guardados en `tarifas_compra` del proveedor PYFEM (fecha 30/11/2026): patata agria 0,42, cebolla gorda 0,40, ajo extra 2,40, huevos 1,85, tomate pera 0,55. Resumen en REGLAS_INTERNAS. Dudosa la línea de cebolla morada a 1,85 (en PENDIENTES).
+- Mobilize: según Tito, el impago avisado es porque el contrato se pasó a la C.B. y no a la S.L.; ya está arreglado de otra forma. Apuntado en PENDIENTES.
