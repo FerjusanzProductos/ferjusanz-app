@@ -1,5 +1,5 @@
 # 📞 Apuntar un pedido por teléfono
-Cuando un cliente llama para pedir. Se apunta mientras habla. Nada se guarda hasta que pulses «Guardar pedido».
+Cuando un cliente llama para pedir. Se apunta mientras habla. Nada se guarda hasta que pulses «Guardar pedido». **Ahora mismo los pedidos se siguen metiendo en Golden**: esto es para cuando Tito diga que se empieza con la app.
 
 1. En Inicio, pulsa **«Apuntar pedido»**. [foto: pedidos-1]
 2. Escribe **unas letras del nombre** del cliente. [foto: pedidos-2]

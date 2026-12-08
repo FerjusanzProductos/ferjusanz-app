@@ -3,6 +3,7 @@ Guías cortas con fotos para el trabajo de oficina desde enero de 2027. Hechas p
 
 | Guía | Archivo |
 |---|---|
+| Lo de cada día (desde el 9/12/2026) | `0-lo-de-cada-dia.md` |
 | Apuntar un pedido por teléfono | `1-pedidos-por-telefono.md` |
 | Hacer una factura | `2-facturar.md` |
 | Caja (efectivo) | `3-caja.md` |
