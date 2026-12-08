@@ -1,0 +1,15 @@
+# Capturas de Golden Soft (Tito, 08/12/2026)
+
+Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Golden.
+
+## Cómo es Golden (visto en las capturas)
+- Árbol a la izquierda: Ventas (Ofertas, Pedidos, Albaranes, Albaranes de depósito, Facturas, Histórico, Clientes, Atributos, Tarifas de venta, Agentes comerciales, Condiciones especiales, Proyectos, Procesos), Compras (Ofertas, Pedidos, Albaranes, Facturas, Histórico, Proveedores, Procesos), Producción, Almacén (Artículos, Familias…, Inventarios, Procesos), Mantenimientos, Herramientas de Gestión, Informes (Ventas, Compras, Producción…). Abajo «Mis Favoritos» y «Gestión».
+- Cada pantalla abierta es una pestaña arriba.
+- Documentos (albarán, factura, pedido): lista arriba · ficha en medio (pestañas Albarán/Factura · Cobros (Pagos en compras) · Observaciones · Auditoría; Serie/Número, Fecha, Su número, Fecha entrega/operación, Código, Nombre fiscal, NIF, Dirección, Agente, IVA, IVA incluido) · líneas (Cód. Artículo, Descripción, Uds., P. Venta/P. Compra, %Dto., Imp. Dto., Importe) · Resumen (Bruto, Descuentos, Gastos, IVA, Total) · barra de estado «N registros en … (Total = …)».
+- Botones de documento: Imprimir, Vista previa, PDF, Correo, Traer pedido/albarán, Facturar albarán, Pasar a pedido/albarán/histórico. Filtros: «Sin filtro», «Pendientes de servir», «Pendientes de facturar».
+- Ficha de cliente: pestañas Cliente, Condiciones, Forma pago, Varios, Estadística, Documentos, Cobros, CRM, Atributos, Otros, Condiciones especiales; Direcciones y Contactos lado a lado; Alertas abajo.
+- Vacías o sin uso (no copiar, solo enlazar): Ofertas, Pedidos, Albaranes de depósito, Atributos, Tarifas (una, casi todo a 0), Condiciones especiales (una de prueba), Proyectos, Ofertas/Pedidos de compra.
+- Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
+
+## Falta pedir
+Cajas (pantalla o Excel) · Cobros/Tesorería · pestaña Cobros de un albarán · desplegables ⚡ Procesos y 🍃 Informes · ficha de cliente real (Condiciones, Forma pago, Varios, Cobros) · Histórico de ventas · Facturas de compra · Proveedores · ficha de artículo · [+] Mantenimientos, Herramientas de Gestión e Informes.
