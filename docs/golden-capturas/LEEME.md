@@ -18,6 +18,9 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - Movimientos de almacén: 73.239, generados solos por cada albarán (Salida, subtipo 7 «Salida Alb./Fras.», almacén 1, precio de coste).
 - Inventarios: solo los 4 de apertura (01/01/2026, uno por almacén) con cifras sin sentido (61.280 kg de patata, negativos). Stocks no se usan (Tito: «stocks vacíos»). Procesos de almacén: Regeneración y Consolidación de stocks, Marcar inactivo de artículos (no se usan).
 - Proveedores: 142. Ficha con pestañas Proveedor, Condiciones (tipo de impuesto, retención, riesgo, descuentos), Forma de pago (00 Contado, días de pago, banco/IBAN), Tarifas de compra (precios de 2003-2005, viejos), Varios (campos libres vacíos), Estadística, Documentos, Actividades comerciales, Pagos.
+- **Lo azul es un enlace** (Tito): en cualquier lista, lo que sale en azul (cliente, factura, pago, dirección) abre su ficha. En la app: todo nombre/nº/cobro en azul y pulsable, que lleve a su ficha.
+- Proveedor › Estadística (meses Ene-Dic, facturado, descuentos), Documentos (sus facturas), Actividades comerciales (vacío), Pagos (Estado, Situación, Fecha, Observación «Fra. , PROVEEDOR», Remesa, Banco, Nº efecto, Emitido, Efecto, F. Pago, Total, Empresa).
+- Ficha de Pago/Cobro (Tesorería): Vencimiento (Fecha, Plazo 1 de 1, Total, Observación), Banco de la empresa (CM = Caja Madrid), datos del proveedor/cliente (NIF, dirección, IBAN), Clasificación (Situación, Remesa, Efecto + Nº, **Pagado ✓ + fecha**, Entrega a cuenta, Medio de pago, Emitido, Tipo venc.). Botones: Pagar efectos, Anular pago, Eliminar pago definitivo, Dividir, Imprimir, PDF. Pestañas Pago · Otros.
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
