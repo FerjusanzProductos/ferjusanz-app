@@ -11,7 +11,9 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - Vacías o sin uso (no copiar, solo enlazar): Ofertas, Pedidos, Albaranes de depósito, Atributos, Tarifas (una, casi todo a 0), Condiciones especiales (una de prueba), Proyectos, Ofertas/Pedidos de compra.
 - Procesos de Compras (ventanas de proceso por lotes; Tito: «todo lo de procesos está vacío», no se usan): Aceptar ofertas, Servir pedidos, Generar pedidos (x2), Facturar albaranes, Pasar a histórico facturas, Pasar facturas de compra…, Cambio de proveedor habitual, Marcar inactivo de proveedor. Producción: vacía.
 - Facturas de compra: serie SV, 3.974 registros (550.971,36 €); clip = archivos adjuntos; «Fra. rect. (Resto)».
+- Artículos: 860; ficha con pestañas Artículo, Almacén, Compras, Ventas, Estadística, Escandallo, Series/Lotes, Uds. Medida, Varios, Condiciones especiales; campos Descripción, Características, Familia, SubFamilia, Cód. barras, Marca, Tipo de impuesto (2 = Reducido), Ref. interna, No sujeto IRPF, No aplicar RE, Foto. Hay artículos raros que no son de fruta (chuletón, gel de baño, pilas…).
+- Familias (7): AJO, CEB, GAR, JUD, LEN, LIM, PAT. La mayoría de artículos sin familia.
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
-Cajas (pantalla o Excel) · Cobros/Tesorería · pestaña Cobros de un albarán · desplegables ⚡ Procesos y 🍃 Informes · ficha de cliente real (Condiciones, Forma pago, Varios, Cobros) · Histórico de ventas · Proveedores · ficha de artículo · [+] Mantenimientos, Herramientas de Gestión e Informes.
+Cajas (pantalla o Excel) · Cobros/Tesorería · pestaña Cobros de un albarán · desplegables ⚡ Procesos y 🍃 Informes · ficha de cliente real (Condiciones, Forma pago, Varios, Cobros) · Histórico de ventas · Proveedores · [+] Mantenimientos, Herramientas de Gestión e Informes.
