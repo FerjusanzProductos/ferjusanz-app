@@ -171,7 +171,7 @@ async function enviarListaOfertas(request, url, env) {
       p_acepta: f.get("acepto") === "1", p_productos: productos, p_otros: t("otros"), p_trampa: t("web") });
     const j = await r.json().catch(() => ({}));
     console.log("lista ofertas", r.status, JSON.stringify(j));
-    return volver(j.ok ? "enviado=1" : "error=" + encodeURIComponent(j.error || "envio"));
+    return volver(j.ok ? "enviado=1&n=" + encodeURIComponent(t("negocio").trim().slice(0, 60)) : "error=" + encodeURIComponent(j.error || "envio"));
   } catch (e) {
     console.log("lista ofertas fallo", String(e));
     return volver("error=envio");

@@ -723,3 +723,8 @@ body {
   .heroe::after { background: linear-gradient(180deg, rgba(22, 18, 16, 0) 0, rgba(22, 18, 16, 0) 140px, var(--negro) 220px); }
   .heroe-in { padding-top: 205px; }
 }
+
+/* Lista de ofertas: que la cabecera fija no tape el aviso de «Recibido» (8/12/2026) */
+#lista-ofertas { scroll-margin-top: 170px; }
+#lista-ofertas [hidden] { display: none !important; }
+.lo-ok { display: grid; gap: 14px; justify-items: start; }

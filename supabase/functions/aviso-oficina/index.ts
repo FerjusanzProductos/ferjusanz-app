@@ -1,12 +1,15 @@
 // Aviso a la oficina (Tito, 28/11/2026: «las respuestas me las puedes mirar tú y ponerlo también en Jarvis, incluso en notificación»).
 // La llama la tarea programada «Respuestas de correos a posibles clientes» cuando alguien contesta a un correo comercial.
 // Desplegada SIN comprobar JWT: se protege con la cabecera x-jarvis-cron = jarvis_ajustes.cron_secreto (el mismo de la reunión de las 7).
-// Cuerpo: { titulo, texto, ir?, todos? } (todos: también repartidores y compras; lo usa la «compra extra», Tito 3/12/2026). Hace tres cosas (si una falla, sigue con las otras):
+// Cuerpo: { titulo, texto, ir?, todos?, correo? } (correo: true → también un correo a CORREO, fijo; lo usan las altas de la Lista de ofertas, Tito 8/12/2026) (todos: también repartidores y compras; lo usa la «compra extra», Tito 3/12/2026). Hace tres cosas (si una falla, sigue con las otras):
 //  1) notificación al móvil de admin y oficina que activaron «🔔 Avisos» (como los pedidos de WhatsApp),
 //  2) mensaje de Jarvis por Telegram a los chats conectados,
 //  3) lo deja en la conversación de Jarvis de cada chat, para que lo sepa si luego le preguntan.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import nodemailer from "npm:nodemailer@6.9.16";
+
+const CORREO = "ferjusanzfacturas@gmail.com";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
@@ -45,6 +48,15 @@ async function aJarvis(titulo: string, texto: string) {
   return n;
 }
 
+// Desde el Gmail de la empresa (GMAIL_USER / GMAIL_APP_PASSWORD, como web-contacto). Sin esos secretos (p. ej. pruebas) no manda nada.
+async function alCorreo(titulo: string, texto: string) {
+  const user = env("GMAIL_USER").trim(), pass = env("GMAIL_APP_PASSWORD").replace(/\s+/g, "");
+  if (!user || !pass) return 0;
+  const tr = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
+  await tr.sendMail({ from: `"Avisos Ferjusanz" <${user}>`, to: CORREO, subject: titulo, text: texto });
+  return 1;
+}
+
 Deno.serve(async (req) => {
   const sec = await ajuste("cron_secreto");
   if (!sec || req.headers.get("x-jarvis-cron") !== sec) return new Response("no", { status: 401 });
@@ -53,5 +65,6 @@ Deno.serve(async (req) => {
   if (!titulo || !texto) return new Response(JSON.stringify({ error: "faltan titulo y texto" }), { status: 400 });
   const movil = await alMovil(titulo, texto, String(b.ir || ""), b.todos === true).catch((e) => { console.error("móvil", e); return -1; });
   const telegram = await aJarvis(titulo, texto).catch((e) => { console.error("jarvis", e); return -1; });
-  return new Response(JSON.stringify({ movil, telegram }), { headers: { "Content-Type": "application/json" } });
+  const correo = b.correo === true ? await alCorreo(titulo, texto).catch((e) => { console.error("correo", e); return -1; }) : 0;
+  return new Response(JSON.stringify({ movil, telegram, correo }), { headers: { "Content-Type": "application/json" } });
 });
