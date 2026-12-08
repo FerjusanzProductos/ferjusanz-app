@@ -7162,6 +7162,8 @@ function deskGuia(box) {
       h('b', {}, 'Si en el Excel apuntaste algo después del 3/12, apúntalo aquí con su fecha. '), 'Si te equivocas: abre el apunte y pulsa «✏️ Corregir» (con el motivo) o «🚫 Anular». Nada se borra.'),
     h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: caja(1) }, '💵 Abrir la Caja 1'), h('button', { onclick: caja(2) }, '💵 Abrir la Caja 2')),
     h('h4', {}, '3. Lo que te falta (pulsa para ir)'), falta,
+    h('h4', {}, 'Cada día (mientras los pedidos, albaranes y facturas siguen en Golden)'),
+    h('ol', { style: 'margin:4px 0 0 18px;padding:0' }, ...['💵 Caja 1 y Caja 2: cada entrada o salida de efectivo (y tu Excel, mientras dure la prueba).', '🟠 Cartera: lo que deben (Deudas): los cobros «🟠 Carmen: apuntarlo en Golden» → márcalos pagados en Golden.', '🏦 Banco › «⚠️ Sin confirmar»: confirma de quién es cada entrada.', '📣 Deudas › «Quién debe y avisos»: manda los avisos de hoy y pulsa «✔ Ya se lo he mandado».', '📥 Pedidos entrantes (WhatsApp 609 100 690): que no se olvide ninguno; se meten en Golden.', '📄 Facturas de compra: llegan solas del correo; mira que estén.'].map(t => h('li', {}, t))),
     h('h4', {}, '4. A fin de mes'),
     h('div', {}, 'En cada caja, «📤 Mandar la caja a Jorge»: por correo (con el Excel y el PDF), por WhatsApp Business o por WhatsApp. Y en Informes › Informes para Jorge, lo demás del mes.'),
     h('h4', {}, '5. Si algo no cuadra o no sabes'), h('div', {}, 'Utilidades › Chat o Incidencias, o pregúntale a Tito. No pasa nada por probar: todo queda guardado y se puede corregir.')));
