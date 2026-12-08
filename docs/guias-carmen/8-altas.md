@@ -7,5 +7,5 @@ Como en los Ficheros de Golden: alta nueva, cambiar datos (correo, teléfono, NI
 4. Para quitarlo de las listas: pulsa la línea y **«🚫 Dar de baja»**. Te pide confirmar.
 
 > **Dar de baja no borra nada**: deja de salir en las listas y en los pedidos. Para recuperarlo, marca **«Ver solo los dados de baja»**, pulsa la línea y **«✅ Volver a dar de alta»**.
-> El **precio** de un artículo se pone en **Productos (catálogo)**.
+> El **código** solo se pone al dar de alta (es el que une con Golden). En un artículo que ya existe, **cómo se vende** se cambia en **«📦 Formatos de venta»** y el **precio** en **Productos (catálogo)**.
 > En «Proveedores», **«📒 Sus facturas y pagos»** enseña lo que le debemos y lo pagado.

@@ -8,7 +8,7 @@
 5. Pulsa **«Apuntar salida»** (o «Apuntar entrada»). [foto: caja-5]
 6. Si el ticket llega después, búscalo en la lista y pulsa **«Falta justificante: añadirlo»**. [foto: caja-6]
 
-> **Mientras los albaranes se hagan en Golden, los cobros en efectivo NO entran solos**: apúntalos tú en la **Caja 1** («Entra efectivo»: cuánto, de quién y el número de la factura de Golden).
+> **Mientras los albaranes se hagan en Golden, los cobros en efectivo NO entran solos**: apúntalos tú en la **Caja 1** («Entra efectivo»: cuánto, de quién y el número de la factura de Golden). Si alguno ya sale como «💰 Cobro de albarán (entra solo)», ese no lo repitas.
 > **Al acabar el día, cuenta el dinero**: tiene que ser igual que «Saldo ahora». Si no cuadra, falta algo por apuntar.
 > Arriba de cada caja sale «📝 Cómo se apunta» y si hoy ya hay algo apuntado.
 > No hay botón de borrar: si te equivocas, se **corrige con un motivo** y queda apuntado quién y cuándo.

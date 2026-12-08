@@ -7112,8 +7112,9 @@ async function vistaEscritorio(tab) {
   /* Alta, cambios y baja como en los Ficheros de Golden (Tito, 8/12/2026: «un botón para poner un artículo nuevo, editar o borrar; lo mismo con los clientes… Todas esas facilidades»).
      «Borrar» = dar de baja (activo = false): no se pierde nada y se puede volver a dar de alta. */
   const bajas = !!LS.get('fj_desk_bajas_' + tab, false); let selR = null;
-  const ART = [['codigo', 'Código (el mismo que en Golden) *', '', 1], ['nombre', 'Descripción *', '', 1], ['unidad_venta', 'Se vende en', UNIDADES.map(u => [u, u])], ['unidad_precio', 'Precio por', [['kg', 'kg'], ['unidad', 'unidad']]], ['calidad', 'Calidad'], ['calibre', 'Calibre'], ['iva', '% IVA', [['4', '4 %'], ['10', '10 %'], ['21', '21 %'], ['0', '0 %']]]];
-  const PROV = [['codigo', 'Código (el de Golden)'], ['nombre', 'Nombre *', '', 1], ['razon_social', 'Razón social (la de sus facturas)'], ['nif', 'NIF / CIF'], ['direccion', 'Domicilio'], ['codigo_postal', 'C.P.'], ['localidad', 'Población'], ['telefono', 'Teléfono'], ['email', 'Correo', 'email']];
+  /* [campo, texto, tipo, obligatorio, solo al dar de alta] · el código cruza con Golden y las unidades cambian el sentido del precio: en los que ya existen no se tocan aquí (las unidades, en «📦 Formatos de venta») */
+  const ART = [['codigo', 'Código (el mismo que en Golden) *', '', 1, 1], ['nombre', 'Descripción *', '', 1], ['unidad_venta', 'Se vende en', UNIDADES.map(u => [u, u]), 0, 1], ['unidad_precio', 'Precio por', [['kg', 'kg'], ['unidad', 'unidad']], 0, 1], ['calidad', 'Calidad'], ['calibre', 'Calibre'], ['iva', '% IVA', [['4', '4 %'], ['10', '10 %'], ['21', '21 %'], ['0', '0 %'], ['2', '2 %'], ['5', '5 %']]]];
+  const PROV = [['codigo', 'Código (el de Golden)', '', 0, 1], ['nombre', 'Nombre *', '', 1], ['razon_social', 'Razón social (la de sus facturas)'], ['nif', 'NIF / CIF'], ['direccion', 'Domicilio'], ['codigo_postal', 'C.P.'], ['localidad', 'Población'], ['telefono', 'Teléfono'], ['email', 'Correo', 'email']];
   const TABS = {
     albaranes: { t: 'Albaranes de venta', fechas: true, cols: [['Serie', 'serie'], ['Número', 'numero_albaran', 'n'], ['Fecha', 'fecha_entrega', 'f'], ['Cód.', 'cliente_codigo'], ['Cliente', 'cliente_nombre'], ['Forma de pago', 'forma_pago'], ['Base', 'base', 'e'], ['IVA', 'iva', 'e'], ['Rec. eq.', 'recargo', 'e'], ['Total', 'total', 'e'], ['Cobrado', 'cobrado', 'e'], ['Pendiente', 'pendiente', 'e'], ['Estado', 'estado']],
       q: (d, a) => sb.from('v_pedidos_importe').select('*').gte('fecha_entrega', d).lte('fecha_entrega', a).neq('estado', 'anulado').order('fecha_entrega', { ascending: false }).limit(2000),
@@ -7172,12 +7173,14 @@ async function vistaEscritorio(tab) {
   function fichaDesk(r) {
     const F = T.ficha; if (!F) return; if (F.ir) { F.ir(r); return; }
     r = r || {}; const f = {}; let cerrar = null;
-    const campos = F.campos.map(([k, et, op]) => { const v = r[k] == null ? '' : String(r[k]);
+    const fijo = c => r.id && c[4], vivos = F.campos.filter(c => !fijo(c));
+    const campos = F.campos.map(([k, et, op, , alta]) => { const v = r[k] == null ? '' : String(r[k]);
+      if (r.id && alta) return h('label', { class: 'campo' }, et.replace(' *', ''), h('input', { value: v, disabled: true, title: 'No se cambia aquí' }));
       f[k] = Array.isArray(op) ? h('select', {}, ...op.map(([x, n]) => h('option', { value: x, selected: x === v || undefined }, n))) : h('input', { value: v, type: op === 'email' ? 'email' : 'text' });
       return h('label', { class: 'campo' }, et, f[k]); });
     const bt = h('button', { class: 'guardar', style: 'width:100%;margin-top:8px', onclick: async () => {
-      const fila = {}; F.campos.forEach(([k]) => { const x = f[k].value.trim(); fila[k] = k === 'iva' ? Number(x) : x || null; });
-      const falta = F.campos.filter(c => c[3] && !fila[c[0]]).map(c => c[1].replace(/ \(.*| \*/g, ''));
+      const fila = {}; vivos.forEach(([k]) => { const x = f[k].value.trim(); fila[k] = k === 'iva' ? Number(x) : x || null; });
+      const falta = vivos.filter(c => c[3] && !fila[c[0]]).map(c => c[1].replace(/ \(.*| \*/g, ''));
       if (falta.length) { toast('Falta: ' + falta.join(', '), 'err'); return; }
       if (fila.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fila.email)) { toast('El correo no parece válido', 'err'); return; }
       if (F.tabla === 'productos' && (!r.id || Number(r.iva) !== fila.iva)) fila.iva_origen = 'manual';   // IVA elegido por la oficina
@@ -7187,13 +7190,13 @@ async function vistaEscritorio(tab) {
       if (q.error) { toast(q.error.code === '23505' ? 'Ya hay otro ' + F.nombre + ' con ese código.' : msgErr(q.error), 'err'); return; }
       if (F.tabla === 'productos') { productosCache = null; try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } }
       cerrar(); toast(r.id ? 'Cambios guardados' : 'Dado de alta', 'ok'); carga(); } }, r.id ? '💾 Guardar cambios' : '➕ Dar de alta');
-    cerrar = hoja((r.id ? '✏️ Modificar ' : '➕ Nuevo ') + F.nombre + (r.id ? ' · ' + (r.nombre || r.codigo || '') : ''), h('div', {}, ...campos, bt, F.nota ? h('p', { class: 'sub' }, F.nota) : null));
+    cerrar = hoja((r.id ? '✏️ Modificar ' : '➕ Nuevo ') + F.nombre + (r.id ? ' · ' + (r.nombre || r.codigo || '') : ''), h('div', {}, ...campos, bt, F.nota ? h('p', { class: 'sub' }, F.nota) : null, r.id && F.tabla === 'productos' ? h('p', { class: 'sub' }, 'El código y cómo se vende no se cambian aquí: cómo se vende, en «📦 Formatos de venta».') : null));
   }
   async function bajaDesk(r) {
     const F = T.ficha, n = (F.tabla === 'clientes' ? nombreCli(r) : r.nombre) || r.codigo || '';
     if (!confirm(bajas ? '¿Volver a dar de alta «' + n + '»?' : '¿Dar de baja «' + n + '»?\n\nNo se borra nada: deja de salir en las listas y en los pedidos. Se puede volver a dar de alta marcando «Ver solo los dados de baja».')) return;
     const q = await sb.from(F.tabla).update({ activo: bajas }).eq('id', r.id); if (q.error) { toast(msgErr(q.error), 'err'); return; }
-    if (F.tabla === 'productos') productosCache = null; if (F.tabla === 'clientes') { _deskCli = null; clientesCache = null; }
+    if (F.tabla === 'productos') { productosCache = null; try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } } if (F.tabla === 'clientes') { _deskCli = null; clientesCache = null; }
     selR = null; toast(bajas ? 'Dado de alta otra vez' : 'Dado de baja', 'ok'); carga();
   }
   const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
@@ -18383,7 +18386,7 @@ function vistaCaja() {
         li(h('span', {}, 'Si el ticket llega más tarde, apúntalo ', h('b', {}, 'igual hoy'), ' y luego pulsa «📎 Falta justificante: añadirlo».')),
         li(h('span', {}, 'Al acabar el día, ', h('b', {}, 'cuenta el dinero'), ': tiene que ser igual que «Saldo ahora». Si no cuadra, busca lo que falta por apuntar.')),
         li(h('span', {}, 'Ya ', h('b', {}, 'no es Debe / Haber'), ': aquí solo «Entra» y «Sale». Nada se borra: si te equivocas, abre el apunte y corrígelo o anúlalo con el motivo.'))),
-      nCaja === 1 ? h('div', { class: 'sub', style: 'color:#92400e' }, '⚠️ Mientras los albaranes se sigan haciendo en Golden, los cobros en efectivo NO entran solos: los apuntas tú.') : null);
+      nCaja === 1 ? h('div', { class: 'sub', style: 'color:#92400e' }, '⚠️ Mientras los albaranes se sigan haciendo en Golden, los cobros en efectivo NO entran solos: los apuntas tú. Si alguno ya sale como «💰 Cobro de albarán (entra solo)», ese no lo apuntes otra vez.') : null);
     const hoyCaja = esMesHoy ? h('div', { class: 'card', style: 'font-weight:700;border-left:5px solid ' + (deHoy ? 'var(--verde)' : '#b45309') + ';color:' + (deHoy ? 'var(--verde-osc)' : '#92400e') },
       deHoy ? '✔ Hoy (' + fechaES(hoy()) + ') llevas ' + deHoy + (deHoy === 1 ? ' apunte' : ' apuntes') + ' en esta caja.' : '📅 Hoy (' + fechaES(hoy()) + ') todavía no hay nada apuntado en esta caja. Si hoy ha entrado o salido efectivo, apúntalo con los botones de abajo.') : null;
     cont.replaceChildren(...[ayuda, hoyCaja,
