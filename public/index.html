@@ -3386,7 +3386,7 @@ async function vistaPortalCliente(tok) {
       const sinPrecio = als.filter(a => !a._T.hay).length;
       const filas = als.map(a => h('button', { class: 'pub-fila', onclick: () => detalle(a) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, fechaES(a.fecha) + ' · ' + a.serie + ' ' + String(a.numero).padStart(7, '0')), h('div', { class: 'sub' }, (a.lineas || []).length + ' productos' + (a.entregado_at ? ' · 📦 ' + (a.entrega_nota && a.entrega_nota !== 'En mano' ? a.entrega_nota : 'entregado') : ' · pendiente de entrega') + (a.firma_nombre ? ' · firmado por ' + a.firma_nombre : (a.firma_at ? ' · firmado' : '')))), h('b', {}, a._T.hay ? eur(a._T.total) + '\u00a0€' : 'sin precio')));
       cargaFac(cli);
-      caja.replaceChildren(...[pubCabecera(), segBox, facBox, h('h2', { style: 'margin:14px 0 2px' }, FAC && FAC.ok && FAC.facturas.length ? 'Albaranes firmados al entregar' : 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
+      caja.replaceChildren(...[pubCabecera(), h('div', { style: 'font-size:28px;font-weight:800;line-height:1.15;margin:12px 0 2px' }, nombreCliDoc(cli)), segBox, facBox, h('h2', { style: 'margin:14px 0 2px' }, FAC && FAC.ok && FAC.facturas.length ? 'Albaranes firmados al entregar' : 'Tus albaranes'), h('div', { class: 'sub' }, nombreCliDoc(cli) + (cli.localidad ? ' · ' + cli.localidad : '')),
         cli.direccion ? h('div', { class: 'sub' }, '📍 Dirección de entrega: ' + [cli.direccion, [cli.codigo_postal, cli.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') + ' · ¿No es correcta? Llámanos y la cambiamos.') : null,
         h('p', { class: 'sub', style: 'margin-top:8px' }, 'Cada vez que te entregamos mercancía, el albarán aparece aquí solo. Esta página es privada: solo ves los tuyos. Guárdala en favoritos y no hace falta que nadie te mande nada.'),
         h('div', { class: 'pub-meses' }, meses.filter(k => !LIM || rango(k)[1] >= LIM).map(k => h('button', { class: 'chip' + (k === mes ? ' on' : ''), onclick: () => { mes = k; lista(); } }, MES(k).replace(/ \d{4}$/, '') + (k.slice(0, 4) !== String(hoyD.getFullYear()) ? ' ' + k.slice(2, 4) : '')))),
@@ -6261,6 +6261,9 @@ function vistaCliente() {
   const irPest = t => { if (t === pestana) return; go('cliente', { id, tab: t }); };
   function pintar() {
     const kids = [];
+    /* Tito, 8/12/2026: el nombre del cliente en grande arriba (no solo «Cliente») */
+    if (id && c) { const n = nombreCli(c) || '(sin nombre)'; const t = document.querySelector('header .tit'); if (t) t.textContent = n;
+      kids.push(h('div', { style: 'margin:4px 0 10px' }, h('div', { style: 'font-size:28px;font-weight:800;line-height:1.15' }, n), h('div', { class: 'sub', style: 'font-size:15px' }, [c.codigo, c.nombre && c.nombre !== c.nombre_comercial ? c.nombre : '', c.localidad].filter(Boolean).join(' · ')))); }
     banDebe.style.display = ''; if (id) kids.push(banDebe);  /* también en «Facturas»: arriba lo que debe, debajo todas sus facturas y albaranes */
     banBanco.style.display = pestana === 'fact' || pestana === 'datos' ? '' : 'none'; if (id) kids.push(banBanco);
     if (id) kids.push(h('div', { class: 'chips' },
@@ -7531,7 +7534,9 @@ function vistaCobros() {
     if (cache) kids.push(h('div', { class: 'aviso-card' }, 'Mostrando los últimos datos guardados en este móvil.'));
     if (getColaK().length) kids.push(h('div', { class: 'aviso-card' }, getColaK().length + ' cobro(s) pendientes de enviar; ya están descontados aquí.'));
     kids.push(h('div', { class: 'card' }, h('div', { class: 'fila' }, h('div', { class: 'nombre' }, 'Pendiente de cobrar'), h('div', { class: 'tot-num' }, eur(suma) + '\u00a0€')), h('div', { class: 'sub' }, ps.length + (ps.length === 1 ? ' albarán' : ' albaranes') + ' · ' + ids.length + (ids.length === 1 ? ' cliente' : ' clientes') + ' · IVA incluido'), ps.some(f => f.vencido) ? h('div', { style: 'color:var(--rojo);font-weight:700;margin-top:4px' }, 'Vencido: ' + eur(Math.round(ps.filter(f => f.vencido).reduce((a, f) => a + f.pend, 0) * 100) / 100) + ' €') : null));
-    if (!ids.length) kids.push(h('p', { class: 'vacio' }, 'No hay nada pendiente de cobro.'));
+    if (!ids.length) kids.push(h('div', { class: 'aviso-card', style: 'font-size:16px' }, h('b', {}, 'Aquí sale vacío porque los albaranes todavía se hacen en Golden, no en la app. '),
+      'Cuando se hagan en la app, aquí saldrá lo pendiente de cada albarán. Lo que deben de verdad (las facturas de Golden) está en Deudas › «Facturas por cobrar».',
+      h('button', { class: 'guardar', style: 'width:100%;min-height:54px;font-size:17px;margin-top:8px', onclick: () => { LS.set('fj_deudas_modo', 'albaranes'); go('deudas'); } }, '👉 Ver lo que deben de verdad (Deudas)')));   /* Tito, 8/12/2026 */
     for (const id of ids) {
       const l = por[id].slice().sort((x, y) => x.fecha_entrega.localeCompare(y.fecha_entrega));
       const tot = Math.round(l.reduce((a, f) => a + f.pend, 0) * 100) / 100;
@@ -12204,7 +12209,7 @@ function bloqueMensajeCliente(o) {
       h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: async () => { if (!listo) return; if (await copiar()) { toast('Copiado: pégalo donde quieras', 'ok'); pideConfirm('copiado'); } else ta.select(); } }, '📋 Copiar')),
     o.textoEx ? h('button', { class: 'ghost', style: 'width:100%;min-height:46px;margin-top:6px', onclick: async () => { if (!listo) return; if (!(FACc && FACc.ok)) { toast('No se pudieron cargar sus facturas. Inténtalo otra vez.', 'err'); return; } const t = o.textoEx(c.saludo, tok ? urlPortal(tok) : null, await cargaIban(), FACc); if (!t) { toast('No tiene nada pendiente en Golden.', 'err'); return; } ta.value = t; est.textContent = c.saludo ? 'Saluda «Hola, ' + c.saludo + '».' : 'Saluda solo «Hola:» (pon el nombre de la persona en su ficha › «A quién saludamos»).'; ta.scrollIntoView({ block: 'center' }); toast('Puesto el texto para antiguo cliente: revísalo y pulsa «Mandárselo».', 'ok'); } }, '👋 Ya no es cliente: texto para reclamarle lo pendiente') : null,
     h('div', { class: 'sub', style: 'margin-top:2px' }, '👥 «A otra persona»: un texto para revisar (lo que debe, sus facturas y el enlace a su página) con el PDF, por ' + waNom() + ' a quien elijas (Dani, Cristian, tu padre…).'),
-    h('details', { style: 'margin-top:6px' }, h('summary', { class: 'sub', style: 'cursor:pointer;min-height:32px' }, 'Más opciones'),
+    h('details', { style: 'margin-top:8px' }, h('summary', { style: 'cursor:pointer;min-height:48px;display:flex;align-items:center;padding:8px 14px;border:2px solid #2563eb;border-radius:12px;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:16px' }, '➕ Más opciones (correo, WhatsApp normal, su página…)'),
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:4px' }, peq('📎 ' + waNom() + ' con el PDF (eligiendo el chat)', () => conPdfEligiendo(false)), peq('✉️ Abrir en mi correo', () => { if (!listo || deNoche()) return; location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); pideConfirm('correo'); }), peq('👀 Ver su página', () => { if (tok) window.open(urlPortal(tok), '_blank'); }), cw)),
     h('div', { class: 'sub', style: 'margin-top:4px' }, 'Nunca se manda solo: lo envías tú. Lleva lo que debe, el número de cuenta y el enlace a su página (sus facturas pagadas y pendientes, cada una en PDF, y sus albaranes).'));
   if (o.abierto) prepara();
