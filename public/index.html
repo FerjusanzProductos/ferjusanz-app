@@ -6373,7 +6373,7 @@ function vistaCliente() {
         ...r.data.map(p => { const fila = h('div', { style: 'border-top:1px solid #bfdbfe;padding-top:8px;margin-top:8px' }, h('div', {}, h('b', {}, ETQ[p.campo] + ': '), p.valor),
           h('div', { class: 'sub' }, 'Confianza ' + p.confianza + ' · fuente: ', /^https?:\/\//.test(p.fuente) ? h('a', { href: p.fuente, target: '_blank', rel: 'noopener' }, p.fuente.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) : p.fuente, p.nota ? ' · ' + p.nota : ''),
           h('div', { style: 'display:flex;gap:8px;margin-top:6px' },
-            h('button', { class: 'ghost small', onclick: () => { /* Tito, 8/12/2026: «Usar» un teléfono borraba el móvil del jefe: el teléfono se AÑADE, no sustituye */ const ya = f[p.campo].value.trim(); f[p.campo].value = p.campo === 'telefono' && ya ? (ya.split(/[\/,;]| y /).some(x => movil9(x) === movil9(p.valor)) ? ya : ya + ' / ' + p.valor) : p.valor; usadas.add(p.id); fila.style.opacity = '.5'; marca(); revisaF(); toast('Puesto en «' + ETQ[p.campo] + '». Pulsa «Guardar cambios».', 'ok'); } }, '✔ Usar'),
+            h('button', { class: 'ghost small', onclick: () => { /* Tito, 8/12/2026: «Usar» un teléfono borraba el móvil del jefe: el teléfono se AÑADE, no sustituye */ const ya = f[p.campo].value.trim(); f[p.campo].value = p.campo === 'telefono' && ya ? (ya.split(/[\/,;]| y /).some(x => movil9(x) === movil9(p.valor)) ? ya : ya + ' / ' + p.valor) : p.valor; if (f[p.campo]._repinta) f[p.campo]._repinta(); usadas.add(p.id); fila.style.opacity = '.5'; marca(); revisaF(); toast('Puesto en «' + ETQ[p.campo] + '». Pulsa «Guardar cambios».', 'ok'); } }, '✔ Usar'),
             h('button', { class: 'ghost small', onclick: async () => { const x = await marcaProp([p.id])('descartado'); if (x.error) { toast(msgErr(x.error), 'err'); return; } fila.remove(); } }, '✖ Descartar')));
           return fila; })));
     })();
@@ -6383,7 +6383,7 @@ function vistaCliente() {
       campo('saludo', 'A quién saludamos en los mensajes (nombre de la persona; si se deja vacío, solo «Buenas tardes:»)', { placeholder: 'Ej.: Álvaro' }),
       campo('alias', 'Motes u otros nombres, separados por comas (así lo reconoce en los pedidos)', { value: (Array.isArray(c.alias) ? c.alias : []).join(', '), placeholder: 'Ej.: el de la esquina, Paco, bar de abajo' }),
       campo('nif', 'NIF / CIF', { autocapitalize: 'characters' }), campo('email', 'Correo electrónico', { type: 'email', inputmode: 'email' }),
-      campo('telefono', 'Teléfono (si son varios, sepáralos con / : p. ej. 650 407 728 / 917 59 49 41)', { type: 'tel', inputmode: 'tel' }), campo('direccion', 'Dirección'),
+      telCasillas(f, c), campo('direccion', 'Dirección'),
       h('div', { style: 'display:grid;grid-template-columns:1fr 2fr;gap:10px' }, campo('codigo_postal', 'C. postal', { inputmode: 'numeric' }), campo('localidad', 'Localidad')),
       h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('codigo', 'Código (si lo dejas vacío se crea solo)'), campo('ruta', 'Ruta (ej. R1)')),
       h('div', { class: 'card' }, h('div', { class: 'nombre', style: 'margin-bottom:8px' }, 'Horario, reparto y plazo de pago'),
@@ -7155,6 +7155,26 @@ const EXPLICA = {
 const puedeVerK = k => ({ goldenmargen: veCobros(), panel: veCifras() && esOficina(), gestoria: veCifras(), caja: esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && !!CAJA_APP, banco: esOficina() && veCifras() && typeof BANCO_APP !== 'undefined' && !!BANCO_APP, facturasapp: typeof FACTURAR_APP !== 'undefined' && !!FACTURAR_APP })[k] ?? true;
 const explicaLinea = k => { const x = EXPLICA[k]; if (!x) return null; const aun = x[0] === 'aun';
   return h('div', { class: 'que', style: 'padding:5px 10px;font-size:13.5px;line-height:1.35;' + (aun ? 'background:#fff7ed;color:#9a3412;border-bottom:1px solid #fed7aa' : 'background:#eff6ff;color:#1e3a8a;border-bottom:1px solid #bfdbfe') }, h('b', {}, aun ? '⏳ Todavía no se usa · ' : 'ℹ️ Para qué sirve · '), x[2]); };
+/* Teléfonos del cliente en casillas (Tito, 8/12/2026: «añadir así los números de teléfono es una mierda… varias casillas… no puedo ni escribir una barra»):
+   una casilla por teléfono (teclado de números) y otra para de quién es (teclado normal). Se guarda como siempre: «número nombre / número nombre». */
+function telCasillas(f, c) {
+  const oculto = h('input', { type: 'hidden', value: c.telefono || '' }); f.telefono = oculto;
+  const filas = h('div', {});
+  const junta = () => { oculto.value = [...filas.children].map(r => [r._n.value.trim(), r._q.value.trim()].filter(Boolean).join(' ')).filter(x => /\d/.test(x)).join(' / ');
+    oculto.dispatchEvent(new Event('input', { bubbles: true })); };
+  const fila = (num, quien) => { const n = h('input', { type: 'tel', inputmode: 'tel', value: num || '', placeholder: '650 407 728', style: 'flex:1 1 110px;min-width:0;width:auto', 'aria-label': 'Teléfono', oninput: junta });
+    const q = h('input', { type: 'text', value: quien || '', placeholder: 'De quién', style: 'flex:1 1 110px;min-width:0;width:auto', 'aria-label': 'De quién es este teléfono', oninput: junta });
+    const r = h('div', { style: 'display:flex;gap:6px;align-items:center;margin-bottom:6px' }, n, q, h('button', { type: 'button', class: 'ghost small', style: 'flex:0 0 44px;width:44px;min-height:44px;padding:0', title: 'Quitar este teléfono', onclick: () => { r.remove(); if (!filas.children.length) filas.append(fila()); junta(); } }, '✖'));
+    r._n = n; r._q = q; return r; };
+  const partes = String(c.telefono || '').split('/').map(x => x.trim()).filter(Boolean);
+  partes.forEach(p => { const m = p.match(/^([+\d][\d\s.()\-]*\d)\s*(.*)$/); filas.append(m ? fila(m[1].trim(), m[2].replace(/^[-–:,]\s*/, '')) : fila('', p)); });
+  if (!filas.children.length) filas.append(fila());
+  /* «Usar» de los datos encontrados añade el teléfono al valor oculto: se vuelve a pintar en casillas */
+  const repinta = () => { const v = oculto.value; filas.replaceChildren(); v.split('/').map(x => x.trim()).filter(Boolean).forEach(p => { const m = p.match(/^([+\d][\d\s.()\-]*\d)\s*(.*)$/); filas.append(m ? fila(m[1].trim(), m[2]) : fila('', p)); }); if (!filas.children.length) filas.append(fila()); };
+  oculto._repinta = repinta;
+  return h('div', { class: 'campo' }, h('div', {}, 'Teléfonos (uno en cada casilla; el primero es el que se usa para llamar y WhatsApp)'), filas, oculto,
+    h('button', { type: 'button', class: 'ghost small', style: 'width:auto;min-height:44px', onclick: () => { const r = fila(); filas.append(r); r._n.focus(); } }, '➕ Otro teléfono'));
+}
 /* En el móvil, siempre la vista de móvil, aunque Chrome esté en «Sitio para ordenador» (Tito, 8/12/2026: «lo quiero ver como móvil y que ella pueda verla como móvil si se mete en el móvil») */
 const esMovilDe = () => { try { return matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700; } catch (e) { return false; } };
 const deskActivo = () => !!state.perfil && innerWidth >= 900 && (!esMovilDe() || sessionStorage.getItem('fj_ver_pc') === '1') && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
@@ -18291,13 +18311,14 @@ const CAJA_CONCEPTOS = {
 const CAJAS_N = { 1: 'Caja 1 · 🟠 clientes naranjas', 2: 'Caja 2 · 🔵 clientes azules, gastos y varios' };
 const cajaDeCliente = c => c && c.sin_iva ? 2 : 1;
 const cajaEsSaldo = m => m.concepto === 'Saldo inicial' && m.tipo === 'entrada';   // solo lo pone Claude por SQL (el formulario no lo deja)
-const CAJA_CAMPOS = { caja: 'caja', fecha: 'fecha', tipo: 'entra/sale', importe: 'importe', persona: 'de quién / a quién', nif: 'NIF', concepto: 'concepto', documento: 'factura o justificante', justificante_ruta: 'foto del justificante' };
+const CAJA_CAMPOS = { caja: 'caja', fecha: 'fecha', tipo: 'entra/sale', importe: 'importe', persona: 'de quién / a quién', nif: 'NIF', concepto: 'concepto', documento: 'factura o justificante', justificante_ruta: 'foto del justificante', nota: 'explicación' };
 const cajaFaltaJust = m => !m.cobro && !cajaEsSaldo(m) && !m.documento && !m.justificante_ruta;
 function cajaTextoCambio(c, per) {
   const quien = per[c.quien] ? ' por ' + per[c.quien] : ''; const cu = fechaES(hoy(new Date(c.cuando))); const d = c.detalle || {};
   const val = (k, v) => v == null || v === '' ? '(vacío)' : k === 'fecha' ? fechaES(v) : k === 'importe' ? eur(v) + '\u00a0€' : k === 'justificante_ruta' ? 'foto' : k === 'tipo' ? (v === 'entrada' ? 'entra' : 'sale') : String(v);
+  if (c.accion === 'justificante' && d.nota && !d.documento && !d.justificante_ruta) return cu + ' explicación ' + (d.nota.antes ? 'cambiada: «' + d.nota.antes + '» → ' : 'añadida: ') + '«' + (d.nota.despues || '') + '»' + quien;
   if (c.accion === 'justificante') { const antes = Object.values(d).some(x => x.antes != null && x.antes !== '');
-    return cu + (antes ? ' justificante cambiado' : ' justificante añadido') + (d.documento && d.documento.despues ? ' («' + d.documento.despues + '»)' : '') + (d.justificante_ruta && d.justificante_ruta.despues ? ' con foto' : '') + quien; }
+    return cu + (antes ? ' justificante cambiado' : ' justificante añadido') + (d.nota ? ' y explicación «' + (d.nota.despues || '') + '»' : '') + (d.documento && d.documento.despues ? ' («' + d.documento.despues + '»)' : '') + (d.justificante_ruta && d.justificante_ruta.despues ? ' con foto' : '') + quien; }
   if (c.accion === 'anulado') return cu + ' ANULADO' + quien + (c.motivo ? ': ' + c.motivo : '');
   return cu + ' corregido' + quien + ': ' + Object.entries(d).filter(([k]) => CAJA_CAMPOS[k]).map(([k, v]) => CAJA_CAMPOS[k] + ' ' + val(k, v.antes) + ' → ' + val(k, v.despues)).join('; ') + (c.motivo ? ' (motivo: ' + c.motivo + ')' : '');
 }
@@ -18599,8 +18620,8 @@ function vistaCaja() {
       faltan ? h('div', { class: 'aviso-card', style: 'cursor:pointer', onclick: () => { const fs = vivos.filter(cajaFaltaJust); if (fs.length === 1) detalle(fs[0]); else { filtro = 'falta'; LS.set('fj_caja_filtro', 'falta'); pintar(); } } }, '⚠️ ' + faltan + ' apunte(s) sin justificante. 👉 Toca aquí para añadirlo.') : null,
       h('div', { class: 'chips' }, ...[['todo', 'Todo'], ['entrada', '➕ Entradas'], ['salida', '➖ Salidas'], ['falta', '⚠️ Sin justificante' + (faltan ? ' (' + faltan + ')' : '')]].map(([v, t]) => h('button', { class: 'chip' + (filtro === v ? ' on' : ''), onclick: () => { filtro = v; LS.set('fj_caja_filtro', v); pintar(); } }, t))),
       h('div', { class: 'chips' }, ...[['dias', '📅 Por días'], ['hoja', '📄 En tabla (como Jorge)'], ['tarjetas', '🗂️ En tarjetas']].map(([v, t]) => h('button', { class: 'chip' + (modoV === v ? ' on' : ''), onclick: () => { modoV = v; LS.set('fj_caja_vista3', v); pintar(); } }, t))),
-      ...(!datos.inicio ? [h('div', { class: 'card', style: 'border-left:5px solid #b45309' }, h('b', {}, '📒 Este mes la caja no está en la app'), h('div', { class: 'sub' }, 'La caja de la app empieza el 3 de diciembre de 2026 con el saldo de tus hojas de Excel (Caja 1: hoja nº 73 · Caja 2: hoja nº 68). Lo de antes está en tus hojas. Pulsa ▶ para ir a diciembre.'))]
-        : modoV === 'dias' ? porDias() : !lista.length ? [h('p', { class: 'vacio' }, 'No hay apuntes en esta caja este mes.')] : modoV === 'hoja' ? [hojaC()] : lista.map(tarjeta))].filter(Boolean));
+      ...(!datos.inicio ? [h('div', { class: 'card', style: 'border-left:5px solid #b45309' }, h('b', {}, '📒 Este mes la caja no está en la app'), h('div', { class: 'sub' }, 'La caja de la app empieza el 3 de diciembre de 2026 con el saldo de tus hojas de Excel (Caja 1: hoja nº 73 · Caja 2: hoja nº 68). Lo de antes está en tus hojas. Pulsa ▶ para ir a diciembre.'))] : []),
+      ...(!datos.inicio && !lista.length ? [] : modoV === 'dias' && datos.inicio ? porDias() : !lista.length ? [h('p', { class: 'vacio' }, 'No hay apuntes en esta caja este mes.')] : modoV === 'hoja' ? [hojaC()] : lista.map(tarjeta))].filter(Boolean));
   }
   $app.replaceChildren(shell('Caja (efectivo)', h('div', {},
     h('p', { class: 'sub' }, 'Entradas y salidas de dinero en efectivo, como las pide Jorge: fecha, cuánto, de quién o a quién y la factura o el justificante. Sale en «Informes para Jorge».'),

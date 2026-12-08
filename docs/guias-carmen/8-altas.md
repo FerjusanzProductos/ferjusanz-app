@@ -8,4 +8,5 @@ Como en los Ficheros de Golden: alta nueva, cambiar datos (correo, teléfono, NI
 
 > **Dar de baja no borra nada**: deja de salir en las listas y en los pedidos. Para recuperarlo, marca **«Ver solo los dados de baja»**, pulsa la línea y **«✅ Volver a dar de alta»**.
 > El **código** solo se pone al dar de alta (es el que une con Golden). En un artículo que ya existe, **cómo se vende** se cambia en **«📦 Formatos de venta»** y el **precio** en **Productos (catálogo)**.
+> **Teléfonos del cliente**: uno en cada casilla. A la izquierda el número y a la derecha **de quién es** (por ejemplo «Lorenzo, jefe» o «cocina»). Para otro, pulsa **«➕ Otro teléfono»**; para quitar uno, la **✖**. El primero es el que se usa para llamar y para WhatsApp: pon arriba el que más se use.
 > En «Proveedores», **«📒 Sus facturas y pagos»** enseña lo que le debemos y lo pagado.
