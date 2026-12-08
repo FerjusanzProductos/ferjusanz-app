@@ -16907,6 +16907,8 @@ function aplicarCompartido() {
 }
 /* Búsqueda de clientes tolerante: primero coincidencias exactas por trozos de texto y, si faltan, parecidos (faltas de ortografía) */
 function buscarCliLocal(clis, texto) {
+  /* Tito, 8/12/2026: «Vicens para mañana» no encontraba a nadie: la fecha no es parte del nombre */
+  texto = String(texto || '').replace(/(^|\s)(para\s+)?(el\s+)?(hoy|pasado\s+mañana|mañana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)(?=\s|$)/gi, ' ').trim() || String(texto || '');
   const t = sinTilde(limpiaBusqueda(texto)); if (!t) return [];
   const act = (a, b) => (b.activo ? 1 : 0) - (a.activo ? 1 : 0);
   const ex = clis.filter(c => buscaPuntos([c.nombre, c.nombre_comercial, c.codigo].filter(Boolean).join(' '), t) === 2).sort(act);
