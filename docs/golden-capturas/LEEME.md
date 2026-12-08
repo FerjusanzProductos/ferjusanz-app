@@ -21,6 +21,8 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - **Lo azul es un enlace** (Tito): en cualquier lista, lo que sale en azul (cliente, factura, pago, dirección) abre su ficha. En la app: todo nombre/nº/cobro en azul y pulsable, que lleve a su ficha.
 - Proveedor › Estadística (meses Ene-Dic, facturado, descuentos), Documentos (sus facturas), Actividades comerciales (vacío), Pagos (Estado, Situación, Fecha, Observación «Fra. , PROVEEDOR», Remesa, Banco, Nº efecto, Emitido, Efecto, F. Pago, Total, Empresa).
 - Ficha de Pago/Cobro (Tesorería): Vencimiento (Fecha, Plazo 1 de 1, Total, Observación), Banco de la empresa (CM = Caja Madrid), datos del proveedor/cliente (NIF, dirección, IBAN), Clasificación (Situación, Remesa, Efecto + Nº, **Pagado ✓ + fecha**, Entrega a cuenta, Medio de pago, Emitido, Tipo venc.). Botones: Pagar efectos, Anular pago, Eliminar pago definitivo, Dividir, Imprimir, PDF. Pestañas Pago · Otros.
+- Herramientas de Gestión: solo «Revisión de documentos» (proceso que CAMBIA datos: recalcular, crear/eliminar cabeceras, marcar pendientes albaranes facturados sin factura; ~17 min) y «Auditoría». No hay Tesorería ni Cajas en el árbol.
+- Informes › Ventas: Ofertas, Pedidos, Albaranes, Facturas, Facturas (Histórico), Clientes (Agenda, Facturado a clientes, Etiquetas, Estadística de clientes x2, Atributos, Cartas), Agentes comerciales. Luego Compras, Producción, Almacén.
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
