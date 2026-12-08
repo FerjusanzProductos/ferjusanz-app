@@ -313,11 +313,11 @@
    "hilo": "1a21a4a1d9267c94",
    "persona": "",
    "tema": "hostelería (patronal nacional)",
-   "estado": "sin_respuesta",
+   "estado": "rebote",
    "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "proximo": "",
    "pide": "",
-   "notas": "",
+   "notas": "Rebotó el 26/11 (error permanente de su servidor): no escribir. El artículo del limón quedó sin enviar en medios/reserva-limon-hosteleria.md.",
    "enviados": [
     {
      "fecha": "2026-11-26",
@@ -332,14 +332,19 @@
    "persona": "",
    "tema": "hostelería",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-22",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-08",
+     "titulo": "Cebolla morada, chalota y cebolleta: las otras cebollas de la cocina profesional",
+     "archivo": "medios/2026-12-08-revista-horeca.md"
     }
    ]
   },
@@ -372,11 +377,11 @@
    "hilo": "1a21a4a5bc8252ee",
    "persona": "",
    "tema": "comedores escolares, residencias, hospitales y catering",
-   "estado": "sin_respuesta",
+   "estado": "pausado",
    "seguimientos": 1,
-   "proximo": "2026-12-21",
+   "proximo": "",
    "pide": "",
-   "notas": "",
+   "notas": "07/12: solo publican artículos de empresas que colaboran con la revista, por ejemplo con una ficha en su directorio de empresas (200 € al año; entonces sí, firmados y con enlace). Lo decide Fernando. 08/12: les contestamos que lo valoramos. No mandar más artículos salvo que Fernando lo contrate.",
    "enviados": [
     {
      "fecha": "2026-11-26",
@@ -396,14 +401,19 @@
    "persona": "",
    "tema": "gastronomía y producto",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-22",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-08",
+     "titulo": "Las primeras fresas del invierno: cómo reconocer una buena partida en diciembre",
+     "archivo": "medios/2026-12-08-club-de-gourmets.md"
     }
    ]
   },
@@ -414,14 +424,19 @@
    "persona": "",
    "tema": "economía y negocio de la gastronomía",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-22",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-08",
+     "titulo": "El postre de fruta del menú del día en invierno: cómo cuadrarlo con la temporada",
+     "archivo": "medios/2026-12-08-gastroeconomy.md"
     }
    ]
   },
@@ -432,14 +447,19 @@
    "persona": "",
    "tema": "cocina para el gran público",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-22",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-08",
+     "titulo": "Pera conferencia: cómo saber cuándo está en su punto y cómo guardarla en casa",
+     "archivo": "medios/2026-12-08-directo-al-paladar.md"
     }
    ]
   },
