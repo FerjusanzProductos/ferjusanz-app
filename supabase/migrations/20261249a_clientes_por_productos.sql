@@ -20,5 +20,6 @@ language sql stable security definer set search_path = public as $$
   from sc join cesta on cesta.c = sc.c join clientes cl on cl.codigo = sc.c and cl.activo is not false
   order by sc.s / sqrt(1 + cesta.n / 20.0) desc, sc.u desc limit 5
 $$;
-revoke all on function public.clientes_por_productos(uuid[], int) from public, anon;
-grant execute on function public.clientes_por_productos(uuid[], int) to authenticated, service_role;
+-- Solo la función whatsapp (service_role): lo que compra cada cliente no lo ve un repartidor ni el portal.
+revoke all on function public.clientes_por_productos(uuid[], int) from public, anon, authenticated;
+grant execute on function public.clientes_por_productos(uuid[], int) to service_role;

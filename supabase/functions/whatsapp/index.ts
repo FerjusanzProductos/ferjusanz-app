@@ -443,14 +443,14 @@ async function procesar(sb: SB, m: any, nombre: string) {
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(ia?.fecha_entrega || "")) ? ia.fecha_entrega : null;
   // Tito 8/12/2026: lo que su padre reenvía justo después sin nombre («y una bolsa de ajos», «no hago más pedido») es del
   // mismo cliente: va a la última tarjeta suya de hace 10 minutos. Una lista entera (3 líneas o más) sigue siendo pedido aparte.
-  const pegado = casa && reenviado && !cliente && lineas.length <= 2 ? (await sb.from("whatsapp_pedidos").select("id,estado,lineas,fecha_entrega,texto_original,transcripcion,nota,cliente_id").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 10 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data : null;
+  const pegado = casa && reenviado && !cliente && !cliTexto && !enDuda && ia && !error && tipo === "text" && lineas.length <= 2 ? (await sb.from("whatsapp_pedidos").select("id,estado,lineas,fecha_entrega,texto_original,transcripcion,nota,cliente_id").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 10 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data : null;
   // Sin cliente y con lista: quién la suele comprar en Golden (solo sugerencia, no se asigna).
   if (!cliente && !pegado && lineas.length >= 3) {
     try { const { data: pos } = await sb.rpc("clientes_por_productos", { p_ids: lineas.map((l) => l.producto_id).filter(Boolean) });
       if (pos?.length) nota = [nota, "Puede ser de (por lo que compra en Golden): " + pos.slice(0, 3).map((x: { nombre: string; codigo: string }) => x.nombre || x.codigo).join(", ")].filter(Boolean).join("\n"); }
     catch (e) { console.error("golden", e); }
   }
-  await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cliente?.id || pegado?.cliente_id || null, direccion: "entra", texto: (texto || ia?.transcripcion || null)?.slice(0, 4000), tipo, wa_id: m.id });
+  await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cliente?.id || null, direccion: "entra", texto: (texto || ia?.transcripcion || null)?.slice(0, 4000), tipo, wa_id: m.id });
   // Añadido o cambio de un pedido que ya estaba: se junta en la misma tarjeta y vuelve a «Por revisar».
   // Del cliente: la IA devuelve el pedido completo corregido. Reenviado por la casa: se suman las líneas.
   const anterior = previo ? (ia?.cambia_pedido ? previo : null) : pegado || (casa && cliente && !enDuda ? await abierto(cliente.id) : null); // en duda: tarjeta aparte, nunca se junta con el de otro
