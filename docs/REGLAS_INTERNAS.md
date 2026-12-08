@@ -139,10 +139,14 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Lo que no se lleva («No hay», no disponible o «Se compra después») sale en el albarán como **«No servido»**, sin precio ni importe (12/11/2026).
 
 ## IVA y albaranes
-- Clientes **sin IVA = azul**, con IVA = dorado (solo en pantallas internas; el cliente nunca lo ve).
+- **Clientes 🔵 azules y 🟠 naranjas** (Tito, 8/12/2026). En la app **no se dice «sin IVA» ni «con IVA»**: se dice **azul** y **naranja** (antes azul y dorado; el campo de la base sigue siendo `clientes.sin_iva`). Lo sabe todo el equipo (guía «Clientes azules y naranjas», para todos), pero al cliente no se le dice el color.
+  - 🟠 **Naranja**: paga el albarán entero, con IVA, y recibe su factura.
+  - 🔵 **Azul**: se le cobra sin el IVA (la rebaja de abajo). No necesita la factura; **si la quiere, paga el IVA y pasa a naranja**.
+  - **Desde el 1/1/2027 la empresa hace la factura de todos, azules incluidos, y todo va a Jorge** (hasta que haya algún cambio).
+  - **Caja**: el efectivo de los naranjas va a la **Caja 1**; el de los azules, a la **Caja 2** (la app elige sola la caja al escribir el cliente; los cobros de albaranes también). Las dos cajas van a Jorge.
 - Clientes en azul (sin IVA) a 10/11/2026: **Bar Camarero (BACAM)**, **Bar La Torre (PVP)**, **Bar Andorra (BAAND)**, **Bar Delfín** y **Frutas Pedro** (fichas provisionales). Pendiente: que Fernando confirme el resto de la lista.
 - **«Bar Delfín» y «Bar Delfines» (DEFINES) NO son el mismo cliente** (Fernando, 16/11/2026). Son dos fichas distintas: Bar Delfín es sin IVA (azul); Bar Delfines (DEFINES) va con IVA. No juntarlas ni confundirlas.
-- **Desde el 19/11/2026 (Tito): a los azules se les trata igual que al resto**: albarán y factura con su IVA, sin la línea «Descuento por productos». El IVA se declara entero. Al cobrar, el repartidor les rebaja a mano unos euros (como mucho el IVA del albarán) y queda apuntado como cobro «🔵 Descuento sin IVA» (no es dinero; esa diferencia la pierde la empresa). Sale aparte en la caja del día, en «Por repartidor», en el resumen del día y en el Excel de cobros. Nada se esconde: no se lleva ninguna venta fuera de la facturación.
+- **Desde el 19/11/2026 (Tito): a los azules se les trata igual que al resto**: albarán y factura con su IVA, sin la línea «Descuento por productos». El IVA se declara entero. Al cobrar, el repartidor les rebaja a mano unos euros (como mucho el IVA del albarán) y queda apuntado como cobro «🔵 Rebaja cliente azul» (antes «Descuento sin IVA»; no es dinero; esa diferencia la pierde la empresa). Sale aparte en la caja del día, en «Por repartidor», en el resumen del día y en el Excel de cobros. Nada se esconde: no se lleva ninguna venta fuera de la facturación.
 - **Hasta el 31/12/2026 se factura en Golden Soft**, no desde la app. **Desde el 1/1/2027 se factura en la app** (plan en `docs/PLAN_FACTURACION.md`). La copia ROSA del albarán muestra el nombre interno y el código para teclearlo bien.
 
 ## Envío del albarán al cliente (desde 10/11/2026)
