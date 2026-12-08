@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 
 const DIR = new URL('../docs/guias-carmen/', import.meta.url);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a class="ir" href="$2" target="_blank" rel="noopener">$1</a>');   // [texto](https://…): botón que abre esa pantalla de la app
 
 const guias = readdirSync(DIR).filter(f => /^\d+-.*\.md$/.test(f)).sort().map(f => {
   const id = f.replace(/^\d+-|\.md$/g, '');
@@ -79,6 +79,7 @@ figure img{display:block;width:100%;max-width:320px;height:auto;border-radius:14
 .ojo ul{margin:6px 0 0;padding-left:1.1rem;display:grid;gap:6px}
 .arriba{color:var(--acc);font-weight:600;text-decoration:none;justify-self:start;padding:6px 0}
 footer{color:var(--muted);font-size:.85rem}
+a.ir{display:inline-block;margin:6px 6px 0 0;padding:8px 14px;border-radius:10px;background:#15803d;color:#fff;font-weight:700;text-decoration:none}
 </style>
 <main id="top">
 <header><span class="marca">Ferjusanz · oficina</span><h1>Guías para Carmen</h1>
