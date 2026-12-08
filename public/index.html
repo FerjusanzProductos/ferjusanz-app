@@ -6539,12 +6539,33 @@ async function activarPush() {
   const j = sub.toJSON();
   const r = await sb.rpc('guardar_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_dispositivo: (navigator.userAgent || '').slice(0, 120) });
   if (r.error) throw r.error;
-  try { await reg.showNotification('🔔 Avisos activados', { body: 'Así te llegarán los pedidos de WhatsApp y las facturas, aunque la app esté cerrada.', icon: 'icon-192.png?v=sol', tag: 'prueba-avisos' }); } catch (e) { }
+  try { await reg.showNotification('🔔 Avisos activados', { body: 'Así te llegarán los pagos de los clientes, los pedidos de WhatsApp y las facturas, aunque la app esté cerrada.', icon: 'icon-192.png?v=sol', tag: 'prueba-avisos' }); } catch (e) { }
 }
 async function desactivarPush() {
   const sub = await pushSuscripcion(); if (!sub) return;
   const ep = sub.endpoint; await sub.unsubscribe().catch(() => { });
   try { await sb.rpc('quitar_push', { p_endpoint: ep }); } catch (e) { }
+}
+/* Botón grande «Activar avisos de pagos» (Tito, 8/12/2026): solo sale mientras este móvil u ordenador no los tenga activados */
+function botonAvisosPago() {
+  if (!(puedeCompras() || esOficina()) || PRACTICA || !pushSoportado()) return null;
+  const caja = h('div', { hidden: true, style: 'border:2px solid #ea580c;background:rgba(234,88,12,.08);border-radius:10px;padding:10px;margin:8px 0' });
+  const b = h('button', { class: 'guardar', style: 'width:100%;min-height:54px;font-size:17px', onclick: async () => {
+    b.disabled = true; try { await activarPush(); toast('Avisos activados en este aparato', 'ok'); caja.hidden = true; } catch (e) { toast(msgErr(e), 'err'); } b.disabled = false; } }, '🔔 Activar avisos de pagos');
+  caja.append(h('div', { style: 'font-weight:700;margin-bottom:4px' }, '🔔 Que te avise cuando un cliente pague'),
+    h('div', { class: 'sub', style: 'margin-bottom:8px' }, 'Pulsa el botón y luego «Permitir». Te llegará un aviso a este aparato, aunque la app esté cerrada, cada vez que alguien pague; al tocarlo se abre la lista naranja de lo que hay que marcar en Golden. Hazlo en el ordenador y en el móvil.'), b);
+  pushSuscripcion().then(sub => { caja.hidden = !!sub && Notification.permission === 'granted'; });
+  return caja;
+}
+/* Cuántos pagos faltan por marcar en Golden (lo mismo que la lista naranja de Deudas) */
+async function contarPorMarcar() {
+  try {
+    const [cq, aq] = await Promise.all([sb.from('golden_cobros_confirmados').select('serie,numero,codigo').eq('pendiente_golden', true),
+      sb.from('cobros_golden').select('serie,numero,codigo').eq('anulado', false).eq('en_golden', false)]);
+    const k = x => x.serie + '/' + x.numero + '/' + String(x.codigo).toUpperCase();
+    if (cq.error || aq.error) return null;
+    return new Set([...(cq.data || []), ...(aq.data || [])].map(k)).size;
+  } catch (e) { return null; }
 }
 function panelPush() {
   if (!puedeCompras() && !esOficina()) return null;
@@ -6557,7 +6578,7 @@ function panelPush() {
       pinta();
     } }, activo ? 'Desactivar avisos en este móvil' : '🔔 Activar avisos en este móvil');
     caja.replaceChildren(...[h('div', { class: 'nombre', style: 'margin-bottom:4px' }, '🔔 Avisos al móvil'),
-      h('div', { class: 'sub', style: 'margin-bottom:8px' }, 'Te avisa en el móvil, aunque la app esté cerrada, cuando entra un pedido por WhatsApp' + ' y cuando llega una factura de un proveedor. ' + (pushSoportado() ? (activo ? '✔ Activados en este móvil.' : 'Ahora mismo están desactivados.') : 'Este navegador no los admite: usa Chrome.')),
+      h('div', { class: 'sub', style: 'margin-bottom:8px' }, 'Te avisa en el móvil, aunque la app esté cerrada, cuando un cliente paga, cuando entra un pedido por WhatsApp y cuando llega una factura de un proveedor. ' + (pushSoportado() ? (activo ? '✔ Activados en este móvil.' : 'Ahora mismo están desactivados.') : 'Este navegador no los admite: usa Chrome.')),
       pushSoportado() ? b : null, msg ? h('div', { class: 'sub' }, msg) : null].filter(Boolean));
   };
   pinta();
@@ -7299,15 +7320,19 @@ function planCarmen(sinFlecha) {
     const fl = h('span', { class: 'aqui', hidden: true, style: 'margin-left:32px' }, botones.some(Boolean) ? '👇 Ahora toca esto: pulsa el botón y, al acabar, marca la casilla' : '👆 Ahora toca esto: hazlo en Golden y, al acabar, marca la casilla'); caja.append(fl);
     pasos.push({ id, cb, fl, b: botones.find(Boolean) });
     cb.onchange = () => { hechos[id] = cb.checked; LS.set(K, hechos); caja.style.opacity = cb.checked ? '.55' : ''; guia(); }; return caja; };
+  /* Pagos por marcar en Golden y avisos al móvil (Tito, 8/12/2026: «siempre presente cuando alguien paga… que Carmen active sus notificaciones») */
+  const porMarcar = h('div', { style: 'font-weight:700;margin:6px 0 0 32px' });
+  contarPorMarcar().then(n => { if (n == null) return; porMarcar.style.color = n ? '#ea580c' : 'var(--verde-osc)'; porMarcar.textContent = n ? '🟠 Hay ' + n + (n === 1 ? ' pago' : ' pagos') + ' por marcar en Golden: pulsa «💶 Facturas por cobrar».' : '✔ Ahora no hay pagos por marcar en Golden.'; });
   const tarjeta = h('div', { class: 'card', style: 'border:3px solid #16a34a;background:#f0fdf4' },
-    h('div', { class: 'nombre', style: 'font-size:19px' }, '📋 Tu plan de hoy'),
+    h('div', { class: 'nombre', style: 'font-size:19px' }, '📋 Tu plan de hoy'), botonAvisosPago(),
     h('div', { class: 'sub plan-tx' }, 'Ve en orden. Pulsa el botón de cada cosa y te lleva directo a donde se hace. Marca la casilla cuando acabes (se guarda para hoy).'),
     paso('guia', '1. Lee la guía', 'Antes de nada, léela con calma: con fotos, paso a paso.', bt('📖 Guías con fotos', verGuiasFotos)),
     paso('golden', '2. En Golden: mete ' + atrasado, 'Las ventas (albaranes y facturas) se siguen haciendo en Golden. Golden manda la copia sola cada 2 horas y la app la recoge cada mañana (de lunes a viernes): lo que metas hoy lo verás aquí mañana.'),
     paso('fichas', '3. Completa los datos de los clientes', h('span', {}, 'Correos, teléfonos, NIF y direcciones que faltan. ', h('b', {}, 'Mejor en Golden'), ', que es lo de verdad: si el dato está vacío en la app, se rellena solo con la copia de mañana. Si cambias uno que ya estaba (p. ej. un correo mal puesto), cámbialo en los dos sitios. Lo que pongas en la app se ve al momento, pero no pasa a Golden.'),
       bt('📇 Faltan correo o teléfono', () => go('clientes', { contacto: 1 })), bt('🧾 Faltan datos para facturar', () => go('clientes', { fiscal: 1 }))),
-    paso('cobros', '4. Comprueba los pagos', 'Facturas por cobrar: las naranjas, márcalas en Golden y después «✔ Ya está en Golden». En el banco, confirma los cobros que estén sin confirmar. Repasa con Tito la hoja «Revisión de cobros» (te la enseña él). Al final de «Quién debe» salen los albaranes de meses anteriores sin facturar.',
+    paso('cobros', '4. Comprueba los pagos', 'Facturas por cobrar: las naranjas son clientes que ya han pagado (te llega un aviso 🔔 cada vez que alguien paga); márcalas en Golden y, si es un pago a cuenta, después «✔ Ya está en Golden». En el banco, confirma los cobros que estén sin confirmar. Repasa con Tito la hoja «Revisión de cobros» (te la enseña él). Al final de «Quién debe» salen los albaranes de meses anteriores sin facturar.',
       bt('💶 Facturas por cobrar', ir('deudas', { fj_deudas_modo: 'albaranes' })), bt('📣 Quién debe', ir('deudas', { fj_deudas_modo: 'clientes' })), puedeVerK('banco') ? bt('🏦 Banco: sin confirmar', ir('banco', { fj_banco_filtro: 'pend' })) : null),
+    porMarcar,
     puedeVerK('caja') ? paso('caja', '5. Apunta la caja de hoy', 'Lo de hoy, día a día, como dijo Jorge.', bt('💵 Caja 1', ir('caja', { fj_caja_n: 1 })), bt('💵 Caja 2', ir('caja', { fj_caja_n: 2 }))) : null,
     paso('colores', '6. Marca los clientes 🔵 azules y 🟠 naranjas', 'Cada cliente, con su color, para que conste: 🔵 azul (paga siempre en efectivo y se le rebaja el IVA) o 🟠 naranja (paga con IVA y tiene su factura). Arriba salen los que faltan. Si no sabes alguno, pregunta a Tito.', bt('🔵🟠 Marcar clientes', () => hojaColores())),
     h('div', { class: 'sub plan-tx', style: 'border-top:1px solid #bfdbfe;padding-top:8px' }, 'Si algo no cuadra o no sabes cómo seguir, para y pregunta a Tito. Al irte, ficha la salida.'));
@@ -7375,6 +7400,7 @@ function vistaMas() {
   { const ay = LS.get('fj_ir_ayuda', null); if (ay) { LS.set('fj_ir_ayuda', null); setTimeout(() => abrirAyuda(ay), 0); } }
   if (LS.get('fj_ir', null) === 'recib') { LS.set('fj_ir', null); LS.set('fj_compras_modo', 'recib'); setTimeout(() => go('compras'), 0); return; }
   if (LS.get('fj_ir', null) === 'pedidos') { LS.set('fj_ir', null); if (esOficina()) { setTimeout(() => go('whatsapp'), 0); return; } }
+  if (LS.get('fj_ir', null) === 'deudas') { LS.set('fj_ir', null); if (esOficina()) { LS.set('fj_deudas_modo', 'albaranes'); setTimeout(() => go('deudas'), 0); return; } }   // aviso de un pago: la lista naranja
   { const iv = LS.get('fj_ir_ver', null); if (iv && iv.v) { LS.set('fj_ir_ver', null); const pa = iv.p || {}, PESTA = { fj_caja_n: [1, 2], fj_deudas_modo: ['clientes', 'albaranes'], fj_banco_filtro: ['pend'], fj_compras_modo: ['recib'] };   /* enlaces de las guías (Tito, 8/12/2026): abren la pestaña justa */
     if (pa.ls) { Object.keys(PESTA).forEach(k => { if (PESTA[k].includes(pa.ls[k])) LS.set(k, pa.ls[k]); }); delete pa.ls; } setTimeout(() => go(iv.v, pa), 0); return; } }
   const c = (ico, t, f, color, badge) => h('button', { class: 'circ', onclick: f }, h('span', { class: 'c', style: '--c:' + color }, ico, badge ? h('span', { class: 'insig' }, badge) : null), h('span', { class: 'l' }, t));
@@ -12788,7 +12814,7 @@ function vistaDeudas() {
         h('details', { open: true }, h('summary', { style: 'font-weight:700;color:var(--verde-osc);min-height:36px;cursor:pointer' }, '✅ Han pagado esta semana (' + gpag.length + ')'), ...gpag.map(x => h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + ' · marcada cobrada el ' + fechaES(x.fecha_cobro_pago))), h('b', { style: 'color:var(--verde-osc);white-space:nowrap' }, eur(x.total) + ' €'))),
           gpag.length ? null : h('div', { class: 'sub' }, 'Nadie marcado como cobrado en Golden en los últimos 7 días.')));
       const marcar = gmar.length ? h('div', { class: 'card', style: 'border-left:5px solid #ea580c;background:rgba(234,88,12,.08)' }, h('div', { class: 'nombre', style: 'color:#ea580c' }, '🟠 Carmen: marcar como cobradas en Golden (' + gmar.length + ')'),
-        h('div', { class: 'sub' }, 'Han pagado (visto en el banco o apuntado en la app) y en la app ya salen cobradas. Falta marcarlas en Golden › Tesorería › Cobros; al cargar Golden se quitan solas de aquí. Los pagos «a cuenta» se quitan al pulsar «✔ Ya está en Golden».'),
+        h('div', { class: 'sub' }, 'Han pagado (visto en el banco o apuntado en la app) y en la app ya salen cobradas. Falta marcarlas en Golden › Tesorería › Cobros; al cargar Golden se quitan solas de aquí. Los pagos «a cuenta» se quitan al pulsar «✔ Ya está en Golden».'), botonAvisosPago(),
         ...gmar.map(x => h('div', { class: 'fila', style: 'min-height:44px;border-top:1px solid var(--borde)' }, h('div', {}, h('div', { style: 'font-weight:700' }, gcli[x.codigo] || (x.nombre || x.codigo || '').trim()), h('div', { class: 'sub' }, 'Fra. ' + numGolden(x.serie, x.numero) + (x.fecha_cobro ? (x.cg ? ' · ' : ' · pagada el ') + fechaES(x.fecha_cobro) : '')), x.nota ? h('div', { class: 'sub' }, String(x.nota).replace(/^App: /, '')) : null,
           x.cg ? h('button', { class: 'ghost small', style: 'margin-top:4px', onclick: async () => { const r = await sb.rpc('cobro_golden_hecho', { p_id: x.cg }); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast('Hecho'); cargar(); } }, '✔ Ya está en Golden') : null), x.total ? h('b', { style: 'white-space:nowrap;color:#ea580c' }, eur(x.total) + ' €') : null))) : null;
       pa.prepend(...(marcar ? [marcar] : []), avisoCobro, resG, h('div', { class: 'letra' }, 'Facturas por cobrar en Golden (' + gs.length + ')'), ...gs.map(filaG), ...(ps.length ? [h('div', { class: 'letra' }, 'Albaranes de la app (pruebas)')] : []));
@@ -17768,7 +17794,7 @@ async function waMostrarOrigen(cont, pedidoId) {
 /* Compartir desde WhatsApp (Web Share Target): el texto llega en la dirección y se guarda hasta entrar */
 /* Enlace a una pantalla (Tito, 24/11/2026: «en cada pestaña se pueda compartir enlace»): ?ver=deudas[&p={…}] → al entrar (con su usuario) se abre esa pantalla */
 (function () { try { const p = new URLSearchParams(location.search), v = p.get('ver'); if (v && /^[a-z]{2,30}$/.test(v)) { let pa = {}; try { pa = JSON.parse(p.get('p') || '{}') || {}; } catch (e) { } LS.set('fj_ir_ver', { v, p: pa }); history.replaceState(null, '', location.pathname); } } catch (e) { } })();
-(function () { try { const p = new URLSearchParams(location.search); if (p.get('ir') === 'recib' || p.get('ir') === 'pedidos') { LS.set('fj_ir', p.get('ir')); history.replaceState(null, '', location.pathname); } } catch (e) { } })();
+(function () { try { const p = new URLSearchParams(location.search); if (['recib', 'pedidos', 'deudas'].includes(p.get('ir'))) { LS.set('fj_ir', p.get('ir')); history.replaceState(null, '', location.pathname); } } catch (e) { } })();
 (function () { try { const p = new URLSearchParams(location.search); if (p.has('text') || p.has('title')) { const t = (p.get('text') || '') || (p.get('title') || ''); if (t.trim()) localStorage.setItem('fj_wa_pend_raw', t); history.replaceState(null, '', location.pathname); } } catch (e) { } })();
 
 /* ---------- Buscador global: busca en todos los apartados que el usuario puede ver ---------- */
@@ -19804,7 +19830,7 @@ async function init() {
           if (ya === m[0]) return; try { sessionStorage.setItem('fj_forzado', m[0]); } catch (e) { }
           setTimeout(() => { if (seguroRecargar()) actualizarApp(); else { window.__forzar = true; avisoVersionNueva(); } }, 4000); }).catch(() => { }); };
       revisar(); setInterval(revisar, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); else if (window.__forzar) actualizarApp(); });
-    }).catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir === 'recib' && state.user) { LS.set('fj_compras_modo', 'recib'); go('compras'); } if (e.data && e.data.ir === 'pedidos' && state.user && esOficina()) go('whatsapp'); }); }
+    }).catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir === 'recib' && state.user) { LS.set('fj_compras_modo', 'recib'); go('compras'); } if (e.data && e.data.ir === 'pedidos' && state.user && esOficina()) go('whatsapp'); if (e.data && e.data.ir === 'deudas' && state.user && esOficina()) { LS.set('fj_deudas_modo', 'albaranes'); go('deudas'); } }); }
 }
 /* Barra «Hay una versión nueva» (no recarga sola para no perder lo que se esté escribiendo; lo pendiente de enviar queda guardado en el móvil) */
 function avisoVersionNueva() {
