@@ -4500,6 +4500,8 @@ function detectaConsulta(q) {
   let t = normalizaIntent(sinTilde(limpiaBusqueda(q)).toLowerCase()).replace(/\btanto\s+(\w+)\s+como\b/g, '$1 y');   // «tanto comprada como vendida» no es una pregunta de ayuda
   /* Abrir una pantalla: «ábreme albaranes», «llévame a deudas» */
   { const ex = pantallaExacta(t); if (ex) return { tipo: 'nav', pant: ex, q }; }   /* solo el nombre de una pantalla: se abre */
+  /* «estado de cuenta (de Florencio)» (Tito, 8/12/2026: lo tomaba por un producto) */
+  { const m = t.match(/\bestados? de (la |su |sus )?(?:cuentas?|cuesta)\b\s*(?:(?:de|del|para|a)\s+)?(.*)$/); if (m) return { tipo: 'estadocuenta', nombre: m[2].replace(/^(el|la|los|las)\s+/, '').trim(), fecha: null, q }; }
   if (/\b(abre|abreme|abrir|llevame|lleva|ir a|ir al|ve a|ve al|vete a|quiero ir|muestrame la pantalla|ensename la pantalla|pantalla de|accede|entra en|entrar en)\b/.test(t)) {
     const bp = buscaPantallas(t); if (bp.length) return { tipo: 'nav', pant: bp[0], q };
     const d = NAV_DESTINOS.find(x => x[0].test(t));
@@ -4800,6 +4802,12 @@ async function consultarDatos(d, elegir) {
   }
   const nom = cli ? nombreCli(cli) : '';
   if (cli) ctxAsis.cli = cli; ctxAsis.tipo = d.tipo; ctxAsis.fecha = d.fecha;
+  if (d.tipo === 'estadocuenta') {
+    if (!esOficina()) return sinPermiso('El estado de cuenta de los clientes lo ve la oficina.');
+    if (cli) return { nodos: [h('p', { class: 'sub' }, 'Abriendo el estado de cuenta de ' + nom + '…')], voz: 'Abriendo el estado de cuenta de ' + nom, ir: () => go('cliente', { id: cli.id, tab: 'fact' }) };
+    const txt = 'El estado de cuenta está en la ficha de cada cliente, arriba: verlo como lo ve el cliente, PDF, Excel y mandárselo. Dime de quién (por ejemplo «estado de cuenta de Florencio») o elígelo en la lista de quién debe.';
+    return { nodos: [h('div', { class: 'aviso-card' }, txt), h('button', { class: 'guardar', style: 'width:100%;min-height:50px;margin-top:8px', onclick: () => { LS.set('fj_deudas_modo', 'clientes'); go('deudas'); } }, '📣 Ver quién debe y elegir el cliente ›')], voz: txt };
+  }
   if (d.tipo === 'compra') {
     if (!esOficina()) return sinPermiso('Lo que compra cada cliente lo ve la oficina.');
     const r = await sb.from('golden_facturas').select('numero').ilike('cliente_codigo', cli.codigo).eq('borrador', false).order('fecha', { ascending: false }).limit(40); if (r.error) throw r.error;
@@ -6223,11 +6231,12 @@ function vistaCliente() {
      cuánto, desde cuándo, cuándo suele pagar, último pago, cada factura pendiente (⏳ en plazo / 🔴 vencida), albaranes sin facturar y el mensaje para recordárselo. */
   async function cargaDebe() { if (!id || !c || !c.codigo || !esOficina()) return;
     /* Fuera de «Facturas», solo una línea que lleva a su estado de cuenta (Tito, 6/12/2026: «me aparece eso en muy mal forma… no veo los datos de Miguel Ángel») */
-    if (pestana !== 'fact') { const x = (await cobrosRecordar().catch(() => [])).find(r => String(r.codigo || '').toUpperCase() === String(c.codigo).toUpperCase());
+    if (pestana !== 'fact' && c.codigo) { const x = (await cobrosRecordar().catch(() => [])).find(r => String(r.codigo || '').toUpperCase() === String(c.codigo).toUpperCase());
       banDebe.replaceChildren(h('div', { class: 'card tap', style: 'cursor:pointer;border-left:5px solid ' + (x ? 'var(--rojo)' : 'var(--verde)'), onclick: () => irPest('fact') },
         h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:' + (x ? 'var(--rojo)' : 'var(--verde-osc)') }, x ? '⚠️ Debe' : '✔ No debe nada en Golden'), x ? h('b', { style: 'font-size:20px;color:var(--rojo)' }, eur(x.debe) + '\u00a0€') : null),
         x ? h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura sin cobrar' : ' facturas sin cobrar') + (x.toca_hoy ? ' · 📣 toca recordarle el pago' : '')) : null,
-        h('div', { style: 'font-weight:700;color:#1d4ed8;margin-top:4px' }, '📒 Ver su estado de cuenta: facturas, cobro y mensaje ›'))); return; }
+        barraCuenta(c, null, null, () => irPest('fact')),
+        h('div', { style: 'font-weight:700;color:#1d4ed8;margin-top:4px' }, '🧾 Ver todo: facturas, cobros y albaranes ›'))); return; }
     const [rs, als, cg, uc, FAC] = await Promise.all([cobrosRecordar().catch(() => []), albaranesSueltos(c.codigo).catch(() => []), cobrosGoldenDe(c.codigo).then(async x => { await cargarGente().catch(() => { }); return x; }),
       sb.from('golden_tesoreria').select('serie,numero,total,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).not('fecha_cobro_pago', 'is', null).order('fecha_cobro_pago', { ascending: false }).limit(1),
       sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }).then(r => r.data && r.data.ok ? r.data : null, () => null)]);  /* sin crear su enlace al portal */
@@ -6247,19 +6256,19 @@ function vistaCliente() {
     const bCobro = c => h('button', { class: 'guardar', style: 'width:100%;min-height:50px;margin-top:8px;background:#15803d;background-image:none' , onclick: () => abrirApuntarCobro(c.codigo, nombreCli(c), (x || {}).facturas || [], () => cargar()) }, '💶 Apuntar un cobro (ha pagado)');
     const ultG = ult ? h('div', { class: 'sub' }, '✔ Último cobro marcado en Golden: ' + fechaES(ult.fecha_cobro_pago) + ' (Fra. ' + numGolden(ult.serie, ult.numero) + ', ' + eur(ult.total) + '\u00a0€)') : null;
     const verFact = h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => irPest('fact') }, '🧾 Ver todas sus facturas y pagos');
-    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, ultG, ...(ec || []), marcarG, cobApp, sueltos, bloqueEnviarFacturas(c, 0), ec ? null : verFact, tambienEn('deudas', 'cobros'))); return; }
+    if (!x) { banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--verde)' }, h('div', { class: 'nombre', style: 'color:var(--verde-osc)' }, '✔ No debe nada en Golden'), nombres, c.codigo ? barraCuenta(c, FAC, banDebe) : null, ultG, ...(ec || []), marcarG, cobApp, sueltos, bloqueEnviarFacturas(c, 0), ec ? null : verFact, tambienEn('deudas', 'cobros'))); if (barraCuenta.mandar) { barraCuenta.mandar = false; abrirMandar(banDebe); } return; }
     const cos = costumbreRec(x);
     const filaF = f => { const prev = fechaPrevista(f.fecha, x.frec, x.dia), venc = prev < hoyS;
       return h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);cursor:pointer', onclick: () => verFacturaPendiente({ serie: f.serie, numero: f.numero }) },
         h('div', {}, h('div', { style: 'font-weight:700' }, 'Fra. ' + numGolden(f.serie, f.numero) + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: venc ? 'color:var(--rojo);font-weight:700' : '' }, venc ? '🔴 Vencida: tenía que pagarla hacia el ' + fechaES(prev) : '⏳ Pendiente: le toca hacia el ' + fechaES(prev)), ...cg.filter(g => g.serie === f.serie && String(g.numero) === String(f.numero)).map(g => h('div', { class: 'sub', style: 'color:var(--verde-osc)' }, textoCobroG(g, state.gente)))),
         h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', { style: venc ? 'color:var(--rojo)' : '' }, eur(f.pend) + '\u00a0€'), Number(f.pend) < Number(f.total) - 0.009 ? h('div', { class: 'sub' }, 'de ' + eur(f.total) + ' · resto a cuenta') : null)); };
     banDebe.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid var(--rojo)' },
-      h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(x.debe) + '\u00a0€')), nombres,
+      h('div', { class: 'fila' }, h('div', { class: 'nombre', style: 'color:var(--rojo)' }, '⚠️ Debe'), h('div', { class: 'tot-num', style: 'color:var(--rojo)' }, eur(x.debe) + '\u00a0€')), nombres, barraCuenta(c, FAC, banDebe),
       h('div', { class: 'sub' }, x.n_facturas + (x.n_facturas === 1 ? ' factura' : ' facturas') + ' sin cobrar desde el ' + fechaES(x.mas_antigua) + (Number(x.vencido) > 0 ? ' · vencido ' + eur(x.vencido) + '\u00a0€' : ' · todo en plazo')),
       h('div', { class: 'sub' }, '📅 ' + (cos ? 'Suele pagar ' + cos + (veCifras() ? ' (' + ORIGEN_REC[x.origen] + ')' : '') : ORIGEN_REC.supuesto)),
       !veCifras() ? null : h('div', { class: 'sub' }, '🏦 Último pago en el banco: ' + (x.ultimo_pago ? fechaES(x.ultimo_pago) : 'ninguno identificado') + (x.pago_banco ? ' · ✔ ha pagado ' + eur(x.pago_banco_importe) + '\u00a0€ el ' + fechaES(x.pago_banco) + ' (falta que Golden lo marque)' : '')), ultG,
       h('div', { class: 'sub', style: x.toca_hoy ? 'color:#ea580c;font-weight:700' : '' }, x.toca_hoy ? '📣 Toca recordarle el pago (su día era el ' + fechaES(x.avisar_desde) + ')' + (x.ultimo_aviso === hoy() ? ' · ✔ mandado hoy' : x.ultimo_aviso ? ' · último aviso ' + fechaES(x.ultimo_aviso) : '') : '🔔 Próximo aviso: ' + fechaES(x.proximo_aviso) + (x.ultimo_aviso ? ' · último aviso mandado el ' + fechaES(x.ultimo_aviso) : '')),
-      ...(ec ? [ec[0]] : [h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF)]), bCobro(c), marcarG, bloqueRecordar(x, () => cargaDebe().catch(() => { }), true), ec ? ec[1] : null, cobApp, sueltos, ec ? null : verFact, tambienEn('deudas', 'cobros', 'banco'))); }
+      ...(ec ? [ec[0]] : [h('div', { class: 'letra' }, 'Facturas sin cobrar'), ...(x.facturas || []).map(filaF)]), bCobro(c), marcarG, bloqueRecordar(x, () => cargaDebe().catch(() => { }), true), ec ? ec[1] : null, cobApp, sueltos, ec ? null : verFact, tambienEn('deudas', 'cobros', 'banco'))); if (barraCuenta.mandar) { barraCuenta.mandar = false; abrirMandar(banDebe); } }
   /* 🏦 Pagos en el banco (Tito, 6/12/2026): cómo suele pagar, el último pago y los últimos movimientos, con su nombre comercial y el fiscal */
   const banBanco = h('div', {});
   async function cargaBanco() { if (!id || !esOficina() || !veCifras() || !BANCO_APP) return;
@@ -6274,11 +6283,14 @@ function vistaCliente() {
       com && fis && sinTilde(com) !== sinTilde(fis) ? h('div', { class: 'sub' }, com + ' · en el banco y en las facturas: ' + fis) : null, h('div', { class: 'sub' }, textoBanco(b)), b.ultimo_anio ? h('div', { class: 'sub' }, 'Último año: ' + eur(b.ultimo_anio) + '\u00a0€ · toca para ver los pagos') : null)); }
   /* Cada pestaña es un paso del historial: «atrás» vuelve a la pestaña anterior en vez de salirse de la ficha (Tito, 6/12/2026) */
   const irPest = t => { if (t === pestana) return; go('cliente', { id, tab: t }); };
+  /* 🔵🟠 Azul o naranja, arriba de la ficha y para todos (Tito, 8/12/2026: «¿cómo lo hago?… también lo podría hacer Carmen y todos») */
+  function colorCli() { const w = h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' });
+    const pinta = () => w.replaceChildren(chipIva(c, id, () => { c.sin_iva = !c.sin_iva; c.color_revisado = new Date().toISOString(); pinta(); }), h('span', { class: 'sub' }, c.color_revisado ? 'Toca para cambiarlo' : '⚠️ Sin marcar todavía (cuenta como naranja): toca para cambiarlo')); pinta(); return w; }
   function pintar() {
     const kids = [];
     /* Tito, 8/12/2026: el nombre del cliente en grande arriba (no solo «Cliente») */
     if (id && c) { const n = nombreCli(c) || '(sin nombre)'; const t = document.querySelector('header .tit'); if (t) t.textContent = n;
-      kids.push(h('div', { style: 'margin:4px 0 10px' }, h('div', { style: 'font-size:28px;font-weight:800;line-height:1.15' }, n), h('div', { class: 'sub', style: 'font-size:15px' }, [c.codigo, c.nombre && c.nombre !== c.nombre_comercial ? c.nombre : '', c.localidad].filter(Boolean).join(' · ')))); }
+      kids.push(h('div', { style: 'margin:4px 0 10px' }, h('div', { style: 'font-size:28px;font-weight:800;line-height:1.15' }, n), h('div', { class: 'sub', style: 'font-size:15px' }, [c.codigo, c.nombre && c.nombre !== c.nombre_comercial ? c.nombre : '', c.localidad].filter(Boolean).join(' · ')), colorCli())); }
     banDebe.style.display = ''; if (id) kids.push(banDebe);  /* también en «Facturas»: arriba lo que debe, debajo todas sus facturas y albaranes */
     banBanco.style.display = pestana === 'fact' || pestana === 'datos' ? '' : 'none'; if (id) kids.push(banBanco);
     if (id) kids.push(h('div', { class: 'chips' },
@@ -12304,6 +12316,24 @@ async function albsFacCuenta(f, det, codigo) {
       h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => verFacturaPendiente({ numero: f.numero }) }, '🧾 Ver la factura entera')].filter(Boolean));
   } catch (e) { det.replaceChildren(h('div', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
 }
+/* 📒 Estado de cuenta en 4 botones, arriba de la ficha (Tito, 8/12/2026: «se ve muy mal y lía… verlo como lo ven ellos, PDF, Excel, enviar por correo… actualización… más claro sin perder nada») */
+function abrirMandar(caja) { const d = [...(caja || document).querySelectorAll('details')].find(x => x.firstElementChild && /^📤 Mandarle/.test(x.firstElementChild.textContent)); if (!d) return false; d.open = true; d.dispatchEvent(new Event('toggle')); setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); return true; }
+function barraCuenta(c, FAC, caja, irFact) {
+  const nom = String(c.nombre_comercial || c.nombre || '').trim(), b = (t, f) => h('button', { class: 'ghost', style: 'flex:1 1 45%;min-height:52px;font-size:16px;font-weight:700', onclick: async e => { e.stopPropagation(); const bt = e.currentTarget, t0 = bt.textContent; bt.disabled = true; bt.textContent = '⏳ …'; try { await f(); } catch (er) { toast(isNetErr(er) ? 'Necesitas conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; bt.textContent = t0; } } }, t);
+  const tok = () => tokenCliente(c.id);
+  const act = h('div', { class: 'sub', style: 'margin-top:4px' }, '🔄 Todo sale de Golden: lo mismo en Deudas, en su página, en el PDF y en el Excel.');
+  return h('div', { style: 'border:2px solid #1d4ed8;border-radius:12px;padding:8px 10px;margin:8px 0;background:rgba(29,78,216,.06)' },
+    h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:17px' }, '📒 Su estado de cuenta'),
+    h('div', { class: 'sub' }, 'Lo mismo que ve el cliente: sus facturas (pagadas y pendientes), lo que debe y sus albaranes.'),
+    h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px' },
+      b('👀 Su página', async () => { const t = await tok(); verComoCliente(urlPortal(t)); }),
+      b('📄 PDF', async () => { const t = await tok(), by = await pdfCuentaCliente(t, nom), u = URL.createObjectURL(new Blob([by], { type: 'application/pdf' })), a = h('a', { href: u, download: nombrePdf('Facturas', nom) }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas', 'ok'); }),
+      b('📊 Excel', async () => { if (!FAC) { const r = await sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }); if (r.error) throw r.error; FAC = r.data && r.data.ok ? r.data : null; } if (!FAC) throw new Error('No hay facturas suyas en Golden.'); const tit = 'Estado de cuenta · ' + nom;
+        const fs = (FAC.facturas || []).map(f => [fechaES(f.fecha), 'Factura ' + f.numero, Number(f.total), f.estado === 'pendiente' ? Number(f.pend) : 0, f.estado === 'pendiente' ? 'Pendiente' : estadoFacTxt(f).replace(/^[✔⏳] /, '')]);
+        const al = (FAC.albaranes || []).map(a => [fechaES(a.fecha), 'Albarán ' + a.numero + ' (sin facturar)', Number(a.total), '', 'Sin facturar']);
+        bajarXlsx('Estado_cuenta_' + nom.replace(/[^\w]+/g, '_'), tit, [[tit], ['Pendiente en facturas: ' + eur(FAC.debe || 0) + ' € (los albaranes sin facturar van aparte, abajo)'], [], ['Fecha', 'Documento', 'Total €', 'Pendiente €', 'Estado'], ...fs, ...al], 4); }),
+      b('📤 Mandárselo', async () => { if (irFact) { barraCuenta.mandar = true; irFact(); return; } abrirMandar(caja); })),
+    act); }
 function estadoCuenta(FAC, abierto, codigo) { const fs = FAC.facturas || [];
   /* [arriba, lista]: los botones de Carmen van entre las dos */
   return [h('div', {}, h('div', { class: 'letra' }, '📒 Estado de cuenta'), resumenPend(FAC) || h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '✔ Al día: sin facturas pendientes')),

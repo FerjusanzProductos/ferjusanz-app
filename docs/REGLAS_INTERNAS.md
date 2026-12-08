@@ -143,7 +143,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
   - 🟠 **Naranja**: paga el albarán entero, con IVA, y recibe su factura.
   - 🔵 **Azul**: **paga siempre en efectivo** (Tito, 8/12/2026; al cobrar, la app pone «efectivo» sola) y se le cobra sin el IVA (la rebaja de abajo). No necesita la factura; **si la quiere, paga el IVA y pasa a naranja**.
   - **Desde el 1/1/2027 la empresa hace la factura de todos, azules incluidos, y todo va a Jorge** (hasta que haya algún cambio).
-  - **Lo marca Carmen en la app** (Tito, 8/12/2026): «Tu plan de hoy» › «🔵🟠 Marcar clientes» (`clientes.color_revisado` = cuándo se confirmó; vacío = sin revisar, cuenta como naranja). Es una de sus tareas hasta que estén todos.
+  - **Lo puede marcar cualquiera del equipo** (Tito, 8/12/2026: «también lo podría hacer Carmen y todos»): arriba de la ficha del cliente, botón «🟠 Naranja / 🔵 Azul» (pide confirmación). Carmen además tiene «Tu plan de hoy» › «🔵🟠 Marcar clientes» (`clientes.color_revisado` = cuándo se confirmó; vacío = sin revisar, cuenta como naranja). Es una de sus tareas hasta que estén todos.
   - **Caja**: el efectivo de los naranjas va a la **Caja 1**; el de los azules, a la **Caja 2** (la app elige sola la caja al escribir el cliente; los cobros de albaranes también). Las dos cajas van a Jorge.
 - Clientes en azul (sin IVA) a 10/11/2026: **Bar Camarero (BACAM)**, **Bar La Torre (PVP)**, **Bar Andorra (BAAND)**, **Bar Delfín** y **Frutas Pedro** (fichas provisionales). Pendiente: que Fernando confirme el resto de la lista.
 - **«Bar Delfín» y «Bar Delfines» (DEFINES) NO son el mismo cliente** (Fernando, 16/11/2026). Son dos fichas distintas: Bar Delfín es sin IVA (azul); Bar Delfines (DEFINES) va con IVA. No juntarlas ni confundirlas.
