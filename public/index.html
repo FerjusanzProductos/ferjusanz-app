@@ -261,6 +261,14 @@ header .quien span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .compositor button{min-width:76px}
 .fichar-btn{width:100%;min-height:84px;font-size:24px;font-weight:800;border-radius:18px}
 .fichar-btn.sal{background:#b45309}
+.pulsa{position:relative;outline:4px solid #f59e0b!important;outline-offset:3px!important;animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{outline-color:#fde68a;box-shadow:0 0 0 8px rgba(245,158,11,.35)}}
+.aqui{display:block;color:#b45309;font-weight:800;font-size:17px;margin:8px 0 2px;animation:aqui 1.2s ease-in-out infinite}
+@keyframes aqui{50%{transform:translateY(4px)}}
+.aqui[hidden]{display:none!important}
+.desk .guia .plan-tx{display:block;position:static;min-width:0;background:none;border:0;box-shadow:none;padding:0;color:#475569}
+@media (prefers-reduced-motion:reduce){.pulsa,.aqui{animation:none}}
+.desk .guia button.pulsa,.desk .guia label.pulsa{outline:4px solid #f59e0b!important;outline-offset:3px!important;animation:pulsa 1.2s ease-in-out infinite!important}
 .perfil-cab{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 14px}
 .letra{font-weight:800;color:var(--verde-osc);margin:12px 4px 6px}
 /* Hojas de compra y carga en pantalla: más juntas para deslizar menos (Tito 2/12/2026) */
@@ -7022,7 +7030,7 @@ const esCarmenP = () => /carmen/i.test((state.perfil && state.perfil.nombre) || 
    cada vez que se abre la app, Carmen ve el inicio de todos; su pantalla como Golden solo tras pulsar «Carmen» (vale hasta cerrar la app). */
 const carmenHoyPulsado = () => !esCarmenP() || sessionStorage.getItem('fj_carmen_ses') === '1';
 /* 🏠 La casita lleva al menú de la app (Tito: «que Carmen tenga acceso a esa casita, lo que hacemos en el menú») */
-const aMenuApp = () => { if (esCarmenP()) sessionStorage.removeItem('fj_carmen_ses'); else LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); };
+const aMenuApp = () => { sessionStorage.removeItem('fj_ver_pc'); if (esCarmenP()) sessionStorage.removeItem('fj_carmen_ses'); else LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); };
 /* Para qué sirve cada cosa del escritorio de Carmen y si ya se usa (Tito, 8/12/2026: «que expliques… para qué sirve cada botón… lo de albaranes, como no se empieza a hacer en la aplicación»).
    [estado, nombre, texto] · 'ok' = se usa ya · 'aun' = todavía no (los albaranes y los pedidos se hacen en Golden) */
 const EXPLICA = {
@@ -7059,7 +7067,7 @@ const explicaLinea = k => { const x = EXPLICA[k]; if (!x) return null; const aun
   return h('div', { class: 'que', style: 'padding:5px 10px;font-size:13.5px;line-height:1.35;' + (aun ? 'background:#fff7ed;color:#9a3412;border-bottom:1px solid #fed7aa' : 'background:#eff6ff;color:#1e3a8a;border-bottom:1px solid #bfdbfe') }, h('b', {}, aun ? '⏳ Todavía no se usa · ' : 'ℹ️ Para qué sirve · '), x[2]); };
 /* En el móvil, siempre la vista de móvil, aunque Chrome esté en «Sitio para ordenador» (Tito, 8/12/2026: «lo quiero ver como móvil y que ella pueda verla como móvil si se mete en el móvil») */
 const esMovilDe = () => { try { return matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700; } catch (e) { return false; } };
-const deskActivo = () => !!state.perfil && innerWidth >= 900 && !esMovilDe() && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
+const deskActivo = () => !!state.perfil && innerWidth >= 900 && (!esMovilDe() || sessionStorage.getItem('fj_ver_pc') === '1') && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
 /* Menú y barra del escritorio: los mismos en el escritorio y encima de cualquier otra pantalla (Tito: «que todo esté conectado»). */
 function deskCabecera(tab) {
   const ir = v => Object.assign(() => go(v), { v }), lista = k => Object.assign(() => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); }, { v: 'tab:' + k });
@@ -7190,7 +7198,7 @@ async function vistaEscritorio(tab) {
   const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
   $app.replaceChildren(h('div', { class: 'desk' },
-    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('button', { class: 'bguia menuapp', title: 'El menú de la app, el de todos (con fichar)', onclick: aMenuApp }, '🏠 Menú de la app'), h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
+    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('button', { class: 'bguia', onclick: verGuiasFotos }, '📖 Guías con fotos'), h('button', { class: 'bguia menuapp', title: 'El menú de la app, el de todos (con fichar)', onclick: aMenuApp }, '🏠 Menú de la app'), h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
     h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, explicaLinea('tab:' + tab), accs, rej)), est));
   if (LS.get('fj_desk_guia_dia', '') !== hoy()) { LS.set('fj_desk_guia_dia', hoy()); verGuia(); }
   else if (sessionStorage.getItem('fj_guia_abierta')) { verGuia(); const y = Number(sessionStorage.getItem('fj_guia_scroll') || 0); setTimeout(() => { const v = guiaBox.closest('.ventana'); if (v) v.scrollTop = y; }, 50); }   // la guía sale sola la primera vez de cada día
@@ -7237,6 +7245,40 @@ function deskArbol(tab) {
     return g; }));
 }
 /* Guía de Carmen: sale sola la primera vez de cada día y con «❓ Guía de Carmen». Dónde está cada cosa de Golden, las cajas y lo que le falta. */
+/* «📖 Guías con fotos» (Tito, 8/12/2026: «quiero que lo vean también»): la misma guía de Claude, guardada en Storage (scripts/guias-carmen-subir.mjs) */
+async function verGuiasFotos() {
+  toast('Abriendo la guía…');
+  const q = await sb.storage.from('facturas').download('guias/guias-carmen.html');
+  if (q.error || !q.data) { toast(isNetErr(q.error) ? 'Sin conexión: la guía con fotos necesita internet.' : 'No se ha podido abrir la guía con fotos. Avisa a Tito.', 'err'); return; }
+  const fr = h('iframe', { sandbox: '', title: 'Guías de Carmen con fotos', style: 'width:100%;height:78vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff' });
+  fr.srcdoc = await q.data.text();
+  hoja('📖 Guías de Carmen (con fotos)', h('div', {}, fr));
+}
+/* «📋 Tu plan de hoy» (Tito, 8/12/2026): lo que queda por hacer, cada cosa con su botón a la pestaña exacta. Se marca hecho por día. */
+function planCarmen(sinFlecha) {
+  const K = 'fj_plan_' + hoy(), hechos = LS.get(K, {}) || {};
+  const ir = (v, ls) => () => { sessionStorage.removeItem('fj_guia_scroll'); Object.entries(ls || {}).forEach(([k, x]) => LS.set(k, x)); go(v); };
+  const bt = (t, fn) => h('button', { class: 'bt', style: 'margin:4px 6px 0 0;min-height:42px', onclick: fn }, t);
+  const atrasado = hoy() <= '2026-12-09' ? 'lo del viernes 4 y el sábado 5 de diciembre' : 'lo que tengas atrasado';
+  const pasos = [], guia = () => { const p = !sinFlecha && pasos.find(x => !hechos[x.id]); pasos.forEach(x => { const yo = x === p; x.fl.hidden = !yo; if (x.b) x.b.classList.toggle('pulsa', yo); else x.cb.parentNode.classList.toggle('pulsa', yo); }); };   // flecha en lo siguiente que toca (Tito, 8/12/2026)
+  const paso = (id, titulo, texto, ...botones) => { const cb = h('input', { type: 'checkbox', style: 'width:24px;height:24px;margin-right:8px;vertical-align:middle', checked: !!hechos[id] });
+    const caja = h('div', { style: 'border-top:1px solid #bfdbfe;padding:8px 0' + (hechos[id] ? ';opacity:.55' : '') }, h('label', { style: 'font-weight:700;font-size:16px;cursor:pointer' }, cb, titulo), h('div', { class: 'sub plan-tx', style: 'margin:4px 0 0 32px' }, texto), h('div', { style: 'margin-left:32px' }, ...botones.filter(Boolean)));
+    const fl = h('span', { class: 'aqui', hidden: true, style: 'margin-left:32px' }, botones.some(Boolean) ? '👇 Ahora toca esto: pulsa el botón y, al acabar, marca la casilla' : '👆 Ahora toca esto: hazlo en Golden y, al acabar, marca la casilla'); caja.append(fl);
+    pasos.push({ id, cb, fl, b: botones.find(Boolean) });
+    cb.onchange = () => { hechos[id] = cb.checked; LS.set(K, hechos); caja.style.opacity = cb.checked ? '.55' : ''; guia(); }; return caja; };
+  const tarjeta = h('div', { class: 'card', style: 'border:3px solid #16a34a;background:#f0fdf4' },
+    h('div', { class: 'nombre', style: 'font-size:19px' }, '📋 Tu plan de hoy'),
+    h('div', { class: 'sub plan-tx' }, 'Ve en orden. Pulsa el botón de cada cosa y te lleva directo a donde se hace. Marca la casilla cuando acabes (se guarda para hoy).'),
+    paso('guia', '1. Lee la guía', 'Antes de nada, léela con calma: con fotos, paso a paso.', bt('📖 Guías con fotos', verGuiasFotos)),
+    paso('golden', '2. En Golden: mete ' + atrasado, 'Las ventas (albaranes y facturas) se siguen haciendo en Golden. Golden manda la copia sola cada 2 horas y la app la recoge cada mañana (de lunes a viernes): lo que metas hoy lo verás aquí mañana.'),
+    paso('fichas', '3. Completa los datos de los clientes', h('span', {}, 'Correos, teléfonos, NIF y direcciones que faltan. ', h('b', {}, 'Mejor en Golden'), ', que es lo de verdad: si el dato está vacío en la app, se rellena solo con la copia de mañana. Si cambias uno que ya estaba (p. ej. un correo mal puesto), cámbialo en los dos sitios. Lo que pongas en la app se ve al momento, pero no pasa a Golden.'),
+      bt('📇 Faltan correo o teléfono', () => go('clientes', { contacto: 1 })), bt('🧾 Faltan datos para facturar', () => go('clientes', { fiscal: 1 }))),
+    paso('cobros', '4. Comprueba los pagos', 'Facturas por cobrar: las naranjas, márcalas en Golden y después «✔ Ya está en Golden». En el banco, confirma los cobros que estén sin confirmar. Repasa con Tito la hoja «Revisión de cobros» (te la enseña él). Al final de «Quién debe» salen los albaranes de meses anteriores sin facturar.',
+      bt('💶 Facturas por cobrar', ir('deudas', { fj_deudas_modo: 'albaranes' })), bt('📣 Quién debe', ir('deudas', { fj_deudas_modo: 'clientes' })), puedeVerK('banco') ? bt('🏦 Banco: sin confirmar', ir('banco', { fj_banco_filtro: 'pend' })) : null),
+    puedeVerK('caja') ? paso('caja', '5. Apunta la caja de hoy', 'Lo de hoy, día a día, como dijo Jorge.', bt('💵 Caja 1', ir('caja', { fj_caja_n: 1 })), bt('💵 Caja 2', ir('caja', { fj_caja_n: 2 }))) : null,
+    h('div', { class: 'sub plan-tx', style: 'border-top:1px solid #bfdbfe;padding-top:8px' }, 'Si algo no cuadra o no sabes cómo seguir, para y pregunta a Tito. Al irte, ficha la salida.'));
+  guia(); return tarjeta;
+}
 function deskGuia(box) {
   if (box.firstChild) { box.replaceChildren(); sessionStorage.removeItem('fj_guia_abierta'); return; }
   sessionStorage.setItem('fj_guia_abierta', '1');   // Tito, 8/12/2026: al volver de una pantalla, la guía sigue abierta donde estaba
@@ -7247,7 +7289,7 @@ function deskGuia(box) {
   const nombre = String((state.perfil && state.perfil.nombre) || '').split(' ')[0] || 'Carmen';
   const fila = (a, b) => h('tr', {}, h('td', {}, a), h('td', {}, b));
   box.replaceChildren(h('div', { class: 'guia' }, h('button', { class: 'bt cerrar', onclick: () => { box.replaceChildren(); sessionStorage.removeItem('fj_guia_abierta'); } }, '✖ Cerrar (vuelve con «❓ Guía de Carmen»)'),
-    h('h3', {}, '👋 Hola, ' + nombre + '. Esto es tu Golden dentro de nuestra app'),
+    h('h3', {}, '👋 Hola, ' + nombre + '. Esto es tu Golden dentro de nuestra app'), planCarmen(),
     h('div', {}, 'A la izquierda tienes el mismo árbol que en Golden (Ventas, Compras, Almacén, Tesorería, Informes) y arriba tus favoritos. Un clic abre la lista; doble clic en una línea abre la ficha. ',
       h('b', {}, 'Estamos en prueba piloto: '), 'Golden sigue siendo lo de verdad: los pedidos, los albaranes y las facturas se siguen haciendo allí (lo marcado con ⏳ aquí todavía no se usa). Aquí apuntas la caja, confirmas el banco, das de alta o cambias clientes, artículos y proveedores, y miras deudas y avisos.'),
     h('h4', {}, '1. Dónde está cada cosa (Golden → aquí)'),
@@ -7353,13 +7395,14 @@ function vistaMas() {
   const aCarmen = () => { sessionStorage.setItem('fj_carmen_ses', '1'); LS.set('fj_vista', 'golden'); LS.set('fj_desk_no', 0); if (deskActivo()) vistaEscritorio(); else vistaMas(); };
   /* «Buenos días, Carmen»: 1) fichar nada más encender, 2) pulsar «🖥️ Carmen» (Tito, 8/12/2026) */
   const carmenDia = esCarmen ? (() => { const est = h('span', { class: 'sub' }, ' Mirando…'), bF = h('button', { class: 'fichar-btn', style: 'margin:6px 0;min-height:64px;font-size:21px' }, '⏱️ Fichar ENTRADA');
-    let abierto = null, leido = false; const pinta = () => { bF.textContent = abierto ? '⏱️ Fichar SALIDA (al irte)' : '⏱️ Fichar ENTRADA'; bF.classList.toggle('sal', !!abierto); const e = abierto && new Date(abierto.entrada); est.textContent = abierto ? ' ✔ Entrada fichada ' + (hoy(e) === hoy() ? 'hoy' : 'el ' + fechaES(hoy(e)) + ' (¿se te olvidó la salida? avisa a Tito)') + ' a las ' + e.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.' : ' Aún no has fichado hoy.'; };
+    let abierto = null, leido = false, bC = null; const fl1 = h('span', { class: 'aqui', hidden: true }, '👇 Pulsa aquí primero'), fl2 = h('span', { class: 'aqui', hidden: true }, '👇 Ahora pulsa aquí');
+    const pinta = () => { const toca = leido && !abierto; bF.classList.toggle('pulsa', toca); fl1.hidden = !toca; if (bC) bC.classList.toggle('pulsa', !toca); fl2.hidden = toca; bF.textContent = abierto ? '⏱️ Fichar SALIDA (al irte)' : '⏱️ Fichar ENTRADA'; bF.classList.toggle('sal', !!abierto); const e = abierto && new Date(abierto.entrada); est.textContent = abierto ? ' ✔ Entrada fichada ' + (hoy(e) === hoy() ? 'hoy' : 'el ' + fechaES(hoy(e)) + ' (¿se te olvidó la salida? avisa a Tito)') + ' a las ' + e.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.' : ' Aún no has fichado hoy.'; };
     const leer = () => sb.from('fichajes').select('entrada,salida').eq('usuario_id', state.user.id).is('salida', null).order('entrada', { ascending: false }).limit(1).then(q => { abierto = (q.data || [])[0] || null; leido = !q.error; pinta(); }, () => { est.textContent = ''; });
     bF.onclick = async () => { const ac = abierto ? 'salida' : 'entrada'; if (ac === 'salida' && !await antesDeSalida()) return; bF.disabled = true; const q = await sb.rpc('fichar', { p_accion: ac }); bF.disabled = false; if (q.error) { toast(isNetErr(q.error) ? 'Sin conexión: ficha desde «Mi perfil» (se manda luego).' : msgErr(q.error), 'err'); return; } if (ac === 'entrada') { LS.set('fj_salida_fichada', null); GPS.aplicar(); } toast(ac === 'entrada' ? '✔ Entrada fichada' : '✔ Salida fichada', 'ok'); leer(); };   // igual que en Mi perfil
     leer(); return h('div', { class: 'card', style: 'border:3px solid #2563eb;background:#eff6ff' }, h('div', { class: 'nombre', style: 'font-size:19px' }, (new Date().getHours() < 14 ? '☀️ Buenos días' : new Date().getHours() < 21 ? '👋 Buenas tardes' : '🌙 Buenas noches') + ', Carmen. Empieza así:'),
-      h('div', { style: 'margin-top:6px' }, h('b', {}, '1️⃣ Nada más encender, ficha la entrada.'), est), bF,
+      h('div', { style: 'margin-top:6px' }, h('b', {}, '1️⃣ Nada más encender, ficha la entrada.'), est), fl1, bF,
       h('div', { style: 'margin-top:8px' }, h('b', {}, '2️⃣ Pulsa «🖥️ Carmen»'), ' (el botón de aquí debajo) y se abre tu pantalla como Golden, con tu guía. Esto sale siempre al abrir la app. Para volver aquí desde tu pantalla: la casita 🏠 o «🏠 Menú de la app». Aquí abajo tienes también todo lo de la app.'),
-      h('button', { class: 'guardar', style: 'width:100%;min-height:56px;font-size:18px;margin-top:6px', onclick: async () => {
+      fl2, bC = h('button', { class: 'guardar', style: 'width:100%;min-height:56px;font-size:18px;margin-top:6px', onclick: async () => {
         /* primero fichar (Tito, 8/12/2026): si aún no hay entrada, lo recuerda y ficha con un toque */
         if (leido && !abierto && confirm('Antes de empezar, ficha la entrada.\n\nAceptar = fichar la entrada ahora y abrir tu pantalla\nCancelar = abrirla sin fichar')) await bF.onclick();
         aCarmen(); } }, '🖥️ Carmen: abrir mi pantalla como Golden'),
@@ -7446,7 +7489,7 @@ function vistaMas() {
     vistaJorge() ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:54px;font-size:15px', onclick: () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank') }, '🤝 Panel comercial')) : null;
   k.length = 0;
   if (modoV === 'jorge') k.push(saludo, paneles, h('div', { class: 'ini-tit' }, '🧾 Facturas y análisis'), filtro, bloqueGrande, ...resto, cambiaMenu);
-  else k.push(saludo, carmenDia, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, golden && !esMovilDe() && innerWidth >= 900 ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { LS.set('fj_desk_no', 0); sessionStorage.setItem('fj_carmen_ses', '1'); vistaEscritorio(); } }, '🖥️ Abrir la pantalla de ordenador (como Golden)') : null, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
+  else k.push(saludo, carmenDia, carmenDia && planCarmen(innerWidth >= 900 && !esMovilDe()),   /* en el ordenador la flecha va en «Carmen»; la del plan, ya en su pantalla */ bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, /* Tito, 8/12/2026: desde su móvil, ver la pantalla de Carmen tal cual para revisar fallos (necesita «Sitio para ordenador») */ golden && esMovilDe() && !esCarmen ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { if (innerWidth < 900) { alert('Para verla como en el ordenador de Carmen:\n\n1. Pulsa ⋮ (arriba a la derecha de Chrome).\n2. Marca «Sitio para ordenador».\n3. Vuelve a pulsar este botón.'); return; } sessionStorage.setItem('fj_ver_pc', '1'); LS.set('fj_desk_no', 0); vistaEscritorio(); } }, '🖥️ Ver como en el ordenador de Carmen (para revisar)') : null, golden && !esMovilDe() && innerWidth >= 900 ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { LS.set('fj_desk_no', 0); sessionStorage.setItem('fj_carmen_ses', '1'); vistaEscritorio(); } }, '🖥️ Abrir la pantalla de ordenador (como Golden)') : null, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
   { const ver = h('div', { class: 'sub', style: 'text-align:center;margin-top:18px' }, 'Versión de la app: ' + APP_VERSION.replace('ferjusanz-', ''));
     const bVer = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: async () => { if (await confirmar('Se cargará la última versión de la app. No se pierde ningún dato. ¿Seguir?')) actualizarApp(); } }, '🔄 Buscar versión nueva');
     k.push(ver, bVer);
