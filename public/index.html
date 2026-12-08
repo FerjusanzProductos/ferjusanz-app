@@ -1319,6 +1319,7 @@ function refrescarVista() {
   else if ((state.view === 'cobros' || state.view === 'deudas') && !state.sheetAbierta && state.refrescarCobros) state.refrescarCobros();
   else if (state.view === 'entregas' && !state.sheetAbierta && state.refrescarEntregas) state.refrescarEntregas();
   else if (state.view === 'modoreparto' && !state.sheetAbierta && state.refrescarModoReparto) state.refrescarModoReparto();
+  else if (state.view === 'caja' && !state.sheetAbierta && state.refrescarCaja) state.refrescarCaja();
 }
 function renderBanner() {
   const b = document.getElementById('banner'); if (!b) return;
@@ -7052,7 +7053,18 @@ const DESK_CSS = `.desk{position:fixed;inset:0;display:flex;flex-direction:colum
 .desk .estado{display:flex;gap:16px;padding:3px 10px;background:#f6f5f2;border-top:1px solid #b9b5aa;font-size:12px;flex-wrap:wrap}.desk .estado span+span{border-left:1px solid #bbb;padding-left:16px}
 .desk .aviso{color:#9a3412}.desk .vt .exp{margin-left:6px}.desk .vt .exp button{all:unset!important;border:1px solid #8c8c8c!important;background:linear-gradient(#fff,#e9e9e9)!important;padding:2px 10px!important;cursor:default!important;margin-left:4px!important;font:inherit!important;color:#111!important}
 .desk.tira{position:sticky;inset:auto;top:0;z-index:30;display:block}.desk.tira .tit .x{all:unset!important;margin-left:auto!important;color:#fff!important;cursor:pointer!important;font-size:12px!important;text-decoration:underline!important}
-html.desk-on header{top:var(--desk-h,96px)}.desk .sub{z-index:40}`;
+html.desk-on header{top:var(--desk-h,96px)}.desk .sub{z-index:40}
+.desk .cuerpo{flex:1;display:flex;min-height:0}.desk .cuerpo .ventana{margin-left:0}
+.desk .arbol{width:232px;flex:none;margin:6px;background:#fff;border:1px solid #8c8c8c;overflow:auto;padding:4px 0;user-select:none}
+.desk .arbol .g>button{display:flex!important;gap:6px!important;align-items:center!important;width:100%!important;padding:3px 6px!important;font-weight:600!important}
+.desk .arbol .g>button i{font-style:normal;font-size:11px;width:12px;color:#555}.desk .arbol .it{display:flex!important;gap:6px!important;align-items:center!important;width:100%!important;padding:2px 6px 2px 26px!important}
+.desk .arbol .it:hover{background:#dbeaf9!important}.desk .arbol .it.on{background:#0a64c8!important;color:#fff!important}.desk .arbol .g.cerrado .its{display:none}
+.desk .arbol .fav{border-bottom:1px solid #ddd;margin-bottom:4px;padding-bottom:4px}.desk .arbol .n{margin-left:auto;background:#dc2626;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700}
+.desk .tit .bguia{all:unset!important;cursor:pointer!important;background:#fbbf24!important;color:#111!important;padding:2px 10px!important;border-radius:3px!important;font-weight:700!important}
+.desk .guia{border-bottom:3px solid #fbbf24;background:#fffbeb;padding:10px 14px;max-height:62vh;overflow:auto;font-size:14px;line-height:1.5}
+.desk .guia h3{margin:4px 0 6px;font-size:17px}.desk .guia h4{margin:10px 0 4px;font-size:14px;color:#1e3f6f}.desk .guia table{width:auto;margin:2px 0 4px}.desk .guia td{white-space:normal;max-width:none;border-color:#f3e3b5;padding:3px 8px}
+.desk .guia .falta{display:flex;flex-wrap:wrap;gap:6px}.desk .guia .falta button,.desk .guia .bt{border:1px solid #b45309!important;background:#fff!important;padding:4px 10px!important;border-radius:4px!important;cursor:pointer!important}
+.desk .guia .falta button.ok{border-color:#16a34a!important;color:#166534!important}.desk .guia .cerrar{float:right}`;
 const deskActivo = () => !!state.perfil && innerWidth >= 900 && !LS.get('fj_desk_no', 0) && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
 /* Menú y barra del escritorio: los mismos en el escritorio y encima de cualquier otra pantalla (Tito: «que todo esté conectado»). */
 function deskCabecera(tab) {
@@ -7100,7 +7112,9 @@ async function vistaEscritorio(tab) {
       q: async (d, a) => {
         const r = await sb.from('golden_facturas').select('*').gte('fecha', d).lte('fecha', a).order('fecha', { ascending: false }).order('numero', { ascending: false }).limit(3000); if (r.error) return r;
         const fs = (r.data || []).filter(f => !f.borrador), nums = fs.map(f => f.numero), iva = {};
-        for (let i = 0; i < nums.length; i += 150) { const q = await sb.from('golden_facturas_iva').select('*').in('factura_numero', nums.slice(i, i + 150)); if (q.error) return q; (q.data || []).forEach(x => (iva[x.factura_numero] = iva[x.factura_numero] || []).push(x)); }
+        const trozos = []; for (let i = 0; i < nums.length; i += 150) trozos.push(nums.slice(i, i + 150));   // a la vez, no uno detrás de otro (tardaba 3 s)
+        const qs = await Promise.all([...trozos.map(tr => sb.from('golden_facturas_iva').select('*').in('factura_numero', tr)), deskClientes()]); qs.pop();
+        for (const q of qs) { if (q.error) return q; (q.data || []).forEach(x => (iva[x.factura_numero] = iva[x.factura_numero] || []).push(x)); }
         const cli = {}; (await deskClientes()).forEach(c => { cli[c.codigo] = c; });
         const out = []; fs.forEach(f => { const c = cli[f.cliente_codigo] || {}, base = { fecha: f.fecha, numero: f.numero, cliente_codigo: f.cliente_codigo, cliente_nombre: f.cliente_nombre, nif: c.nif || '⚠️ falta', cp: c.codigo_postal || '⚠️ falta', concepto: 'Venta de fruta y verdura', _f: f };
           const ps = (iva[f.numero] || []).sort((x, y) => Number(x.tipo_iva) - Number(y.tipo_iva));
@@ -7133,8 +7147,11 @@ async function vistaEscritorio(tab) {
   const exp = h('span', { class: 'exp' }, h('button', { onclick: () => { const f = tablaExp(); bajarXlsx(nom(), T.t, [[T.t], ...info().map(i => [i]), [], ...f], info().length + 2); } }, '📊 Excel'),
     h('button', { onclick: () => { const f = tablaExp(); bajarPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '📄 PDF'));
   const vt = h('div', { class: 'vt' }, T.t, T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
+  const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
   $app.replaceChildren(h('div', { class: 'desk' },
-    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra, h('div', { class: 'ventana' }, vt, rej), est));
+    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
+    h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, rej)), est));
+  if (LS.get('fj_desk_guia_dia', '') !== hoy()) { LS.set('fj_desk_guia_dia', hoy()); verGuia(); }   // la guía sale sola la primera vez de cada día
   function pinta() {
     const q = sinTilde(busca.value.trim()); let fs = q ? filas.filter(r => sinTilde(T.cols.map(c => val(r, c)).join(' ')).includes(q)) : filas.slice();
     if (orden) { const [i, dir] = orden, c = T.cols[i]; fs.sort((a, b) => { const x = a[c[1]], y = b[c[1]]; return (c[2] === 'e' || c[2] === 'n' ? (Number(x) || 0) - (Number(y) || 0) : String(x || '').localeCompare(String(y || ''), 'es', { numeric: true })) * dir; }); }
@@ -7151,6 +7168,71 @@ async function vistaEscritorio(tab) {
     catch (e) { rej.replaceChildren(h('p', { class: 'err', style: 'padding:10px' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
   }
   desde.onchange = carga; hasta.onchange = carga; carga();
+}
+/* Árbol de la izquierda, como el de Golden (Tito, 8/12/2026: «que Carmen se maneje como si estuviera en Golden Soft, pero mejorado»).
+   Mismos nombres que en Golden; arriba «Mis favoritos» (los de Carmen en Golden). Cada grupo se abre y se cierra (queda recordado). */
+function deskArbol(tab) {
+  const ir = v => () => go(v), lista = k => () => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); };
+  const caja = n => () => { LS.set('fj_caja_n', n); go('caja'); };
+  const hayCaja = esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && CAJA_APP;
+  const fac = () => { LS.set('fj_compras_modo', 'recib'); go('compras'); };
+  const G = [
+    ['⭐ Mis favoritos', [['📥', 'Pedidos entrantes', ir('whatsapp')], ['🧾', 'Albaranes', lista('albaranes'), 'albaranes'], ['📄', 'Facturas', lista('facturas'), 'facturas'], ['👥', 'Clientes', lista('clientes'), 'clientes'], ['🥬', 'Artículos', lista('articulos'), 'articulos'],
+      typeof vistaProveedores === 'function' ? ['🚛', 'Proveedores', ir('proveedores')] : null, ['💶', 'Cobros', ir('cobros')], veCobros() ? ['💸', 'Pagos', ir('goldenmargen')] : null, hayCaja ? ['💵', 'Caja 1 · cobros de clientes', caja(1)] : null, hayCaja ? ['💵', 'Caja 2 · gastos y varios', caja(2)] : null]],
+    ['Ventas', [['📥', 'Pedidos entrantes', ir('whatsapp')], ['✍️', 'Apuntar pedido', ir('rapido')], ['📋', 'Pedidos', ir('pedidos')], ['🧾', 'Albaranes', lista('albaranes'), 'albaranes'], ['📤', 'Facturas para Golden', ir('prefacturas')],
+      ['📄', 'Facturas (de Golden)', lista('facturas'), 'facturas'], ['👥', 'Clientes', lista('clientes'), 'clientes'], ['⚠️', 'Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }], ['🌐', 'Portal de clientes', ir('paginasclientes')]]],
+    ['Compras', [['🧾', 'Facturas de compra', fac], typeof vistaProveedores === 'function' ? ['🚛', 'Proveedores', ir('proveedores')] : null, ['🛒', 'Compras', ir('compras')], ['💶', 'Precios de compra', ir('precios')]]],
+    ['Almacén', [['🥬', 'Artículos', lista('articulos'), 'articulos'], ['📦', 'Formatos de venta', ir('formatos')]]],
+    ['Tesorería', [['💰', 'Cartera de cobros', lista('cartera'), 'cartera'], ['💶', 'Cobros', ir('cobros')], ['🧮', 'Deudas por cliente', ir('deudas')], veCobros() ? ['💸', 'Cobros y pagos (Golden)', ir('goldenmargen')] : null,
+      hayCaja ? ['💵', 'Caja 1 · cobros de clientes', caja(1)] : null, hayCaja ? ['💵', 'Caja 2 · gastos y varios', caja(2)] : null, esOficina() && veCifras() && typeof BANCO_APP !== 'undefined' && BANCO_APP ? ['🏦', 'Banco', ir('banco')] : null]],
+    ['Informes', [veCifras() ? ['📤', 'Informes para Jorge', ir('gestoria')] : null, ['🗂️', 'Histórico de Golden', ir('golden')], veCifras() && esOficina() ? ['📊', 'Panel de la empresa', ir('panel')] : null]],
+    ['Utilidades', [['💬', 'Chat', ir('chat')], ['🚨', 'Incidencias', ir('incidencias')], ['❓', 'Ayuda', ir('ayuda')]]]];
+  const cerr = LS.get('fj_desk_arbol', {}) || {};
+  return h('div', { class: 'arbol' }, ...G.map(([t, its], gi) => { const g = h('div', { class: 'g' + (gi === 0 ? ' fav' : '') + (cerr[t] ? ' cerrado' : '') });
+    const flecha = h('i', {}, cerr[t] ? '⊞' : '⊟');
+    g.append(h('button', { onclick: () => { const c = g.classList.toggle('cerrado'); flecha.textContent = c ? '⊞' : '⊟'; cerr[t] = c; LS.set('fj_desk_arbol', cerr); } }, flecha, t),
+      h('div', { class: 'its' }, ...its.filter(Boolean).map(([ic, n, f, k]) => h('button', { class: 'it' + (k && k === tab ? ' on' : ''), onclick: f }, ic + ' ' + n))));
+    return g; }));
+}
+/* Guía de Carmen: sale sola la primera vez de cada día y con «❓ Guía de Carmen». Dónde está cada cosa de Golden, las cajas y lo que le falta. */
+function deskGuia(box) {
+  if (box.firstChild) { box.replaceChildren(); return; }
+  const ir = v => () => go(v), caja = n => () => { LS.set('fj_caja_n', n); go('caja'); };
+  const falta = h('div', { class: 'falta' }, h('span', {}, 'Mirando…'));
+  const nombre = String((state.perfil && state.perfil.nombre) || '').split(' ')[0] || 'Carmen';
+  const fila = (a, b) => h('tr', {}, h('td', {}, a), h('td', {}, b));
+  box.replaceChildren(h('div', { class: 'guia' }, h('button', { class: 'bt cerrar', onclick: () => box.replaceChildren() }, '✖ Cerrar (vuelve con «❓ Guía de Carmen»)'),
+    h('h3', {}, '👋 Hola, ' + nombre + '. Esto es tu Golden dentro de nuestra app'),
+    h('div', {}, 'A la izquierda tienes el mismo árbol que en Golden (Ventas, Compras, Almacén, Tesorería, Informes) y arriba tus favoritos. Un clic abre la lista; doble clic en una línea abre la ficha. ',
+      h('b', {}, 'Estamos en prueba piloto: '), 'Golden sigue siendo lo de verdad; lo que hagas en Golden, apúntalo también aquí. Así lo vemos todos al momento.'),
+    h('h4', {}, '1. Dónde está cada cosa (Golden → aquí)'),
+    h('table', {}, h('tbody', {},
+      fila('Ventas › Albaranes y Facturas', 'Ventas › Albaranes · Facturas (las facturas de Golden llegan solas cada día)'),
+      fila('Ficheros › Clientes, Artículos, Proveedores', 'Ventas › Clientes · Almacén › Artículos · Compras › Proveedores'),
+      fila('Tesorería › Cobros y Pagos', 'Tesorería › Cobros · Cartera de cobros · Cobros y pagos (llegan solos de Golden)'),
+      fila(h('b', {}, 'Tus Excel CAJA1 y CAJA2'), h('b', {}, 'Tesorería › Caja 1 · Caja 2 ← aquí apuntas la caja (ya no hace falta el Excel cuando lo diga Tito)')),
+      fila('Listados para Jorge', 'Informes › Informes para Jorge · y en cada caja «📤 Mandar la caja a Jorge»'))),
+    h('h4', {}, '2. Las cajas, como las pide Jorge'),
+    h('div', {}, h('b', {}, 'Caja 1'), ' = lo que pagan los clientes en efectivo: «➕ Entra efectivo», el cliente y cuánto. ', h('b', {}, 'Caja 2'), ' = gastos del día («➖ Sale efectivo»: desayuno, comida, propinas, compra de cajas, parte de sueldo, trae de menos, redondeo), los clientes varios y lo que se pone. ',
+      h('b', {}, 'Ya no es Debe/Haber: '), 'Jorge quiere solo «entra efectivo» (fecha, cuánto, de quién y qué factura) y «sale efectivo» (fecha, cuánto, a quién y qué factura o ticket). El saldo sale solo. Jorge lo ve a la vez desde su usuario. Empiezan con el saldo de tus últimas hojas (3/12): Caja 1 2.647,22 € y Caja 2 1.902,27 €. ',
+      h('b', {}, 'Si en el Excel apuntaste algo después del 3/12, apúntalo aquí con su fecha. '), 'Si te equivocas: abre el apunte y pulsa «✏️ Corregir» (con el motivo) o «🚫 Anular». Nada se borra.'),
+    h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: caja(1) }, '💵 Abrir la Caja 1'), h('button', { onclick: caja(2) }, '💵 Abrir la Caja 2')),
+    h('h4', {}, '3. Lo que te falta (pulsa para ir)'), falta,
+    h('h4', {}, '4. A fin de mes'),
+    h('div', {}, 'En cada caja, «📤 Mandar la caja a Jorge»: por correo (con el Excel y el PDF), por WhatsApp Business o por WhatsApp. Y en Informes › Informes para Jorge, lo demás del mes.'),
+    h('h4', {}, '5. Si algo no cuadra o no sabes'), h('div', {}, 'Utilidades › Chat o Incidencias, o pregúntale a Tito. No pasa nada por probar: todo queda guardado y se puede corregir.')));
+  (async () => { const out = [];
+    const b = (txt, n, f) => out.push(h('button', { class: n ? '' : 'ok', onclick: f }, (n ? '⚠️ ' : '✔ ') + txt));
+    try { const cs = await deskClientes(); const sinF = cs.filter(c => !c.nif || !c.direccion || !c.codigo_postal).length, sinT = cs.filter(c => !c.telefono).length;
+      b(sinF ? sinF + ' clientes sin NIF, domicilio o C.P. (para facturar)' : 'Todos los clientes tienen sus datos para facturar', sinF, () => { window.__cliFiscal = true; go('clientes'); });
+      b(sinT ? sinT + ' clientes sin teléfono' : 'Todos los clientes tienen teléfono', sinT, () => { LS.set('fj_desk_tab', 'clientes'); vistaEscritorio('clientes'); }); } catch (e) { }
+    if (esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && CAJA_APP) try {
+      const r = await sb.from('caja_movimientos').select('caja,tipo,documento,justificante_ruta,concepto,fecha').eq('anulado', false).gte('fecha', hoy().slice(0, 8) + '01'); if (r.error) throw r.error;
+      const hoyN = [1, 2].map(n => (r.data || []).filter(m => m.caja === n && m.fecha === hoy() && m.concepto !== 'Saldo inicial').length);
+      [1, 2].forEach(n => b(hoyN[n - 1] ? 'Caja ' + n + ': ' + hoyN[n - 1] + ' apunte(s) hoy' : 'Caja ' + n + ': aún no has apuntado nada hoy', !hoyN[n - 1], caja(n)));
+      const sinJ = (r.data || []).filter(m => m.tipo === 'salida' && !m.documento && !m.justificante_ruta).length; if (sinJ) b(sinJ + ' gasto(s) de caja de este mes sin ticket o justificante', sinJ, caja(2)); } catch (e) { }
+    try { const r = await sb.from('golden_tesoreria').select('total', { count: 'exact', head: true }).eq('tipo', 'C').eq('estado', 'PEN').lt('vencimiento', hoyMas(-30)); if (!r.error) b(r.count ? r.count + ' cobros de Golden vencidos hace más de 30 días' : 'Ningún cobro vencido hace más de 30 días', r.count, () => { LS.set('fj_desk_tab', 'cartera'); vistaEscritorio('cartera'); }); } catch (e) { }
+    falta.replaceChildren(...(out.length ? out : [h('span', {}, 'No se ha podido mirar (¿sin conexión?).')])); })();
 }
 let _deskCli = null;
 async function deskClientes() { if (_deskCli) return _deskCli; const r = await sb.from('clientes').select('id,codigo,nombre,nombre_comercial,nif,direccion,codigo_postal,localidad,telefono,email,forma_pago,activo').eq('activo', true).order('codigo').range(0, 4999); if (r.error) throw r.error; _deskCli = r.data || []; return _deskCli; }
@@ -18082,23 +18164,71 @@ function cajaFormulario(tipo, m, alGuardar, nCaja) {
     nuevo ? comCampo(ent ? 'Factura o albarán' : 'Factura o justificante', doc) : null, nuevo ? h('div', { style: 'margin:8px 0' }, h('div', { class: 'sub', style: 'font-weight:600' }, 'Foto o PDF del justificante (si lo tienes ya)'), arch.el) : null,
     nuevo ? null : comCampo('Motivo de la corrección', motivo), guardar);
 }
+/* Mandar la caja del mes a Jorge (Tito, 8/12/2026: «un botón de enviar a Jorge Onetti tanto por WhatsApp Business, correo y también WhatsApp»).
+   Las dos cajas en un Excel y un PDF (como pide Jorge: fecha, entra, sale, de quién o a quién, factura o justificante y saldo). Se redacta como prueba piloto y solo sale cuando Carmen lo confirma. */
+async function cajaParaJorge(mes) {
+  const [y, m] = mes.split('-').map(Number); const d0 = mes + '-01', d1 = mes + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0');
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][m - 1] + ' ' + y;
+  const filas = [['Fecha', 'Caja', 'Entra (€)', 'Sale (€)', 'De quién / A quién', 'Factura o justificante', 'Saldo (€)']], res = [];
+  for (const n of [1, 2]) {
+    const d = await cajaDatos(d0, d1, n); let s = d.anterior, ent = 0, sal = 0, arr = 0;   // arr: el «Saldo inicial» de la hoja de Carmen cuenta como saldo de partida
+    filas.push(['', n, '', '', 'SALDO ANTERIOR', '', Math.round(s * 100) / 100]);
+    [...d.movs.filter(x => !x.anulado), ...d.cobros].sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.created_at).localeCompare(String(b.created_at))).forEach(x => {
+      const ini = cajaEsSaldo(x), e = x.tipo === 'entrada'; s += (e ? 1 : -1) * x.importe; if (ini) arr += x.importe; else if (e) ent += x.importe; else sal += x.importe;
+      filas.push([x.fecha, n, e && !ini ? x.importe : '', e ? '' : x.importe, ini ? 'SALDO INICIAL' : (x.persona || '') + (x.concepto ? ' · ' + x.concepto : ''), ini ? (x.documento || '') : x.cobro ? 'Albarán' : x.documento || (x.justificante_ruta ? 'foto guardada' : (e ? '' : 'FALTA')), Math.round(s * 100) / 100]); });
+    res.push({ n, ini: Math.round((d.anterior + arr) * 100) / 100, ent: Math.round(ent * 100) / 100, sal: Math.round(sal * 100) / 100, fin: Math.round(s * 100) / 100 });
+    filas.push([]);
+  }
+  const titulo = 'Ferjusanz · Caja de ' + MES + ' (prueba piloto)', info = ['Caja 1 = cobros de clientes en efectivo · Caja 2 = gastos y varios', 'Prueba piloto: este mes la caja se lleva en la app y también en el Excel de siempre'];
+  const nom = 'ferjusanz_caja_' + mes;
+  const files = [new File([tablaXlsx('Caja ' + MES, [[titulo], ...info.map(i => [i]), [], ...filas], info.length + 2)], nom + '.xlsx', { type: LJ_MIME.xlsx }),
+    new File([tablaPdf(titulo, info, filas.filter(f => f.length), [12, 6, 11, 11, 36, 24, 12])], nom + '.pdf', { type: 'application/pdf' })];
+  const linea = r => 'Caja ' + r.n + (r.n === 1 ? ' (cobros de clientes)' : ' (gastos y varios)') + ': saldo anterior ' + eur(r.ini) + ' €, entradas ' + eur(r.ent) + ' €, salidas ' + eur(r.sal) + ' €, saldo final ' + eur(r.fin) + ' €';
+  const firma = String((state.perfil && state.perfil.nombre) || '').split(' ')[0];
+  const texto = 'Hola Jorge, te paso la caja de Ferjusanz de ' + MES + '. Es una prueba piloto: este mes la llevamos en la app y también en el Excel de siempre.\n\n' + res.map(linea).join('\n') + '\n\nTe mando el Excel y el PDF con todos los apuntes.\nUn saludo' + (firma ? ',\n' + firma : '') + '\nFerjusanz';
+  return { files, texto, MES, lista: res.map(linea).join('\n') };
+}
+function cajaBotonesJorge(mesFn) {
+  const res = h('div', {});
+  const ocupa = async (b, fn) => { const t0 = b.textContent; b.disabled = true; b.textContent = '⏳ Preparando…'; try { await fn(); } catch (e) { toast(isNetErr(e) ? 'Necesitas conexión.' : (e.message || msgErr(e)), 'err'); } finally { b.disabled = false; b.textContent = t0; } };
+  const bC = h('button', { class: 'guardar', style: 'flex:1;min-width:200px' }, '📧 Por correo (Excel y PDF)');
+  bC.onclick = () => ocupa(bC, async () => { const x = await cajaParaJorge(mesFn());
+    if (!await confirmar('Se manda AHORA por correo a Jorge (' + JORGE_EMAIL + ') la caja de ' + x.MES + ', con el Excel y el PDF. Te llega una copia.\n\n' + x.lista + '\n\n¿Lo has revisado?')) return;
+    if (ES_PRUEBAS) { avisoPruebas(); res.replaceChildren(h('div', { class: 'card', style: 'background:#fff7ed;border-color:#f97316' }, '🟠 PRUEBAS: no se ha enviado nada. En la app normal le llegaría a Jorge la caja de ' + x.MES + ' (Excel y PDF).')); return; }
+    const archivos = []; for (const f of x.files) { const u = new Uint8Array(await f.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); archivos.push({ nombre: f.name, base64: btoa(bin), tipo: f.type }); }
+    const r = await sb.functions.invoke('informes-jorge', { body: { periodo: 'la caja de ' + x.MES + ' (prueba piloto)', lista: x.lista, nota: 'Es una prueba piloto: este mes la caja se lleva en la app y también en el Excel de siempre.', archivos } });
+    let err = r.error ? (r.error.message || 'No se pudo enviar') : (r.data && r.data.error); if (r.error && r.error.context && r.error.context.json) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
+    if (err) throw new Error('No se ha enviado: ' + err);
+    toast('✔ Caja enviada a Jorge por correo', 'ok'); res.replaceChildren(h('div', { class: 'card', style: 'background:#dcfce7;border-color:#22c55e' }, '✔ Enviada por correo a Jorge: caja de ' + x.MES + ' · ' + new Date().toLocaleString('es-ES'))); });
+  const wa = (pkg, txt) => { const b = h('button', { class: 'ghost', style: 'flex:1;min-width:200px' }, txt);
+    b.onclick = () => ocupa(b, async () => { const x = await cajaParaJorge(mesFn());
+      if (!await confirmar('Se abre WhatsApp con el mensaje para Jorge ya escrito y se descarga el PDF de la caja para que lo adjuntes en el chat (📎).\n\n' + x.lista)) return;
+      if (ES_PRUEBAS) { avisoPruebas(); return; }
+      ljBajar(x.files[1]); abrirWhatsApp(JORGE_TEL, x.texto, pkg); });
+    return b; };
+  return h('div', { class: 'card', style: 'margin-top:12px' }, h('b', {}, '📤 Mandar la caja del mes a Jorge Onetti (gestoría)'),
+    h('div', { class: 'sub' }, 'Van las dos cajas del mes que estás viendo, con saldos, entradas y salidas, en Excel y PDF. Revísalo antes: solo se manda cuando lo confirmas. En el ordenador, los dos WhatsApp abren el WhatsApp que tengas abierto.'),
+    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px' }, bC, wa('com.whatsapp.w4b', '💼 WhatsApp Business'), wa('com.whatsapp', '💬 WhatsApp')), res);
+}
 function vistaCaja() {
   state.view = 'caja'; if (!esOficina() || !CAJA_APP) { go('inicio'); return; }
   const mesHoy = hoy().slice(0, 7);
   let mes = LS.get('fj_caja_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = LS.get('fj_caja_filtro', 'todo'); let datos = null;
-  let nCaja = Number(LS.get('fj_caja_n', 1)) === 2 ? 2 : 1; let modoV = LS.get('fj_caja_vista', window.innerWidth >= 900 ? 'hoja' : 'tarjetas');
+  let nCaja = Number(LS.get('fj_caja_n', 1)) === 2 ? 2 : 1; let modoV = LS.get('fj_caja_vista2', window.innerWidth >= 900 ? 'hoja' : 'tarjetas');
   const MESES_C = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')); const etqMes = h('b', { style: 'flex:1;text-align:center;font-size:18px' });
   const bSig = h('button', { class: 'ghost', style: 'min-height:48px;min-width:56px;width:auto;flex:0 0 auto', onclick: () => mover(1) }, '▶');
   const mover = n => { const [y, m] = mes.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); if (v > mesHoy) return; mes = v; LS.set('fj_caja_mes', mes); pintarMes(); cargar(); };
   const pintarMes = () => { const [y, m] = mes.split('-').map(Number); etqMes.textContent = MESES_C[m - 1][0].toUpperCase() + MESES_C[m - 1].slice(1) + ' ' + y; bSig.disabled = mes >= mesHoy; bSig.style.opacity = mes >= mesHoy ? '.35' : '1'; };
   const selMes = h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('button', { class: 'ghost', style: 'min-height:48px;min-width:56px;width:auto;flex:0 0 auto', onclick: () => mover(-1) }, '◀'), etqMes, bSig); pintarMes();
-  let cargando = 0;
-  async function cargar() {
-    cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…'));
+  let cargando = 0, ultima = 0;
+  /* Tito, 8/12/2026: Jorge la ve a la vez desde su usuario; se recarga sola cada 30 s sin parpadear */
+  state.refrescarCaja = () => { if (Date.now() - ultima > 30000 && datos) cargar(true); };
+  async function cargar(callado) {
+    ultima = Date.now(); if (!callado) cont.replaceChildren(h('p', { class: 'vacio' }, 'Cargando…'));
     const yo = ++cargando;   // si se cambia de caja o de mes mientras carga, solo vale la última
     try { const [y, mm] = mes.split('-').map(Number); const d = await cajaDatos(mes + '-01', mes + '-' + String(new Date(y, mm, 0).getDate()).padStart(2, '0'), nCaja); if (yo !== cargando) return; datos = d; pintar(); }
-    catch (e) { cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver la caja.' : /caja_|schema cache|relation|PGRST205|42P01/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || '')) ? 'Falta crear la caja en la base de datos (cambio pendiente de aplicar).' : msgErr(e))); }
+    catch (e) { if (callado) return; cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver la caja.' : /caja_|schema cache|relation|PGRST205|42P01/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || '')) ? 'Falta crear la caja en la base de datos (cambio pendiente de aplicar).' : msgErr(e))); }
   }
   const abrir = (tit, cuerpo) => { const c = hoja(tit, cuerpo); return c; };
   const nuevo = tipo => { let cerrar = null; cerrar = abrir(tipo === 'entrada' ? '➕ Entra efectivo' : '➖ Sale efectivo', cajaFormulario(tipo, null, () => { cerrar(); cargar(); }, nCaja)); };
@@ -18149,28 +18279,31 @@ function vistaCaja() {
     if (filtro === 'falta' && !faltan) filtro = 'todo';
     const lista = todos.filter(m => filtro === 'todo' ? true : filtro === 'falta' ? !m.anulado && cajaFaltaJust(m) : m.tipo === filtro);
     const cifra = (t, v, col) => h('div', { style: 'flex:1;text-align:center' }, h('div', { class: 'sub' }, t), h('b', { style: 'font-size:17px;color:' + col }, eur(v) + '\u00a0€'));
-    /* Como la hoja de Carmen: FECHA · CONCEPTO · DEBE · HABER · SALDO, de lo más antiguo a lo último */
+    /* Como pide Jorge (Tito, 8/12/2026: «como dijo Jorge, no como las tenía Carmen»): FECHA · ENTRA · SALE · DE QUIÉN / A QUIÉN · FACTURA O JUSTIFICANTE · SALDO, de lo más antiguo a lo último */
     const sal_ = {}; { let s = datos.anterior; [...todos].reverse().forEach(m => { if (!m.anulado) s += (m.tipo === 'entrada' ? 1 : -1) * m.importe; sal_[m.id] = s; }); }   // el saldo de cada línea, con todos los apuntes (aunque haya filtro)
     const hojaC = () => { const td = 'padding:5px 8px;border-bottom:1px solid var(--borde)', num = td + ';text-align:right;white-space:nowrap';
-      const filas = [...lista].reverse().map(m => { const saldoAp = cajaEsSaldo(m);
+      const filas = [...lista].reverse().map(m => { const saldoAp = cajaEsSaldo(m), fj = !m.anulado && cajaFaltaJust(m);
         return h('tr', { style: 'cursor:' + (m.cobro ? 'default' : 'pointer') + (m.anulado ? ';opacity:.5;text-decoration:line-through' : '') + (saldoAp ? ';background:#f1f5f9;font-weight:600' : ''), onclick: m.cobro ? null : () => detalle(m) },
-          h('td', { style: td + ';white-space:nowrap' }, fechaES(m.fecha)), h('td', { style: td }, saldoAp ? 'SALDO INICIAL' + (m.documento ? ' (' + m.documento + ')' : '') : (m.persona || '') + (m.concepto && !/^(Cobro a cliente|Cobro de albarán)$/.test(m.concepto) ? ' · ' + m.concepto : '') + (cajaFaltaJust(m) && !m.anulado && m.tipo === 'salida' ? ' 📎?' : '')),
-          h('td', { style: num + ';color:#15803d' }, m.tipo === 'entrada' && !saldoAp ? eur(m.importe) : ''), h('td', { style: num + ';color:#b91c1c' }, m.tipo === 'salida' ? eur(m.importe) : ''), h('td', { style: num + ';font-weight:600' }, m.anulado ? '' : eur(sal_[m.id]))); });
+          h('td', { style: td + ';white-space:nowrap' }, fechaES(m.fecha)),
+          h('td', { style: num + ';color:#15803d' }, m.tipo === 'entrada' && !saldoAp ? eur(m.importe) : ''), h('td', { style: num + ';color:#b91c1c' }, m.tipo === 'salida' ? eur(m.importe) : ''),
+          h('td', { style: td }, saldoAp ? 'SALDO INICIAL' : (m.persona || '') + (m.concepto && !/^(Cobro a cliente|Cobro de albarán)$/.test(m.concepto) ? ' · ' + m.concepto : '')),
+          h('td', { style: td + (fj ? ';color:#b91c1c;font-weight:600' : '') }, saldoAp ? (m.documento || '') : fj ? '📎 Falta' : (m.documento || (m.justificante_ruta ? '📎 foto' : ''))),
+          h('td', { style: num + ';font-weight:600' }, m.anulado ? '' : eur(sal_[m.id]))); });
       return h('div', { class: 'card', style: 'padding:0;overflow-x:auto' }, h('table', { style: 'width:100%;border-collapse:collapse;font-size:15px' },
-        h('thead', {}, h('tr', { style: 'background:#e2e8f0;text-align:left' }, ...['FECHA', 'CONCEPTO', 'DEBE', 'HABER', 'SALDO'].map((x, i) => h('th', { style: 'padding:6px 8px' + (i > 1 ? ';text-align:right' : '') }, x)))),
-        h('tbody', {}, filtro === 'todo' ? h('tr', {}, h('td', { style: 'padding:5px 8px', colspan: 4, class: 'sub' }, 'Saldo anterior'), h('td', { style: 'padding:5px 8px;text-align:right;font-weight:600' }, eur(datos.anterior))) : null, ...filas))); };
+        h('thead', {}, h('tr', { style: 'background:#e2e8f0;text-align:left' }, ...['FECHA', 'ENTRA', 'SALE', 'DE QUIÉN / A QUIÉN', 'FACTURA O JUSTIFICANTE', 'SALDO'].map((x, i) => h('th', { style: 'padding:6px 8px' + (i === 1 || i === 2 || i === 5 ? ';text-align:right' : '') }, x)))),
+        h('tbody', {}, filtro === 'todo' ? h('tr', {}, h('td', { style: 'padding:5px 8px', colspan: 5, class: 'sub' }, 'Saldo anterior'), h('td', { style: 'padding:5px 8px;text-align:right;font-weight:600' }, eur(datos.anterior))) : null, ...filas))); };
     cont.replaceChildren(...[
       h('div', { class: 'card', style: 'display:flex;gap:6px;flex-wrap:wrap' }, cifra('Saldo anterior', antes, 'inherit'), cifra('Entra', ent, '#15803d'), cifra('Sale', sal, '#b91c1c'), cifra('Saldo ahora', saldo, saldo < 0 ? '#b91c1c' : '#1d4ed8')),
       h('div', { style: 'display:flex;gap:8px;margin:8px 0' }, h('button', { class: 'guardar', style: 'flex:1;background:#15803d;background-image:none', onclick: () => nuevo('entrada') }, '➕ Entra efectivo'), h('button', { class: 'guardar', style: 'flex:1;background:#b91c1c;background-image:none', onclick: () => nuevo('salida') }, '➖ Sale efectivo')),
       faltan ? h('div', { class: 'aviso-card', style: 'cursor:pointer', onclick: () => { const fs = vivos.filter(cajaFaltaJust); if (fs.length === 1) detalle(fs[0]); else { filtro = 'falta'; LS.set('fj_caja_filtro', 'falta'); pintar(); } } }, '⚠️ ' + faltan + ' apunte(s) sin justificante. 👉 Toca aquí para añadirlo.') : null,
       h('div', { class: 'chips' }, ...[['todo', 'Todo'], ['entrada', '➕ Entradas'], ['salida', '➖ Salidas'], ['falta', '⚠️ Sin justificante' + (faltan ? ' (' + faltan + ')' : '')]].map(([v, t]) => h('button', { class: 'chip' + (filtro === v ? ' on' : ''), onclick: () => { filtro = v; LS.set('fj_caja_filtro', v); pintar(); } }, t))),
-      h('div', { class: 'chips' }, ...[['hoja', '📄 Como la hoja de Carmen'], ['tarjetas', '🗂️ En tarjetas']].map(([v, t]) => h('button', { class: 'chip' + (modoV === v ? ' on' : ''), onclick: () => { modoV = v; LS.set('fj_caja_vista', v); pintar(); } }, t))),
+      h('div', { class: 'chips' }, ...[['hoja', '📄 En tabla (como Jorge)'], ['tarjetas', '🗂️ En tarjetas']].map(([v, t]) => h('button', { class: 'chip' + (modoV === v ? ' on' : ''), onclick: () => { modoV = v; LS.set('fj_caja_vista2', v); pintar(); } }, t))),
       ...(!lista.length ? [h('p', { class: 'vacio' }, 'No hay apuntes en esta caja este mes.')] : modoV === 'hoja' ? [hojaC()] : lista.map(tarjeta))].filter(Boolean));
   }
   $app.replaceChildren(shell('Caja (efectivo)', h('div', {},
     h('p', { class: 'sub' }, 'Entradas y salidas de dinero en efectivo, como las pide Jorge: fecha, cuánto, de quién o a quién y la factura o el justificante. Sale en «Informes para Jorge».'),
     h('div', { class: 'chips' }, ...[1, 2].map(n => h('button', { class: 'chip' + (nCaja === n ? ' on' : ''), style: 'font-size:16px;padding:10px 16px', onclick: e => { nCaja = n; LS.set('fj_caja_n', n); [...e.target.parentNode.children].forEach((b, i) => b.classList.toggle('on', i + 1 === n)); cargar(); } }, CAJAS_N[n]))),
-    comCampo('Mes', selMes), cont), { volver: volverIni })); renderBanner(); cargar();
+    comCampo('Mes', selMes), cont, cajaBotonesJorge(() => mes)), { volver: volverIni })); renderBanner(); cargar();
 }
 
 /* =====================  BANCO (Norma 43 / Excel del banco) · fase 6 de facturación  =====================
