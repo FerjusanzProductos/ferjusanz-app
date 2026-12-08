@@ -1473,7 +1473,7 @@ function panelPracticas() {
 async function salir() {
   if (PRACTICA) { salirPracticas(); return; }
   if (totalPendiente()) { toast('Hay cambios sin enviar. Conéctate y espera a que se envíen antes de salir.', 'err'); return; }
-  GPS.reparto = false; GPS.poner(false); if (sessionStorage.getItem('fj_ver_pc')) { sessionStorage.removeItem('fj_ver_pc'); anchoPC(false); } await sb.auth.signOut(); state.user = null; state.perfil = null; LS.set('fj_perfil', null); render();
+  GPS.reparto = false; GPS.poner(false); if (sessionStorage.getItem('fj_ver_pc')) { sessionStorage.removeItem('fj_ver_pc'); anchoPC(false); salirPC(); } await sb.auth.signOut(); state.user = null; state.perfil = null; LS.set('fj_perfil', null); render();
 }
 
 /* =====================  ACCESO  ===================== */
@@ -7032,7 +7032,12 @@ const esCarmenP = () => /carmen/i.test((state.perfil && state.perfil.nombre) || 
 const carmenHoyPulsado = () => !esCarmenP() || sessionStorage.getItem('fj_carmen_ses') === '1';
 /* 🏠 La casita lleva al menú de la app (Tito: «que Carmen tenga acceso a esa casita, lo que hacemos en el menú») */
 const anchoPC = on => { const m = document.querySelector('meta[name=viewport]'); if (m) m.content = on ? 'width=1280' : 'width=device-width,initial-scale=1,viewport-fit=cover'; const z = () => { window.__FJ_BASEZ = on || !window.__fjBase ? 1 : window.__fjBase(); if (typeof aplicaZoom === 'function') aplicaZoom(); }; z(); setTimeout(z, 400); };   // el zoom base se recalcula con el ancho nuevo
-const aMenuApp = () => { if (sessionStorage.getItem('fj_ver_pc')) { sessionStorage.removeItem('fj_ver_pc'); anchoPC(false); } if (esCarmenP()) sessionStorage.removeItem('fj_carmen_ses'); else LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); };
+/* Tito, 8/12/2026: «cuando entro aquí no puedo salir»: en la vista de ordenador desde el móvil, «📱 Salir» siempre a la vista aunque se acerque pellizcando */
+const salirPC = () => { let b = document.getElementById('fj-salir-pc'); if (!sessionStorage.getItem('fj_ver_pc')) { if (b) b.remove(); return; } if (b) return;
+  b = h('button', { id: 'fj-salir-pc', style: 'position:fixed;left:0;top:0;z-index:99999;transform-origin:0 0;background:#16a34a;color:#fff;border:3px solid #fff;border-radius:16px;padding:12px 20px;font-size:20px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.45)', onclick: () => aMenuApp() }, '📱 Salir');
+  const v = window.visualViewport, pon = () => { if (!b.isConnected) return; const s = v ? 1 / v.scale : 1, x = (v ? v.offsetLeft : 0) + 12 * s, y = (v ? v.offsetTop + v.height : innerHeight) - 150 * s; b.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+  document.body.append(b); pon(); if (v) { v.addEventListener('resize', pon); v.addEventListener('scroll', pon); } setTimeout(pon, 500); };
+const aMenuApp = () => { if (sessionStorage.getItem('fj_ver_pc')) { const bS = document.getElementById('fj-salir-pc'); if (bS) bS.remove(); sessionStorage.removeItem('fj_ver_pc'); anchoPC(false); } if (esCarmenP()) sessionStorage.removeItem('fj_carmen_ses'); else LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); };
 /* Para qué sirve cada cosa del escritorio de Carmen y si ya se usa (Tito, 8/12/2026: «que expliques… para qué sirve cada botón… lo de albaranes, como no se empieza a hacer en la aplicación»).
    [estado, nombre, texto] · 'ok' = se usa ya · 'aun' = todavía no (los albaranes y los pedidos se hacen en Golden) */
 const EXPLICA = {
@@ -7199,6 +7204,7 @@ async function vistaEscritorio(tab) {
   }
   const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
+  salirPC();
   $app.replaceChildren(h('div', { class: 'desk' },
     h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('button', { class: 'bguia', onclick: verGuiasFotos }, '📖 Guías con fotos'), h('button', { class: 'bguia menuapp', title: 'El menú de la app, el de todos (con fichar)', onclick: aMenuApp }, sessionStorage.getItem('fj_ver_pc') === '1' ? '📱 Volver a mi móvil' : '🏠 Menú de la app'), sessionStorage.getItem('fj_ver_pc') === '1' ? h('span', { style: 'background:#fde68a;color:#7c2d12;padding:2px 8px;border-radius:4px;font-weight:700' }, '👁 Vista de Tito: así lo ve Carmen en su ordenador · pellizca para acercar') : null, h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
     h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, explicaLinea('tab:' + tab), accs, rej)), est));
