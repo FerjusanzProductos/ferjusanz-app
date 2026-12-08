@@ -90,6 +90,14 @@ const filasDeuda = deudores.map(d => {
 const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const tarjeta = (cifra, texto, aviso) => `<div class="t${aviso ? ' aviso' : ''}"><b>${cifra}</b><span>${texto}</span></div>`;
 
+// 🔎 Patatas en Google Maps (Tito, 08/12/2026: «en proveedores de patatas salimos muy atrás y es lo que más vendemos»). Última medida frente a la anterior.
+const mapsPat = await sql(`with f as (select distinct fecha from google_maps order by fecha desc limit 2)
+  select busqueda, max(fecha)::text f, (array_agg(puesto order by fecha desc))[1] hoy, (array_agg(puesto order by fecha))[1] antes,
+         (array_agg(de order by fecha desc))[1] de, (array_agg(primero order by fecha desc))[1] primero, count(*) n
+  from google_maps where fecha in (select fecha from f) and busqueda ilike '%patat%' group by busqueda order by busqueda`);
+const pto = x => x == null ? 'no sale' : x + '.º';
+const filasMaps = mapsPat.map(r => `<tr><td>${esc(r.busqueda)}</td><td><b>${pto(r.hoy)}</b> <small>de ${r.de}</small></td><td>${r.n > 1 ? pto(r.antes) : '—'}</td><td><small>${esc(r.primero)}</small></td></tr>`).join('');
+
 const html = `<title>Panel Ferjusanz</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -162,6 +170,12 @@ ${filasDeuda || '<p>Nada vencido.</p>'}</section>
 <p class="pie">Compraban (3 meses o más) y llevan más de 45 días sin factura en Golden. Ordenados por lo que gastaban al mes (sin IVA): los de arriba son los que más vale la pena llamar.</p>
 <table><thead><tr><th></th><th></th><th>Al mes</th></tr></thead><tbody>
 ${filasPerdidos || '<tr><td>Ninguno.</td></tr>'}
+</tbody></table></section>
+
+<section><h2>🔎 Patatas en Google Maps</h2>
+<p class="pie">Puesto de Ferjusanz buscando desde el centro de Madrid${mapsPat[0] ? ' (medido el ' + fecha(mapsPat[0].f) + ')' : ''}. Se mide cada lunes.</p>
+<table><thead><tr><th>Búsqueda</th><th>Ahora</th><th>Antes</th><th>El 1.º</th></tr></thead><tbody>
+${filasMaps || '<tr><td>Sin medidas todavía.</td></tr>'}
 </tbody></table></section>
 
 <section><h2>🤖 Lo último de los ayudantes</h2>

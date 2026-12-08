@@ -712,7 +712,7 @@ ${bandaResena()}
 ${articulosPara(p.path)}
 ${enlacesSectores(p.path)}
 ${relacionados(p.path)}`;
-  return plantilla({ ruta: p.path, titulo: p.title, descripcion: p.description, imagen: foto, cuerpo, datos: [m.datos, ...(opciones.datos || [])] });
+  return plantilla({ ruta: p.path, titulo: p.title, descripcion: p.description, imagen: foto, cuerpo, datos: [m.datos, ...(opciones.datos || []), ...faqDe(p.html)] });
 }
 
 function blog(p) {
@@ -1146,16 +1146,25 @@ const NUEVAS = [
 <h3>¿Cómo pago?</h3><p>Al contado o con factura.</p>
 <h2>Tarifa sin compromiso</h2>
 <p>Díganos qué vende más en su tienda y cuántas cajas mueve a la semana, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
-  { path: '/productos/patata-pelada-para-hosteleria/', foto: '/fotos/catalogo/patata-pelada-collage.jpg', title: 'Patata pelada y cortada para hostelería en Madrid | Ferjusanz',
-    description: 'Patata pelada al por mayor para hostelería y colectividades de Madrid: panadera, brava, bastón, dados, gajo y más cortes. Precio a consultar.',
+  { path: '/productos/patata-pelada-para-hosteleria/', foto: '/fotos/catalogo/patata-pelada-collage.jpg', title: 'Patata pelada en Madrid para hostelería: cortes y reparto | Ferjusanz',
+    description: 'Proveedor de patata pelada y cortada en Madrid para restaurantes y colectividades: bastón, brava, panadera, dados y más, al vacío. Sin pedido mínimo.',
     html: `<h1>Patata pelada y cortada para hostelería en Madrid</h1>
-<p>La patata es nuestra especialidad desde el primer día. Además de patata entera para todos los usos, servimos <strong>patata pelada y cortada</strong> lista para la cocina a restaurantes, hoteles, colegios, residencias y empresas de colectividades de Madrid.</p>
-<h2>Formatos de patata pelada</h2>
-<p>La servimos en <strong>todos los cortes</strong>: ${CORTES.map(([n]) => n.toLowerCase()).join(', ')}. También patata cocida. Si necesita otro corte, se lo preparamos. <strong>Precio a consultar</strong> según el mercado del día.</p>
-<h2>Por qué patata pelada</h2>
-<p>Ahorra horas de trabajo en cocina, evita mermas y residuos y da un resultado uniforme en cada servicio. Llega en nuestro reparto refrigerado junto con el resto del pedido de fruta y verdura.</p>
+<p>La patata es nuestra especialidad desde el primer día: la familia empezó con patatas, cebollas y ajos. Además de patata entera para todos los usos, servimos patata pelada y cortada lista para la cocina a restaurantes, bares, hoteles, colegios, residencias y empresas de colectividades de Madrid y Segovia, en el mismo reparto que el resto de la fruta y la verdura.</p>
+<h2>Cortes de patata pelada que servimos</h2>
+<p>La servimos en todos los cortes: ${CORTES.map(([n]) => n.toLowerCase()).join(', ')}. También patata cocida. Llega envasada al vacío, en bolsas de 5 kilos y por cajas. Si necesita otro corte, se lo preparamos. <strong>Precio a consultar</strong>, porque va con el mercado de la patata de cada semana.</p>
+<h2>Cuándo compensa la patata pelada en una cocina</h2>
+<p>Compensa cuando pelar y cortar le quita a alguien de la cocina una hora o más cada mañana, cuando falta personal o cuando el plato necesita el mismo corte todos los días, como las bravas, la tortilla o la guarnición del menú. Con la patata entera hay que contar la merma de la piel y los ojos, el agua y el tiempo; con la pelada se paga lo que se usa. Para un bar que gasta poca patata, muchas veces le sale mejor el saco. La cuenta completa, con merma y horas de trabajo, está en la guía <a href="/blog/cuarta-gama-hosteleria-madrid/">cuándo le compensa a tu cocina la patata pelada</a>.</p>
+<h2>Proveedor de patata pelada en Madrid: cómo trabajamos</h2>
+<p>Se pide por WhatsApp o por teléfono hasta la tarde anterior y llega en camiones y furgonetas refrigerados, para que la bolsa no pierda el frío por el camino. No hay pedido mínimo: puede pedir unas pocas bolsas de bastón junto con la verdura de la semana. Repartimos en Madrid capital, su Comunidad y Segovia; mire las <a href="/zonas-de-reparto/">zonas de reparto</a>.</p>
+<h2>Preguntas de los cocineros sobre la patata pelada</h2>
+<h3>¿Cuánto dura la patata pelada al vacío?</h3><p>Lo que marque la fecha de la etiqueta, siempre guardada en cámara o nevera y con la bolsa cerrada. Una vez abierta, conviene gastarla ese mismo día o el siguiente, cubierta con agua fría para que no se ponga oscura.</p>
+<h3>¿Por qué se oscurece la patata pelada al abrir la bolsa?</h3><p>Al darle el aire, la patata cortada se oxida y se pone marrón por fuera. No es que esté mala, pero queda fea en el plato. Por eso se abre la bolsa justo antes de usarla y lo que sobre se cubre con agua fría y se guarda en frío.</p>
+<h3>¿Se puede freír directamente?</h3><p>Sí, pero escúrrala y séquela bien antes, porque el agua de la bolsa hace saltar el aceite y deja la patata blanda. Para unas patatas fritas crujientes, mucha cocina las fríe dos veces: primero a fuego medio y después fuerte, justo antes de servir.</p>
+<h3>¿Qué corte pido para bravas, tortilla o guarnición?</h3><p>Para bravas, el corte brava o los dados grandes; para tortilla, rodaja o dados según le guste; para guarnición frita, el bastón; para horno, panadera o gajo; para ensaladilla, el corte de ensaladilla. Si duda, díganos el plato y le decimos qué corte le va mejor.</p>
+<h3>¿Hay pedido mínimo de patata pelada?</h3><p>No. Puede pedir lo que gaste en la semana, aunque sean pocas bolsas, junto con el resto del pedido.</p>
+<h3>¿Cuánto cuesta la patata pelada?</h3><p>El precio cambia con el mercado de la patata, por eso no lo publicamos. Pídalo por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>, diciendo qué corte y cuántas bolsas gasta más o menos.</p>
 <h2>También patata entera</h2>
-<p>Agria, Monalisa, nueva para freír, roja, violeta, baby, para bravas o para tornear. Consulte el <a href="/productos/patatas-2/">catálogo de patatas</a>.</p>` },
+<p>Agria, Monalisa, nueva para freír, roja, violeta, baby, para bravas o para tornear. Consulte el <a href="/productos/patatas-2/">catálogo de patatas</a>, la página de <a href="/distribucion-y-venta-de-patatas-en-madrid/">mayorista de patatas en Madrid</a> y la guía de <a href="/blog/patatas-variedades-y-usos-en-la-cocina/">tipos de patatas y para qué plato va cada una</a>.</p>` },
 ];
 // ───────── Páginas por zona (15/11/2026) ─────────
 // Zonas sacadas de dónde están los clientes reales (localidad y código postal en la base). Sin nombres de clientes.

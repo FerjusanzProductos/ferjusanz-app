@@ -9,6 +9,7 @@ La ficha está **verificada desde el 26/11/2026**. Estos textos los pega Tito de
 ## Categoría
 - Principal: **Mayorista de frutas y verduras**.
 - Secundarias (solo si salen al escribirlas): **Proveedor de huevos**, **Distribuidor de alimentos**.
+- «Mayorista de patatas» **no existe** como categoría (Tito lo probó el 8/12/2026); las patatas van como productos de la ficha. «Mercado mayorista de verduras» es para mercados, no para una empresa.
 
 ## Dirección y zona (decidido por Fernando, 16/11/2026: los clientes no van a la oficina)
 - **Ocultar la dirección** (C/ Carare, 2 queda solo para Google, sin mostrarse).
