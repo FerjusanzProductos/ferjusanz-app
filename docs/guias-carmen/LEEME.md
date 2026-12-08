@@ -11,6 +11,7 @@ Guías cortas con fotos para el trabajo de oficina desde enero de 2027. Hechas p
 | Facturas de proveedores | `5-proveedores.md` |
 | Informes para Jorge | `6-informes-jorge.md` |
 | Guion de llamadas comerciales | `7-guion-llamadas.md` |
+| Dar de alta o cambiar clientes, artículos y proveedores | `8-altas.md` |
 
 - Fotos en `fotos/` (lo que hay que pulsar va en un recuadro rojo).
 - Página para el móvil: https://claude.ai/artifact/PAhgeMH8eQYdB3HBkxwxvc. Para cambiarla: `node scripts/guias-carmen-html.mjs` (crea `docs/guias-carmen.html` desde estos textos) y publicarla con el Artifact en esa misma URL, con la carpeta `fotos/` como `guias-carmen/fotos/…`.

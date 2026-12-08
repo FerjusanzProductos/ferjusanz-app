@@ -6191,7 +6191,7 @@ function vistaCliente() {
   state.view = 'cliente';
   let id = state.params.id || null, pestana = state.params.tab || 'datos', c = null;
   const cont = h('div', {});
-  const volver = () => { clientesCache = null; go('clientes'); };
+  const volver = () => { clientesCache = null; if (state.params.desk) { LS.set('fj_desk_tab', 'clientes'); go('inicio'); } else go('clientes'); };   // desde el escritorio de Carmen, vuelve a su lista
   $app.replaceChildren(shell(id ? 'Cliente' : 'Nuevo cliente', cont, { volver }));
   renderBanner();
   async function cargar() {
@@ -7076,7 +7076,7 @@ const deskActivo = () => !!state.perfil && innerWidth >= 900 && !LS.get('fj_desk
 function deskCabecera(tab) {
   const ir = v => () => go(v), lista = k => () => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); };
   const MENU = [
-    ['Ficheros', [['Clientes', lista('clientes')], ['Artículos', lista('articulos')]].concat(typeof vistaProveedores === 'function' ? [['Proveedores', ir('proveedores')]] : []).concat([['Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }], ['Formatos de venta', ir('formatos')]])],
+    ['Ficheros', [['Clientes', lista('clientes')], ['Artículos', lista('articulos')]].concat([['Proveedores', lista('proveedores')]]).concat([['Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }], ['Formatos de venta', ir('formatos')]])],
     ['Ventas', [['Pedidos entrantes', ir('whatsapp')], ['Apuntar pedido', ir('rapido')], ['Lista de pedidos', ir('pedidos')], ['Albaranes de venta', lista('albaranes')], ['Facturas para Golden', ir('prefacturas')], ['Facturas emitidas (Golden)', lista('facturas')], ['Facturas de clientes', ir('facturascli')], ['Portal de clientes', ir('paginasclientes')]]],
     ['Compras', [['Facturas de compra', () => { LS.set('fj_compras_modo', 'recib'); go('compras'); }], ['Compras', ir('compras')], ['Precios de compra', ir('precios')], ['A quién compramos hoy', ir('quien')]]],
     ['Tesorería', [['Cartera de cobros', lista('cartera')], ['Cobros', ir('cobros')], ['Deudas por cliente', ir('deudas')]].concat(veCobros() ? [['Cobros y pagos (Golden)', ir('goldenmargen')]] : []).concat(esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && CAJA_APP ? [['Caja (efectivo)', ir('caja')]] : [])],
@@ -7087,7 +7087,7 @@ function deskCabecera(tab) {
     h('div', { class: 'sub' }, ...its.map(([n, f]) => h('button', { onclick: e => { e.stopPropagation(); cerrar(); f(); } }, n)))); return d; }));
   function cerrar() { menu.querySelectorAll('.ab').forEach(x => x.classList.remove('ab')); }
   if (!window.__deskCierra) { window.__deskCierra = 1; document.addEventListener('click', () => document.querySelectorAll('.desk .menu .ab').forEach(x => x.classList.remove('ab'))); }
-  const B = [['albaranes', '🧾', 'Albaranes de venta'], ['facturas', '📄', 'Facturas emitidas'], ['clientes', '👥', 'Clientes'], ['articulos', '🥬', 'Artículos'], ['cartera', '💰', 'Cartera de cobros']];
+  const B = [['albaranes', '🧾', 'Albaranes de venta'], ['facturas', '📄', 'Facturas emitidas'], ['clientes', '👥', 'Clientes'], ['articulos', '🥬', 'Artículos'], ['proveedores', '🚛', 'Proveedores'], ['cartera', '💰', 'Cartera de cobros']];
   const barra = h('div', { class: 'barra' }, ...B.map(([k, ic, t]) => h('button', { class: k === tab ? 'on' : '', onclick: lista(k) }, h('b', {}, ic), t)),
     h('button', { class: state.view === 'whatsapp' ? 'on' : '', onclick: ir('whatsapp') }, h('b', {}, '📥'), 'Pedidos entrantes'), h('button', { class: state.view === 'prefacturas' ? 'on' : '', onclick: ir('prefacturas') }, h('b', {}, '📤'), 'Facturas para Golden'),
     h('button', { class: state.view === 'cobros' ? 'on' : '', onclick: ir('cobros') }, h('b', {}, '💶'), 'Cobros'), h('button', { class: state.view === 'deudas' ? 'on' : '', onclick: ir('deudas') }, h('b', {}, '🧮'), 'Deudas'),
@@ -7109,6 +7109,11 @@ async function vistaEscritorio(tab) {
   if (!document.getElementById('desk-css')) document.head.append(h('style', { id: 'desk-css' }, DESK_CSS));
   const n2 = v => v == null || v === '' ? '' : eur(v);
   /* Columnas: [título, campo, tipo]  tipo: e = euros, n = número, f = fecha */
+  /* Alta, cambios y baja como en los Ficheros de Golden (Tito, 8/12/2026: «un botón para poner un artículo nuevo, editar o borrar; lo mismo con los clientes… Todas esas facilidades»).
+     «Borrar» = dar de baja (activo = false): no se pierde nada y se puede volver a dar de alta. */
+  const bajas = !!LS.get('fj_desk_bajas_' + tab, false); let selR = null;
+  const ART = [['codigo', 'Código (el mismo que en Golden) *', '', 1], ['nombre', 'Descripción *', '', 1], ['unidad_venta', 'Se vende en', UNIDADES.map(u => [u, u])], ['unidad_precio', 'Precio por', [['kg', 'kg'], ['unidad', 'unidad']]], ['calidad', 'Calidad'], ['calibre', 'Calibre'], ['iva', '% IVA', [['4', '4 %'], ['10', '10 %'], ['21', '21 %'], ['0', '0 %']]]];
+  const PROV = [['codigo', 'Código (el de Golden)'], ['nombre', 'Nombre *', '', 1], ['razon_social', 'Razón social (la de sus facturas)'], ['nif', 'NIF / CIF'], ['direccion', 'Domicilio'], ['codigo_postal', 'C.P.'], ['localidad', 'Población'], ['telefono', 'Teléfono'], ['email', 'Correo', 'email']];
   const TABS = {
     albaranes: { t: 'Albaranes de venta', fechas: true, cols: [['Serie', 'serie'], ['Número', 'numero_albaran', 'n'], ['Fecha', 'fecha_entrega', 'f'], ['Cód.', 'cliente_codigo'], ['Cliente', 'cliente_nombre'], ['Forma de pago', 'forma_pago'], ['Base', 'base', 'e'], ['IVA', 'iva', 'e'], ['Rec. eq.', 'recargo', 'e'], ['Total', 'total', 'e'], ['Cobrado', 'cobrado', 'e'], ['Pendiente', 'pendiente', 'e'], ['Estado', 'estado']],
       q: (d, a) => sb.from('v_pedidos_importe').select('*').gte('fecha_entrega', d).lte('fecha_entrega', a).neq('estado', 'anulado').order('fecha_entrega', { ascending: false }).limit(2000),
@@ -7129,10 +7134,14 @@ async function vistaEscritorio(tab) {
         return { data: out }; },
       abre: r => abrirFacturaGolden(r._f), nota: 'Como pide Jorge: una línea por cada tipo de IVA de cada factura.' },
     clientes: { t: 'Clientes', cols: [['Código', 'codigo'], ['Nombre fiscal', 'nombre'], ['Nombre comercial', 'nombre_comercial'], ['NIF', 'nif'], ['Domicilio', 'direccion'], ['C.P.', 'codigo_postal'], ['Población', 'localidad'], ['Teléfono', 'telefono'], ['Correo', 'email'], ['Forma de pago', 'forma_pago'], ['Datos para facturar', 'fiscal']],
-      q: async () => ({ data: (await deskClientes()).map(c => Object.assign({}, c, { fiscal: [!c.nif && 'NIF', !c.direccion && 'domicilio', !c.codigo_postal && 'C.P.'].filter(Boolean).length ? '⚠️ Falta ' + [!c.nif && 'NIF', !c.direccion && 'domicilio', !c.codigo_postal && 'C.P.'].filter(Boolean).join(', ') : '✔ Completos' })) }),
-      abre: r => go('cliente', { id: r.id }) },
+      q: async () => ({ data: (bajas ? await gesTodas(() => sb.from('clientes').select('*').eq('activo', false).order('codigo')) : await deskClientes()).map(c => Object.assign({}, c, { fiscal: [!c.nif && 'NIF', !c.direccion && 'domicilio', !c.codigo_postal && 'C.P.'].filter(Boolean).length ? '⚠️ Falta ' + [!c.nif && 'NIF', !c.direccion && 'domicilio', !c.codigo_postal && 'C.P.'].filter(Boolean).join(', ') : '✔ Completos' })) }),
+      ficha: { tabla: 'clientes', nombre: 'cliente', ir: r => go('cliente', r && r.id ? { id: r.id, desk: 1 } : { desk: 1 }) }, abre: r => fichaDesk(r) },
     articulos: { t: 'Artículos', cols: [['Código', 'codigo'], ['Descripción', 'nombre'], ['Ud. venta', 'unidad_venta'], ['Ud. precio', 'unidad_precio'], ['Calidad', 'calidad'], ['Calibre', 'calibre'], ['% IVA', 'iva', 'n']],
-      q: () => sb.from('productos').select('id,codigo,nombre,unidad_venta,unidad_precio,calidad,calibre,iva,activo').eq('activo', true).order('codigo').range(0, 4999), abre: () => go('catalogo') },
+      q: () => sb.from('productos').select('id,codigo,nombre,unidad_venta,unidad_precio,calidad,calibre,iva,activo').eq('activo', !bajas).order('codigo').range(0, 4999),
+      ficha: { tabla: 'productos', nombre: 'artículo', campos: ART, nota: 'El precio se pone en Productos (catálogo).' }, abre: r => fichaDesk(r) },
+    proveedores: { t: 'Proveedores', cols: [['Código', 'codigo'], ['Nombre', 'nombre'], ['Razón social', 'razon_social'], ['NIF', 'nif'], ['Domicilio', 'direccion'], ['C.P.', 'codigo_postal'], ['Población', 'localidad'], ['Teléfono', 'telefono'], ['Correo', 'email']],
+      q: () => sb.from('proveedores').select('*').eq('activo', !bajas).order('nombre').range(0, 4999),
+      ficha: { tabla: 'proveedores', nombre: 'proveedor', campos: PROV }, extra: typeof hojaProveedor === 'function' ? ['📒 Sus facturas y pagos', r => hojaProveedor(r.codigo, r.nombre || r.razon_social)] : null, abre: r => fichaDesk(r) },
     cartera: { t: 'Cartera de cobros (Tesorería)', cols: [['Vencimiento', 'vencimiento', 'f'], ['Días', 'dias', 'n'], ['Serie', 'serie'], ['Factura', 'numero'], ['Fecha fra.', 'fecha_factura', 'f'], ['Cód.', 'codigo'], ['Cliente', 'nombre'], ['Importe', 'total', 'e'], ['A cuenta', 'acuenta', 'e'], ['Pendiente', 'pend', 'e'], ['Forma de pago', 'forma_pago'], ['Observación', 'observacion']],
       q: () => sb.from('golden_tesoreria').select('vencimiento,serie,numero,fecha_factura,codigo,nombre,total,forma_pago,observacion,observacion_partes').eq('tipo', 'C').eq('estado', 'PEN').order('vencimiento').range(0, 4999),
       prepara: r => { const p = Array.isArray(r.observacion_partes) ? r.observacion_partes : []; r.acuenta = p.reduce((s, x) => s + (Number(x && x.importe) || 0), 0) || null; r.pend = Math.round((Number(r.total || 0) - (r.acuenta || 0)) * 100) / 100; r.dias = r.vencimiento ? Math.round((new Date(hoy()) - new Date(r.vencimiento)) / 864e5) : null; return r; },
@@ -7153,18 +7162,52 @@ async function vistaEscritorio(tab) {
   const exp = h('span', { class: 'exp' }, h('button', { onclick: () => { const f = tablaExp(); bajarXlsx(nom(), T.t, [[T.t], ...info().map(i => [i]), [], ...f], info().length + 2); } }, '📊 Excel'),
     h('button', { onclick: () => { const f = tablaExp(); verPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '👁 Ver'),
     h('button', { onclick: () => { const f = tablaExp(); bajarPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '📄 PDF'));
-  const vt = h('div', { class: 'vt' }, T.t, T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
+  const conSel = f => () => { if (!selR) { toast('Primero pulsa una línea de la lista', 'err'); return; } f(selR); };
+  const accs = T.ficha ? h('div', { class: 'vt', style: 'gap:6px;flex-wrap:wrap' },
+    h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', onclick: () => fichaDesk(null) }, '➕ Nuevo ' + T.ficha.nombre),
+    h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(fichaDesk) }, '✏️ Abrir / modificar'),
+    h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(bajaDesk) }, bajas ? '✅ Volver a dar de alta' : '🚫 Dar de baja'),
+    T.extra ? h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(T.extra[1]) }, T.extra[0]) : null,
+    h('label', { style: 'margin-left:auto;display:flex;gap:6px;align-items:center;cursor:pointer' }, h('input', { type: 'checkbox', checked: bajas || undefined, onchange: e => { LS.set('fj_desk_bajas_' + tab, e.target.checked); vistaEscritorio(tab); } }), 'Ver solo los dados de baja')) : null;
+  function fichaDesk(r) {
+    const F = T.ficha; if (!F) return; if (F.ir) { F.ir(r); return; }
+    r = r || {}; const f = {}; let cerrar = null;
+    const campos = F.campos.map(([k, et, op]) => { const v = r[k] == null ? '' : String(r[k]);
+      f[k] = Array.isArray(op) ? h('select', {}, ...op.map(([x, n]) => h('option', { value: x, selected: x === v || undefined }, n))) : h('input', { value: v, type: op === 'email' ? 'email' : 'text' });
+      return h('label', { class: 'campo' }, et, f[k]); });
+    const bt = h('button', { class: 'guardar', style: 'width:100%;margin-top:8px', onclick: async () => {
+      const fila = {}; F.campos.forEach(([k]) => { const x = f[k].value.trim(); fila[k] = k === 'iva' ? Number(x) : x || null; });
+      const falta = F.campos.filter(c => c[3] && !fila[c[0]]).map(c => c[1].replace(/ \(.*| \*/g, ''));
+      if (falta.length) { toast('Falta: ' + falta.join(', '), 'err'); return; }
+      if (fila.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fila.email)) { toast('El correo no parece válido', 'err'); return; }
+      if (F.tabla === 'productos' && (!r.id || Number(r.iva) !== fila.iva)) fila.iva_origen = 'manual';   // IVA elegido por la oficina
+      if (bt.disabled) return; bt.disabled = true;
+      const q = r.id ? await sb.from(F.tabla).update(fila).eq('id', r.id) : await sb.from(F.tabla).insert(Object.assign({ activo: true }, fila));
+      bt.disabled = false;
+      if (q.error) { toast(q.error.code === '23505' ? 'Ya hay otro ' + F.nombre + ' con ese código.' : msgErr(q.error), 'err'); return; }
+      if (F.tabla === 'productos') { productosCache = null; try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } }
+      cerrar(); toast(r.id ? 'Cambios guardados' : 'Dado de alta', 'ok'); carga(); } }, r.id ? '💾 Guardar cambios' : '➕ Dar de alta');
+    cerrar = hoja((r.id ? '✏️ Modificar ' : '➕ Nuevo ') + F.nombre + (r.id ? ' · ' + (r.nombre || r.codigo || '') : ''), h('div', {}, ...campos, bt, F.nota ? h('p', { class: 'sub' }, F.nota) : null));
+  }
+  async function bajaDesk(r) {
+    const F = T.ficha, n = (F.tabla === 'clientes' ? nombreCli(r) : r.nombre) || r.codigo || '';
+    if (!confirm(bajas ? '¿Volver a dar de alta «' + n + '»?' : '¿Dar de baja «' + n + '»?\n\nNo se borra nada: deja de salir en las listas y en los pedidos. Se puede volver a dar de alta marcando «Ver solo los dados de baja».')) return;
+    const q = await sb.from(F.tabla).update({ activo: bajas }).eq('id', r.id); if (q.error) { toast(msgErr(q.error), 'err'); return; }
+    if (F.tabla === 'productos') productosCache = null; if (F.tabla === 'clientes') { _deskCli = null; clientesCache = null; }
+    selR = null; toast(bajas ? 'Dado de alta otra vez' : 'Dado de baja', 'ok'); carga();
+  }
+  const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
   $app.replaceChildren(h('div', { class: 'desk' },
     h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
-    h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, rej)), est));
+    h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, accs, rej)), est));
   if (LS.get('fj_desk_guia_dia', '') !== hoy()) { LS.set('fj_desk_guia_dia', hoy()); verGuia(); }
   else if (sessionStorage.getItem('fj_guia_abierta')) { verGuia(); const y = Number(sessionStorage.getItem('fj_guia_scroll') || 0); setTimeout(() => { const v = guiaBox.closest('.ventana'); if (v) v.scrollTop = y; }, 50); }   // la guía sale sola la primera vez de cada día
   function pinta() {
     const q = sinTilde(busca.value.trim()); let fs = q ? filas.filter(r => sinTilde(T.cols.map(c => val(r, c)).join(' ')).includes(q)) : filas.slice();
     if (orden) { const [i, dir] = orden, c = T.cols[i]; fs.sort((a, b) => { const x = a[c[1]], y = b[c[1]]; return (c[2] === 'e' || c[2] === 'n' ? (Number(x) || 0) - (Number(y) || 0) : String(x || '').localeCompare(String(y || ''), 'es', { numeric: true })) * dir; }); }
     vistas = fs; const sum = T.cols.map(c => c[2] === 'e' ? fs.reduce((s, r) => s + (Number(r[c[1]]) || 0), 0) : null);
-    const tb = h('tbody', {}, ...fs.map(r => { const tr = h('tr', { onclick: () => { tb.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); }, ondblclick: () => T.abre(r) }, ...T.cols.map(c => h('td', { class: c[2] === 'e' || c[2] === 'n' ? 'n' : '', title: val(r, c) }, val(r, c)))); return tr; }));
+    const tb = h('tbody', {}, ...fs.map(r => { const tr = h('tr', { onclick: () => { tb.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); selR = r; }, ondblclick: () => T.abre(r) }, ...T.cols.map(c => h('td', { class: c[2] === 'e' || c[2] === 'n' ? 'n' : '', title: val(r, c) }, val(r, c)))); return tr; }));
     rej.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ...T.cols.map((c, i) => h('th', { class: c[2] === 'e' || c[2] === 'n' ? 'n' : '', onclick: () => { orden = orden && orden[0] === i ? [i, -orden[1]] : [i, 1]; pinta(); } }, c[0] + (orden && orden[0] === i ? (orden[1] > 0 ? ' ▲' : ' ▼') : ''))))), tb,
       h('tfoot', {}, h('tr', {}, ...T.cols.map((c, i) => h('td', { class: sum[i] != null ? 'n' : '' }, i === 0 ? fs.length + ' reg.' : sum[i] != null ? eur(sum[i]) : ''))))));
     est.replaceChildren(h('span', {}, fs.length + ' registros'), T.nota ? h('span', { class: 'aviso' }, T.nota) : null, h('span', {}, 'Doble clic en una línea para abrirla · clic en una columna para ordenar · 📊 Excel y 📄 PDF sacan lo que se ve'));
@@ -7172,7 +7215,7 @@ async function vistaEscritorio(tab) {
   busca.oninput = debounce(pinta, 150);
   async function carga() {
     LS.set('fj_desk_desde', desde.value); LS.set('fj_desk_hasta', hasta.value); rej.replaceChildren(h('p', { style: 'padding:10px' }, 'Cargando…'));
-    try { const r = await T.q(desde.value, hasta.value); if (r.error) throw r.error; filas = (r.data || []).map(T.prepara || (x => x)); pinta(); }
+    selR = null; try { const r = await T.q(desde.value, hasta.value); if (r.error) throw r.error; filas = (r.data || []).map(T.prepara || (x => x)); pinta(); }
     catch (e) { rej.replaceChildren(h('p', { class: 'err', style: 'padding:10px' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
   }
   desde.onchange = carga; hasta.onchange = carga; carga();
@@ -7186,10 +7229,10 @@ function deskArbol(tab) {
   const fac = () => { LS.set('fj_compras_modo', 'recib'); go('compras'); };
   const G = [
     ['⭐ Mis favoritos', [['📥', 'Pedidos entrantes', ir('whatsapp')], ['🧾', 'Albaranes', lista('albaranes'), 'albaranes'], ['📄', 'Facturas', lista('facturas'), 'facturas'], ['👥', 'Clientes', lista('clientes'), 'clientes'], ['🥬', 'Artículos', lista('articulos'), 'articulos'],
-      typeof vistaProveedores === 'function' ? ['🚛', 'Proveedores', ir('proveedores')] : null, ['💶', 'Cobros', ir('cobros')], veCobros() ? ['💸', 'Pagos', ir('goldenmargen')] : null, hayCaja ? ['💵', 'Caja 1 · cobros de clientes', caja(1)] : null, hayCaja ? ['💵', 'Caja 2 · gastos y varios', caja(2)] : null]],
+      ['🚛', 'Proveedores', lista('proveedores'), 'proveedores'], ['💶', 'Cobros', ir('cobros')], veCobros() ? ['💸', 'Pagos', ir('goldenmargen')] : null, hayCaja ? ['💵', 'Caja 1 · cobros de clientes', caja(1)] : null, hayCaja ? ['💵', 'Caja 2 · gastos y varios', caja(2)] : null]],
     ['Ventas', [['📥', 'Pedidos entrantes', ir('whatsapp')], ['✍️', 'Apuntar pedido', ir('rapido')], ['📋', 'Pedidos', ir('pedidos')], ['🧾', 'Albaranes', lista('albaranes'), 'albaranes'], ['📤', 'Facturas para Golden', ir('prefacturas')],
       ['📄', 'Facturas (de Golden)', lista('facturas'), 'facturas'], ['👥', 'Clientes', lista('clientes'), 'clientes'], ['⚠️', 'Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }], ['🌐', 'Portal de clientes', ir('paginasclientes')]]],
-    ['Compras', [['🧾', 'Facturas de compra', fac], typeof vistaProveedores === 'function' ? ['🚛', 'Proveedores', ir('proveedores')] : null, ['🛒', 'Compras', ir('compras')], ['💶', 'Precios de compra', ir('precios')]]],
+    ['Compras', [['🧾', 'Facturas de compra', fac], ['🚛', 'Proveedores', lista('proveedores'), 'proveedores'], ['🛒', 'Compras', ir('compras')], ['💶', 'Precios de compra', ir('precios')]]],
     ['Almacén', [['🥬', 'Artículos', lista('articulos'), 'articulos'], ['📦', 'Formatos de venta', ir('formatos')]]],
     ['Tesorería', [['💰', 'Cartera de cobros', lista('cartera'), 'cartera'], ['💶', 'Cobros', ir('cobros')], ['🧮', 'Deudas por cliente', ir('deudas')], veCobros() ? ['💸', 'Cobros y pagos (Golden)', ir('goldenmargen')] : null,
       hayCaja ? ['💵', 'Caja 1 · cobros de clientes', caja(1)] : null, hayCaja ? ['💵', 'Caja 2 · gastos y varios', caja(2)] : null, esOficina() && veCifras() && typeof BANCO_APP !== 'undefined' && BANCO_APP ? ['🏦', 'Banco', ir('banco')] : null]],
@@ -7208,6 +7251,7 @@ function deskGuia(box) {
   sessionStorage.setItem('fj_guia_abierta', '1');   // Tito, 8/12/2026: al volver de una pantalla, la guía sigue abierta donde estaba
   const marca = () => { const v = box.closest('.ventana'); sessionStorage.setItem('fj_guia_scroll', String(v ? v.scrollTop : 0)); };
   const ir = (v, ls) => () => { marca(); Object.entries(ls || {}).forEach(([k, x]) => LS.set(k, x)); go(v); }, caja = n => ir('caja', { fj_caja_n: n });
+  const lista = k => () => { sessionStorage.removeItem('fj_guia_abierta'); LS.set('fj_desk_tab', k); vistaEscritorio(k); };   // la lista, con la guía cerrada para ver los botones
   const falta = h('div', { class: 'falta' }, h('span', {}, 'Mirando…'));
   const nombre = String((state.perfil && state.perfil.nombre) || '').split(' ')[0] || 'Carmen';
   const fila = (a, b) => h('tr', {}, h('td', {}, a), h('td', {}, b));
@@ -7225,8 +7269,11 @@ function deskGuia(box) {
     h('h4', {}, '2. Las cajas, como las pide Jorge'),
     h('div', {}, h('b', {}, 'Caja 1'), ' = lo que pagan los clientes en efectivo: «➕ Entra efectivo», el cliente y cuánto. ', h('b', {}, 'Caja 2'), ' = gastos del día («➖ Sale efectivo»: desayuno, comida, propinas, compra de cajas, parte de sueldo, trae de menos, redondeo), los clientes varios y lo que se pone. ',
       h('b', {}, 'Ya no es Debe/Haber: '), 'Jorge quiere solo «entra efectivo» (fecha, cuánto, de quién y qué factura) y «sale efectivo» (fecha, cuánto, a quién y qué factura o ticket). El saldo sale solo. Jorge lo ve a la vez desde su usuario. Empiezan con el saldo de tus últimas hojas (3/12): Caja 1 2.647,22 € y Caja 2 1.902,27 €. ',
-      h('b', {}, 'Si en el Excel apuntaste algo después del 3/12, apúntalo aquí con su fecha. '), 'Si te equivocas: abre el apunte y pulsa «✏️ Corregir» (con el motivo) o «🚫 Anular». Nada se borra.'),
+      h('b', {}, 'Cada día: '), 'apunta todo el efectivo que ha entrado o salido ese día, uno por uno, y al acabar cuenta el dinero: tiene que ser igual que «Saldo ahora». Mientras los albaranes se hagan en Golden, los cobros en efectivo NO entran solos: los apuntas tú en la Caja 1 con el número de factura. Arriba de cada caja tienes «📝 Cómo se apunta» y si hoy ya hay algo apuntado. ', h('b', {}, 'Si en el Excel apuntaste algo después del 3/12, apúntalo aquí con su fecha. '), 'Si te equivocas: abre el apunte y pulsa «✏️ Corregir» (con el motivo) o «🚫 Anular». Nada se borra.'),
     h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: caja(1) }, '💵 Abrir la Caja 1'), h('button', { onclick: caja(2) }, '💵 Abrir la Caja 2')),
+    h('h4', {}, 'Dar de alta o cambiar clientes, artículos y proveedores (como en Ficheros de Golden)'),
+    h('div', {}, 'Abre la lista (Clientes, Artículos o Proveedores), ', h('b', {}, 'pulsa una línea'), ' y usa los botones de arriba: «➕ Nuevo», «✏️ Abrir / modificar» (también con doble clic: datos, correo, teléfono, NIF…) o «🚫 Dar de baja». Dar de baja no borra nada: se puede volver a dar de alta marcando «Ver solo los dados de baja». Usa el mismo código que en Golden.'),
+    h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: lista('clientes') }, '👥 Clientes'), h('button', { onclick: lista('articulos') }, '🥬 Artículos'), h('button', { onclick: lista('proveedores') }, '🚛 Proveedores')),
     h('h4', {}, '3. Lo que te falta (pulsa para ir)'), falta,
     h('h4', {}, 'Cada día (mientras los pedidos, albaranes y facturas siguen en Golden)'),
     h('div', { class: 'falta' }, ...[['⏱️ 0. Fichar (entrada al llegar, salida al irte)', ir('perfil')], ['💵 1. Caja 1 (cobros en efectivo)', caja(1)], ['💵 1. Caja 2 (gastos y varios)', caja(2)], ['🟠 2. Cobros que apuntar en Golden', ir('deudas', { fj_deudas_modo: 'albaranes' })], ['🏦 3. Banco › Sin confirmar', ir('banco', { fj_banco_filtro: 'pend' })],
@@ -18189,7 +18236,7 @@ function cajaFormulario(tipo, m, alGuardar, nCaja) {
     } catch (e) { toast(isNetErr(e) ? 'Necesitas conexión.' : msgErr(e), 'err'); guardar.disabled = false; }
   };
   return h('div', {}, dlP, dlC,
-    nuevo ? h('p', { class: 'sub' }, ent ? 'Dinero en efectivo que ENTRA en caja. Los cobros en efectivo de los albaranes ya entran solos: aquí, solo lo demás.' : 'Dinero en efectivo que SALE de caja. Si el ticket o la factura llega después, apúntalo igual y añádelo luego.') : h('p', { class: 'sub' }, 'Corregir deja apuntado lo de antes, lo de ahora, quién y por qué.'),
+    nuevo ? h('p', { class: 'sub' }, ent ? 'Dinero en efectivo que ENTRA en caja: cuánto, de quién y qué factura paga (el número de Golden). Mientras los albaranes se hagan en Golden, los cobros en efectivo se apuntan aquí, uno por uno.' : 'Dinero en efectivo que SALE de caja. Si el ticket o la factura llega después, apúntalo igual y añádelo luego.') : h('p', { class: 'sub' }, 'Corregir deja apuntado lo de antes, lo de ahora, quién y por qué.'),
     comCampo('Caja', selCaja), comCampo('Fecha', fec), comCampo('Cuánto (€)', imp), comCampo(ent ? 'De quién' : 'A quién', per), comCampo('NIF (si lo tiene)', nif), comCampo('Concepto', con),
     nuevo ? comCampo(ent ? 'Factura o albarán' : 'Factura o justificante', doc) : null, nuevo ? h('div', { style: 'margin:8px 0' }, h('div', { class: 'sub', style: 'font-weight:600' }, 'Foto o PDF del justificante (si lo tienes ya)'), arch.el) : null,
     nuevo ? null : comCampo('Motivo de la corrección', motivo), guardar);
@@ -18243,7 +18290,7 @@ function cajaBotonesJorge(mesFn) {
 function vistaCaja() {
   state.view = 'caja'; if (!esOficina() || !CAJA_APP) { go('inicio'); return; }
   const mesHoy = hoy().slice(0, 7);
-  let mes = LS.get('fj_caja_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = LS.get('fj_caja_filtro', 'todo'); let datos = null;
+  let mes = LS.get('fj_caja_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = 'todo'; let datos = null;   // siempre abre en «Todo»: con un filtro recordado parecía que faltaban apuntes
   let nCaja = Number(LS.get('fj_caja_n', 1)) === 2 ? 2 : 1; let modoV = LS.get('fj_caja_vista2', window.innerWidth >= 900 ? 'hoja' : 'tarjetas');
   const MESES_C = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')); const etqMes = h('b', { style: 'flex:1;text-align:center;font-size:18px' });
@@ -18322,7 +18369,24 @@ function vistaCaja() {
       return h('div', { class: 'card', style: 'padding:0;overflow-x:auto' }, h('table', { style: 'width:100%;border-collapse:collapse;font-size:15px' },
         h('thead', {}, h('tr', { style: 'background:#e2e8f0;text-align:left' }, ...['FECHA', 'ENTRA', 'SALE', 'DE QUIÉN / A QUIÉN', 'FACTURA O JUSTIFICANTE', 'SALDO'].map((x, i) => h('th', { style: 'padding:6px 8px' + (i === 1 || i === 2 || i === 5 ? ';text-align:right' : '') }, x)))),
         h('tbody', {}, filtro === 'todo' ? h('tr', {}, h('td', { style: 'padding:5px 8px', colspan: 5, class: 'sub' }, 'Saldo anterior'), h('td', { style: 'padding:5px 8px;text-align:right;font-weight:600' }, eur(datos.anterior))) : null, ...filas))); };
-    cont.replaceChildren(...[
+    /* Día a día, como pide Jorge (Tito, 8/12/2026: «quiero que ella apunte día a día lo que hay… según dijo Jorge. Que le salga explicado ahí y en la guía») */
+    const deHoy = vivos.filter(m => m.fecha === hoy() && !cajaEsSaldo(m)).length, esMesHoy = mes === mesHoy;
+    const li = t => h('li', { style: 'margin:3px 0' }, t);
+    const ayuda = h('details', { class: 'card', style: 'border-left:5px solid #1d4ed8', open: LS.get('fj_caja_ayuda', '') !== hoy() || undefined, ontoggle: e => LS.set('fj_caja_ayuda', e.target.open ? '' : hoy()) },
+      h('summary', { style: 'cursor:pointer;font-weight:800;font-size:16px;color:#1d4ed8' }, '📝 Cómo se apunta, día a día (lo que pide Jorge)'),
+      h('ol', { style: 'margin:8px 0 4px 20px;padding:0;line-height:1.45' },
+        li(h('span', {}, 'Cada día, apunta ', h('b', {}, 'todo'), ' el efectivo que ', h('b', {}, 'entra'), ' o ', h('b', {}, 'sale'), ' de esta caja: un apunte por cada vez, con la fecha de ese día. Si un día no hubo nada, no se apunta nada.')),
+        nCaja === 1 ? li(h('span', {}, h('b', {}, '➕ Entra efectivo'), ': cada cobro en efectivo de un cliente. Pon ', h('b', {}, 'cuánto'), ', ', h('b', {}, 'de quién'), ' (el cliente) y ', h('b', {}, 'qué factura'), ' paga (el número de Golden).'))
+          : li(h('span', {}, h('b', {}, '➖ Sale efectivo'), ': cada gasto o pago en efectivo. Pon ', h('b', {}, 'cuánto'), ', ', h('b', {}, 'a quién'), ' y ', h('b', {}, 'la factura o el justificante'), ' (hazle una foto al ticket). Por ejemplo: desayuno, comida, propinas, compra de cajas, parte de sueldo, trae de menos, redondeo.')),
+        nCaja === 1 ? li(h('span', {}, h('b', {}, '➖ Sale efectivo'), ': si se saca dinero de esta caja (por ejemplo, para llevarlo al banco o pasarlo a la Caja 2), con ', h('b', {}, 'a quién'), ' o a dónde va.'))
+          : li(h('span', {}, h('b', {}, '➕ Entra efectivo'), ': si entra dinero en esta caja, con ', h('b', {}, 'de quién'), ' viene: los clientes varios, lo que se pone en caja o lo que llega de la Caja 1.')),
+        li(h('span', {}, 'Si el ticket llega más tarde, apúntalo ', h('b', {}, 'igual hoy'), ' y luego pulsa «📎 Falta justificante: añadirlo».')),
+        li(h('span', {}, 'Al acabar el día, ', h('b', {}, 'cuenta el dinero'), ': tiene que ser igual que «Saldo ahora». Si no cuadra, busca lo que falta por apuntar.')),
+        li(h('span', {}, 'Ya ', h('b', {}, 'no es Debe / Haber'), ': aquí solo «Entra» y «Sale». Nada se borra: si te equivocas, abre el apunte y corrígelo o anúlalo con el motivo.'))),
+      nCaja === 1 ? h('div', { class: 'sub', style: 'color:#92400e' }, '⚠️ Mientras los albaranes se sigan haciendo en Golden, los cobros en efectivo NO entran solos: los apuntas tú.') : null);
+    const hoyCaja = esMesHoy ? h('div', { class: 'card', style: 'font-weight:700;border-left:5px solid ' + (deHoy ? 'var(--verde)' : '#b45309') + ';color:' + (deHoy ? 'var(--verde-osc)' : '#92400e') },
+      deHoy ? '✔ Hoy (' + fechaES(hoy()) + ') llevas ' + deHoy + (deHoy === 1 ? ' apunte' : ' apuntes') + ' en esta caja.' : '📅 Hoy (' + fechaES(hoy()) + ') todavía no hay nada apuntado en esta caja. Si hoy ha entrado o salido efectivo, apúntalo con los botones de abajo.') : null;
+    cont.replaceChildren(...[ayuda, hoyCaja,
       h('div', { class: 'card', style: 'display:flex;gap:6px;flex-wrap:wrap' }, cifra('Saldo anterior', antes, 'inherit'), cifra('Entra', ent, '#15803d'), cifra('Sale', sal, '#b91c1c'), cifra('Saldo ahora', saldo, saldo < 0 ? '#b91c1c' : '#1d4ed8')),
       h('div', { style: 'display:flex;gap:8px;margin:8px 0' }, h('button', { class: 'guardar', style: 'flex:1;background:#15803d;background-image:none', onclick: () => nuevo('entrada') }, '➕ Entra efectivo'), h('button', { class: 'guardar', style: 'flex:1;background:#b91c1c;background-image:none', onclick: () => nuevo('salida') }, '➖ Sale efectivo')),
       faltan ? h('div', { class: 'aviso-card', style: 'cursor:pointer', onclick: () => { const fs = vivos.filter(cajaFaltaJust); if (fs.length === 1) detalle(fs[0]); else { filtro = 'falta'; LS.set('fj_caja_filtro', 'falta'); pintar(); } } }, '⚠️ ' + faltan + ' apunte(s) sin justificante. 👉 Toca aquí para añadirlo.') : null,
