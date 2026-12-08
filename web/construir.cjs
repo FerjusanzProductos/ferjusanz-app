@@ -58,6 +58,11 @@ const bandaTarifa = () => `<section class="resena-banda" aria-label="Calcule su 
   <div><h2>¿Cuánto le saldría su pedido?</h2><p>Marque lo que compra ahora y le contestamos con lo que le costaría con nosotros. Sin compromiso y en dos minutos.</p></div>
   <a class="btn btn-wa" href="${TARIFA}"><span>Calcule su tarifa</span>${I.flecha}</a>
 </div></section>`;
+// Franja «Ofertas de la semana» (Tito 8/12/2026: la Lista de ofertas «más visible en la web»).
+const bandaLista = () => `<section class="resena-banda" aria-label="Ofertas de la semana"><div class="envoltura resena-in">
+  <div><h2>Ofertas de la semana</h2><p>Reciba cada semana las ofertas con su precio. Apúntese gratis a la Lista de ofertas.</p></div>
+  <a class="btn btn-wa btn-unase" href="${LISTA}"><span>⭐ Unirme a la lista</span>${I.flecha}</a>
+</div></section>`;
 const MENU = [
   ['/productos/', 'Productos'],
   ['/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/', 'Hostelería'],
@@ -304,6 +309,8 @@ function plantilla({ ruta, titulo, descripcion, imagen, cuerpo, datos = [], tipo
   const actual = h => ruta === h || (h === '/productos/' ? ruta.startsWith(h) && ruta !== PELADA : h !== '/' && ruta.startsWith(h));
   const nav = MENU.map(([h, t]) => `<a href="${h}"${actual(h) ? ' aria-current="page"' : ''}>${t}</a>`).join('')
     + `<a class="destacado" href="${PELADA}"${ruta === PELADA ? ' aria-current="page"' : ''}>Patata pelada</a>`;
+  // «⭐ Ofertas» detrás de Productos solo en el menú del móvil (Tito 8/12/2026); en el de ordenador no cabe (aplastaba el logo). Allí va en el pie y en las franjas.
+  const navMovil = nav.replace('>Productos</a>', `>Productos</a><a href="${LISTA}"${ruta === LISTA ? ' aria-current="page"' : ''}>⭐ Ofertas de la semana</a>`);
   const familiasMenu = `<ul class="menu-familias">${FAMILIAS.filter(f => f.ruta).map(f => `<li><a href="${f.ruta}">${f.nombre}</a></li>`).join('')}</ul>`;
   const og = imagen || '/marca/compartir.png';
   return `<!doctype html>
@@ -340,7 +347,7 @@ ${datos.map(d => `<script type="application/ld+json">${JSON.stringify(d)}</scrip
     <a href="/" class="logo" aria-label="Ferjusanz, inicio"><img src="/marca/logo-oscuro.png" alt="Ferjusanz · patatas, frutas, verduras, huevos, setas, champiñones y legumbres" width="600" height="134"></a>
     <nav class="menu-ancho" aria-label="Principal">${nav}</nav>
     <a class="btn btn-wa btn-cab" href="#pedir-precio">${I.wa}<span>Pedir precio</span></a>
-    <details class="menu"><summary aria-label="Abrir menú"><span></span><span></span><span></span></summary><nav aria-label="Menú">${nav}<a href="/novedades/"${actual('/novedades/') ? ' aria-current="page"' : ''}>Novedades</a><a href="${TARIFA}"${actual(TARIFA) ? ' aria-current="page"' : ''}>Calcule su tarifa</a><a href="${RESENA}" rel="nofollow" target="_blank">★ Déjenos una reseña</a><p class="menu-sub">Productos</p>${familiasMenu}<a href="#pedir-precio" class="btn btn-wa">${I.wa}<span>Pedir precio por WhatsApp</span></a></nav></details>
+    <details class="menu"><summary aria-label="Abrir menú"><span></span><span></span><span></span></summary><nav aria-label="Menú">${navMovil}<a href="/novedades/"${actual('/novedades/') ? ' aria-current="page"' : ''}>Novedades</a><a href="${TARIFA}"${actual(TARIFA) ? ' aria-current="page"' : ''}>Calcule su tarifa</a><a href="${RESENA}" rel="nofollow" target="_blank">★ Déjenos una reseña</a><p class="menu-sub">Productos</p>${familiasMenu}<a href="#pedir-precio" class="btn btn-wa">${I.wa}<span>Pedir precio por WhatsApp</span></a></nav></details>
   </div>
   <div class="buscar-fila"><form class="buscar" action="/buscar/" method="get" role="search"><input type="search" name="q" placeholder="Buscar producto o página" aria-label="Buscar producto o página" enterkeyhint="search"><button type="submit" aria-label="Buscar">${I.lupa}</button></form></div>
 </header>
@@ -381,7 +388,7 @@ ${cuerpo}
     </div>
     <div>
       <h2>Servicios</h2>
-      <ul><li><a href="${TARIFA}"><strong>Calcule su tarifa</strong></a></li>${SERVICIOS.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul>
+      <ul><li><a href="${TARIFA}"><strong>Calcule su tarifa</strong></a></li><li><a href="${LISTA}"><strong>⭐ Ofertas de la semana</strong></a></li>${SERVICIOS.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul>
     </div>
     <div>
       <h2>Ferjusanz</h2>
@@ -667,6 +674,7 @@ function paginaFamilia(p, f, textoHtml) {
 ${f.id === 'patatas' ? bloquePeladas() : ''}
 <section class="bloque"><div class="envoltura"><article class="texto">${resto}</article></div></section>
 ${galeria(p.path, (f.foto || '') + resto)}
+${bandaLista()}
 ${bandaTarifa()}
 ${bandaConfianza()}
 ${bandaResena()}
@@ -706,6 +714,7 @@ function paginaTexto(p, opciones = {}) {
 </div></section>
 ${galeria(p.path, (foto || '') + sinFotoRepetida)}
 ${opciones.despues || ''}
+${bandaLista()}
 ${bandaTarifa()}
 ${bandaConfianza()}
 ${bandaResena()}
@@ -882,6 +891,7 @@ function calcularTarifa() {
   <h1>¿Cuánto le saldría su pedido con Ferjusanz?</h1>
   <p class="entradilla">Marque lo que compra ahora a su proveedor, como si nos hiciera el pedido, y le decimos qué precios le haríamos. Sin compromiso y sin pedido mínimo.</p>
   ${formTarifa(TARIFA)}
+  <p>¿Prefiere recibir solo las ofertas de cada semana? <a href="${LISTA}">Únase a la Lista de ofertas</a>.</p>
 </div></section>`;
   return plantilla({ ruta: TARIFA, titulo: 'Calcule su tarifa de fruta y verdura | Ferjusanz', descripcion: 'Marque lo que compra ahora (fruta, verdura, patatas, huevos…) y le decimos qué precios le haríamos según lo que gasta. Sin compromiso.', cuerpo, datos: [m.datos, NEGOCIO] });
 }
@@ -889,12 +899,14 @@ function calcularTarifa() {
 // Lista de ofertas Ferjusanz (Tito 2/12/2026): alta con «acepto» y, aparte, «Quisiera saber el precio de…». El Worker pone los productos
 // (__PP_PRODUCTOS__, sin cantidades) y guarda con web_lista_ofertas; Tito aprueba cada alta en la app antes de mandar el enlace privado.
 function listaOfertas() {
-  const m = miga(LISTA, 'Lista de ofertas');
+  const m = miga(LISTA, 'Ofertas de la semana');
   const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}
-  <h1>Únase a la Lista de ofertas Ferjusanz</h1>
-  <p class="entradilla">Cada semana le enviamos las ofertas con su precio, solo a profesionales: restaurantes, bares, colegios, residencias y tiendas.</p>
+  <h1>Ofertas semanales de fruta y verdura para hostelería y colectividades</h1>
+  <p class="entradilla">Únase a la Lista de ofertas Ferjusanz: cada semana le enviamos las ofertas con su precio. Es gratis y solo para profesionales: restaurantes, bares, hoteles, colegios, residencias, caterings y fruterías.</p>
   <form id="lista-ofertas" class="formulario primer-pedido" method="post" action="/enviar-lista-ofertas">
-  <p class="aviso-form ok" hidden data-si="enviado">✔ Recibido, ¡gracias! Revisamos su alta y le mandamos las ofertas de la semana por correo o WhatsApp.</p>
+  <div class="aviso-form ok lo-ok" hidden data-si="enviado"><span>✔ Recibido, ¡gracias! Revisamos su alta y le mandamos las ofertas de la semana por correo o WhatsApp.</span>
+  <a class="btn btn-wa" id="lo-wa" href="${wa(WHATSAPP[0].num, 'Hola, me acabo de apuntar en la web a la Lista de ofertas.')}" rel="nofollow">${I.wa}<span>Confírmelo por WhatsApp</span></a>
+  <small>Es opcional: así nos llega también a nuestro WhatsApp.</small></div>
   <p class="aviso-form mal" hidden data-si="error">No se ha podido enviar. Revise el nombre del negocio y ponga un correo o un móvil, o escríbanos por WhatsApp.</p>
   <label>Nombre del negocio *<input name="negocio" required maxlength="100" autocomplete="organization"></label>
   <label>Su nombre<input name="persona" maxlength="80" autocomplete="name"></label>
@@ -911,9 +923,16 @@ function listaOfertas() {
   <p class="nota">Puede darse de baja cuando quiera contestando «baja». Más información en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
   <button class="btn btn-wa" type="submit">Unirme a la lista</button>
   </form>
-  <script>(function(){var q=location.search;document.querySelectorAll('[data-si]').forEach(function(e){if(q.indexOf(e.dataset.si+'=')>-1)e.hidden=false});var f=document.getElementById('lista-ofertas');f.addEventListener('submit',function(e){if(!f.email.value.trim()&&!f.telefono.value.trim()){e.preventDefault();f.email.focus();alert('Ponga un correo o un móvil.')}});var b=document.getElementById('pp-buscar');if(b)b.addEventListener('input',function(){var t=b.value.toLowerCase();document.querySelectorAll('.pp-fila').forEach(function(r){r.hidden=t&&r.textContent.toLowerCase().indexOf(t)<0});document.querySelectorAll('.pp-familia').forEach(function(d){d.open=!!t&&!!d.querySelector('.pp-fila:not([hidden])')});var td=document.getElementById('pp-todos');if(td)td.open=!!t})})()</script>
+  <h2>Preguntas frecuentes</h2>
+  <h3>¿Qué recibo?</h3>
+  <p>Un enlace con las ofertas de la semana: el producto, su precio, la unidad y hasta qué día vale. Los precios son sin IVA.</p>
+  <h3>¿Quién puede apuntarse?</h3>
+  <p>Restaurantes, bares, hoteles, colegios, residencias, caterings, fruterías y otros negocios con cocina. No vendemos a particulares.</p>
+  <h3>¿Y el precio de lo que compro siempre?</h3>
+  <p>Para eso está <a href="${TARIFA}">Calcule su tarifa</a>: marque lo que compra y le contestamos con su precio.</p>
+  <script>(function(){var q=location.search;document.querySelectorAll('[data-si]').forEach(function(e){if(q.indexOf(e.dataset.si+'=')>-1)e.hidden=false});var f=document.getElementById('lista-ofertas');if(/[?&]enviado=/.test(q)){[].forEach.call(f.children,function(e){if(!e.matches('[data-si="enviado"]'))e.hidden=true});var n=(new URLSearchParams(q).get('n')||'').slice(0,60);if(n)document.getElementById('lo-wa').href='https://wa.me/${WHATSAPP[0].num}?text='+encodeURIComponent('Hola, soy de '+n+'. Me acabo de apuntar en la web a la Lista de ofertas.')}f.addEventListener('submit',function(e){if(!f.email.value.trim()&&!f.telefono.value.trim()){e.preventDefault();f.email.focus();alert('Ponga un correo o un móvil.')}});var b=document.getElementById('pp-buscar');if(b)b.addEventListener('input',function(){var t=b.value.toLowerCase();document.querySelectorAll('.pp-fila').forEach(function(r){r.hidden=t&&r.textContent.toLowerCase().indexOf(t)<0});document.querySelectorAll('.pp-familia').forEach(function(d){d.open=!!t&&!!d.querySelector('.pp-fila:not([hidden])')});var td=document.getElementById('pp-todos');if(td)td.open=!!t})})()</script>
 </div></section>`;
-  return plantilla({ ruta: LISTA, titulo: 'Lista de ofertas de fruta y verdura | Ferjusanz', descripcion: 'Únase a la lista de ofertas de Ferjusanz: cada semana, las ofertas de fruta, verdura y patatas con su precio, para profesionales de Madrid.', cuerpo, datos: [m.datos, NEGOCIO] });
+  return plantilla({ ruta: LISTA, titulo: 'Ofertas de fruta y verdura para hostelería en Madrid | Ferjusanz', descripcion: 'Reciba cada semana las ofertas de fruta, verdura y patatas de Ferjusanz con su precio. Para restaurantes, bares, colegios y residencias de Madrid.', cuerpo, datos: [m.datos, NEGOCIO] });
 }
 
 // Tarjeta virtual (14/11/2026). Tito 23/11/2026: aquí (la abre el QR de la app) sí sale también su 609 567 354.: lo que Fernando manda por WhatsApp o enseña en QR a quien pregunta quiénes somos.
