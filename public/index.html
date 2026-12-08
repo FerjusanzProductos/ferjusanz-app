@@ -1431,13 +1431,13 @@ function chipsHub() {
 function shell(titulo, contenido, opts) {
   opts = opts || {};
   const tabs = tabsRol(); const act = tabActiva(tabs);
-  const nav = h('nav', { class: 'tabs' }, tabs.map(([v, t, ic]) => h('button', { class: act === v ? 'on' : '', 'aria-current': act === v ? 'page' : null, onclick: () => { state.desdeSec = false; go(v); } }, h('span', { class: 'ti', 'aria-hidden': 'true' }, ic), t)));
+  const nav = h('nav', { class: 'tabs' }, tabs.map(([v, t, ic]) => h('button', { class: act === v ? 'on' : '', 'aria-current': act === v ? 'page' : null, onclick: () => { state.desdeSec = false; if (v === 'inicio' && esCarmenP()) aMenuApp(); else go(v); } }, h('span', { class: 'ti', 'aria-hidden': 'true' }, ic), t)));
   requestAnimationFrame(() => { if (nav.isConnected) document.documentElement.style.setProperty('--tabsH', nav.offsetHeight + 'px'); });
   if (VISTAS_HUB.includes(state.view)) contenido = h('div', {}, chipsHub(), contenido);
   return h('div', { class: 'shell' },
     h('header', {},
       (opts.volver || state.view !== 'inicio') ? h('button', { class: 'back', onclick: () => (opts.volver && (NAV.d < 1 || MR.dentro())) ? opts.volver() : atras(opts.volver) }, '← Volver') : h('span', { class: 'logo' }, h('img', { src: 'icon-192.png?v=sol', alt: '' }), 'Ferjusanz'),
-      state.view !== 'inicio' ? h('button', { class: 'back', title: 'Menú principal', onclick: () => go('inicio') }, '🏠') : null,
+      state.view !== 'inicio' ? h('button', { class: 'back', title: 'Menú principal', onclick: () => esCarmenP() ? aMenuApp() : go('inicio') }, '🏠') : null,
       state.view !== 'inicio' && titulo ? h('span', { class: 'tit' }, titulo) : null,
       h('button', { class: 'chatbtn portalbtn' + (window.__PORTAL_PEND > 0 ? ' nuevo' : ''), title: window.__PORTAL_PEND > 0 ? 'Portal de clientes: hay albaranes nuevos por publicar' : 'Portal de clientes', onclick: () => go('paginasclientes') }, '🌐'),
       state.view !== 'inicio' ? h('button', { class: 'chatbtn', title: 'Compartir el enlace de esta pantalla', 'aria-label': 'Compartir enlace', onclick: () => compartirPantalla(titulo) }, '🔗') : null,
@@ -7009,16 +7009,60 @@ html.desk-on header{top:var(--desk-h,96px)}.desk .sub{z-index:40}
 .desk .arbol .it:hover{background:#dbeaf9!important}.desk .arbol .it.on{background:#0a64c8!important;color:#fff!important}.desk .arbol .g.cerrado .its{display:none}
 .desk .arbol .fav{border-bottom:1px solid #ddd;margin-bottom:4px;padding-bottom:4px}.desk .arbol .n{margin-left:auto;background:#dc2626;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700}
 .desk .tit .bguia{all:unset!important;cursor:pointer!important;background:#fbbf24!important;color:#111!important;padding:2px 10px!important;border-radius:3px!important;font-weight:700!important}
+.desk .tit .bguia.menuapp{background:#bae6fd!important;margin-left:8px!important}.desk.tira .tit .x+.x{margin-left:16px!important}
+.desk .accs button{border:1px solid #9ca3af!important;background:#fff!important;padding:4px 12px!important;border-radius:4px!important;cursor:pointer!important;font-weight:600!important}.desk .accs button.guardar{background:#dcfce7!important;border-color:#15803d!important;color:#14532d!important}.desk .accs button:hover{background:#eef2ff!important}
+.desk .guia .lnk{color:#1d4ed8!important;text-decoration:underline!important;font-weight:700!important;cursor:pointer!important}
 .desk .guia{border-bottom:3px solid #fbbf24;background:#fffbeb;padding:10px 14px;max-height:62vh;overflow:auto;font-size:14px;line-height:1.5}
 .desk .guia h3{margin:4px 0 6px;font-size:17px}.desk .guia h4{margin:10px 0 4px;font-size:14px;color:#1e3f6f}.desk .guia table{width:auto;margin:2px 0 4px}.desk .guia td{white-space:normal;max-width:none;border-color:#f3e3b5;padding:3px 8px}
 .desk .guia .falta{display:flex;flex-wrap:wrap;gap:6px}.desk .guia .falta button,.desk .guia .bt{border:1px solid #b45309!important;background:#fff!important;padding:4px 10px!important;border-radius:4px!important;cursor:pointer!important}
 .desk .guia .falta button.ok{border-color:#16a34a!important;color:#166534!important}.desk .guia .cerrar{float:right}`;
 /* Tito, 8/12/2026: Carmen empieza cada día en el Inicio de todos (fichar y pulsar «🖥️ Carmen»); su pantalla como Golden, al pulsarlo */
-const carmenHoyPulsado = () => !/carmen/i.test((state.perfil && state.perfil.nombre) || '') || LS.get('fj_carmen_hoy', '') === hoy();
-const deskActivo = () => !!state.perfil && innerWidth >= 900 && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
+const esCarmenP = () => /carmen/i.test((state.perfil && state.perfil.nombre) || '');
+/* Tito, 8/12/2026: «quiero que siempre esté lo de al principio: primero fichar y luego clicar en Carmen… que eso sea siempre»:
+   cada vez que se abre la app, Carmen ve el inicio de todos; su pantalla como Golden solo tras pulsar «Carmen» (vale hasta cerrar la app). */
+const carmenHoyPulsado = () => !esCarmenP() || sessionStorage.getItem('fj_carmen_ses') === '1';
+/* 🏠 La casita lleva al menú de la app (Tito: «que Carmen tenga acceso a esa casita, lo que hacemos en el menú») */
+const aMenuApp = () => { if (esCarmenP()) sessionStorage.removeItem('fj_carmen_ses'); else LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); };
+/* Para qué sirve cada cosa del escritorio de Carmen y si ya se usa (Tito, 8/12/2026: «que expliques… para qué sirve cada botón… lo de albaranes, como no se empieza a hacer en la aplicación»).
+   [estado, nombre, texto] · 'ok' = se usa ya · 'aun' = todavía no (los albaranes y los pedidos se hacen en Golden) */
+const EXPLICA = {
+  'tab:facturas': ['ok', '📄 Facturas emitidas', 'Las facturas hechas en Golden (se copian solas cada mañana, de lunes a viernes), una línea por cada tipo de IVA, como pide Jorge. Doble clic: verla, PDF o Excel. Una factura nueva se sigue haciendo en Golden.'],
+  'tab:clientes': ['ok', '👥 Clientes', 'Todos los clientes. «➕ Nuevo cliente» para dar uno de alta; pulsa uno y «✏️ Abrir / modificar» para cambiar datos o añadir el correo; «🚫 Dar de baja» para quitarlo.'],
+  'tab:articulos': ['ok', '🥬 Artículos', 'Los artículos con su código de Golden. «➕ Nuevo artículo», «✏️ Abrir / modificar» o «🚫 Dar de baja».'],
+  'tab:proveedores': ['ok', '🚛 Proveedores', 'Los proveedores. «➕ Nuevo», «✏️ Abrir / modificar», «🚫 Dar de baja» y «📒 Sus facturas y pagos».'],
+  'tab:cartera': ['ok', '💰 Cartera de cobros', 'Las facturas de clientes que faltan por cobrar según Golden, por fecha de vencimiento.'],
+  caja: ['ok', '💵 Caja 1 y Caja 2', 'Apunta cada día el efectivo que entra y sale, como pide Jorge: Caja 1 = cobros de clientes; Caja 2 = gastos y varios.'],
+  deudas: ['ok', '🧮 Deudas', 'Quién debe y cuánto, según Golden. En «Facturas por cobrar», la lista naranja: cobros que hay que marcar en Golden. En «Quién debe y avisos», a quién toca recordarle el pago.'],
+  banco: ['ok', '🏦 Banco', 'Movimientos del banco: confirma de quién es cada uno y qué factura paga (lo pide Jorge).'],
+  whatsapp: ['ok', '📥 Pedidos entrantes', 'Pedidos que los clientes mandan por WhatsApp al 609 100 690: la app los lee y los deja aquí. Son para verlos y que no se olvide ninguno; el pedido se sigue haciendo en Golden.'],
+  compras: ['ok', '🧾 Facturas de compra', 'Facturas de los proveedores que llegan al correo de facturas: revisa proveedor, NIF e importes (lo pide Jorge).'],
+  goldenmargen: ['ok', '💸 Cobros y pagos (Golden)', 'Todo lo pendiente en Golden: lo que nos deben los clientes y lo que debemos a los proveedores.'],
+  facturascli: ['ok', '📄 Facturas de clientes', 'Las facturas de cada cliente (de Golden), pendientes y cobradas. Toca una para verla o mandarla.'],
+  paginasclientes: ['ok', '🌐 Portal de clientes', 'La página privada de cada cliente (sus facturas y albaranes) y el enlace para mandársela.'],
+  gestoria: ['ok', '📤 Informes para Jorge', 'Lo del mes para Jorge: facturas, caja, banco y fichajes. Se revisa antes de mandar.'],
+  precios: ['ok', '💶 Precios de compra', 'Lo que cuesta cada producto según las facturas de los proveedores.'],
+  formatos: ['ok', '📦 Formatos de venta', 'Cómo se vende y cómo se compra cada artículo (saco de 25 kg, caja de 6 kg…).'],
+  golden: ['ok', '🗂️ Histórico de Golden', 'Para consultar lo de antes: ventas, compras y facturas de Golden.'],
+  panel: ['ok', '📊 Panel de la empresa', 'Resumen de la empresa con datos reales; se pone al día cada mañana.'],
+  perfil: ['ok', '👤 Mi perfil', 'Fichar la entrada y la salida, el tamaño de la letra y los avisos.'],
+  cliente: ['ok', '👤 Ficha del cliente', 'Sus datos (correo, teléfono, NIF…), lo que debe y sus facturas. Cambia lo que haga falta y pulsa «Guardar cambios».'],
+  proveedores: ['ok', '🚛 Proveedores', 'Toca un proveedor para ver lo que le debemos, sus facturas y lo pagado por el banco.'],
+  catalogo: ['ok', '🥬 Productos', 'Los productos con su precio general, IVA y cómo se venden.'],
+  'tab:albaranes': ['aun', '🧾 Albaranes de venta', 'Los albaranes hechos en la app. Todavía se hacen en Golden: lo que sale aquí es de prueba. No hace falta tocarlo hasta que empecemos.'],
+  prefacturas: ['aun', '📤 Facturas para Golden', 'Cuando los albaranes se hagan en la app, aquí saldrán los entregados sin facturar, con los datos para hacer su factura en Golden. Hoy los albaranes se hacen en Golden, por eso sale vacío o con pruebas. No hace falta tocarlo.'],
+  cobros: ['aun', '💶 Cobros', 'Los cobros apuntados en la app al repartir. Hasta que los albaranes se hagan en la app, casi siempre sale vacío. Lo que deben de verdad: «Deudas».'],
+  rapido: ['aun', '✍️ Apuntar pedido', 'Apuntar un pedido en la app. Hasta que empecemos, los pedidos se hacen en Golden: aquí solo para practicar.'],
+  pedidos: ['aun', '📋 Pedidos', 'Los pedidos de la app. De prueba hasta que empecemos (los de verdad están en Golden).'],
+  facturasapp: ['aun', '🧾 Facturas desde la app', 'Para cuando la app haga las facturas (desde enero). Hoy se factura en Golden.'] };
+const puedeVerK = k => ({ goldenmargen: veCobros(), panel: veCifras() && esOficina(), gestoria: veCifras(), caja: esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && !!CAJA_APP, banco: esOficina() && veCifras() && typeof BANCO_APP !== 'undefined' && !!BANCO_APP, facturasapp: typeof FACTURAR_APP !== 'undefined' && !!FACTURAR_APP })[k] ?? true;
+const explicaLinea = k => { const x = EXPLICA[k]; if (!x) return null; const aun = x[0] === 'aun';
+  return h('div', { class: 'que', style: 'padding:5px 10px;font-size:13.5px;line-height:1.35;' + (aun ? 'background:#fff7ed;color:#9a3412;border-bottom:1px solid #fed7aa' : 'background:#eff6ff;color:#1e3a8a;border-bottom:1px solid #bfdbfe') }, h('b', {}, aun ? '⏳ Todavía no se usa · ' : 'ℹ️ Para qué sirve · '), x[2]); };
+/* En el móvil, siempre la vista de móvil, aunque Chrome esté en «Sitio para ordenador» (Tito, 8/12/2026: «lo quiero ver como móvil y que ella pueda verla como móvil si se mete en el móvil») */
+const esMovilDe = () => { try { return matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700; } catch (e) { return false; } };
+const deskActivo = () => !!state.perfil && innerWidth >= 900 && !esMovilDe() && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
 /* Menú y barra del escritorio: los mismos en el escritorio y encima de cualquier otra pantalla (Tito: «que todo esté conectado»). */
 function deskCabecera(tab) {
-  const ir = v => () => go(v), lista = k => () => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); };
+  const ir = v => Object.assign(() => go(v), { v }), lista = k => Object.assign(() => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); }, { v: 'tab:' + k });
   const MENU = [
     ['Ficheros', [['Clientes', lista('clientes')], ['Artículos', lista('articulos')]].concat([['Proveedores', lista('proveedores')]]).concat([['Clientes sin datos para facturar', () => { window.__cliFiscal = true; go('clientes'); }], ['Formatos de venta', ir('formatos')]])],
     ['Ventas', [['Pedidos entrantes', ir('whatsapp')], ['Apuntar pedido', ir('rapido')], ['Lista de pedidos', ir('pedidos')], ['Albaranes de venta', lista('albaranes')], ['Facturas para Golden', ir('prefacturas')], ['Facturas emitidas (Golden)', lista('facturas')], ['Facturas de clientes', ir('facturascli')], ['Portal de clientes', ir('paginasclientes')]]],
@@ -7026,13 +7070,13 @@ function deskCabecera(tab) {
     ['Tesorería', [['Cartera de cobros', lista('cartera')], ['Cobros', ir('cobros')], ['Deudas por cliente', ir('deudas')]].concat(veCobros() ? [['Cobros y pagos (Golden)', ir('goldenmargen')]] : []).concat(esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && CAJA_APP ? [['Caja (efectivo)', ir('caja')]] : [])],
     ['Listados', [['Histórico de Golden', ir('golden')]].concat(veCifras() ? [['Informes para Jorge', ir('gestoria')], ['Panel de la empresa', ir('panel')], ['Panel comercial', () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank')], ['Resumen y correo', ir('resumen')]] : [])
       .concat(veSueldos() && veMargenes() ? [['Cuenta de resultados', ir('pyg')]] : []).concat(esOficina() && veCifras() ? [['Oficina · Jarvis', ir('oficina')]] : []).concat(esOficina() ? [['Secretaría hoy', ir('secretaria')]] : [])],
-    ['Utilidades', [['Chat', ir('chat')], ['Incidencias', ir('incidencias')], ['Registro de cambios', ir('registro')], ['Ayuda y guía', ir('ayuda')], ['Mi perfil', ir('perfil')], ['Ver el inicio del móvil', () => { LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); }]]]];
+    ['Utilidades', [['Chat', ir('chat')], ['Incidencias', ir('incidencias')], ['Registro de cambios', ir('registro')], ['Ayuda y guía', ir('ayuda')], ['Mi perfil', ir('perfil')], ['🏠 Menú de la app (el de todos)', aMenuApp]]]];
   const menu = h('div', { class: 'menu' }, ...MENU.map(([t, its]) => { const d = h('div', {}, h('button', { onclick: e => { e.stopPropagation(); const ab = d.classList.contains('ab'); cerrar(); if (!ab) d.classList.add('ab'); }, onmouseenter: () => { if (menu.querySelector('.ab') && !d.classList.contains('ab')) { cerrar(); d.classList.add('ab'); } } }, t),
-    h('div', { class: 'sub' }, ...its.map(([n, f]) => h('button', { onclick: e => { e.stopPropagation(); cerrar(); f(); } }, n)))); return d; }));
+    h('div', { class: 'sub' }, ...its.map(([n, f]) => { const x = EXPLICA[f.v]; return h('button', { title: x ? x[2] : null, onclick: e => { e.stopPropagation(); cerrar(); f(); } }, n + (x && x[0] === 'aun' ? ' ⏳' : '')); }))); return d; }));
   function cerrar() { menu.querySelectorAll('.ab').forEach(x => x.classList.remove('ab')); }
   if (!window.__deskCierra) { window.__deskCierra = 1; document.addEventListener('click', () => document.querySelectorAll('.desk .menu .ab').forEach(x => x.classList.remove('ab'))); }
   const B = [['albaranes', '🧾', 'Albaranes de venta'], ['facturas', '📄', 'Facturas emitidas'], ['clientes', '👥', 'Clientes'], ['articulos', '🥬', 'Artículos'], ['proveedores', '🚛', 'Proveedores'], ['cartera', '💰', 'Cartera de cobros']];
-  const barra = h('div', { class: 'barra' }, ...B.map(([k, ic, t]) => h('button', { class: k === tab ? 'on' : '', onclick: lista(k) }, h('b', {}, ic), t)),
+  const barra = h('div', { class: 'barra' }, ...B.map(([k, ic, t]) => h('button', { class: k === tab ? 'on' : '', title: (EXPLICA['tab:' + k] || [])[2] || null, onclick: lista(k) }, h('b', {}, ic), t + (EXPLICA['tab:' + k] && EXPLICA['tab:' + k][0] === 'aun' ? ' ⏳' : ''))),
     h('button', { class: state.view === 'whatsapp' ? 'on' : '', onclick: ir('whatsapp') }, h('b', {}, '📥'), 'Pedidos entrantes'), h('button', { class: state.view === 'prefacturas' ? 'on' : '', onclick: ir('prefacturas') }, h('b', {}, '📤'), 'Facturas para Golden'),
     h('button', { class: state.view === 'cobros' ? 'on' : '', onclick: ir('cobros') }, h('b', {}, '💶'), 'Cobros'), h('button', { class: state.view === 'deudas' ? 'on' : '', onclick: ir('deudas') }, h('b', {}, '🧮'), 'Deudas'),
     veCifras() && esOficina() ? h('button', { class: state.view === 'panel' ? 'on' : '', onclick: ir('panel') }, h('b', {}, '📊'), 'Panel') : null);
@@ -7043,7 +7087,7 @@ function deskTira() {
   let t = document.getElementById('desk-tira');
   if (!deskActivo() || state.view === 'inicio') { if (t) t.remove(); document.documentElement.classList.remove('desk-on'); return; }
   if (!document.getElementById('desk-css')) document.head.append(h('style', { id: 'desk-css' }, DESK_CSS));
-  const nueva = h('div', { id: 'desk-tira', class: 'desk tira' }, h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'x', onclick: () => go('inicio') }, '🏠 Volver a mis listas')), ...deskCabecera(null));
+  const nueva = h('div', { id: 'desk-tira', class: 'desk tira' }, h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'x', onclick: () => go('inicio') }, '🖥️ Volver a mis listas'), h('button', { class: 'x', title: 'El menú de la app, el de todos (con fichar)', onclick: aMenuApp }, '🏠 Menú de la app')), ...deskCabecera(null), explicaLinea(state.view));
   if (t) t.replaceWith(nueva); else document.body.prepend(nueva);
   document.documentElement.classList.add('desk-on'); document.documentElement.style.setProperty('--desk-h', nueva.offsetHeight + 'px');
 }
@@ -7108,7 +7152,7 @@ async function vistaEscritorio(tab) {
     h('button', { onclick: () => { const f = tablaExp(); verPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '👁 Ver'),
     h('button', { onclick: () => { const f = tablaExp(); bajarPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '📄 PDF'));
   const conSel = f => () => { if (!selR) { toast('Primero pulsa una línea de la lista', 'err'); return; } f(selR); };
-  const accs = T.ficha ? h('div', { class: 'vt', style: 'gap:6px;flex-wrap:wrap' },
+  const accs = T.ficha ? h('div', { class: 'vt accs', style: 'gap:6px;flex-wrap:wrap' },
     h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', onclick: () => fichaDesk(null) }, '➕ Nuevo ' + T.ficha.nombre),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(fichaDesk) }, '✏️ Abrir / modificar'),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(bajaDesk) }, bajas ? '✅ Volver a dar de alta' : '🚫 Dar de baja'),
@@ -7146,8 +7190,8 @@ async function vistaEscritorio(tab) {
   const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
   $app.replaceChildren(h('div', { class: 'desk' },
-    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
-    h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, accs, rej)), est));
+    h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('button', { class: 'bguia menuapp', title: 'El menú de la app, el de todos (con fichar)', onclick: aMenuApp }, '🏠 Menú de la app'), h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
+    h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, explicaLinea('tab:' + tab), accs, rej)), est));
   if (LS.get('fj_desk_guia_dia', '') !== hoy()) { LS.set('fj_desk_guia_dia', hoy()); verGuia(); }
   else if (sessionStorage.getItem('fj_guia_abierta')) { verGuia(); const y = Number(sessionStorage.getItem('fj_guia_scroll') || 0); setTimeout(() => { const v = guiaBox.closest('.ventana'); if (v) v.scrollTop = y; }, 50); }   // la guía sale sola la primera vez de cada día
   function pinta() {
@@ -7170,10 +7214,10 @@ async function vistaEscritorio(tab) {
 /* Árbol de la izquierda, como el de Golden (Tito, 8/12/2026: «que Carmen se maneje como si estuviera en Golden Soft, pero mejorado»).
    Mismos nombres que en Golden; arriba «Mis favoritos» (los de Carmen en Golden). Cada grupo se abre y se cierra (queda recordado). */
 function deskArbol(tab) {
-  const ir = v => () => go(v), lista = k => () => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); };
-  const caja = n => () => { LS.set('fj_caja_n', n); go('caja'); };
+  const ir = v => Object.assign(() => go(v), { v }), lista = k => Object.assign(() => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); }, { v: 'tab:' + k });
+  const caja = n => Object.assign(() => { LS.set('fj_caja_n', n); go('caja'); }, { v: 'caja' });
   const hayCaja = esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && CAJA_APP;
-  const fac = () => { LS.set('fj_compras_modo', 'recib'); go('compras'); };
+  const fac = Object.assign(() => { LS.set('fj_compras_modo', 'recib'); go('compras'); }, { v: 'compras' });
   const G = [
     ['⭐ Mis favoritos', [['📥', 'Pedidos entrantes', ir('whatsapp')], ['🧾', 'Albaranes', lista('albaranes'), 'albaranes'], ['📄', 'Facturas', lista('facturas'), 'facturas'], ['👥', 'Clientes', lista('clientes'), 'clientes'], ['🥬', 'Artículos', lista('articulos'), 'articulos'],
       ['🚛', 'Proveedores', lista('proveedores'), 'proveedores'], ['💶', 'Cobros', ir('cobros')], veCobros() ? ['💸', 'Pagos', ir('goldenmargen')] : null, hayCaja ? ['💵', 'Caja 1 · cobros de clientes', caja(1)] : null, hayCaja ? ['💵', 'Caja 2 · gastos y varios', caja(2)] : null]],
@@ -7189,7 +7233,7 @@ function deskArbol(tab) {
   return h('div', { class: 'arbol' }, ...G.map(([t, its], gi) => { const g = h('div', { class: 'g' + (gi === 0 ? ' fav' : '') + (cerr[t] ? ' cerrado' : '') });
     const flecha = h('i', {}, cerr[t] ? '⊞' : '⊟');
     g.append(h('button', { onclick: () => { const c = g.classList.toggle('cerrado'); flecha.textContent = c ? '⊞' : '⊟'; cerr[t] = c; LS.set('fj_desk_arbol', cerr); } }, flecha, t),
-      h('div', { class: 'its' }, ...its.filter(Boolean).map(([ic, n, f, k]) => h('button', { class: 'it' + (k && k === tab ? ' on' : ''), onclick: f }, ic + ' ' + n))));
+      h('div', { class: 'its' }, ...its.filter(Boolean).map(([ic, n, f, k]) => { const x = EXPLICA[f.v]; return h('button', { class: 'it' + (k && k === tab ? ' on' : ''), title: x ? x[2] : null, onclick: f }, ic + ' ' + n + (x && x[0] === 'aun' ? ' ⏳' : '')); })));
     return g; }));
 }
 /* Guía de Carmen: sale sola la primera vez de cada día y con «❓ Guía de Carmen». Dónde está cada cosa de Golden, las cajas y lo que le falta. */
@@ -7205,10 +7249,10 @@ function deskGuia(box) {
   box.replaceChildren(h('div', { class: 'guia' }, h('button', { class: 'bt cerrar', onclick: () => { box.replaceChildren(); sessionStorage.removeItem('fj_guia_abierta'); } }, '✖ Cerrar (vuelve con «❓ Guía de Carmen»)'),
     h('h3', {}, '👋 Hola, ' + nombre + '. Esto es tu Golden dentro de nuestra app'),
     h('div', {}, 'A la izquierda tienes el mismo árbol que en Golden (Ventas, Compras, Almacén, Tesorería, Informes) y arriba tus favoritos. Un clic abre la lista; doble clic en una línea abre la ficha. ',
-      h('b', {}, 'Estamos en prueba piloto: '), 'Golden sigue siendo lo de verdad; lo que hagas en Golden, apúntalo también aquí. Así lo vemos todos al momento.'),
+      h('b', {}, 'Estamos en prueba piloto: '), 'Golden sigue siendo lo de verdad: los pedidos, los albaranes y las facturas se siguen haciendo allí (lo marcado con ⏳ aquí todavía no se usa). Aquí apuntas la caja, confirmas el banco, das de alta o cambias clientes, artículos y proveedores, y miras deudas y avisos.'),
     h('h4', {}, '1. Dónde está cada cosa (Golden → aquí)'),
     h('table', {}, h('tbody', {},
-      fila('Ventas › Albaranes y Facturas', 'Ventas › Albaranes · Facturas (las facturas de Golden llegan solas cada día)'),
+      fila('Ventas › Albaranes y Facturas', 'Ventas › Albaranes ⏳ · Facturas (las facturas de Golden llegan solas cada mañana, de lunes a viernes)'),
       fila('Ficheros › Clientes, Artículos, Proveedores', 'Ventas › Clientes · Almacén › Artículos · Compras › Proveedores'),
       fila('Tesorería › Cobros y Pagos', 'Tesorería › Cobros · Cartera de cobros · Cobros y pagos (llegan solos de Golden)'),
       fila(h('b', {}, 'Tus Excel CAJA1 y CAJA2'), h('b', {}, 'Tesorería › Caja 1 · Caja 2 ← aquí apuntas la caja (ya no hace falta el Excel cuando lo diga Tito)')),
@@ -7218,6 +7262,11 @@ function deskGuia(box) {
       h('b', {}, 'Ya no es Debe/Haber: '), 'Jorge quiere solo «entra efectivo» (fecha, cuánto, de quién y qué factura) y «sale efectivo» (fecha, cuánto, a quién y qué factura o ticket). El saldo sale solo. Jorge lo ve a la vez desde su usuario. Empiezan con el saldo de tus últimas hojas (3/12): Caja 1 2.647,22 € y Caja 2 1.902,27 €. ',
       h('b', {}, 'Cada día: '), 'apunta todo el efectivo que ha entrado o salido ese día, uno por uno, y al acabar cuenta el dinero: tiene que ser igual que «Saldo ahora». Mientras los albaranes se hagan en Golden, los cobros en efectivo NO entran solos: los apuntas tú en la Caja 1 con el número de factura. Arriba de cada caja tienes «📝 Cómo se apunta» y si hoy ya hay algo apuntado. ', h('b', {}, 'Si en el Excel apuntaste algo después del 3/12, apúntalo aquí con su fecha. '), 'Si te equivocas: abre el apunte y pulsa «✏️ Corregir» (con el motivo) o «🚫 Anular». Nada se borra.'),
     h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: caja(1) }, '💵 Abrir la Caja 1'), h('button', { onclick: caja(2) }, '💵 Abrir la Caja 2')),
+    h('h4', {}, 'Para qué sirve cada cosa (pulsa el nombre para ir)'),   // solo lo que su usuario puede abrir (como en el menú)
+    h('div', { class: 'sub', style: 'margin-bottom:4px' }, 'Lo marcado con ⏳ todavía no se usa: los pedidos y los albaranes se siguen haciendo en Golden. Cuando empecemos con la app, se usará. Si pasas el ratón por un botón del menú o del árbol, también te dice para qué sirve.'),
+    ...['ok', 'aun'].map(est => h('div', { style: 'margin:6px 0' }, h('b', {}, est === 'ok' ? '✅ Ya lo usas:' : '⏳ Todavía no (se hace en Golden):'),
+      ...Object.entries(EXPLICA).filter(([k, x]) => x[0] === est && !['cliente', 'proveedores', 'catalogo', 'perfil'].includes(k) && puedeVerK(k)).map(([k, x]) => h('div', { style: 'margin:4px 0 4px 6px;line-height:1.4' },
+        h('button', { class: 'lnk', onclick: k.startsWith('tab:') ? lista(k.slice(4)) : k === 'caja' ? caja(1) : k === 'compras' ? ir('compras', { fj_compras_modo: 'recib' }) : ir(k) }, x[1]), ' — ', x[2])))),
     h('h4', {}, 'Dar de alta o cambiar clientes, artículos y proveedores (como en Ficheros de Golden)'),
     h('div', {}, 'Abre la lista (Clientes, Artículos o Proveedores), ', h('b', {}, 'pulsa una línea'), ' y usa los botones de arriba: «➕ Nuevo», «✏️ Abrir / modificar» (también con doble clic: datos, correo, teléfono, NIF…) o «🚫 Dar de baja». Dar de baja no borra nada: se puede volver a dar de alta marcando «Ver solo los dados de baja». Usa el mismo código que en Golden.'),
     h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: lista('clientes') }, '👥 Clientes'), h('button', { onclick: lista('articulos') }, '🥬 Artículos'), h('button', { onclick: lista('proveedores') }, '🚛 Proveedores')),
@@ -7301,16 +7350,19 @@ function vistaMas() {
   /* Tito, 2/12/2026: Carmen trabaja con Golden Soft; su Inicio sale por defecto «Como Golden» (Ficheros, Ventas, Compras, Tesorería, Listados). */
   const esCarmen = /carmen/i.test(state.perfil.nombre || '');
   const modoV = vistaJorge() ? 'jorge' : esCarmen && !carmenHoyPulsado() ? 'todo' : LS.get('fj_vista', esCarmen ? 'golden' : state.perfil.rol === 'compras' ? 'compra' : state.perfil.rol === 'preparador' ? 'reparto' : 'todo');
-  const aCarmen = () => { LS.set('fj_carmen_hoy', hoy()); LS.set('fj_vista', 'golden'); LS.set('fj_desk_no', 0); if (deskActivo()) vistaEscritorio(); else vistaMas(); };
+  const aCarmen = () => { sessionStorage.setItem('fj_carmen_ses', '1'); LS.set('fj_vista', 'golden'); LS.set('fj_desk_no', 0); if (deskActivo()) vistaEscritorio(); else vistaMas(); };
   /* «Buenos días, Carmen»: 1) fichar nada más encender, 2) pulsar «🖥️ Carmen» (Tito, 8/12/2026) */
   const carmenDia = esCarmen ? (() => { const est = h('span', { class: 'sub' }, ' Mirando…'), bF = h('button', { class: 'fichar-btn', style: 'margin:6px 0;min-height:64px;font-size:21px' }, '⏱️ Fichar ENTRADA');
-    let abierto = null; const pinta = () => { bF.textContent = abierto ? '⏱️ Fichar SALIDA (al irte)' : '⏱️ Fichar ENTRADA'; bF.classList.toggle('sal', !!abierto); const e = abierto && new Date(abierto.entrada); est.textContent = abierto ? ' ✔ Entrada fichada ' + (hoy(e) === hoy() ? 'hoy' : 'el ' + fechaES(hoy(e)) + ' (¿se te olvidó la salida? avisa a Tito)') + ' a las ' + e.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.' : ' Aún no has fichado hoy.'; };
-    const leer = () => sb.from('fichajes').select('entrada,salida').eq('usuario_id', state.user.id).is('salida', null).order('entrada', { ascending: false }).limit(1).then(q => { abierto = (q.data || [])[0] || null; pinta(); }, () => { est.textContent = ''; });
+    let abierto = null, leido = false; const pinta = () => { bF.textContent = abierto ? '⏱️ Fichar SALIDA (al irte)' : '⏱️ Fichar ENTRADA'; bF.classList.toggle('sal', !!abierto); const e = abierto && new Date(abierto.entrada); est.textContent = abierto ? ' ✔ Entrada fichada ' + (hoy(e) === hoy() ? 'hoy' : 'el ' + fechaES(hoy(e)) + ' (¿se te olvidó la salida? avisa a Tito)') + ' a las ' + e.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.' : ' Aún no has fichado hoy.'; };
+    const leer = () => sb.from('fichajes').select('entrada,salida').eq('usuario_id', state.user.id).is('salida', null).order('entrada', { ascending: false }).limit(1).then(q => { abierto = (q.data || [])[0] || null; leido = !q.error; pinta(); }, () => { est.textContent = ''; });
     bF.onclick = async () => { const ac = abierto ? 'salida' : 'entrada'; if (ac === 'salida' && !await antesDeSalida()) return; bF.disabled = true; const q = await sb.rpc('fichar', { p_accion: ac }); bF.disabled = false; if (q.error) { toast(isNetErr(q.error) ? 'Sin conexión: ficha desde «Mi perfil» (se manda luego).' : msgErr(q.error), 'err'); return; } if (ac === 'entrada') { LS.set('fj_salida_fichada', null); GPS.aplicar(); } toast(ac === 'entrada' ? '✔ Entrada fichada' : '✔ Salida fichada', 'ok'); leer(); };   // igual que en Mi perfil
-    leer(); return h('div', { class: 'card', style: 'border:3px solid #2563eb;background:#eff6ff' }, h('div', { class: 'nombre', style: 'font-size:19px' }, '☀️ Buenos días, Carmen. Empieza así:'),
+    leer(); return h('div', { class: 'card', style: 'border:3px solid #2563eb;background:#eff6ff' }, h('div', { class: 'nombre', style: 'font-size:19px' }, (new Date().getHours() < 14 ? '☀️ Buenos días' : new Date().getHours() < 21 ? '👋 Buenas tardes' : '🌙 Buenas noches') + ', Carmen. Empieza así:'),
       h('div', { style: 'margin-top:6px' }, h('b', {}, '1️⃣ Nada más encender, ficha la entrada.'), est), bF,
-      h('div', { style: 'margin-top:8px' }, h('b', {}, '2️⃣ Pulsa «🖥️ Carmen»'), ' (el botón azul de aquí debajo, o el de «Arriba:») y se abre tu pantalla como Golden, con tu guía. Aquí abajo tienes también todo lo de la app.'),
-      h('button', { class: 'guardar', style: 'width:100%;min-height:56px;font-size:18px;margin-top:6px', onclick: aCarmen }, '🖥️ Carmen: abrir mi pantalla como Golden'),
+      h('div', { style: 'margin-top:8px' }, h('b', {}, '2️⃣ Pulsa «🖥️ Carmen»'), ' (el botón de aquí debajo) y se abre tu pantalla como Golden, con tu guía. Esto sale siempre al abrir la app. Para volver aquí desde tu pantalla: la casita 🏠 o «🏠 Menú de la app». Aquí abajo tienes también todo lo de la app.'),
+      h('button', { class: 'guardar', style: 'width:100%;min-height:56px;font-size:18px;margin-top:6px', onclick: async () => {
+        /* primero fichar (Tito, 8/12/2026): si aún no hay entrada, lo recuerda y ficha con un toque */
+        if (leido && !abierto && confirm('Antes de empezar, ficha la entrada.\n\nAceptar = fichar la entrada ahora y abrir tu pantalla\nCancelar = abrirla sin fichar')) await bF.onclick();
+        aCarmen(); } }, '🖥️ Carmen: abrir mi pantalla como Golden'),
       h('div', { class: 'sub', style: 'margin-top:6px' }, 'Al irte: «⏱️ Fichar SALIDA» aquí o en tu guía.')); })() : null;
   const golden = modoV === 'golden';
   const lab = n => { const l = n.querySelector('.l'); return l ? (n.title || l.textContent) : ''; };
@@ -7394,7 +7446,7 @@ function vistaMas() {
     vistaJorge() ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:54px;font-size:15px', onclick: () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank') }, '🤝 Panel comercial')) : null;
   k.length = 0;
   if (modoV === 'jorge') k.push(saludo, paneles, h('div', { class: 'ini-tit' }, '🧾 Facturas y análisis'), filtro, bloqueGrande, ...resto, cambiaMenu);
-  else k.push(saludo, carmenDia, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, golden ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { LS.set('fj_desk_no', 0); LS.set('fj_carmen_hoy', hoy()); vistaEscritorio(); } }, '🖥️ Abrir la pantalla de ordenador (como Golden)') : null, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
+  else k.push(saludo, carmenDia, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, golden && !esMovilDe() && innerWidth >= 900 ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { LS.set('fj_desk_no', 0); sessionStorage.setItem('fj_carmen_ses', '1'); vistaEscritorio(); } }, '🖥️ Abrir la pantalla de ordenador (como Golden)') : null, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
   { const ver = h('div', { class: 'sub', style: 'text-align:center;margin-top:18px' }, 'Versión de la app: ' + APP_VERSION.replace('ferjusanz-', ''));
     const bVer = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: async () => { if (await confirmar('Se cargará la última versión de la app. No se pierde ningún dato. ¿Seguir?')) actualizarApp(); } }, '🔄 Buscar versión nueva');
     k.push(ver, bVer);
