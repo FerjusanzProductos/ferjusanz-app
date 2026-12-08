@@ -4,6 +4,7 @@ _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
 - 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
+- 🔴 **Carmen, 9/12: activar los avisos de pagos** en el ordenador y en su móvil (botón «🔔 Activar avisos de pagos» arriba de «📋 Tu plan de hoy», luego «Permitir»). Comprobar después que sale en `push_suscripciones`.
 - 🔴 **Carmen, 9/12: seguir «📋 Tu plan de hoy»** (sale al abrir la app, debajo de fichar, y arriba de su guía): leer «📖 Guías con fotos», meter en Golden lo del viernes 4 y sábado 5, completar correos/teléfonos/NIF/direcciones de clientes, comprobar cobros y apuntar la caja (además del Excel).
 - 🔴 **Carmen: avisos de cobro** (normal v818, 6/12/2026): cada mañana, Más › Deudas › **«📣 Quién debe y avisos»**: arriba «Hoy toca recordar el pago (N)». Abrir el mensaje de cada uno, revisarlo y mandarlo con «📲 Enviar por WhatsApp» o «📋 Copiar» (nunca sale solo). Al mandarlo deja de salir; si paga (Golden o banco confirmado), también. A Tito le llega a las 8:37 (L-V) el aviso «Avisos de cobro: a quién recordar hoy».
 - 🟡 **Carmen o Tito: poner en cada cliente «A quién saludamos»** (ficha del cliente, nombre de la persona: p. ej. Álvaro en Bar Molinero). Si está vacío, los mensajes dicen solo «Buenas tardes:».
