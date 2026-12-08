@@ -4966,8 +4966,9 @@ async function abrirFacturaGolden(f) {
     if (f.compra) r.data = (r.data || []).map(l => Object.assign({}, l, { albaran: '', importe: Math.round((Number(l.neto) || 0) * (1 + (Number(l.iva) || 0) / 100) * 100) / 100 }));
     const t = () => goldenFacturaTabla(f, r.data || []), tit = (f.compra ? 'Compra ' : 'Factura ') + f.numero, nom = tit.replace(' ', '_');
     const kids = [h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px' },
-      h('button', { class: 'guardar', onclick: () => { const x = t(); bajarPdfTabla(nom, tit, x.info, x.filas, [16, 9, 34, 9, 9, 10, 7, 13]); } }, '📄 PDF'),
-      h('button', { class: 'ghost', onclick: () => { const x = t(); bajarXlsx(nom, tit, [[tit], ...x.info.map(i => [i]), [], ...x.filas], x.info.length + 2); } }, '📊 Excel'))]; let alb = null;
+      h('button', { class: 'guardar', onclick: () => { const x = t(); verPdfTabla(nom, tit, x.info, x.filas, [16, 9, 34, 9, 9, 10, 7, 13]); } }, '👁 Ver'),
+      h('button', { class: 'ghost', onclick: () => { const x = t(); bajarPdfTabla(nom, tit, x.info, x.filas, [16, 9, 34, 9, 9, 10, 7, 13]); } }, '📄 Descargar PDF'),
+      h('button', { class: 'ghost', onclick: () => { const x = t(); bajarXlsx(nom, tit, [[tit], ...x.info.map(i => [i]), [], ...x.filas], x.info.length + 2); } }, '📊 Descargar Excel'))]; let alb = null;
     (r.data || []).forEach(l => { if (l.albaran !== alb) { alb = l.albaran; if (alb) kids.push(h('div', { class: 'letra' }, alb)); }
       kids.push(h('div', { class: 'card fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, l.descripcion), h('div', { class: 'sub' }, num(l.cantidad) + ' × ' + eur(l.precio) + '\u00a0€' + (l.iva ? ' · IVA ' + num(l.iva) + ' %' : ''))), h('b', {}, eur(l.importe) + '\u00a0€'))); });
     cuerpo.replaceChildren(...(kids.length ? kids : [h('p', { class: 'vacio' }, 'Sin líneas.')]));
@@ -7009,7 +7010,9 @@ html.desk-on header{top:var(--desk-h,96px)}.desk .sub{z-index:40}
 .desk .guia h3{margin:4px 0 6px;font-size:17px}.desk .guia h4{margin:10px 0 4px;font-size:14px;color:#1e3f6f}.desk .guia table{width:auto;margin:2px 0 4px}.desk .guia td{white-space:normal;max-width:none;border-color:#f3e3b5;padding:3px 8px}
 .desk .guia .falta{display:flex;flex-wrap:wrap;gap:6px}.desk .guia .falta button,.desk .guia .bt{border:1px solid #b45309!important;background:#fff!important;padding:4px 10px!important;border-radius:4px!important;cursor:pointer!important}
 .desk .guia .falta button.ok{border-color:#16a34a!important;color:#166534!important}.desk .guia .cerrar{float:right}`;
-const deskActivo = () => !!state.perfil && innerWidth >= 900 && !LS.get('fj_desk_no', 0) && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
+/* Tito, 8/12/2026: Carmen empieza cada día en el Inicio de todos (fichar y pulsar «🖥️ Carmen»); su pantalla como Golden, al pulsarlo */
+const carmenHoyPulsado = () => !/carmen/i.test((state.perfil && state.perfil.nombre) || '') || LS.get('fj_carmen_hoy', '') === hoy();
+const deskActivo = () => !!state.perfil && innerWidth >= 900 && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
 /* Menú y barra del escritorio: los mismos en el escritorio y encima de cualquier otra pantalla (Tito: «que todo esté conectado»). */
 function deskCabecera(tab) {
   const ir = v => () => go(v), lista = k => () => { LS.set('fj_desk_tab', k); if (state.view === 'inicio') vistaEscritorio(k); else go('inicio'); };
@@ -7089,6 +7092,7 @@ async function vistaEscritorio(tab) {
   const info = () => [(T.fechas ? 'Del ' + fechaES(desde.value) + ' al ' + fechaES(hasta.value) : 'A ' + fechaES(hoy())) + (busca.value.trim() ? ' · buscando «' + busca.value.trim() + '»' : '')];
   const nom = () => T.t.replace(/ \(.*\)$/, '') + '_' + hoy();
   const exp = h('span', { class: 'exp' }, h('button', { onclick: () => { const f = tablaExp(); bajarXlsx(nom(), T.t, [[T.t], ...info().map(i => [i]), [], ...f], info().length + 2); } }, '📊 Excel'),
+    h('button', { onclick: () => { const f = tablaExp(); verPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '👁 Ver'),
     h('button', { onclick: () => { const f = tablaExp(); bajarPdfTabla(nom(), T.t, info(), f, T.cols.map(c => c[1] === 'cliente_nombre' || c[1] === 'nombre' || c[1] === 'observacion' ? 26 : c[1] === 'direccion' || c[1] === 'concepto' ? 18 : c[2] === 'e' ? 10 : 8)); } }, '📄 PDF'));
   const vt = h('div', { class: 'vt' }, T.t, T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
@@ -7166,7 +7170,7 @@ function deskGuia(box) {
     h('div', { class: 'falta', style: 'margin-top:6px' }, h('button', { onclick: caja(1) }, '💵 Abrir la Caja 1'), h('button', { onclick: caja(2) }, '💵 Abrir la Caja 2')),
     h('h4', {}, '3. Lo que te falta (pulsa para ir)'), falta,
     h('h4', {}, 'Cada día (mientras los pedidos, albaranes y facturas siguen en Golden)'),
-    h('div', { class: 'falta' }, ...[['💵 1. Caja 1 (cobros en efectivo)', caja(1)], ['💵 1. Caja 2 (gastos y varios)', caja(2)], ['🟠 2. Cobros que apuntar en Golden', ir('deudas', { fj_deudas_modo: 'albaranes' })], ['🏦 3. Banco › Sin confirmar', ir('banco', { fj_banco_filtro: 'pend' })],
+    h('div', { class: 'falta' }, ...[['⏱️ 0. Fichar (entrada al llegar, salida al irte)', ir('perfil')], ['💵 1. Caja 1 (cobros en efectivo)', caja(1)], ['💵 1. Caja 2 (gastos y varios)', caja(2)], ['🟠 2. Cobros que apuntar en Golden', ir('deudas', { fj_deudas_modo: 'albaranes' })], ['🏦 3. Banco › Sin confirmar', ir('banco', { fj_banco_filtro: 'pend' })],
       ['📣 4. Quién debe y avisos', ir('deudas', { fj_deudas_modo: 'clientes' })], ['📥 5. Pedidos entrantes (WhatsApp)', ir('whatsapp')], ['📄 6. Facturas de compra', ir('compras', { fj_compras_modo: 'recib' })]].map(([t, f]) => h('button', { onclick: f }, t))),
     h('div', { class: 'sub' }, 'El 2 abre Deudas › «Facturas por cobrar» (arriba, en naranja, los que hay que marcar cobrados en Golden); el 4, Deudas › «📣 Quién debe y avisos». Con «← Volver» regresas aquí.'),
     h('h4', {}, '4. A fin de mes'),
@@ -7243,7 +7247,18 @@ function vistaMas() {
   const ESPECIAL = { reparto: ['Preparar y repartir', ['Preparar', 'Camino de los pedidos', 'Hoja de carga', 'Reparto', 'Entregas', 'Albaranes', 'Ruta', 'Cobros']], compra: ['Compra en Mercamadrid', ['Hoja de compra para hoy', 'Hoja de compra por cliente', 'A quién compramos hoy', 'Compras', 'Facturas de proveedores', 'Precios de compra del día', 'Hoja de carga']] };
   /* Tito, 2/12/2026: Carmen trabaja con Golden Soft; su Inicio sale por defecto «Como Golden» (Ficheros, Ventas, Compras, Tesorería, Listados). */
   const esCarmen = /carmen/i.test(state.perfil.nombre || '');
-  const modoV = vistaJorge() ? 'jorge' : LS.get('fj_vista', esCarmen ? 'golden' : state.perfil.rol === 'compras' ? 'compra' : state.perfil.rol === 'preparador' ? 'reparto' : 'todo');
+  const modoV = vistaJorge() ? 'jorge' : esCarmen && !carmenHoyPulsado() ? 'todo' : LS.get('fj_vista', esCarmen ? 'golden' : state.perfil.rol === 'compras' ? 'compra' : state.perfil.rol === 'preparador' ? 'reparto' : 'todo');
+  const aCarmen = () => { LS.set('fj_carmen_hoy', hoy()); LS.set('fj_vista', 'golden'); LS.set('fj_desk_no', 0); if (deskActivo()) vistaEscritorio(); else vistaMas(); };
+  /* «Buenos días, Carmen»: 1) fichar nada más encender, 2) pulsar «🖥️ Carmen» (Tito, 8/12/2026) */
+  const carmenDia = esCarmen ? (() => { const est = h('span', { class: 'sub' }, ' Mirando…'), bF = h('button', { class: 'fichar-btn', style: 'margin:6px 0;min-height:64px;font-size:21px' }, '⏱️ Fichar ENTRADA');
+    let abierto = null; const pinta = () => { bF.textContent = abierto ? '⏱️ Fichar SALIDA (al irte)' : '⏱️ Fichar ENTRADA'; bF.classList.toggle('sal', !!abierto); const e = abierto && new Date(abierto.entrada); est.textContent = abierto ? ' ✔ Entrada fichada ' + (hoy(e) === hoy() ? 'hoy' : 'el ' + fechaES(hoy(e)) + ' (¿se te olvidó la salida? avisa a Tito)') + ' a las ' + e.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.' : ' Aún no has fichado hoy.'; };
+    const leer = () => sb.from('fichajes').select('entrada,salida').eq('usuario_id', state.user.id).is('salida', null).order('entrada', { ascending: false }).limit(1).then(q => { abierto = (q.data || [])[0] || null; pinta(); }, () => { est.textContent = ''; });
+    bF.onclick = async () => { const ac = abierto ? 'salida' : 'entrada'; if (ac === 'salida' && !await antesDeSalida()) return; bF.disabled = true; const q = await sb.rpc('fichar', { p_accion: ac }); bF.disabled = false; if (q.error) { toast(isNetErr(q.error) ? 'Sin conexión: ficha desde «Mi perfil» (se manda luego).' : msgErr(q.error), 'err'); return; } if (ac === 'entrada') { LS.set('fj_salida_fichada', null); GPS.aplicar(); } toast(ac === 'entrada' ? '✔ Entrada fichada' : '✔ Salida fichada', 'ok'); leer(); };   // igual que en Mi perfil
+    leer(); return h('div', { class: 'card', style: 'border:3px solid #2563eb;background:#eff6ff' }, h('div', { class: 'nombre', style: 'font-size:19px' }, '☀️ Buenos días, Carmen. Empieza así:'),
+      h('div', { style: 'margin-top:6px' }, h('b', {}, '1️⃣ Nada más encender, ficha la entrada.'), est), bF,
+      h('div', { style: 'margin-top:8px' }, h('b', {}, '2️⃣ Pulsa «🖥️ Carmen»'), ' (el botón azul de aquí debajo, o el de «Arriba:») y se abre tu pantalla como Golden, con tu guía. Aquí abajo tienes también todo lo de la app.'),
+      h('button', { class: 'guardar', style: 'width:100%;min-height:56px;font-size:18px;margin-top:6px', onclick: aCarmen }, '🖥️ Carmen: abrir mi pantalla como Golden'),
+      h('div', { class: 'sub', style: 'margin-top:6px' }, 'Al irte: «⏱️ Fichar SALIDA» aquí o en tu guía.')); })() : null;
   const golden = modoV === 'golden';
   const lab = n => { const l = n.querySelector('.l'); return l ? (n.title || l.textContent) : ''; };
   let lista = modoV === 'jorge' ? defs.filter(([t]) => t === 'Facturas y análisis' || t === 'Equipo y avisos' || t === 'Clientes y productos') : defs; const esp = ESPECIAL[modoV];
@@ -7275,7 +7290,7 @@ function vistaMas() {
   const enCirculos = LS.get('fj_menu_circ', false);
   const cambiaMenu = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:14px', onclick: () => { LS.set('fj_menu_circ', !enCirculos); vistaMas(); } }, enCirculos ? '▦ Ver el menú nuevo, más corto' : '◯ Ver el menú en círculos, como antes');
   /* Elegir qué va arriba en grande: en UNA línea (antes «Compra» se quedaba sola abajo) */
-  const filtro = h('div', { class: 'ini-filtro' }, h('span', { class: 'sub' }, 'Arriba:'), ...[['todo', 'Todo'], ['reparto', '🧑‍✈️ Reparto'], ['compra', '🛒 Compra']].concat(esOficina() ? [['jorge', '🧾 Jorge']] : []).concat(esCarmen || state.perfil.rol === 'admin' ? [['golden', '🖥️ Carmen']] : []).map(([m, n]) => h('button', { class: 'chip' + (modoV === m ? ' on' : ''), title: m === 'jorge' ? 'Solo facturas, análisis y equipo (el menú de Jorge)' : m === 'reparto' ? 'Preparar y repartir' : m === 'compra' ? 'Compra en Mercamadrid' : m === 'golden' ? 'El inicio de Carmen, ordenado como Golden Soft' : 'Todo', onclick: () => { LS.set('fj_vista', m); vistaMas(); } }, n)));
+  const filtro = h('div', { class: 'ini-filtro' }, h('span', { class: 'sub' }, 'Arriba:'), ...[['todo', 'Todo'], ['reparto', '🧑‍✈️ Reparto'], ['compra', '🛒 Compra']].concat(esOficina() ? [['jorge', '🧾 Jorge']] : []).concat(esCarmen || state.perfil.rol === 'admin' ? [['golden', '🖥️ Carmen']] : []).map(([m, n]) => h('button', { class: 'chip' + (modoV === m ? ' on' : ''), title: m === 'jorge' ? 'Solo facturas, análisis y equipo (el menú de Jorge)' : m === 'reparto' ? 'Preparar y repartir' : m === 'compra' ? 'Compra en Mercamadrid' : m === 'golden' ? 'El inicio de Carmen, ordenado como Golden Soft' : 'Todo', onclick: () => { if (m === 'golden' && esCarmen) { aCarmen(); return; } LS.set('fj_vista', m); vistaMas(); }, style: m === 'golden' && esCarmen && !carmenHoyPulsado() ? 'outline:3px solid #2563eb;outline-offset:2px;font-weight:800' : '' }, n)));
   const [saludo, ...banners] = k; const resto = []; let bloqueGrande = null;
   if (enCirculos) lista.forEach(([t, it]) => resto.push(...rosco(t, ...it)));
   else {
@@ -7326,7 +7341,7 @@ function vistaMas() {
     vistaJorge() ? null : h('button', { class: 'ghost', style: 'flex:1;min-height:54px;font-size:15px', onclick: () => window.open('https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh', '_blank') }, '🤝 Panel comercial')) : null;
   k.length = 0;
   if (modoV === 'jorge') k.push(saludo, paneles, h('div', { class: 'ini-tit' }, '🧾 Facturas y análisis'), filtro, bloqueGrande, ...resto, cambiaMenu);
-  else k.push(saludo, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, golden ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { LS.set('fj_desk_no', 0); vistaEscritorio(); } }, '🖥️ Abrir la pantalla de ordenador (como Golden)') : null, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
+  else k.push(saludo, carmenDia, bmr, panelHoy(), paneles, h('div', { class: 'ini-tit' }, enCirculos ? 'Menú' : golden ? '🖥️ Inicio de Carmen (como Golden)' : 'Lo de cada día'), filtro, golden ? h('button', { class: 'guardar', style: 'width:100%;position:static;margin:6px 0', onclick: () => { LS.set('fj_desk_no', 0); LS.set('fj_carmen_hoy', hoy()); vistaEscritorio(); } }, '🖥️ Abrir la pantalla de ordenador (como Golden)') : null, bloqueGrande, tarj, ...banners, ...resto, cambiaMenu);
   { const ver = h('div', { class: 'sub', style: 'text-align:center;margin-top:18px' }, 'Versión de la app: ' + APP_VERSION.replace('ferjusanz-', ''));
     const bVer = h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:6px', onclick: async () => { if (await confirmar('Se cargará la última versión de la app. No se pierde ningún dato. ¿Seguir?')) actualizarApp(); } }, '🔄 Buscar versión nueva');
     k.push(ver, bVer);
@@ -17828,6 +17843,8 @@ function tablaPdf(titulo, info, filas, anchos) {
 const nomArchivo = t => String(t).replace(/[\\\/:*?"<>|\s]+/g, '_');
 const bajarXlsx = (nombre, hoja, filas, cab) => ljBajar(new File([tablaXlsx(hoja, filas, cab)], nomArchivo(nombre) + '.xlsx', { type: LJ_MIME.xlsx }));
 const bajarPdfTabla = (nombre, titulo, info, filas, anchos) => ljBajar(new File([tablaPdf(titulo, info, filas, anchos)], nomArchivo(nombre) + '.pdf', { type: 'application/pdf' }));
+/* Tito, 8/12/2026: «poder ver… sin necesidad de descargar»: el mismo PDF, abierto en el visor de la app */
+const verPdfTabla = (nombre, titulo, info, filas, anchos) => verArchivoLocal(new File([tablaPdf(titulo, info, filas, anchos)], nomArchivo(nombre) + '.pdf', { type: 'application/pdf' }), titulo);
 /* Una factura de Golden: líneas en tabla (el importe de Golden ya lleva el IVA) */
 function goldenFacturaTabla(f, L) {
   const r2 = x => Math.round(x * 100) / 100, base = Number(f.base) || 0, total = Number(f.total) || 0;
