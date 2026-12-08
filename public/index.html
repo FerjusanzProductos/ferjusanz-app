@@ -16142,12 +16142,26 @@ function comOfertasPrivadas(recargar) {
     const pend = l && !l.error ? l.data || [] : [];
     const admin = state.perfil && state.perfil.rol === 'admin';
     const decidir = async (x, estado) => { const r = await sb.from('lista_ofertas').update({ estado, decidido_at: new Date().toISOString() }).eq('id', x.id); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast(estado === 'aprobado' ? 'Aprobada' : 'Rechazada', 'ok'); recargar(); };
+    const alta = 'https://www.ferjusanz-frutas-verduras.es/lista-de-ofertas/';
+    const botones = (u, texto) => h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
+      h('button', { class: 'small', onclick: () => window.open(u, '_blank') }, '👁️ Abrir'),
+      h('button', { class: 'small ghost', onclick: async () => { try { await navigator.clipboard.writeText(u); toast('Enlace copiado', 'ok'); } catch (e) { prompt('Copia este enlace:', u); } } }, '📋 Copiar'),
+      h('button', { class: 'small ghost', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(texto + u), '_blank') }, '📲 Enviar por WhatsApp'));
     caja.replaceChildren(
+      // Fijado (Tito 8/12/2026): cómo funciona la Lista de ofertas y el enlace para que se apunten.
+      h('details', { class: 'card' }, h('summary', { class: 'nombre', style: 'cursor:pointer' }, 'ℹ️ Cómo funciona la Lista de ofertas'),
+        h('ol', { class: 'sub', style: 'padding-left:18px;margin:6px 0 0' },
+          h('li', {}, 'Manda a tus clientes el «📣 Enlace para apuntarse» de aquí abajo.'),
+          h('li', {}, 'Cuando alguien se apunta, te llega un aviso al móvil y a Telegram.'),
+          h('li', {}, 'Lo apruebas o lo rechazas aquí mismo (si sale «⚠️ ya parece cliente», ya te compra en Golden).'),
+          h('li', {}, 'Cada semana pon las ofertas con precio y fechas en esta pantalla (o «📆 Renovar una semana»).'),
+          h('li', {}, 'Los martes a las 8:00 sale solo un correo, uno por uno, a los aprobados que dejaron correo.'),
+          h('li', {}, 'A los que solo dejaron teléfono, mándales tú el «🔗 Enlace privado» por WhatsApp.'),
+          h('li', {}, 'Si contestan «baja», se quitan solos; si piden algo, te aviso para que lo atiendas.'))),
+      h('div', { class: 'card' }, h('div', { class: 'nombre' }, '📣 Enlace para apuntarse'), h('div', { class: 'sub' }, 'Página de la web, sin precios. Este sí se puede compartir con cualquiera y en redes.'),
+        botones(alta, 'Apúntese a la Lista de ofertas de Ferjusanz y cada martes le mandamos las ofertas de la semana con su precio: ')),
       url ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '🔗 Enlace privado de ofertas'), h('div', { class: 'sub' }, 'Las ofertas de la semana con su precio. Solo para quien quieras: no lo pongas en redes.'),
-        h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
-          h('button', { class: 'small', onclick: () => window.open(url, '_blank') }, '👁️ Abrir'),
-          h('button', { class: 'small ghost', onclick: async () => { try { await navigator.clipboard.writeText(url); toast('Enlace copiado', 'ok'); } catch (e) { prompt('Copia este enlace:', url); } } }, '📋 Copiar'),
-          h('button', { class: 'small ghost', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent('Las ofertas de esta semana de Ferjusanz, con su precio: ' + url), '_blank') }, '📲 Enviar por WhatsApp'))) : null,
+        botones(url, 'Las ofertas de esta semana de Ferjusanz, con su precio: ')) : null,
       pend.length ? h('div', { class: 'card' }, h('div', { class: 'nombre' }, '⭐ Altas en la Lista de ofertas por aprobar (' + pend.length + ')'),
         ...pend.map(x => h('div', { style: 'border-top:1px solid #e5e7eb;padding-top:6px;margin-top:6px' },
           h('div', { style: 'font-weight:700' }, x.negocio + (x.persona ? ' · ' + x.persona : '')),
