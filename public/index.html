@@ -6320,7 +6320,7 @@ function vistaCliente() {
         ...r.data.map(p => { const fila = h('div', { style: 'border-top:1px solid #bfdbfe;padding-top:8px;margin-top:8px' }, h('div', {}, h('b', {}, ETQ[p.campo] + ': '), p.valor),
           h('div', { class: 'sub' }, 'Confianza ' + p.confianza + ' · fuente: ', /^https?:\/\//.test(p.fuente) ? h('a', { href: p.fuente, target: '_blank', rel: 'noopener' }, p.fuente.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) : p.fuente, p.nota ? ' · ' + p.nota : ''),
           h('div', { style: 'display:flex;gap:8px;margin-top:6px' },
-            h('button', { class: 'ghost small', onclick: () => { /* Tito, 8/12/2026: «Usar» un teléfono borraba el móvil del jefe: el teléfono se AÑADE, no sustituye */ const ya = f[p.campo].value.trim(); f[p.campo].value = p.campo === 'telefono' && ya ? (ya.split(/[\/,;]| y /).some(x => movil9(x) === movil9(p.valor)) ? ya : ya + ' / ' + p.valor) : p.valor; usadas.add(p.id); fila.style.opacity = '.5'; marca(); revisaF(); toast('Puesto en «' + ETQ[p.campo] + '». Pulsa «Guardar cambios».', 'ok'); } }, '✔ Usar'),
+            h('button', { class: 'ghost small', onclick: () => { /* Tito, 8/12/2026: «Usar» un teléfono borraba el móvil del jefe: el teléfono se AÑADE, no sustituye */ const ya = f[p.campo].value.trim(); f[p.campo].value = p.campo === 'telefono' && ya ? (ya.split(/[\/,;]| y /).some(x => movil9(x) === movil9(p.valor)) ? ya : ya + ' / ' + p.valor) : p.valor; if (f[p.campo]._repinta) f[p.campo]._repinta(); usadas.add(p.id); fila.style.opacity = '.5'; marca(); revisaF(); toast('Puesto en «' + ETQ[p.campo] + '». Pulsa «Guardar cambios».', 'ok'); } }, '✔ Usar'),
             h('button', { class: 'ghost small', onclick: async () => { const x = await marcaProp([p.id])('descartado'); if (x.error) { toast(msgErr(x.error), 'err'); return; } fila.remove(); } }, '✖ Descartar')));
           return fila; })));
     })();
@@ -6330,7 +6330,7 @@ function vistaCliente() {
       campo('saludo', 'A quién saludamos en los mensajes (nombre de la persona; si se deja vacío, solo «Buenas tardes:»)', { placeholder: 'Ej.: Álvaro' }),
       campo('alias', 'Motes u otros nombres, separados por comas (así lo reconoce en los pedidos)', { value: (Array.isArray(c.alias) ? c.alias : []).join(', '), placeholder: 'Ej.: el de la esquina, Paco, bar de abajo' }),
       campo('nif', 'NIF / CIF', { autocapitalize: 'characters' }), campo('email', 'Correo electrónico', { type: 'email', inputmode: 'email' }),
-      campo('telefono', 'Teléfono (si son varios, sepáralos con / : p. ej. 650 407 728 / 917 59 49 41)', { type: 'tel', inputmode: 'tel' }), campo('direccion', 'Dirección'),
+      telCasillas(f, c), campo('direccion', 'Dirección'),
       h('div', { style: 'display:grid;grid-template-columns:1fr 2fr;gap:10px' }, campo('codigo_postal', 'C. postal', { inputmode: 'numeric' }), campo('localidad', 'Localidad')),
       h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('codigo', 'Código (si lo dejas vacío se crea solo)'), campo('ruta', 'Ruta (ej. R1)')),
       h('div', { class: 'card' }, h('div', { class: 'nombre', style: 'margin-bottom:8px' }, 'Horario, reparto y plazo de pago'),
@@ -7099,6 +7099,27 @@ const EXPLICA = {
 const puedeVerK = k => ({ goldenmargen: veCobros(), panel: veCifras() && esOficina(), gestoria: veCifras(), caja: esOficina() && veCifras() && typeof CAJA_APP !== 'undefined' && !!CAJA_APP, banco: esOficina() && veCifras() && typeof BANCO_APP !== 'undefined' && !!BANCO_APP, facturasapp: typeof FACTURAR_APP !== 'undefined' && !!FACTURAR_APP })[k] ?? true;
 const explicaLinea = k => { const x = EXPLICA[k]; if (!x) return null; const aun = x[0] === 'aun';
   return h('div', { class: 'que', style: 'padding:5px 10px;font-size:13.5px;line-height:1.35;' + (aun ? 'background:#fff7ed;color:#9a3412;border-bottom:1px solid #fed7aa' : 'background:#eff6ff;color:#1e3a8a;border-bottom:1px solid #bfdbfe') }, h('b', {}, aun ? '⏳ Todavía no se usa · ' : 'ℹ️ Para qué sirve · '), x[2]); };
+/* Teléfonos del cliente en casillas (Tito, 8/12/2026: «añadir así los números de teléfono es una mierda… varias casillas… no puedo ni escribir una barra»):
+   una casilla por teléfono (teclado de números) y otra para de quién es (teclado normal). Se guarda como siempre: «número nombre / número nombre». */
+function telCasillas(f, c) {
+  const oculto = h('input', { type: 'hidden', value: c.telefono || '' }); f.telefono = oculto;
+  const filas = h('div', {});
+  const junta = () => { oculto.value = [...filas.children].map(r => [r._n.value.trim(), r._q.value.trim()].filter(Boolean).join(' ')).filter(x => /\d/.test(x)).join(' / ');
+    oculto.dispatchEvent(new Event('input', { bubbles: true })); };
+  const fila = (num, quien) => { const n = h('input', { type: 'tel', inputmode: 'tel', value: num || '', placeholder: '650 407 728', style: 'flex:1 1 110px;min-width:0;width:auto', 'aria-label': 'Teléfono', oninput: junta });
+    const q = h('input', { type: 'text', value: quien || '', placeholder: 'De quién', style: 'flex:1 1 110px;min-width:0;width:auto', 'aria-label': 'De quién es este teléfono', oninput: junta });
+    const r = h('div', { style: 'display:flex;gap:6px;align-items:center;margin-bottom:6px' }, n, q, h('button', { type: 'button', class: 'ghost small', style: 'flex:0 0 44px;width:44px;min-height:44px;padding:0', title: 'Quitar este teléfono', onclick: () => { r.remove(); if (!filas.children.length) filas.append(fila()); junta(); } }, '✖'));
+    r._n = n; r._q = q; return r; };
+  const trozos = v => String(v || '').split(/[\/,;]| y /).map(x => x.trim()).filter(Boolean);   // igual que tel1(): / , ; o « y »
+  const pinta = p => { const t = p.replace(/^[^\d+(]*/, ''), m = t.match(/^([+(\d][\d\s.()\-]*\d)\s*(.*)$/); filas.append(m ? fila(m[1].trim(), m[2].replace(/^[-–:,]\s*/, '')) : fila('', p)); };
+  trozos(c.telefono).forEach(pinta);
+  if (!filas.children.length) filas.append(fila());
+  /* «Usar» de los datos encontrados añade el teléfono al valor oculto: se vuelve a pintar en casillas */
+  const repinta = () => { filas.replaceChildren(); trozos(oculto.value).forEach(pinta); if (!filas.children.length) filas.append(fila()); };
+  oculto._repinta = repinta;
+  return h('div', { class: 'campo' }, h('div', {}, 'Teléfonos (uno en cada casilla; el primero es el que se usa para llamar y WhatsApp)'), filas, oculto,
+    h('button', { type: 'button', class: 'ghost small', style: 'width:auto;min-height:44px', onclick: () => { const r = fila(); filas.append(r); r._n.focus(); } }, '➕ Otro teléfono'));
+}
 /* En el móvil, siempre la vista de móvil, aunque Chrome esté en «Sitio para ordenador» (Tito, 8/12/2026: «lo quiero ver como móvil y que ella pueda verla como móvil si se mete en el móvil») */
 const esMovilDe = () => { try { return matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700; } catch (e) { return false; } };
 const deskActivo = () => !!state.perfil && innerWidth >= 900 && (!esMovilDe() || sessionStorage.getItem('fj_ver_pc') === '1') && !LS.get('fj_desk_no', 0) && carmenHoyPulsado() && LS.get('fj_vista', /carmen/i.test(state.perfil.nombre || '') ? 'golden' : 'todo') === 'golden';
@@ -7121,6 +7142,8 @@ function deskCabecera(tab) {
   const barra = h('div', { class: 'barra' }, ...B.map(([k, ic, t]) => h('button', { class: k === tab ? 'on' : '', title: (EXPLICA['tab:' + k] || [])[2] || null, onclick: lista(k) }, h('b', {}, ic), t + (EXPLICA['tab:' + k] && EXPLICA['tab:' + k][0] === 'aun' ? ' ⏳' : ''))),
     h('button', { class: state.view === 'prefacturas' ? 'on' : '', onclick: ir('prefacturas') }, h('b', {}, '📤'), 'Facturas para Golden'),
     h('button', { class: state.view === 'cobros' ? 'on' : '', onclick: ir('cobros') }, h('b', {}, '💶'), 'Cobros'), h('button', { class: state.view === 'deudas' ? 'on' : '', onclick: ir('deudas') }, h('b', {}, '🧮'), 'Deudas'),
+    puedeVerK('caja') ? h('button', { class: state.view === 'caja' ? 'on' : '', onclick: ir('caja') }, h('b', {}, '💵'), 'Caja') : null,
+    h('button', { class: state.view === 'paginasclientes' ? 'on' : '', onclick: ir('paginasclientes') }, h('b', {}, '🌐'), 'Portal de clientes'),
     veCifras() && esOficina() ? h('button', { class: state.view === 'panel' ? 'on' : '', onclick: ir('panel') }, h('b', {}, '📊'), 'Panel') : null);
   return [menu, barra];
 }
@@ -18210,13 +18233,14 @@ const CAJA_CONCEPTOS = {
 const CAJAS_N = { 1: 'Caja 1 · 🟠 clientes naranjas', 2: 'Caja 2 · 🔵 clientes azules, gastos y varios' };
 const cajaDeCliente = c => c && c.sin_iva ? 2 : 1;
 const cajaEsSaldo = m => m.concepto === 'Saldo inicial' && m.tipo === 'entrada';   // solo lo pone Claude por SQL (el formulario no lo deja)
-const CAJA_CAMPOS = { caja: 'caja', fecha: 'fecha', tipo: 'entra/sale', importe: 'importe', persona: 'de quién / a quién', nif: 'NIF', concepto: 'concepto', documento: 'factura o justificante', justificante_ruta: 'foto del justificante' };
+const CAJA_CAMPOS = { caja: 'caja', fecha: 'fecha', tipo: 'entra/sale', importe: 'importe', persona: 'de quién / a quién', nif: 'NIF', concepto: 'concepto', documento: 'factura o justificante', justificante_ruta: 'foto del justificante', nota: 'explicación' };
 const cajaFaltaJust = m => !m.cobro && !cajaEsSaldo(m) && !m.documento && !m.justificante_ruta;
 function cajaTextoCambio(c, per) {
   const quien = per[c.quien] ? ' por ' + per[c.quien] : ''; const cu = fechaES(hoy(new Date(c.cuando))); const d = c.detalle || {};
   const val = (k, v) => v == null || v === '' ? '(vacío)' : k === 'fecha' ? fechaES(v) : k === 'importe' ? eur(v) + '\u00a0€' : k === 'justificante_ruta' ? 'foto' : k === 'tipo' ? (v === 'entrada' ? 'entra' : 'sale') : String(v);
+  if (c.accion === 'justificante' && d.nota && !d.documento && !d.justificante_ruta) return cu + ' explicación ' + (d.nota.antes ? 'cambiada: «' + d.nota.antes + '» → ' : 'añadida: ') + '«' + (d.nota.despues || '') + '»' + quien;
   if (c.accion === 'justificante') { const antes = Object.values(d).some(x => x.antes != null && x.antes !== '');
-    return cu + (antes ? ' justificante cambiado' : ' justificante añadido') + (d.documento && d.documento.despues ? ' («' + d.documento.despues + '»)' : '') + (d.justificante_ruta && d.justificante_ruta.despues ? ' con foto' : '') + quien; }
+    return cu + (antes ? ' justificante cambiado' : ' justificante añadido') + (d.nota ? ' y explicación «' + (d.nota.despues || '') + '»' : '') + (d.documento && d.documento.despues ? ' («' + d.documento.despues + '»)' : '') + (d.justificante_ruta && d.justificante_ruta.despues ? ' con foto' : '') + quien; }
   if (c.accion === 'anulado') return cu + ' ANULADO' + quien + (c.motivo ? ': ' + c.motivo : '');
   return cu + ' corregido' + quien + ': ' + Object.entries(d).filter(([k]) => CAJA_CAMPOS[k]).map(([k, v]) => CAJA_CAMPOS[k] + ' ' + val(k, v.antes) + ' → ' + val(k, v.despues)).join('; ') + (c.motivo ? ' (motivo: ' + c.motivo + ')' : '');
 }
@@ -18239,7 +18263,8 @@ async function cajaDatos(desde, hasta, nCaja) {
     if (inicio && inicio < desde) { (await gesTodas(() => sb.from('caja_movimientos').select('tipo,importe').eq('caja', nCaja).eq('anulado', false).gte('fecha', inicio).lt('fecha', desde))).forEach(m => { anterior += (m.tipo === 'entrada' ? 1 : -1) * Number(m.importe); });
       try { (await gesTodas(() => sb.from('cobros').select('importe,clientes(sin_iva)').eq('forma', 'efectivo').gte('created_at', inicio).lt('created_at', desde))).forEach(c => { if (cajaDeCliente(uno(c.clientes)) === nCaja) anterior += Number(c.importe || 0); }); } catch (e) { } }
     if (inicio && inicio >= desde) { for (let i = movs.length - 1; i >= 0; i--) if (movs[i].fecha < inicio) movs.splice(i, 1); cobros = cobros.filter(c => c.fecha >= inicio); } }
-  return { movs, cobros, per, anterior: Math.round(anterior * 100) / 100 };
+  const cierres = {}; if (nCaja) try { (await gesTodas(() => sb.from('caja_cierres').select('*').eq('caja', nCaja).gte('fecha', desde).lte('fecha', hasta))).forEach(c => { cierres[c.fecha] = c; }); } catch (e) { }   // «🧮 He contado» de cada día (20261250b)
+  return { movs, cobros, per, anterior: Math.round(anterior * 100) / 100, inicio, cierres };
 }
 /* Informe para Jorge: una fila por entrada o salida; los cambios hechos después de apuntarlo, en la última columna */
 async function ljCaja(desde, hasta) {
@@ -18283,15 +18308,17 @@ function cajaElegirArchivo() {
 }
 const cajaNum = v => { const n = parseFloat(String(v || '').trim().replace(/\./g, (m, i, s) => s.indexOf(',') >= 0 ? '' : m).replace(',', '.')); return Math.round(n * 100) / 100; };
 /* Formulario para apuntar (m = null) o corregir (m = el apunte) */
-function cajaFormulario(tipo, m, alGuardar, nCaja) {
+function cajaFormulario(tipo, m, alGuardar, nCaja, fechaDia) {
   const ent = tipo === 'entrada'; const nuevo = !m; m = m || {};
   const selCaja = h('select', {}, ...[1, 2].map(n => h('option', { value: n, selected: Number(m.caja || nCaja || 1) === n }, CAJAS_N[n])));
-  const fec = comInput('date', m.fecha || hoy(), { max: hoy() }); const imp = comInput('text', m.importe != null ? String(m.importe).replace('.', ',') : '', { inputmode: 'decimal', placeholder: '0,00' });
+  const fec = comInput('date', m.fecha || fechaDia || hoy(), { max: hoy() }); const imp = comInput('text', m.importe != null ? String(m.importe).replace('.', ',') : '', { inputmode: 'decimal', placeholder: '0,00' });
   const idL = 'caja-p-' + uuid().slice(0, 8), idC = 'caja-c-' + uuid().slice(0, 8);
   const per = comInput('text', m.persona || '', { list: idL, placeholder: ent ? 'Cliente o persona que lo da' : 'Proveedor, gasolinera, persona…', autocomplete: 'off' });
   const nif = comInput('text', m.nif || '', { placeholder: 'Si es empresa o autónomo' });
   const con = comInput('text', m.concepto || '', { list: idC, placeholder: ent ? 'p. ej. Cobro a cliente' : 'p. ej. Gasolina', autocomplete: 'off' });
   const doc = comInput('text', m.documento || '', { placeholder: 'Nº de factura o ticket (si lo hay ya)' });
+  /* Explicación libre (Tito, 8/12/2026: «texto explicando dinero, he pagado esto por tal… este dinero pertenece a tal») */
+  const nota = h('textarea', { rows: 2, style: 'width:100%;font-size:16px', placeholder: ent ? 'p. ej. «Este dinero es de Juli, del reparto del lunes» o «Pagó la factura de noviembre y 5 € de redondeo»' : 'p. ej. «Pagado a Pepe por descargar el camión» o «Desayuno del equipo, ticket en la mesa»' }, m.nota || '');
   const arch = cajaElegirArchivo();
   const motivo = comInput('text', '', { placeholder: 'Por qué se corrige (obligatorio)' });
   const dlP = h('datalist', { id: idL }), dlC = h('datalist', { id: idC }, CAJA_CONCEPTOS[tipo].map(c => h('option', { value: c })));
@@ -18312,7 +18339,7 @@ function cajaFormulario(tipo, m, alGuardar, nCaja) {
     if (!nuevo && !motivo.value.trim()) { toast('Escribe el motivo de la corrección', 'err'); return; }
     if (fec.value > hoy()) { toast('La fecha no puede ser de un día que aún no ha llegado', 'err'); return; }
     if (importe >= 1000 && !await confirmar('OJO: con una empresa o un autónomo NO se puede pagar en efectivo una operación de 1.000 € o más (Ley 7/2012).\n\n¿Seguro que es en efectivo?')) return;
-    const fila = { caja: Number(selCaja.value), fecha: fec.value, tipo, importe, persona: per.value.trim(), nif: nif.value.trim().toUpperCase().replace(/[\s.\-\/]/g, '') || null, concepto: con.value.trim(), cliente_id: elegido.cliente_id, proveedor_id: elegido.proveedor_id };
+    const fila = { caja: Number(selCaja.value), fecha: fec.value, tipo, importe, persona: per.value.trim(), nif: nif.value.trim().toUpperCase().replace(/[\s.\-\/]/g, '') || null, concepto: con.value.trim(), nota: nota.value.trim() || null, cliente_id: elegido.cliente_id, proveedor_id: elegido.proveedor_id };
     guardar.disabled = true; let ruta = null;
     try {
       if (nuevo) { const f = arch.archivo(); if (f) ruta = await cajaSubir(f, fec.value);
@@ -18325,7 +18352,7 @@ function cajaFormulario(tipo, m, alGuardar, nCaja) {
   };
   return h('div', {}, dlP, dlC,
     nuevo ? h('p', { class: 'sub' }, ent ? 'Dinero en efectivo que ENTRA en caja: cuánto, de quién y qué factura paga (el número de Golden). Mientras los albaranes se hagan en Golden, los cobros en efectivo se apuntan aquí, uno por uno.' : 'Dinero en efectivo que SALE de caja. Si el ticket o la factura llega después, apúntalo igual y añádelo luego.') : h('p', { class: 'sub' }, 'Corregir deja apuntado lo de antes, lo de ahora, quién y por qué.'),
-    comCampo('Caja', selCaja), comCampo('Fecha', fec), comCampo('Cuánto (€)', imp), comCampo(ent ? 'De quién' : 'A quién', per), comCampo('NIF (si lo tiene)', nif), comCampo('Concepto', con),
+    comCampo('Caja', selCaja), comCampo('Fecha', fec), comCampo('Cuánto (€)', imp), comCampo(ent ? 'De quién' : 'A quién', per), comCampo('NIF (si lo tiene)', nif), comCampo('Concepto', con), comCampo('Explicación (opcional): de quién es el dinero, por qué se paga…', nota),
     nuevo ? comCampo(ent ? 'Factura o albarán' : 'Factura o justificante', doc) : null, nuevo ? h('div', { style: 'margin:8px 0' }, h('div', { class: 'sub', style: 'font-weight:600' }, 'Foto o PDF del justificante (si lo tienes ya)'), arch.el) : null,
     nuevo ? null : comCampo('Motivo de la corrección', motivo), guardar);
 }
@@ -18378,8 +18405,8 @@ function cajaBotonesJorge(mesFn) {
 function vistaCaja() {
   state.view = 'caja'; if (!esOficina() || !CAJA_APP) { go('inicio'); return; }
   const mesHoy = hoy().slice(0, 7);
-  let mes = LS.get('fj_caja_mes', mesHoy); if (!/^\d{4}-\d{2}$/.test(mes) || mes > mesHoy) mes = mesHoy; let filtro = 'todo'; let datos = null;   // siempre abre en «Todo»: con un filtro recordado parecía que faltaban apuntes
-  let nCaja = Number(LS.get('fj_caja_n', 1)) === 2 ? 2 : 1; let modoV = LS.get('fj_caja_vista2', window.innerWidth >= 900 ? 'hoja' : 'tarjetas');
+  let mes = mesHoy; let filtro = 'todo'; let datos = null;   // siempre abre en el mes de hoy (Tito, 8/12/2026: se abría en septiembre, recordado, y salía todo a 0)   // siempre abre en «Todo»: con un filtro recordado parecía que faltaban apuntes
+  let nCaja = Number(LS.get('fj_caja_n', 1)) === 2 ? 2 : 1; let modoV = LS.get('fj_caja_vista3', 'dias');
   const MESES_C = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…')); const etqMes = h('b', { style: 'flex:1;text-align:center;font-size:18px' });
   const bSig = h('button', { class: 'ghost', style: 'min-height:48px;min-width:56px;width:auto;flex:0 0 auto', onclick: () => mover(1) }, '▶');
@@ -18396,7 +18423,17 @@ function vistaCaja() {
     catch (e) { if (callado) return; cont.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver la caja.' : /caja_|schema cache|relation|PGRST205|42P01/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || '')) ? 'Falta crear la caja en la base de datos (cambio pendiente de aplicar).' : msgErr(e))); }
   }
   const abrir = (tit, cuerpo) => { const c = hoja(tit, cuerpo); return c; };
-  const nuevo = tipo => { let cerrar = null; cerrar = abrir(tipo === 'entrada' ? '➕ Entra efectivo' : '➖ Sale efectivo', cajaFormulario(tipo, null, () => { cerrar(); cargar(); }, nCaja)); };
+  const nuevo = (tipo, dia) => { let cerrar = null; cerrar = abrir((tipo === 'entrada' ? '➕ Entra efectivo' : '➖ Sale efectivo') + (dia && dia !== hoy() ? ' · ' + fechaES(dia) : ''), cajaFormulario(tipo, null, () => { cerrar(); cargar(); }, nCaja, dia)); };
+  /* «🧮 He contado» (Tito, 8/12/2026: «comprobaciones»): lo contado al cerrar el día frente a lo que dice la app */
+  const contar = (dia, saldoDia, previo) => { let cerrar = null; const imp = comInput('text', previo ? String(previo.contado).replace('.', ',') : '', { inputmode: 'decimal', placeholder: '0,00' });
+    const nt = h('textarea', { rows: 2, style: 'width:100%;font-size:16px', placeholder: 'Si no cuadra, por qué (p. ej. «faltan 10 € del desayuno, el ticket lo trae Juli mañana»)' }, previo && previo.nota || '');
+    const b = h('button', { class: 'guardar', style: 'width:100%' }, '💾 Guardar lo contado');
+    b.onclick = async () => { const v = cajaNum(imp.value); if (!(v >= 0) || imp.value.trim() === '') { toast('Escribe cuánto dinero hay en la caja', 'err'); return; }
+      b.disabled = true; const r = await sb.from('caja_cierres').upsert({ caja: nCaja, fecha: dia, contado: v, saldo_app: saldoDia, nota: nt.value.trim() || null }, { onConflict: 'caja,fecha' });
+      if (r.error) { toast(isNetErr(r.error) ? 'Necesitas conexión.' : msgErr(r.error), 'err'); b.disabled = false; return; }
+      const d = Math.round((v - saldoDia) * 100) / 100; toast(Math.abs(d) < 0.01 ? '✔ Cuadra' : (d < 0 ? '⚠️ Faltan ' : '⚠️ Sobran ') + eur(Math.abs(d)) + ' €', Math.abs(d) < 0.01 ? 'ok' : 'err'); cerrar(); cargar(); };
+    cerrar = abrir('🧮 Dinero contado · ' + fechaES(dia), h('div', {}, h('p', { class: 'sub' }, 'Cuenta el dinero que hay en la ' + CAJAS_N[nCaja].split(' · ')[0] + ' al terminar el ' + fechaES(dia) + ' (billetes y monedas) y escríbelo. La app dice que tendría que haber ', h('b', {}, eur(saldoDia) + ' €'), '.'),
+      comCampo('Dinero contado (€)', imp), comCampo('Explicación (si no cuadra)', nt), b)); };
   function detalle(m) {
     let cerrar = null; const per = datos.per; const fj = cajaFaltaJust(m);
     const lin = (a, b) => b ? h('div', { style: 'padding:3px 0' }, h('span', { class: 'sub' }, a + ': '), h('b', {}, b)) : null;
@@ -18421,7 +18458,7 @@ function vistaCaja() {
       acc.append(caja, h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, bC, bA));
     }
     cerrar = hoja((m.tipo === 'entrada' ? '➕ Entra ' : '➖ Sale ') + eur(m.importe) + '\u00a0€' + (m.anulado ? ' · ANULADO' : ''), h('div', {},
-      lin('Caja', CAJAS_N[m.caja || 1]), lin('Fecha', fechaES(m.fecha)), lin(m.tipo === 'entrada' ? 'De quién' : 'A quién', m.persona), lin('NIF', m.nif), lin('Concepto', m.concepto), lin('Factura o justificante', m.documento),
+      lin('Caja', CAJAS_N[m.caja || 1]), lin('Fecha', fechaES(m.fecha)), lin(m.tipo === 'entrada' ? 'De quién' : 'A quién', m.persona), lin('NIF', m.nif), lin('Concepto', m.concepto), lin('Explicación', m.nota), lin('Factura o justificante', m.documento),
       m.justificante_ruta ? h('button', { class: 'small', style: 'margin:6px 0', onclick: () => verDocumento(m.justificante_ruta, 'Justificante · ' + m.persona) }, '👁 Ver justificante') : null,
       acc, hist));
   }
@@ -18431,7 +18468,7 @@ function vistaCaja() {
       !m.anulado && m.cambios.length ? h('span', { class: 'badge', style: 'background:#fef3c7;color:#92400e' }, '✏️ Cambiado después') : null, m.cobro ? h('span', { class: 'badge', style: 'background:#e0f2fe;color:#075985' }, '💰 Cobro de albarán (entra solo)') : null].filter(Boolean);
     return h('div', { class: 'card', style: 'cursor:' + (m.cobro ? 'default' : 'pointer') + (m.anulado ? ';opacity:.55;text-decoration:line-through' : ''), onclick: m.cobro ? null : () => detalle(m) },
       h('div', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' },
-        h('div', { style: 'min-width:0' }, h('div', { class: 'nombre' }, m.persona || '(sin nombre)'), h('div', { class: 'sub' }, fechaES(m.fecha) + ' · ' + m.concepto + (m.documento ? ' · ' + m.documento : m.justificante_ruta ? ' · 📎 foto' : ''))),
+        h('div', { style: 'min-width:0' }, h('div', { class: 'nombre' }, m.persona || '(sin nombre)'), h('div', { class: 'sub' }, fechaES(m.fecha) + ' · ' + m.concepto + (m.documento ? ' · ' + m.documento : m.justificante_ruta ? ' · 📎 foto' : '')), m.nota ? h('div', { class: 'sub', style: 'font-style:italic' }, '📝 ' + m.nota) : null),
         h('b', { style: 'white-space:nowrap;font-size:17px;color:' + (ent ? '#15803d' : '#b91c1c') }, (ent ? '+' : '−') + eur(m.importe) + '\u00a0€')),
       marcas.length ? h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, ...marcas) : null);
   }
@@ -18451,7 +18488,7 @@ function vistaCaja() {
         return h('tr', { style: 'cursor:' + (m.cobro ? 'default' : 'pointer') + (m.anulado ? ';opacity:.5;text-decoration:line-through' : '') + (saldoAp ? ';background:#f1f5f9;font-weight:600' : ''), onclick: m.cobro ? null : () => detalle(m) },
           h('td', { style: td + ';white-space:nowrap' }, fechaES(m.fecha)),
           h('td', { style: num + ';color:#15803d' }, m.tipo === 'entrada' && !saldoAp ? eur(m.importe) : ''), h('td', { style: num + ';color:#b91c1c' }, m.tipo === 'salida' ? eur(m.importe) : ''),
-          h('td', { style: td }, saldoAp ? 'SALDO INICIAL' : (m.persona || '') + (m.concepto && !/^(Cobro a cliente|Cobro de albarán)$/.test(m.concepto) ? ' · ' + m.concepto : '')),
+          h('td', { style: td }, saldoAp ? 'SALDO INICIAL' : (m.persona || '') + (m.concepto && !/^(Cobro a cliente|Cobro de albarán)$/.test(m.concepto) ? ' · ' + m.concepto : ''), m.nota ? h('div', { class: 'sub', style: 'font-style:italic' }, '📝 ' + m.nota) : null),
           h('td', { style: td + (fj ? ';color:#b91c1c;font-weight:600' : '') }, saldoAp ? (m.documento || '') : fj ? '📎 Falta' : (m.documento || (m.justificante_ruta ? '📎 foto' : ''))),
           h('td', { style: num + ';font-weight:600' }, m.anulado ? '' : eur(sal_[m.id]))); });
       return h('div', { class: 'card', style: 'padding:0;overflow-x:auto' }, h('table', { style: 'width:100%;border-collapse:collapse;font-size:15px' },
@@ -18469,9 +18506,34 @@ function vistaCaja() {
         nCaja === 1 ? li(h('span', {}, h('b', {}, '➖ Sale efectivo'), ': si se saca dinero de esta caja (por ejemplo, para llevarlo al banco o pasarlo a la Caja 2), con ', h('b', {}, 'a quién'), ' o a dónde va.'))
           : li(h('span', {}, h('b', {}, '➕ Entra efectivo'), ': si entra dinero en esta caja, con ', h('b', {}, 'de quién'), ' viene: cada cobro de un cliente 🔵 azul (con su factura), los clientes varios, lo que se pone en caja o lo que llega de la Caja 1.')),
         li(h('span', {}, 'Si el ticket llega más tarde, apúntalo ', h('b', {}, 'igual hoy'), ' y luego pulsa «📎 Falta justificante: añadirlo».')),
-        li(h('span', {}, 'Al acabar el día, ', h('b', {}, 'cuenta el dinero'), ': tiene que ser igual que «Saldo ahora». Si no cuadra, busca lo que falta por apuntar.')),
+        li(h('span', {}, 'En cada apunte puedes escribir una ', h('b', {}, 'explicación'), ': de quién es el dinero, por qué se paga, lo que haga falta para entenderlo luego.')),
+        li(h('span', {}, 'Al acabar el día, ', h('b', {}, 'cuenta el dinero'), ' y, en «📅 Por días», pulsa ', h('b', {}, '«🧮 He contado»'), ' en ese día: la app te dice si cuadra o cuánto falta o sobra. Si no cuadra, busca lo que falta por apuntar o escribe por qué.')),
         li(h('span', {}, 'Ya ', h('b', {}, 'no es Debe / Haber'), ': aquí solo «Entra» y «Sale». Nada se borra: si te equivocas, abre el apunte y corrígelo o anúlalo con el motivo.'))),
       h('div', { class: 'sub', style: 'color:#92400e' }, '⚠️ Mientras los albaranes se sigan haciendo en Golden, los cobros en efectivo NO entran solos: los apuntas tú. Si alguno ya sale como «💰 Cobro de albarán (entra solo)», ese no lo apuntes otra vez.'));
+    /* 📅 Por días (Tito, 8/12/2026: «que añada… que sea por día… tendrá que verse la lista de días… comprobaciones»): cada día con lo suyo, lo que queda y lo contado */
+    const porDias = () => {
+      const [y, mm] = mes.split('-').map(Number), fin = mes + '-' + String(new Date(y, mm, 0).getDate()).padStart(2, '0');
+      let d = datos.inicio && datos.inicio > mes + '-01' ? datos.inicio : mes + '-01'; const hasta = fin < hoy() ? fin : hoy(), dias = [];
+      for (; d <= hasta; d = comSumaDias(d, 1)) dias.push(d);
+      let s = datos.anterior; const fil = {}, finDia = {};
+      dias.forEach(f => { const ms = todos.filter(m => m.fecha === f).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))); ms.forEach(m => { if (!m.anulado) s += (m.tipo === 'entrada' ? 1 : -1) * m.importe; }); fil[f] = ms; finDia[f] = Math.round(s * 100) / 100; });
+      const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      return [h('div', { class: 'sub', style: 'margin:4px 0 8px' }, 'Cada día: apunta lo que entra y lo que sale con sus botones y, al terminar, cuenta el dinero y pulsa «🧮 He contado». El día de hoy va arriba.'),
+        ...dias.reverse().map(f => { const ms = fil[f], viv = ms.filter(m => !m.anulado && !cajaEsSaldo(m)), e = viv.filter(m => m.tipo === 'entrada').reduce((a, m) => a + m.importe, 0), sl = viv.filter(m => m.tipo === 'salida').reduce((a, m) => a + m.importe, 0);
+          const c = datos.cierres[f], dif = c ? Math.round((Number(c.contado) - finDia[f]) * 100) / 100 : null, cuadra = c && Math.abs(dif) < 0.01, esHoy = f === hoy();
+          const estado = c ? h('div', { style: 'font-weight:700;margin-top:6px;color:' + (cuadra ? 'var(--verde-osc)' : 'var(--rojo)') }, '🧮 Contado ' + eur(Number(c.contado)) + ' € · ' + (cuadra ? '✔ Cuadra' : (dif < 0 ? '⚠️ Faltan ' : '⚠️ Sobran ') + eur(Math.abs(dif)) + ' €'), c.nota ? h('div', { class: 'sub', style: 'font-weight:400' }, '📝 ' + c.nota) : null)
+            : h('div', { class: 'sub', style: 'margin-top:6px;color:' + (viv.length ? '#b45309' : 'inherit') }, viv.length ? '🧮 Falta contar el dinero de este día' : 'Sin apuntes este día');
+          const bt = (t, fn, st, cl) => h('button', { class: (cl || 'ghost') + ' small', style: 'min-height:42px;margin:6px 6px 0 0;width:auto;' + (st || ''), onclick: fn }, t);
+          return h('div', { class: 'card', style: 'border-left:5px solid ' + (c ? (cuadra ? 'var(--verde)' : 'var(--rojo)') : viv.length ? '#b45309' : 'var(--borde)') + (esHoy ? ';box-shadow:0 0 0 2px #1d4ed8' : '') },
+            h('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap' }, h('b', { style: 'font-size:17px' }, (esHoy ? 'HOY · ' : '') + DS[new Date(f + 'T12:00:00').getDay()] + ' ' + fechaES(f)),
+              h('span', { class: 'sub' }, h('span', { style: 'color:#15803d' }, '+' + eur(e)), ' · ', h('span', { style: 'color:#b91c1c' }, '−' + eur(sl)), ' · queda ', h('b', {}, eur(finDia[f]) + ' €'))),
+            ...ms.map(m => h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde);cursor:' + (m.cobro ? 'default' : 'pointer') + (m.anulado ? ';opacity:.5;text-decoration:line-through' : '') + (cajaEsSaldo(m) ? ';font-weight:600' : ''), onclick: m.cobro ? null : () => detalle(m) },
+              h('div', { style: 'min-width:0' }, h('div', {}, cajaEsSaldo(m) ? 'SALDO INICIAL (de tus hojas)' : (m.persona || '') + (m.concepto ? ' · ' + m.concepto : '')), m.nota ? h('div', { class: 'sub', style: 'font-style:italic' }, '📝 ' + m.nota) : null,
+                !m.anulado && cajaFaltaJust(m) ? h('div', { class: 'sub', style: 'color:var(--rojo)' }, '📎 Falta justificante') : m.documento ? h('div', { class: 'sub' }, m.documento) : null),
+              h('b', { style: 'white-space:nowrap;color:' + (m.tipo === 'entrada' ? '#15803d' : '#b91c1c') }, (m.tipo === 'entrada' ? '+' : '−') + eur(m.importe) + '\u00a0€'))),
+            estado, h('div', {}, bt('➕ Entra', () => nuevo('entrada', f), 'color:#15803d;font-weight:700'), bt('➖ Sale', () => nuevo('salida', f), 'color:#b91c1c;font-weight:700'), bt(c ? '🧮 Volver a contar' : '🧮 He contado', () => contar(f, finDia[f], c), 'font-weight:700', c ? 'ghost' : 'guardar')));
+        })];
+    };
     const hoyCaja = esMesHoy ? h('div', { class: 'card', style: 'font-weight:700;border-left:5px solid ' + (deHoy ? 'var(--verde)' : '#b45309') + ';color:' + (deHoy ? 'var(--verde-osc)' : '#92400e') },
       deHoy ? '✔ Hoy (' + fechaES(hoy()) + ') llevas ' + deHoy + (deHoy === 1 ? ' apunte' : ' apuntes') + ' en esta caja.' : '📅 Hoy (' + fechaES(hoy()) + ') todavía no hay nada apuntado en esta caja. Si hoy ha entrado o salido efectivo, apúntalo con los botones de abajo.') : null;
     cont.replaceChildren(...[ayuda, hoyCaja,
@@ -18479,8 +18541,9 @@ function vistaCaja() {
       h('div', { style: 'display:flex;gap:8px;margin:8px 0' }, h('button', { class: 'guardar', style: 'flex:1;background:#15803d;background-image:none', onclick: () => nuevo('entrada') }, '➕ Entra efectivo'), h('button', { class: 'guardar', style: 'flex:1;background:#b91c1c;background-image:none', onclick: () => nuevo('salida') }, '➖ Sale efectivo')),
       faltan ? h('div', { class: 'aviso-card', style: 'cursor:pointer', onclick: () => { const fs = vivos.filter(cajaFaltaJust); if (fs.length === 1) detalle(fs[0]); else { filtro = 'falta'; LS.set('fj_caja_filtro', 'falta'); pintar(); } } }, '⚠️ ' + faltan + ' apunte(s) sin justificante. 👉 Toca aquí para añadirlo.') : null,
       h('div', { class: 'chips' }, ...[['todo', 'Todo'], ['entrada', '➕ Entradas'], ['salida', '➖ Salidas'], ['falta', '⚠️ Sin justificante' + (faltan ? ' (' + faltan + ')' : '')]].map(([v, t]) => h('button', { class: 'chip' + (filtro === v ? ' on' : ''), onclick: () => { filtro = v; LS.set('fj_caja_filtro', v); pintar(); } }, t))),
-      h('div', { class: 'chips' }, ...[['hoja', '📄 En tabla (como Jorge)'], ['tarjetas', '🗂️ En tarjetas']].map(([v, t]) => h('button', { class: 'chip' + (modoV === v ? ' on' : ''), onclick: () => { modoV = v; LS.set('fj_caja_vista2', v); pintar(); } }, t))),
-      ...(!lista.length ? [h('p', { class: 'vacio' }, 'No hay apuntes en esta caja este mes.')] : modoV === 'hoja' ? [hojaC()] : lista.map(tarjeta))].filter(Boolean));
+      h('div', { class: 'chips' }, ...[['dias', '📅 Por días'], ['hoja', '📄 En tabla (como Jorge)'], ['tarjetas', '🗂️ En tarjetas']].map(([v, t]) => h('button', { class: 'chip' + (modoV === v ? ' on' : ''), onclick: () => { modoV = v; LS.set('fj_caja_vista3', v); pintar(); } }, t))),
+      ...(!datos.inicio ? [h('div', { class: 'card', style: 'border-left:5px solid #b45309' }, h('b', {}, '📒 Este mes la caja no está en la app'), h('div', { class: 'sub' }, 'La caja de la app empieza el 3 de diciembre de 2026 con el saldo de tus hojas de Excel (Caja 1: hoja nº 73 · Caja 2: hoja nº 68). Lo de antes está en tus hojas. Pulsa ▶ para ir a diciembre.'))] : []),
+      ...(!datos.inicio && !lista.length ? [] : modoV === 'dias' && datos.inicio ? porDias() : !lista.length ? [h('p', { class: 'vacio' }, 'No hay apuntes en esta caja este mes.')] : modoV === 'hoja' ? [hojaC()] : lista.map(tarjeta))].filter(Boolean));
   }
   $app.replaceChildren(shell('Caja (efectivo)', h('div', {},
     h('p', { class: 'sub' }, 'Entradas y salidas de dinero en efectivo, como las pide Jorge: fecha, cuánto, de quién o a quién y la factura o el justificante. Sale en «Informes para Jorge».'),
