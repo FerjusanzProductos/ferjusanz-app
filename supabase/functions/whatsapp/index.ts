@@ -372,7 +372,12 @@ async function procesar(sb: SB, m: any, nombre: string) {
     if (!texto) return "casa";
     // Corto y sin saltos de línea = nota para el último pedido; si no, es un pedido escrito a mano (abajo).
     const corto = texto.length <= 60 && !texto.includes("\n");
-    const { data: ult } = await sb.from("whatsapp_pedidos").select("id,cliente_id,nota,lineas,texto_original,transcripcion").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 15 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const ultimo = async () => (await sb.from("whatsapp_pedidos").select("id,cliente_id,nota,lineas,texto_original,transcripcion").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 15 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
+    let ult = await ultimo();
+    // Tito 8/12/2026: reenvió una lista a las 18:11 y escribió «Vicens» a las 18:12; la IA aún leía la lista (tarjeta a las 18:12:21)
+    // y la nota se perdió. Si acaba de reenviar algo que aún se está leyendo, se espera hasta un minuto a su tarjeta.
+    // shortcut: no se sabe si hay algo leyéndose, así que toda nota corta sin tarjeta espera hasta 60 s (se contesta a 360dialog antes).
+    if (!ult && corto) for (let i = 0; i < 12 && !ult; i++) { await new Promise((r) => setTimeout(r, 5000)); ult = await ultimo(); }
     // Tito 2/12/2026: «Para mañana Bar Salónica: 2 s agria…» escrito a mano no entraba. Sin pedido reciente o si es largo, sigue como pedido de la casa.
     if (ult && corto) {
     const cambios: Record<string, unknown> = { nota: [ult.nota, "Nota de la casa: " + texto].filter(Boolean).join("\n").slice(0, 2000) };
