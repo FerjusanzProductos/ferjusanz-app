@@ -9,7 +9,9 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - Botones de documento: Imprimir, Vista previa, PDF, Correo, Traer pedido/albarán, Facturar albarán, Pasar a pedido/albarán/histórico. Filtros: «Sin filtro», «Pendientes de servir», «Pendientes de facturar».
 - Ficha de cliente: pestañas Cliente, Condiciones, Forma pago, Varios, Estadística, Documentos, Cobros, CRM, Atributos, Otros, Condiciones especiales; Direcciones y Contactos lado a lado; Alertas abajo.
 - Vacías o sin uso (no copiar, solo enlazar): Ofertas, Pedidos, Albaranes de depósito, Atributos, Tarifas (una, casi todo a 0), Condiciones especiales (una de prueba), Proyectos, Ofertas/Pedidos de compra.
+- Procesos de Compras (ventanas de proceso por lotes; Tito: «todo lo de procesos está vacío», no se usan): Aceptar ofertas, Servir pedidos, Generar pedidos (x2), Facturar albaranes, Pasar a histórico facturas, Pasar facturas de compra…, Cambio de proveedor habitual, Marcar inactivo de proveedor. Producción: vacía.
+- Facturas de compra: serie SV, 3.974 registros (550.971,36 €); clip = archivos adjuntos; «Fra. rect. (Resto)».
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
-Cajas (pantalla o Excel) · Cobros/Tesorería · pestaña Cobros de un albarán · desplegables ⚡ Procesos y 🍃 Informes · ficha de cliente real (Condiciones, Forma pago, Varios, Cobros) · Histórico de ventas · Facturas de compra · Proveedores · ficha de artículo · [+] Mantenimientos, Herramientas de Gestión e Informes.
+Cajas (pantalla o Excel) · Cobros/Tesorería · pestaña Cobros de un albarán · desplegables ⚡ Procesos y 🍃 Informes · ficha de cliente real (Condiciones, Forma pago, Varios, Cobros) · Histórico de ventas · Proveedores · ficha de artículo · [+] Mantenimientos, Herramientas de Gestión e Informes.
