@@ -12554,7 +12554,7 @@ async function abrirApuntarCobro(codigo, nombre, facturas, alGuardar) {
     ...filas, tot,
     h('label', { class: 'campo' }, '¿Cuánto ha pagado? (€)', imp),
     h('div', { style: 'font-weight:700;margin-top:8px' }, '¿Cómo ha pagado?'), chips,
-    h('label', { class: 'campo' }, '¿Qué día?', fecha),
+    h('label', { class: 'campo' }, '¿Qué día pagó? (el día del cobro, no el de hoy si lo apuntas tarde; el datáfono llega al banco al día siguiente, pero vale el día que pasó la tarjeta)', fecha),
     h('label', { class: 'campo' }, '¿Quién lo ha cobrado?', quien),
     h('label', { class: 'campo' }, 'Nota', nota), bG,
     h('div', { class: 'sub', style: 'margin-top:6px' }, 'Queda apuntado en cada factura (día, forma y quién) y lo ve el cliente en su página. Carmen lo marca después en Golden: le sale en su lista naranja.')));

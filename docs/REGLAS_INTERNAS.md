@@ -251,6 +251,16 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 - **Facturas anuladas por una rectificativa (Tito, 26/11/2026)**: si a una factura pendiente le sigue un abono (rectificativa, importe negativo) del mismo cliente por el mismo importe, la factura **no es deuda** aunque Golden la siga dejando «pendiente». Caso real: Cafetería El 93 (C/ Cartagena 93), P/19508 de 279,65 € anulada con R/41 porque el local había cambiado de dueño. En la copia de la app queda con estado `AN` (anulada) y no sale en deudas, panel ni app. En Golden conviene marcarla cobrada.
 
+## ✅ Cuándo ha pagado un cliente: LA REGLA (Tito, 8/12/2026: «que quede conciso y bien definido… quitar al máximo dudas»)
+1. **Un cobro tiene una sola fecha: el día en que el cliente paga** (da el dinero, pasa la tarjeta o hace la transferencia). **Nunca** el día en que llega al banco ni el día en que Carmen lo mete en Golden.
+2. **Tres pasos, siempre en este orden**:
+   - **Lo apunta quien cobra, ese mismo día**, en la app: el repartidor al entregar, o Tito/Carmen con «💶 Apuntar un cobro» (día, forma —efectivo, datáfono, Bizum, transferencia— y quién lo cobró). Si se apunta tarde, se pone **el día en que pagó**, no el de hoy.
+   - **El banco lo confirma** (lo mira Claude cada mañana, L-V): el **datáfono** aparece **al día siguiente**, pero el concepto lleva el día real («ON <aparato> <DDMM>»): vale el DDMM. Las **transferencias** valen el día de la transferencia. El **efectivo** no pasa por el banco: vale lo apuntado y la caja del día.
+   - **Carmen lo marca en Golden** desde la lista naranja, con la fecha del cobro (no la de hoy).
+3. **El albarán puede tener un día de diferencia**: Carmen mete en Golden el miércoles lo del martes, así que la fecha del albarán puede ir un día antes o después del cobro. Se cruza siempre **día del cobro ± 1 día**.
+4. **Si no cuadra, manda el banco** (para datáfono y transferencias). Si el banco no lo tiene (efectivo), manda lo apuntado en la app y la caja. Golden es lo último: se pone al día con lo anterior.
+5. **Lo que Claude no puede decidir solo**: cuando una suma de datáfono del día es de varios clientes a la vez. Sin el detalle de cada operación (ticket de cierre o portal del datáfono) no se reparte: se pregunta.
+
 ## Cobros con datáfono: manda el banco (Tito, 6/12/2026: «no te fíes de lo que dicen los trabajadores… te tienes que fiar de lo que salga reflejado ahí… y no te fíes de lo de Golden»)
 - **Manda lo que sale en el banco**, no lo que digan los trabajadores ni lo que tenga Golden. A Carmen se le puede pasar marcar un cobro con datáfono: hay que buscarlo y apuntarlo.
 - **Fecha del cobro = la del concepto, no la del apunte**: el banco (cuaderno 43) apunta cada liquidación **1 día después** de la venta (las 489 del año, siempre 1 día), y el día de la venta va escrito en el concepto («ON <aparato> <DDMM>»). Comprobado el 6/12/2026: 61 cobros cuadran justo con un albarán de un cliente en el día del concepto, y solo 2 en el día del apunte. Siempre se cruza con el día del concepto.
