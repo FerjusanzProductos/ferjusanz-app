@@ -1,6 +1,14 @@
 # ☀️ Lo de cada día (empieza aquí)
 Desde el 9/12/2026. Los pedidos, albaranes y facturas a clientes se siguen haciendo en Golden. En la app (la normal, en el ordenador) se hace esto. Al abrirla sale sola la «❓ Guía de Carmen» con lo que te falta y estos mismos botones. Los botones 👉 abren esa pantalla en la app normal (si en ese ordenador o móvil ya has entrado con tu enlace); con «← Volver» regresas.
 
+🤝 **Por qué es tan importante lo que haces (léelo una vez con calma).** Hasta enero, Golden sigue siendo lo de verdad: ahí se hacen los pedidos, los albaranes y las facturas. Pero **la app es lo que vemos los demás**: Fernando (Tito) casi nunca está en la oficina y se guía por la app para saber quién ha pagado, quién debe, qué se ha entregado y cuánto se gana. Lo que la app enseña de las ventas sale de Golden, así que **si Golden no está al día, la app tampoco, y Tito ve las cosas mal.**
+
+✅ **Por eso tiene que estar todo igual en Golden y en la app**, y lo que no cuadre se resuelve: **los pagos** (si un cliente ha pagado, que esté marcado cobrado en los dos sitios: es la lista naranja), **lo que se debe** (que lo que dice «Quién debe» sea verdad), **lo que se entrega** (que cada albarán esté metido en Golden) y **la caja** (que el dinero contado dé lo mismo que «Saldo ahora»). Si algo no cuadra y no sabes por qué, no lo dejes: apúntalo y pregúntale a Tito.
+
+🖥️ **El ordenador de la oficina tiene que quedarse encendido** (no lo apagues al irte). Desde ese ordenador Golden manda la copia sola cada 2 horas a la app; si está apagado, la app no se entera de nada de lo que metas.
+
+📄 **Las facturas de los proveedores ya no hay que buscarlas**: entran solas en la app desde el correo de facturas, en «Facturas de compra». Las tienes siempre a mano para comprobar lo que se compra y lo que se paga, y así se sabe de dónde viene cada producto y de qué lote (la trazabilidad que piden en las inspecciones).
+
 🔔 **Lo primero, una sola vez en cada aparato (el ordenador y tu móvil): activa los avisos de pagos.** Arriba de «📋 Tu plan de hoy» (o en la lista naranja de Deudas) pulsa **«🔔 Activar avisos de pagos»** y luego **«Permitir»**. Desde entonces, cada vez que un cliente pague te sale un aviso, aunque la app esté cerrada. El botón se quita solo cuando ya están activados. Si un día pulsaste «Bloquear» por error: en Chrome, el candado de la barra de direcciones › Notificaciones › Permitir.
 
 0. **⏱️ Al abrir la app, siempre**: sale el inicio de todos con «Buenas…, Carmen. Empieza así». Primero **«⏱️ Fichar ENTRADA»** y luego **«🖥️ Carmen: abrir mi pantalla como Golden»** (si no has fichado, te lo recuerda). Para volver a ese menú desde tu pantalla: la casita **🏠** o **«🏠 Menú de la app»** (arriba). Al irte, **«⏱️ Fichar SALIDA»**. En el móvil, la app se ve siempre como móvil.
