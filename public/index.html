@@ -7166,11 +7166,12 @@ function telCasillas(f, c) {
     const q = h('input', { type: 'text', value: quien || '', placeholder: 'De quién', style: 'flex:1 1 110px;min-width:0;width:auto', 'aria-label': 'De quién es este teléfono', oninput: junta });
     const r = h('div', { style: 'display:flex;gap:6px;align-items:center;margin-bottom:6px' }, n, q, h('button', { type: 'button', class: 'ghost small', style: 'flex:0 0 44px;width:44px;min-height:44px;padding:0', title: 'Quitar este teléfono', onclick: () => { r.remove(); if (!filas.children.length) filas.append(fila()); junta(); } }, '✖'));
     r._n = n; r._q = q; return r; };
-  const partes = String(c.telefono || '').split('/').map(x => x.trim()).filter(Boolean);
-  partes.forEach(p => { const m = p.match(/^([+\d][\d\s.()\-]*\d)\s*(.*)$/); filas.append(m ? fila(m[1].trim(), m[2].replace(/^[-–:,]\s*/, '')) : fila('', p)); });
+  const trozos = v => String(v || '').split(/[\/,;]| y /).map(x => x.trim()).filter(Boolean);   // igual que tel1(): / , ; o « y »
+  const pinta = p => { const t = p.replace(/^[^\d+(]*/, ''), m = t.match(/^([+(\d][\d\s.()\-]*\d)\s*(.*)$/); filas.append(m ? fila(m[1].trim(), m[2].replace(/^[-–:,]\s*/, '')) : fila('', p)); };
+  trozos(c.telefono).forEach(pinta);
   if (!filas.children.length) filas.append(fila());
   /* «Usar» de los datos encontrados añade el teléfono al valor oculto: se vuelve a pintar en casillas */
-  const repinta = () => { const v = oculto.value; filas.replaceChildren(); v.split('/').map(x => x.trim()).filter(Boolean).forEach(p => { const m = p.match(/^([+\d][\d\s.()\-]*\d)\s*(.*)$/); filas.append(m ? fila(m[1].trim(), m[2]) : fila('', p)); }); if (!filas.children.length) filas.append(fila()); };
+  const repinta = () => { filas.replaceChildren(); trozos(oculto.value).forEach(pinta); if (!filas.children.length) filas.append(fila()); };
   oculto._repinta = repinta;
   return h('div', { class: 'campo' }, h('div', {}, 'Teléfonos (uno en cada casilla; el primero es el que se usa para llamar y WhatsApp)'), filas, oculto,
     h('button', { type: 'button', class: 'ghost small', style: 'width:auto;min-height:44px', onclick: () => { const r = fila(); filas.append(r); r._n.focus(); } }, '➕ Otro teléfono'));
