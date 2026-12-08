@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 
 const DIR = new URL('../docs/guias-carmen/', import.meta.url);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a class="ir" href="$2" target="_blank" rel="noopener">$1</a>');   // [texto](https://…): botón que abre esa pantalla de la app
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a class="ir" href="$2" target="_blank" rel="noopener">$1</a>');   // [texto](https://…): botón que abre esa pantalla de la app. Ojo: verGuiasFotos (public/index.html) busca este formato exacto (href, target, rel) para abrirlos dentro de la app
 
 const guias = readdirSync(DIR).filter(f => /^\d+-.*\.md$/.test(f)).sort().map(f => {
   const id = f.replace(/^\d+-|\.md$/g, '');
