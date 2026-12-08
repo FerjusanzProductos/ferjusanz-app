@@ -141,7 +141,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 ## IVA y albaranes
 - **Clientes 🔵 azules y 🟠 naranjas** (Tito, 8/12/2026). En la app **no se dice «sin IVA» ni «con IVA»**: se dice **azul** y **naranja** (antes azul y dorado; el campo de la base sigue siendo `clientes.sin_iva`). Lo sabe todo el equipo (guía «Clientes azules y naranjas», para todos), pero al cliente no se le dice el color.
   - 🟠 **Naranja**: paga el albarán entero, con IVA, y recibe su factura.
-  - 🔵 **Azul**: se le cobra sin el IVA (la rebaja de abajo). No necesita la factura; **si la quiere, paga el IVA y pasa a naranja**.
+  - 🔵 **Azul**: **paga siempre en efectivo** (Tito, 8/12/2026; al cobrar, la app pone «efectivo» sola) y se le cobra sin el IVA (la rebaja de abajo). No necesita la factura; **si la quiere, paga el IVA y pasa a naranja**.
   - **Desde el 1/1/2027 la empresa hace la factura de todos, azules incluidos, y todo va a Jorge** (hasta que haya algún cambio).
   - **Caja**: el efectivo de los naranjas va a la **Caja 1**; el de los azules, a la **Caja 2** (la app elige sola la caja al escribir el cliente; los cobros de albaranes también). Las dos cajas van a Jorge.
 - Clientes en azul (sin IVA) a 10/11/2026: **Bar Camarero (BACAM)**, **Bar La Torre (PVP)**, **Bar Andorra (BAAND)**, **Bar Delfín** y **Frutas Pedro** (fichas provisionales). Pendiente: que Fernando confirme el resto de la lista.
