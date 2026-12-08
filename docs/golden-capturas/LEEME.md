@@ -16,6 +16,7 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - Almacenes (4): Juli, Fernando, Nuevo Juli, Nuevo Fernando (camión de cada uno).
 - Trazabilidad (ficha): casi vacía. PERO «Movimientos Series/Lotes» tiene 82.327 registros: cada lote (p. ej. «PARLEÑO 19/03/26», «.360633») entra con la factura de compra (E, serie SV/S) y sale en las facturas de venta (S, serie P/F1). Es la trazabilidad real: el albarán de la app debe dejar poner el lote en cada línea.
 - Movimientos de almacén: 73.239, generados solos por cada albarán (Salida, subtipo 7 «Salida Alb./Fras.», almacén 1, precio de coste).
+- Inventarios: solo los 4 de apertura (01/01/2026, uno por almacén) con cifras sin sentido (61.280 kg de patata, negativos). Stocks no se usan (Tito: «stocks vacíos»). Procesos de almacén: Regeneración y Consolidación de stocks, Marcar inactivo de artículos (no se usan).
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
