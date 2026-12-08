@@ -23,6 +23,10 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - Ficha de Pago/Cobro (Tesorería): Vencimiento (Fecha, Plazo 1 de 1, Total, Observación), Banco de la empresa (CM = Caja Madrid), datos del proveedor/cliente (NIF, dirección, IBAN), Clasificación (Situación, Remesa, Efecto + Nº, **Pagado ✓ + fecha**, Entrega a cuenta, Medio de pago, Emitido, Tipo venc.). Botones: Pagar efectos, Anular pago, Eliminar pago definitivo, Dividir, Imprimir, PDF. Pestañas Pago · Otros.
 - Herramientas de Gestión: solo «Revisión de documentos» (proceso que CAMBIA datos: recalcular, crear/eliminar cabeceras, marcar pendientes albaranes facturados sin factura; ~17 min) y «Auditoría». No hay Tesorería ni Cajas en el árbol.
 - Informes › Ventas: Ofertas, Pedidos, Albaranes, Facturas, Facturas (Histórico), Clientes (Agenda, Facturado a clientes, Etiquetas, Estadística de clientes x2, Atributos, Cartas), Agentes comerciales. Luego Compras, Producción, Almacén.
+- Cliente › Cobros (TOPE): filtro «Cobrados»; columnas Estado (Cobrado), Situación, Fecha, Observación («Fra. P/20582, Cubastur2007 S.L», a veces «Paga a cuenta 584.88€»), Remesa, Banco (CM), Nº efecto, Emitido, Efecto, F. Cobro, Total, Divisa, Empresa (FJS = este año, FJS25 = 2025). Total abajo (72.512,42 €, 41 registros). Pulsar lo azul abre la ficha del cobro (igual que la de pago: Cobrado ✓ + fecha, Entrega a cuenta, Medio cobro; botones Anular cobro, Eliminar cobro definitivo, Dividir).
+- Dirección del cliente (al pulsar lo azul): Nombre comercial, Domicilio, País, CP, Población, Ruta, Transportista, Fiscal/Envío habitual, Teléfonos, Fax, Horario, Web.
+- **Paneles de abajo a la izquierda**: Mis Favoritos, Gestión, **CRM**, **Tesorería**. Mis Favoritos (Carmen): Pedidos, Albaranes, Facturas, Clientes, Artículos, Proveedores, Agentes comerciales, Movimientos de almacén, Cobros, Pagos, Mis Asuntos, Calendario, Llamadas, Tareas, Diario de venta, Impresión de pedidos de venta.
+- Golden avisa al guardar un cliente con el mismo nombre fiscal que otro («Conservar / Limpiar»).
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
