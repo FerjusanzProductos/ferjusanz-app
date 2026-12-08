@@ -6616,8 +6616,9 @@ async function contarPorMarcar() {
     const [cq, aq] = await Promise.all([sb.from('golden_cobros_confirmados').select('serie,numero,codigo').eq('pendiente_golden', true),
       sb.from('cobros_golden').select('serie,numero,codigo').eq('anulado', false).eq('en_golden', false)]);
     const k = x => x.serie + '/' + x.numero + '/' + String(x.codigo).toUpperCase();
+    if (cq.error || aq.error) return null;
     return new Set([...(cq.data || []), ...(aq.data || [])].map(k)).size;
-  } catch (e) { return 0; }
+  } catch (e) { return null; }
 }
 function panelPush() {
   if (!puedeCompras() && !esOficina()) return null;
@@ -7377,7 +7378,7 @@ function planCarmen(sinFlecha) {
     cb.onchange = () => { hechos[id] = cb.checked; LS.set(K, hechos); caja.style.opacity = cb.checked ? '.55' : ''; guia(); }; return caja; };
   /* Pagos por marcar en Golden y avisos al móvil (Tito, 8/12/2026: «siempre presente cuando alguien paga… que Carmen active sus notificaciones») */
   const porMarcar = h('div', { style: 'font-weight:700;margin:6px 0 0 32px' });
-  contarPorMarcar().then(n => { porMarcar.style.color = n ? '#ea580c' : 'var(--verde-osc)'; porMarcar.textContent = n ? '🟠 Hay ' + n + (n === 1 ? ' pago' : ' pagos') + ' por marcar en Golden: pulsa «💶 Facturas por cobrar».' : '✔ Ahora no hay pagos por marcar en Golden.'; });
+  contarPorMarcar().then(n => { if (n == null) return; porMarcar.style.color = n ? '#ea580c' : 'var(--verde-osc)'; porMarcar.textContent = n ? '🟠 Hay ' + n + (n === 1 ? ' pago' : ' pagos') + ' por marcar en Golden: pulsa «💶 Facturas por cobrar».' : '✔ Ahora no hay pagos por marcar en Golden.'; });
   const tarjeta = h('div', { class: 'card', style: 'border:3px solid #16a34a;background:#f0fdf4' },
     h('div', { class: 'nombre', style: 'font-size:19px' }, '📋 Tu plan de hoy'), botonAvisosPago(),
     h('div', { class: 'sub plan-tx' }, 'Ve en orden. Pulsa el botón de cada cosa y te lleva directo a donde se hace. Marca la casilla cuando acabes (se guarda para hoy).'),
@@ -7456,7 +7457,7 @@ function vistaMas() {
   { const ay = LS.get('fj_ir_ayuda', null); if (ay) { LS.set('fj_ir_ayuda', null); setTimeout(() => abrirAyuda(ay), 0); } }
   if (LS.get('fj_ir', null) === 'recib') { LS.set('fj_ir', null); LS.set('fj_compras_modo', 'recib'); setTimeout(() => go('compras'), 0); return; }
   if (LS.get('fj_ir', null) === 'pedidos') { LS.set('fj_ir', null); if (esOficina()) { setTimeout(() => go('whatsapp'), 0); return; } }
-  if (LS.get('fj_ir', null) === 'deudas') { LS.set('fj_ir', null); LS.set('fj_deudas_modo', 'albaranes'); setTimeout(() => go('deudas'), 0); return; }   // aviso de un pago: la lista naranja
+  if (LS.get('fj_ir', null) === 'deudas') { LS.set('fj_ir', null); if (esOficina()) { LS.set('fj_deudas_modo', 'albaranes'); setTimeout(() => go('deudas'), 0); return; } }   // aviso de un pago: la lista naranja
   { const iv = LS.get('fj_ir_ver', null); if (iv && iv.v) { LS.set('fj_ir_ver', null); const pa = iv.p || {}, PESTA = { fj_caja_n: [1, 2], fj_deudas_modo: ['clientes', 'albaranes'], fj_banco_filtro: ['pend'], fj_compras_modo: ['recib'] };   /* enlaces de las guías (Tito, 8/12/2026): abren la pestaña justa */
     if (pa.ls) { Object.keys(PESTA).forEach(k => { if (PESTA[k].includes(pa.ls[k])) LS.set(k, pa.ls[k]); }); delete pa.ls; } setTimeout(() => go(iv.v, pa), 0); return; } }
   const c = (ico, t, f, color, badge) => h('button', { class: 'circ', onclick: f }, h('span', { class: 'c', style: '--c:' + color }, ico, badge ? h('span', { class: 'insig' }, badge) : null), h('span', { class: 'l' }, t));
@@ -19918,7 +19919,7 @@ async function init() {
           if (ya === m[0]) return; try { sessionStorage.setItem('fj_forzado', m[0]); } catch (e) { }
           setTimeout(() => { if (seguroRecargar()) actualizarApp(); else { window.__forzar = true; avisoVersionNueva(); } }, 4000); }).catch(() => { }); };
       revisar(); setInterval(revisar, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); else if (window.__forzar) actualizarApp(); });
-    }).catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir === 'recib' && state.user) { LS.set('fj_compras_modo', 'recib'); go('compras'); } if (e.data && e.data.ir === 'pedidos' && state.user && esOficina()) go('whatsapp'); if (e.data && e.data.ir === 'deudas' && state.user) { LS.set('fj_deudas_modo', 'albaranes'); go('deudas'); } }); }
+    }).catch(() => { }); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir === 'recib' && state.user) { LS.set('fj_compras_modo', 'recib'); go('compras'); } if (e.data && e.data.ir === 'pedidos' && state.user && esOficina()) go('whatsapp'); if (e.data && e.data.ir === 'deudas' && state.user && esOficina()) { LS.set('fj_deudas_modo', 'albaranes'); go('deudas'); } }); }
 }
 /* Barra «Hay una versión nueva» (no recarga sola para no perder lo que se esté escribiendo; lo pendiente de enviar queda guardado en el móvil) */
 function avisoVersionNueva() {
