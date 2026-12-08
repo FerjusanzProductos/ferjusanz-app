@@ -1413,6 +1413,8 @@ window.addEventListener('popstate', e => {
   if (MR.dentro() && state.view === 'modoreparto' && !(e.state && e.state.v === 'pedido')) { try { history.pushState(navSnap(NAV.d), ''); } catch (x) { } return; }   /* modo reparto: «atrás» no saca de él */
   if (MR.dentro() && state.user && (!e.state || e.state.v !== 'modoreparto') && state.view === 'pedido') { state.view = 'modoreparto'; state.params = {}; render(); return; }
   if (!puedeSalir()) { try { history.pushState(navSnap(NAV.d), ''); } catch (x) { } return; }
+  /* Tito, 8/12/2026: «atrás» en la pantalla de ordenador (Carmen) no saca de la app: vuelve al menú, como la casita */
+  if (state.view === 'inicio' && document.querySelector('.desk')) { try { history.pushState(navSnap(NAV.d), ''); } catch (x) { } aMenuApp(); return; }
   if (e.state && e.state.guarda) {   /* el paso de reserva de debajo de Inicio: el primer «atrás» no cierra la app */
     if (state.view === 'inicio') { toast('Pulsa otra vez «atrás» para salir de la app'); return; }
     NAV.d = 0; state.view = 'inicio'; state.params = {}; state.ui = {}; NAV.pila = [navClave('inicio', {})]; try { history.pushState(navSnap(0), ''); } catch (x) { } render(); return;
