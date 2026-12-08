@@ -1,5 +1,7 @@
 # En qué puesto salimos en Google
 
+**Maps 08/12/2026** (antes del cambio de la web de patatas): patatas: proveedor 21.º (=), **mayorista 18.º** (antes no salía), distribuidor 14.º (13.º), patatas para hostelería y patata pelada no salimos; el 1.º en casi todas es ahora Ibérica de patatas selectas. Resto: residencias **4.º**, colegios **9.º**, hostelería **12.º**, legumbres 11.º, mayorista de verdura **20.º** (22.º), mayorista de fruta 33.º (44.º). Desde ahora lo mide cada lunes la tarea «Patatas en Google Maps (lunes)» y sale en el Panel.
+
 **Desde el 29/11/2026 Jarvis lo cuenta solo** (tablas `google_maps`, `google_busquedas` y `google_ficha`; función `web_google_estado()`). Maps del 29/11 frente al 27/11: residencias 7.º → **6.º**, colegios 15.º → **9.º**, legumbres 16.º → **11.º**, hostelería 17.º → **15.º**, mayorista de verdura 30.º → **22.º**; «mayorista de frutas y hortalizas» 32.º → no sale. Search Console llegará cada día con el Apps Script de la Hoja «Ferjusanz · Búsquedas en Google» (`scripts/seo/search-console.gs`) en cuanto Tito lo instale (PENDIENTES); hasta entonces Jarvis dice «sin datos».
 
 ## Google Maps (27/11/2026, buscando desde el centro de Madrid, con Playwright)
