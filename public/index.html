@@ -12333,6 +12333,11 @@ async function pdfCuentaCliente(tok, nombre) {
 }
 async function tokenCliente(cid) { const r = await sb.rpc('crear_enlace_cliente', { p_cliente: cid, p_nuevo: false }); if (r.error) throw r.error; return r.data; }
 async function enlaceFacturasCliente(cid) { return urlPortal(await tokenCliente(cid)); }
+/* Solo su página, sin hablar de pagos (Tito, 8/12/2026: «el texto de los que no deben nada… solo el workers… que vean su estado de cuentas y sus facturas y albaranes… si deben no les puedo mandar un texto diciendo que deben») */
+function textoPagina(persona, url) {
+  return [saludoA(persona), '', 'Os dejamos vuestra página de Ferjusanz. En ella tenéis siempre al día vuestro estado de cuenta, vuestras facturas y vuestros albaranes; pinchando en cada factura la podéis ver entera y descargar en PDF:', url, '',
+    'Es una página privada, solo para vosotros. Guardadla y la tendréis siempre al día. Si el enlace no se puede pinchar, guardad este número en vuestros contactos o contestadnos con cualquier cosa y ya se podrá abrir.', '', 'Un saludo,', 'Fernando Sanz', 'Ferjusanz'].join('\n');
+}
 function textoFacturasCliente(persona, url, debe, iban, FAC) {
   return [saludoA(persona), '', 'Aquí tenéis vuestras facturas de Ferjusanz y lo que tenéis pendiente. Pinchando en cada factura la podéis ver entera y descargar en PDF:', url, '',
     ...(Number(FAC && FAC.ok ? FAC.debe : debe) > 0.009 ? ['Ahora mismo tenéis pendiente de pago ' + eurM(FAC && FAC.ok ? FAC.debe : debe) + ' €' + (lineasPend(FAC).length ? ':' : '.'), ...lineasPend(FAC), ''] : []),
@@ -12349,14 +12354,15 @@ function bloqueMensajeCliente(o) {
   /* Abrir WhatsApp, copiar o mirarlo NO es mandarlo (Tito, 6/12/2026: «si clico… por ver cómo saldría, no significa que lo haya enviado…
      cuando yo te diga que lo he enviado, es que lo he enviado»): solo cuenta como aviso al pulsar «✔ Ya se lo he mandado». El correo que manda el servidor sí cuenta. */
   const conf = h('div', { style: 'margin-top:6px' });
-  const pideConfirm = como => { if (!o.alEnviar) return;
+  let soloPag = false;   /* «🔗 Solo su página»: texto neutro, no cuenta como aviso de cobro */
+  const pideConfirm = como => { if (!o.alEnviar || soloPag) return;
     conf.replaceChildren(h('div', { class: 'sub' }, '¿Se lo has mandado? Si solo lo estabas mirando, no toques nada: seguirá en la lista.'),
       h('button', { class: 'guardar', style: 'width:100%;min-height:46px;margin-top:4px', onclick: () => { conf.replaceChildren(h('div', { class: 'sub' }, '✔ Apuntado como mandado hoy.')); o.alEnviar(como); } }, '✔ Ya se lo he mandado')); };
   const bPrin = h('button', { class: 'guardar', style: big }, '📤 Mandárselo');
   /* Directo a SU chat y a SU correo con un toque (Tito, 6/12/2026: «que se envíe justo al cliente tanto por WhatsApp Business como por correo con la factura adjunta. No en 2 veces») */
   const pinWa = () => { const tel = telWa(c.telefono), em = c.email;
-    bPrin.textContent = tel && em ? '📤 Mandárselo (' + waNom() + ' + correo)' : tel ? '📲 Mandárselo por ' + waNom() : em ? '✉️ Mandárselo por correo (con el PDF)' : '📤 Mandárselo';
-    dest.textContent = !listo ? '' : (tel ? '📱 A su ' + waNom() + ': ' + tel + ' (el PDF va en el enlace del mensaje). ' : '⚠️ Sin móvil en su ficha. ') + (em ? '✉️ A su correo ' + em + ', con el PDF adjunto.' : '⚠️ Sin correo en su ficha: ponlo en «Datos» para mandárselo también por correo.');
+    bPrin.textContent = tel && em ? '📤 Mandárselo (' + waNom() + ' + correo)' : tel ? '📲 Mandárselo por ' + waNom() : em ? '✉️ Mandárselo por correo' + (soloPag ? '' : ' (con el PDF)') : '📤 Mandárselo';
+    dest.textContent = !listo ? '' : (tel ? '📱 A su ' + waNom() + ': ' + tel + ' (el PDF va en el enlace del mensaje). ' : '⚠️ Sin móvil en su ficha. ') + (em ? '✉️ A su correo ' + em + (soloPag ? '.' : ', con el PDF adjunto.') : '⚠️ Sin correo en su ficha: ponlo en «Datos» para mandárselo también por correo.');
     cw.replaceWith(cw = cambioWa(pinWa)); };
   let cw = cambioWa(pinWa);
   async function prepara() { if (listo || cargando) return; cargando = true;
@@ -12373,13 +12379,13 @@ function bloqueMensajeCliente(o) {
   /* otro = mandárselo a otra persona (Dani, Cristian, el padre…), no al cliente (Tito, 6/12/2026): ni horario de clientes ni cuenta como aviso mandado */
   const conPdfEligiendo = async otro => { if (!listo || (!otro && deNoche())) return;
     const txt = otro ? (o.textoOtro || ((url, F) => textoRevisar(o.nombre || '', null, null, null, url, F)))(tok ? urlPortal(tok) : null, FACc) : ta.value;
-    if (pdf && navigator.canShare && navigator.canShare({ files: [pdf] })) { await copiar(txt); toast('Elige ' + waNom() + ' y el chat. Si no sale el texto, mantén pulsado y «Pegar»', 'ok');
+    if ((otro || !soloPag) && pdf && navigator.canShare && navigator.canShare({ files: [pdf] })) { await copiar(txt); toast('Elige ' + waNom() + ' y el chat. Si no sale el texto, mantén pulsado y «Pegar»', 'ok');
       try { await navigator.share({ files: [pdf], text: txt, title: 'Facturas de Ferjusanz' }); if (!otro) pideConfirm('whatsapp'); } catch (e) { if (!e || e.name !== 'AbortError') toast('No se pudo adjuntar el PDF', 'err'); } return; }
-    if (pdf) { const u = URL.createObjectURL(pdf), a = h('a', { href: u, download: pdf.name }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas: adjúntalo en el chat con el clip 📎', 'ok'); }
+    if ((otro || !soloPag) && pdf) { const u = URL.createObjectURL(pdf), a = h('a', { href: u, download: pdf.name }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas: adjúntalo en el chat con el clip 📎', 'ok'); }
     if (otro) abrirWhatsApp('', txt, waPkg()); else soloTexto(); };
   const b64 = f => f.arrayBuffer().then(ab => { let bin = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); });
-  const porCorreo = async () => { const f = pdf || (pdfP ? await Promise.race([pdfP, new Promise(r => setTimeout(() => r(null), 15000))]) : null);
-    const r = await sb.functions.invoke('cliente-correo', { body: { cliente_id: c.id, asunto: o.asunto || 'Ferjusanz', texto: sinAvisoWa(ta.value), pdf: f ? await b64(f) : null, nombre_pdf: f ? f.name : null } });
+  const porCorreo = async () => { const f = soloPag ? null : pdf || (pdfP ? await Promise.race([pdfP, new Promise(r => setTimeout(() => r(null), 15000))]) : null);
+    const r = await sb.functions.invoke('cliente-correo', { body: { cliente_id: c.id, asunto: soloPag ? 'Vuestra página de Ferjusanz' : o.asunto || 'Ferjusanz', texto: sinAvisoWa(ta.value), pdf: f ? await b64(f) : null, nombre_pdf: f ? f.name : null } });
     const d = r.data || {}; if (r.error || !d.ok) throw new Error(d.motivo === 'sin_correo' ? 'no tiene correo en su ficha' : d.motivo === 'sin_configurar' ? 'el correo de la empresa no está configurado aquí' : d.motivo === 'noche' ? 'por la noche y en domingo no se manda correo a clientes (mañana a partir de las 8:00)' : 'no se pudo mandar el correo');
     return d; };
   const horaCorreo = () => { const d = new Date(), hh = d.getHours(); return d.getDay() !== 0 && hh >= 8 && hh < 20; };
@@ -12395,20 +12401,24 @@ function bloqueMensajeCliente(o) {
         try { const d = await porCorreo(); hecho.push('correo'); dest.textContent = '✔ Correo mandado a ' + d.a + (d.pdf ? ' con el PDF' : '') + (d.pruebas ? ' (PRUEBAS: va al Gmail de la empresa)' : '') + '.'; toast(dest.textContent, 'ok'); }
         catch (e) { dest.textContent = '✉️ El correo NO salió: ' + e.message + '. Prueba «Más opciones › Abrir en mi correo».'; toast(dest.textContent, 'err'); if (tel && !window.confirm('El correo no salió. ¿Abrir ' + waNom() + ' igualmente?')) return; } }
       if (tel) { hecho.push('whatsapp'); soloTexto(true); }
-      if (hecho.includes('correo') && o.alEnviar) o.alEnviar(hecho.join('+')); else if (hecho.length) pideConfirm('whatsapp');
+      if (hecho.includes('correo') && o.alEnviar && !soloPag) o.alEnviar(hecho.join('+')); else if (hecho.length) pideConfirm('whatsapp');
     } finally { bPrin.disabled = false; bPrin.textContent = txt0; } };
   /* Tito, 8/12/2026: «lo de más opciones… en grande»: botones grandes y a la vista */
   const peq = (t, f) => h('button', { class: 'ghost', style: 'flex:1 1 45%;min-height:50px;font-size:16px', onclick: f }, t);
+  const bPag = o.alEnviar ? (() => { const bP = h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:6px;font-weight:700;border:2px solid #1d4ed8', onclick: async () => { if (!listo) return;
+      soloPag = !soloPag; ta.value = soloPag ? textoPagina(c.saludo, tok ? urlPortal(tok) : null) : o.texto(c.saludo, tok ? urlPortal(tok) : null, await cargaIban(), FACc); conf.replaceChildren();
+      bP.textContent = soloPag ? '📣 Volver al recordatorio de pago' : '🔗 Solo su página (sin hablar de lo que debe)'; pinWa();
+      est.textContent = soloPag ? '🔗 Solo su página: su estado de cuenta, sus facturas y sus albaranes. No dice que debe y no cuenta como recordatorio.' : '📣 Recordatorio de pago: dice lo que debe.'; ta.scrollIntoView({ block: 'center' }); } }, '🔗 Solo su página (sin hablar de lo que debe)'); return bP; })() : null;
   const det = h('details', { open: !!o.abierto, onclick: e => e.stopPropagation(), ontoggle: e => { if (e.currentTarget.open) prepara(); }, style: 'margin-top:6px' },
-    h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer;color:' + (o.color || '#1d4ed8') }, o.titulo), ...(o.notas || []).map(t => h('div', { class: 'sub' }, t)), est, ta,
+    h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer;color:' + (o.color || '#1d4ed8') }, o.titulo), ...(o.notas || []).map(t => h('div', { class: 'sub' }, t)), bPag, est, ta,
     bPrin, dest, conf,
     h('div', { style: 'display:flex;gap:6px;margin-top:6px' },
       h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: () => conPdfEligiendo(true) }, '👥 A otra persona'),
       h('button', { class: 'ghost', style: 'flex:1;min-height:46px', onclick: async () => { if (!listo) return; if (await copiar()) { toast('Copiado: pégalo donde quieras', 'ok'); pideConfirm('copiado'); } else ta.select(); } }, '📋 Copiar')),
-    o.textoEx ? h('button', { class: 'ghost', style: 'width:100%;min-height:46px;margin-top:6px', onclick: async () => { if (!listo) return; if (!(FACc && FACc.ok)) { toast('No se pudieron cargar sus facturas. Inténtalo otra vez.', 'err'); return; } const t = o.textoEx(c.saludo, tok ? urlPortal(tok) : null, await cargaIban(), FACc); if (!t) { toast('No tiene nada pendiente en Golden.', 'err'); return; } ta.value = t; est.textContent = c.saludo ? 'Saluda «Hola, ' + c.saludo + '».' : 'Saluda solo «Hola:» (pon el nombre de la persona en su ficha › «A quién saludamos»).'; ta.scrollIntoView({ block: 'center' }); toast('Puesto el texto para antiguo cliente: revísalo y pulsa «Mandárselo».', 'ok'); } }, '👋 Ya no es cliente: texto para reclamarle lo pendiente') : null,
+    o.textoEx ? h('button', { class: 'ghost', style: 'width:100%;min-height:46px;margin-top:6px', onclick: async () => { if (!listo) return; soloPag = false; if (bPag) bPag.textContent = '🔗 Solo su página (sin hablar de lo que debe)'; pinWa(); if (!(FACc && FACc.ok)) { toast('No se pudieron cargar sus facturas. Inténtalo otra vez.', 'err'); return; } const t = o.textoEx(c.saludo, tok ? urlPortal(tok) : null, await cargaIban(), FACc); if (!t) { toast('No tiene nada pendiente en Golden.', 'err'); return; } ta.value = t; est.textContent = c.saludo ? 'Saluda «Hola, ' + c.saludo + '».' : 'Saluda solo «Hola:» (pon el nombre de la persona en su ficha › «A quién saludamos»).'; ta.scrollIntoView({ block: 'center' }); toast('Puesto el texto para antiguo cliente: revísalo y pulsa «Mandárselo».', 'ok'); } }, '👋 Ya no es cliente: texto para reclamarle lo pendiente') : null,
     h('div', { class: 'sub', style: 'margin-top:2px' }, '👥 «A otra persona»: un texto para revisar (lo que debe, sus facturas y el enlace a su página) con el PDF, por ' + waNom() + ' a quien elijas (Dani, Cristian, tu padre…).'),
     h('details', { open: true, style: 'margin-top:8px' }, h('summary', { style: 'cursor:pointer;min-height:48px;display:flex;align-items:center;padding:8px 14px;border:2px solid #2563eb;border-radius:12px;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:16px' }, '➕ Más opciones (correo, WhatsApp normal, su página…)'),
-      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px' }, peq('📎 ' + waNom() + ' con el PDF (eligiendo el chat)', () => conPdfEligiendo(false)), peq('✉️ Abrir en mi correo', () => { if (!listo || deNoche()) return; location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); pideConfirm('correo'); }), peq('👀 Ver su página', () => { if (tok) window.open(urlPortal(tok), '_blank'); }), cw)),
+      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px' }, peq('📎 ' + waNom() + ' con el PDF (eligiendo el chat)', () => conPdfEligiendo(false)), peq('✉️ Abrir en mi correo', () => { if (!listo || deNoche()) return; location.href = 'mailto:' + encodeURIComponent(c.email || '') + '?subject=' + encodeURIComponent(soloPag ? 'Vuestra página de Ferjusanz' : o.asunto || 'Ferjusanz') + '&body=' + encodeURIComponent(sinAvisoWa(ta.value)); pideConfirm('correo'); }), peq('👀 Ver su página', () => { if (tok) window.open(urlPortal(tok), '_blank'); }), cw)),
     h('div', { class: 'sub', style: 'margin-top:4px' }, 'Nunca se manda solo: lo envías tú. Lleva lo que debe, el número de cuenta y el enlace a su página (sus facturas pagadas y pendientes, cada una en PDF, y sus albaranes).'));
   if (o.abierto) prepara();
   return det;
@@ -12424,8 +12434,8 @@ function bloqueRecordar(x, alAvisar, abierto) {
 }
 /* Cliente sin deuda: sus facturas (pagadas), con el enlace y el IBAN para cuando pague por transferencia */
 function bloqueEnviarFacturas(c, debe) {
-  return bloqueMensajeCliente({ cid: c.id, telefono: c.telefono, nombre: String(c.nombre_comercial || c.nombre || '').trim(), titulo: '📤 Mandarle sus facturas', asunto: 'Vuestras facturas de Ferjusanz',
-    texto: (persona, url, iban, F) => textoFacturasCliente(persona, url, debe, iban, F), textoOtro: (url, F) => textoRevisar(String(c.nombre_comercial || c.nombre || '').trim(), c.nombre, debe, null, url, F) });
+  return bloqueMensajeCliente({ cid: c.id, telefono: c.telefono, nombre: String(c.nombre_comercial || c.nombre || '').trim(), titulo: '📤 Mandarle su página (estado de cuenta, facturas y albaranes)', asunto: 'Vuestra página de Ferjusanz',
+    texto: (persona, url) => textoPagina(persona, url), textoOtro: (url, F) => textoRevisar(String(c.nombre_comercial || c.nombre || '').trim(), c.nombre, debe, null, url, F) });
 }
 /* 💶 Apuntar un cobro de facturas de Golden desde la app (Tito, 6/12/2026: «me ha pagado el Molinero en efectivo… que se anote el día…
    y la forma… pagado a Tito este día en efectivo… por si alguien cobra algo más»). Función apuntar_cobro_golden (20261247e). */
