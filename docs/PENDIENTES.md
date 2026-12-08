@@ -3,7 +3,7 @@ _Solo lo que **falta**. Regla de Fernando (14/11/2026): «Cada vez que hagamos a
 _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
-- 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más). Y decir si las cajas siguen siendo **dos** (Caja 1 cobros, Caja 2 gastos) o se juntan en **una** como en el informe de Jorge.
+- 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
 - 🔴 **Carmen, 9/12: empezar en el ordenador** con la «❓ Guía de Carmen» (sale sola): apuntar la caja en la app (Tesorería › Caja 1 / Caja 2) además del Excel, y lo que le marque «Lo que te falta».
 - 🔴 **Carmen: avisos de cobro** (normal v818, 6/12/2026): cada mañana, Más › Deudas › **«📣 Quién debe y avisos»**: arriba «Hoy toca recordar el pago (N)». Abrir el mensaje de cada uno, revisarlo y mandarlo con «📲 Enviar por WhatsApp» o «📋 Copiar» (nunca sale solo). Al mandarlo deja de salir; si paga (Golden o banco confirmado), también. A Tito le llega a las 8:37 (L-V) el aviso «Avisos de cobro: a quién recordar hoy».
 - 🟡 **Carmen o Tito: poner en cada cliente «A quién saludamos»** (ficha del cliente, nombre de la persona: p. ej. Álvaro en Bar Molinero). Si está vacío, los mensajes dicen solo «Buenas tardes:».
