@@ -31,3 +31,11 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 
 ## Falta pedir
 Cajas (pantalla o Excel) · Cobros/Tesorería · pestaña Cobros de un albarán · desplegables ⚡ Procesos y 🍃 Informes · ficha de cliente real (Condiciones, Forma pago, Varios, Cobros) · Histórico de ventas · [+] Mantenimientos, Herramientas de Gestión e Informes.
+
+## Tesorería (panel de abajo a la izquierda, 8/12/2026)
+- Árbol: Cobros (Cobros, Remesas de cobros, Previsiones periódicas de cobro, Seguimiento de cobros, Procesos) · Pagos (Pagos, Remesas de pagos, Previsiones periódicas de pago, Seguimiento de pagos, Procesos: Remesar efectos de pago, Emisión de remesas de pago, Pagar efectos, Agrupar pagos, Cambiar situación de pagos) · Mantenimientos (Bancos, Formas de pago, Situaciones de efectos, Tipo de vencimiento, Divisas, Tablas geográficas) · Herramientas Tesorería · Informes (Cobros, Pagos, Control mensual de tesorería, Vencimientos).
+- **Cobros**: 4.672 registros (1.675.756,22 €). Columnas Estado, Situación, Fecha, Observación («Fra. F1/8772, Clientes Varios Fernando»), Remesa, Banco, Nº efecto, Emitido, Efecto, Total, Divisa, F. Cobro, Empresa. Ficha debajo con pestañas Cobro · Otros · Varios (igual que la de pago). Clientes varios: 0001 «Clientes Varios Fernando».
+- **Seguimiento de pagos**: lista de proveedores con su total (52, 1.114.856,07 €) y debajo sus pagos y la ficha.
+- Remesas y previsiones: **vacías** (no se usan). Los procesos de remesas cambian datos: no tocarlos.
+- **Bancos**: solo uno, «CM Caja Madrid», sin cuenta (nombre antiguo; el banco es CaixaBank).
+- **Las cajas NO están en Golden**: Carmen las lleva en Excel (CAJA1 cobros de clientes, CAJA2 gastos y varios). En la app: «💵 Caja (efectivo)» con las dos cajas.

@@ -171,7 +171,6 @@ _Hoja para la reunión (todo lo que hay que preguntarle): https://claude.ai/arti
 - ⏸ **Desde el 1/1/2027** (Tito, 19/11: «hasta entonces no le molestes»): decirle a Jorge que el panel está en la app (Inicio › «📊 Panel Ferjusanz»). La tarea del PDF por correo (`trig_01VdFykjdQdDrj3rtDFBuifF`, apagada) ya no hace falta: borrarla si nadie la echa de menos.
 - 🟡 **Jorge, hasta el 1/1/2027, solo mira la app** (Tito, 19/11): nada de correos, avisos ni tareas para él. Si **él** comenta algo, Tito se lo pasa a Claude. Lo que tiene en su menú: «Facturas de clientes y proveedores» (buscar por nombre, NIF, fecha o producto; PDF y Excel), clientes, proveedores, productos, clientes sin datos, informes, rentabilidad y margen.
 - 🟡 **Certificado de la empresa** (caduca 04/2028): Jorge lo mandó a ferjusanzfacturas@gmail.com. Tito lo instala en Chrome del Samsung. La app **no lo necesita** (no manda nada a Hacienda): no subirlo a la app ni al chat.
-- 🟡 **Saldo inicial de caja**: mirarlo con **Carmen** (sus hojas dan a 16/11: CAJA1 2.749,87 € y CAJA2 24,12 €). Comidas, propinas y lotería de caja: gasto de la empresa (19/11).
 - 🟡 **Golden y VERI\*FACTU**: el 06/02/2026 Golden intentó mandar 120 facturas a Hacienda (fallaron, emisor C.B.). Jorge: está mal hecho, **no hay que mandar nada a Hacienda**. **Fernando**: decírselo a Carmen y que no se vuelva a activar el envío en Golden.
 
 ### 🤖 Claude (sin esperar a nadie)
