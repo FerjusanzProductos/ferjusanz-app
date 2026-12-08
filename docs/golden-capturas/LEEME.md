@@ -13,6 +13,9 @@ Para dejar la pantalla de ordenador de Carmen (`vistaEscritorio`) igual que Gold
 - Facturas de compra: serie SV, 3.974 registros (550.971,36 €); clip = archivos adjuntos; «Fra. rect. (Resto)».
 - Artículos: 860; ficha con pestañas Artículo, Almacén, Compras, Ventas, Estadística, Escandallo, Series/Lotes, Uds. Medida, Varios, Condiciones especiales; campos Descripción, Características, Familia, SubFamilia, Cód. barras, Marca, Tipo de impuesto (2 = Reducido), Ref. interna, No sujeto IRPF, No aplicar RE, Foto. Hay artículos raros que no son de fruta (chuletón, gel de baño, pilas…).
 - Familias (7): AJO, CEB, GAR, JUD, LEN, LIM, PAT. La mayoría de artículos sin familia.
+- Almacenes (4): Juli, Fernando, Nuevo Juli, Nuevo Fernando (camión de cada uno).
+- Trazabilidad (ficha): casi vacía. PERO «Movimientos Series/Lotes» tiene 82.327 registros: cada lote (p. ej. «PARLEÑO 19/03/26», «.360633») entra con la factura de compra (E, serie SV/S) y sale en las facturas de venta (S, serie P/F1). Es la trazabilidad real: el albarán de la app debe dejar poner el lote en cada línea.
+- Movimientos de almacén: 73.239, generados solos por cada albarán (Salida, subtipo 7 «Salida Alb./Fras.», almacén 1, precio de coste).
 - Agentes: Angel, Darwin, Fernando Sanz Horrillo, Julián Sanz Horrillo.
 
 ## Falta pedir
