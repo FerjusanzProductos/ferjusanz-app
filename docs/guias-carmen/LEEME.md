@@ -17,3 +17,4 @@ Guías cortas con fotos para el trabajo de oficina desde enero de 2027. Hechas p
 - Página para el móvil: https://claude.ai/artifact/PAhgeMH8eQYdB3HBkxwxvc. Para cambiarla: `node scripts/guias-carmen-html.mjs` (crea `docs/guias-carmen.html` desde estos textos) y publicarla con el Artifact en esa misma URL, con la carpeta `fotos/` como `guias-carmen/fotos/…`.
 - Formato de los textos: `# título`, una línea de explicación, pasos `N. texto [foto: nombre]`, notas `> …` y, en el guion, listas `- …`.
 - Si cambia la app: volver a sacar las fotos entrando en la naranja (`scripts/claude-entra.mjs` + Playwright) y regenerar.
+- **Dentro de la app** («📖 Guías con fotos», 8/12/2026): después de publicar la página, `NODE_USE_ENV_PROXY=1 node scripts/guias-carmen-subir.mjs las-dos` (mete las fotos reducidas dentro y la sube a Storage `facturas/guias/guias-carmen.html` de pruebas y real). Carmen no puede abrir el Artifact; esto sí.
