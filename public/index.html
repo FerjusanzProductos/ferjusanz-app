@@ -2955,7 +2955,7 @@ async function enviarAlbaranWhatsApp(d) {
     const texto = 'Hola, le enviamos su albarán' + (a.numero != null ? ' ' + a.serie + ' ' + String(a.numero).padStart(7, '0') : '') + ' del ' + fechaES(a.fecha || d.pedido.fecha_entrega) + ' de ' + EMPRESA.nombre + '. Gracias.';
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: texto }); return; }
     const url = URL.createObjectURL(blob); const lk = h('a', { href: url, download: nom }); document.body.append(lk); lk.click(); lk.remove();
-    let tel = ''; try { const r = await sb.from('clientes').select('telefono').eq('id', d.pedido.cliente_id).maybeSingle(); tel = String((r.data || {}).telefono || '').replace(/\D/g, ''); } catch (e) { }
+    let tel = ''; try { const r = await sb.from('clientes').select('telefono').eq('id', d.pedido.cliente_id).maybeSingle(); tel = String(tel1((r.data || {}).telefono) || '').replace(/\D/g, ''); } catch (e) { }
     if (tel.length === 9) tel = '34' + tel;
     window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(texto), '_blank');
     toast('PDF descargado. Adjúntalo en la conversación de WhatsApp.', 'ok');
@@ -3011,7 +3011,7 @@ function qrDataUrl(texto, escala) { const R = qrMatriz(texto), q = 4, e = escala
 const URL_WEB = 'https://www.ferjusanz-frutas-verduras.es/', URL_TARJETA = URL_WEB + 'tarjeta/';
 /* pkg: 'com.whatsapp' (normal) o 'com.whatsapp.w4b' (Business). En Android se abre ESA app (wa.me abre la que el móvil tenga por defecto). */
 function abrirWhatsApp(telefono, texto, pkg) {
-  let t = String(telefono || '').replace(/\D/g, ''); if (t.length === 9) t = '34' + t;
+  let t = String(tel1(telefono) || '').replace(/\D/g, ''); if (t.length === 9) t = '34' + t;
   if (t && !/^\d{11,15}$/.test(t)) { toast('Revisa el móvil (9 cifras) o déjalo en blanco', 'err'); return; }
   const web = 'https://wa.me/' + t + '?text=' + encodeURIComponent(texto); // sin número, WhatsApp deja elegir el chat
   if (!/Android/i.test(navigator.userAgent)) { window.open(web, '_blank'); return; }
@@ -3194,7 +3194,9 @@ function cajaPortal(d) {
 const albUrl = tok => location.origin + location.pathname.replace(/[^\/]*$/, '') + '?a=' + tok;
 function cargaScript(src) { return new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('No se pudo cargar')); document.head.append(sc); }); }
 /* Contacto del cliente: ver el número, llamar, copiarlo y guardarlo en la agenda del móvil (archivo .vcf) para poder escribirle por WhatsApp */
-function telCliente(c) { let t = String((c && c.telefono) || '').replace(/[^\d+]/g, ''); if (/^\d{9}$/.test(t)) t = '+34' + t; else if (/^34\d{9}$/.test(t)) t = '+' + t; return t; }
+/* Tito, 8/12/2026: la ficha puede tener varios teléfonos («650 407 728 / 917 59 49 41»). Para llamar o WhatsApp, uno: el primer móvil, o el primero. */
+function tel1(t) { const v = String(t || '').split(/[\/,;]| y /).map(x => x.trim()).filter(x => /\d{9}/.test(x.replace(/\D/g, ''))); return v.find(x => /^(\+?34)?[67]/.test(x.replace(/[^\d+]/g, ''))) || v[0] || String(t || '').trim(); }
+function telCliente(c) { let t = String(tel1(c && c.telefono) || '').replace(/[^\d+]/g, ''); if (/^\d{9}$/.test(t)) t = '+34' + t; else if (/^34\d{9}$/.test(t)) t = '+' + t; return t; }
 function vcardCliente(c) { const q = x => String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, ' '); const nom = nombreCli(c) + ' (cliente Ferjusanz)'; const t = telCliente(c);
   return ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + q(nom), 'N:' + q(nombreCli(c)) + ';;;;', 'ORG:' + q(nombreCli(c)), t ? 'TEL;TYPE=CELL:' + t : '', c.email ? 'EMAIL:' + q(c.email) : '', c.localidad ? 'ADR;TYPE=WORK:;;;' + q(c.localidad) + ';;;' : '', 'END:VCARD'].filter(Boolean).join('\r\n') + '\r\n'; }
 async function guardarContactoCliente(c) {
@@ -6191,7 +6193,7 @@ function fichaClienteLectura() {
       const hor = [c.abre ? 'abre ' + String(c.abre).slice(0, 5) : '', c.cierra ? 'cierra ' + String(c.cierra).slice(0, 5) : ''].filter(Boolean).join(' · ');
       const fr = c.franja_desde && c.franja_hasta ? String(c.franja_desde).slice(0, 5) + ' a ' + String(c.franja_hasta).slice(0, 5) : '';
       cont.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'nombre' }, nombreCli(c)), h('div', { class: 'sub' }, c.codigo + (c.activo ? '' : ' · inactivo')),
-        fila('Dirección', dir), fila('Teléfono', c.telefono ? h('a', { href: 'tel:' + c.telefono }, c.telefono) : ''), fila('Horario', hor), fila('Franja preferida de entrega', fr),
+        fila('Dirección', dir), fila('Teléfono', c.telefono ? h('span', {}, ...String(c.telefono).split(/[\/,;]| y /).map(x => x.trim()).filter(Boolean).flatMap((x, i) => [i ? ' / ' : '', h('a', { href: 'tel:' + x.replace(/[^\d+]/g, '') }, x)])) : ''), fila('Horario', hor), fila('Franja preferida de entrega', fr),
         fila('Tiempo de descarga', c.tiempo_parada ? c.tiempo_parada + ' min' : ''), fila('Observaciones de acceso / reparto', c.notas_reparto),
         dir ? h('a', { class: 'ghost', style: 'display:block;text-align:center;margin-top:12px;padding:12px;border:1px solid var(--borde);border-radius:12px', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dir), target: '_blank', rel: 'noopener' }, '📍 Cómo llegar') : null),
         h('div', { class: 'sub', style: 'margin-top:8px' }, 'Solo consulta: los datos los modifica administración.'));
@@ -6369,7 +6371,7 @@ function vistaCliente() {
         ...r.data.map(p => { const fila = h('div', { style: 'border-top:1px solid #bfdbfe;padding-top:8px;margin-top:8px' }, h('div', {}, h('b', {}, ETQ[p.campo] + ': '), p.valor),
           h('div', { class: 'sub' }, 'Confianza ' + p.confianza + ' · fuente: ', /^https?:\/\//.test(p.fuente) ? h('a', { href: p.fuente, target: '_blank', rel: 'noopener' }, p.fuente.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) : p.fuente, p.nota ? ' · ' + p.nota : ''),
           h('div', { style: 'display:flex;gap:8px;margin-top:6px' },
-            h('button', { class: 'ghost small', onclick: () => { f[p.campo].value = p.valor; usadas.add(p.id); fila.style.opacity = '.5'; marca(); revisaF(); toast('Puesto en «' + ETQ[p.campo] + '». Pulsa «Guardar cambios».', 'ok'); } }, '✔ Usar'),
+            h('button', { class: 'ghost small', onclick: () => { /* Tito, 8/12/2026: «Usar» un teléfono borraba el móvil del jefe: el teléfono se AÑADE, no sustituye */ const ya = f[p.campo].value.trim(); f[p.campo].value = p.campo === 'telefono' && ya ? (ya.split(/[\/,;]| y /).some(x => movil9(x) === movil9(p.valor)) ? ya : ya + ' / ' + p.valor) : p.valor; usadas.add(p.id); fila.style.opacity = '.5'; marca(); revisaF(); toast('Puesto en «' + ETQ[p.campo] + '». Pulsa «Guardar cambios».', 'ok'); } }, '✔ Usar'),
             h('button', { class: 'ghost small', onclick: async () => { const x = await marcaProp([p.id])('descartado'); if (x.error) { toast(msgErr(x.error), 'err'); return; } fila.remove(); } }, '✖ Descartar')));
           return fila; })));
     })();
@@ -6379,7 +6381,7 @@ function vistaCliente() {
       campo('saludo', 'A quién saludamos en los mensajes (nombre de la persona; si se deja vacío, solo «Buenas tardes:»)', { placeholder: 'Ej.: Álvaro' }),
       campo('alias', 'Motes u otros nombres, separados por comas (así lo reconoce en los pedidos)', { value: (Array.isArray(c.alias) ? c.alias : []).join(', '), placeholder: 'Ej.: el de la esquina, Paco, bar de abajo' }),
       campo('nif', 'NIF / CIF', { autocapitalize: 'characters' }), campo('email', 'Correo electrónico', { type: 'email', inputmode: 'email' }),
-      campo('telefono', 'Teléfono', { type: 'tel', inputmode: 'tel' }), campo('direccion', 'Dirección'),
+      campo('telefono', 'Teléfono (si son varios, sepáralos con / : p. ej. 650 407 728 / 917 59 49 41)', { type: 'tel', inputmode: 'tel' }), campo('direccion', 'Dirección'),
       h('div', { style: 'display:grid;grid-template-columns:1fr 2fr;gap:10px' }, campo('codigo_postal', 'C. postal', { inputmode: 'numeric' }), campo('localidad', 'Localidad')),
       h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, campo('codigo', 'Código (si lo dejas vacío se crea solo)'), campo('ruta', 'Ruta (ej. R1)')),
       h('div', { class: 'card' }, h('div', { class: 'nombre', style: 'margin-bottom:8px' }, 'Horario, reparto y plazo de pago'),
@@ -9812,7 +9814,7 @@ function vistaModoReparto() {
       ...g.peds.filter(p => p.notas).map(p => h('div', { class: 'mr-nota' }, '📝 ' + p.notas)),
       h('div', { class: 'mr-2col' },
         h('a', { class: 'mr-btn2', href: c.lat != null && c.lng != null ? enlaceMapas([c]) : 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dir || nombreCli(c)), target: '_blank', rel: 'noopener' }, '🗺 Ir con el mapa'),
-        c.telefono ? h('a', { class: 'mr-btn2', href: 'tel:' + c.telefono }, '📞 Llamar') : h('span', { class: 'mr-btn2 off' }, '📞 Sin teléfono')),
+        c.telefono ? h('a', { class: 'mr-btn2', href: 'tel:' + tel1(c.telefono).replace(/[^\d+]/g, '') }, '📞 Llamar') : h('span', { class: 'mr-btn2 off' }, '📞 Sin teléfono')),
       h('a', { class: 'mr-btn2', style: 'margin-top:8px', href: 'https://waze.com/ul?navigate=yes&' + (c.lat != null && c.lng != null ? 'll=' + c.lat + ',' + c.lng : 'q=' + encodeURIComponent(dir || nombreCli(c))), target: '_blank', rel: 'noopener' }, '🚙 Ir con Waze')));
     /* Lo que lleva: producto, cantidad y peso real, en grande. Se toca para marcar lo que ya se ha sacado. */
     let tot = 0, hechas = 0; const filas = [], noServ = [];
@@ -11672,7 +11674,7 @@ function vistaRuta() {
       c.notas_reparto ? h('div', { style: 'margin-top:4px' }, '📝 ' + c.notas_reparto) : null,
       h('div', { style: 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap' },
         h('a', { href: enlaceMapas([c]), target: '_blank', rel: 'noopener', style: 'padding:8px 12px;border:1px solid var(--borde);border-radius:12px;text-decoration:none;color:var(--verde-osc);font-weight:700' }, 'Navegar'),
-        c.telefono ? h('a', { href: 'tel:' + c.telefono, style: 'padding:8px 12px;border:1px solid var(--borde);border-radius:12px;text-decoration:none;color:var(--verde-osc);font-weight:700' }, 'Llamar') : null,
+        c.telefono ? h('a', { href: 'tel:' + tel1(c.telefono).replace(/[^\d+]/g, ''), style: 'padding:8px 12px;border:1px solid var(--borde);border-radius:12px;text-decoration:none;color:var(--verde-osc);font-weight:700' }, 'Llamar') : null,
         h('button', { class: 'ghost small', onclick: async () => { try { const u = await miUbicacion(); await guardarUbicacion(c.id, u); c.lat = u.lat; c.lng = u.lng; toast('Ubicación del cliente guardada aquí', 'ok'); } catch (e) { toast(msgErr(e), 'err'); } } }, '📍 Estoy aquí'),
         !c.entregado && c.pedidos ? h('button', { class: 'guardar small', onclick: () => sacarDeFurgoneta(c.pedidos, () => { c.entregado = true; }) }, '📦 Sacar y entregar') : null))); });
     if (faltan.length) kids.push(h('div', { class: 'aviso-card' }, 'Sin ubicación (no entran en la ruta): ' + faltan.map(nombreCli).join(', ') + '. Pulsa "📍 Estoy aquí" cuando estés en su puerta o escribe su dirección en la ficha del cliente.'));
