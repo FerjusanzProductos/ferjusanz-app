@@ -441,10 +441,19 @@ async function procesar(sb: SB, m: any, nombre: string) {
   }
   // Sin fecha: es para el siguiente día de reparto (Tito, 26/11/2026: «normalmente es para el día siguiente»).
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(ia?.fecha_entrega || "")) ? ia.fecha_entrega : null;
-  await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cliente?.id || null, direccion: "entra", texto: (texto || ia?.transcripcion || null)?.slice(0, 4000), tipo, wa_id: m.id });
+  // Tito 8/12/2026: lo que su padre reenvía justo después sin nombre («y una bolsa de ajos», «no hago más pedido») es del
+  // mismo cliente: va a la última tarjeta suya de hace 10 minutos. Una lista entera (3 líneas o más) sigue siendo pedido aparte.
+  const pegado = casa && reenviado && !cliente && lineas.length <= 2 ? (await sb.from("whatsapp_pedidos").select("id,estado,lineas,fecha_entrega,texto_original,transcripcion,nota,cliente_id").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 10 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data : null;
+  // Sin cliente y con lista: quién la suele comprar en Golden (solo sugerencia, no se asigna).
+  if (!cliente && !pegado && lineas.length >= 3) {
+    try { const { data: pos } = await sb.rpc("clientes_por_productos", { p_ids: lineas.map((l) => l.producto_id).filter(Boolean) });
+      if (pos?.length) nota = [nota, "Puede ser de (por lo que compra en Golden): " + pos.slice(0, 3).map((x: { nombre: string; codigo: string }) => x.nombre || x.codigo).join(", ")].filter(Boolean).join("\n"); }
+    catch (e) { console.error("golden", e); }
+  }
+  await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cliente?.id || pegado?.cliente_id || null, direccion: "entra", texto: (texto || ia?.transcripcion || null)?.slice(0, 4000), tipo, wa_id: m.id });
   // Añadido o cambio de un pedido que ya estaba: se junta en la misma tarjeta y vuelve a «Por revisar».
   // Del cliente: la IA devuelve el pedido completo corregido. Reenviado por la casa: se suman las líneas.
-  const anterior = previo ? (ia?.cambia_pedido ? previo : null) : casa && cliente && !enDuda ? await abierto(cliente.id) : null; // en duda: tarjeta aparte, nunca se junta con el de otro
+  const anterior = previo ? (ia?.cambia_pedido ? previo : null) : pegado || (casa && cliente && !enDuda ? await abierto(cliente.id) : null); // en duda: tarjeta aparte, nunca se junta con el de otro
   if (anterior) {
     const hora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
     const junta = (a: unknown, b: unknown) => [a, b ? `— ${hora}: ${b}` : null].filter(Boolean).join("\n").slice(0, 4000) || null;
@@ -452,7 +461,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
       lineas: previo ? (lineas.length ? lineas : anterior.lineas) : [...(anterior.lineas || []), ...lineas],
       fecha_entrega: fecha || anterior.fecha_entrega, estado: "nuevo",
       texto_original: junta(anterior.texto_original, texto), transcripcion: junta(anterior.transcripcion, ia?.transcripcion),
-      nota: [anterior.nota, `🔄 ${previo ? "Cambiado" : "Añadido"} a las ${hora}${anterior.estado === "revisado" ? " (después de revisarlo)" : ""}`, ia?.nota].filter(Boolean).join("\n").slice(0, 2000),
+      nota: [anterior.nota, `🔄 ${previo ? "Cambiado" : "Añadido"} a las ${hora}${anterior.estado === "revisado" ? " (después de revisarlo)" : ""}${pegado ? " (reenviado justo después, sin nombre: mira que sea del mismo cliente)" : ""}`, ia?.nota].filter(Boolean).join("\n").slice(0, 2000),
     }).eq("id", anterior.id);
     if (e3) throw e3;
     await avisarPedido(sb, cliente?.nombre_comercial || cliente?.nombre || cliTexto || nombre || tel, previo ? "🔄 Pedido cambiado" : "➕ Añadido a un pedido", lineas.length);
