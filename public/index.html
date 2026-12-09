@@ -973,7 +973,7 @@ function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (k === 'class') e.className = v;
-    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k.startsWith('on')) { e.addEventListener(k.slice(2), v); if (k === 'onblur' || k === 'onchange') e.__alSalir = 1; }   /* __alSalir: guarda al salir de la casilla; al recuperar lo escrito, solo se ofrece para copiar */
     else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v === true ? '' : v);
   }
   for (const c of kids.flat()) { if (c === null || c === undefined || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
@@ -1451,7 +1451,7 @@ function reponerBorradores(b, enPantalla) {
   const paso = () => conMemo(paso0);
   const paso0 = () => {
     if (enPantalla) for (let i = pend.length - 1; i >= 0; i--) { const d = pend[i]; if (d.en !== 'main' || !d.k) continue; const el = buscaEl(d.k); if (!el) continue;
-      if (!esRellenable(el) || typeof d.val !== 'string' || (d.t === 'num') !== esNumero(el)) continue;   /* se queda para copiar */
+      if (!esRellenable(el) || el.__alSalir || typeof d.val !== 'string' || (d.t === 'num') !== esNumero(el)) continue;   /* se queda para copiar */
       if (TOCADOS.has(el) || document.activeElement === el) { pend.splice(i, 1); continue; }   /* ya lo está tocando: no se le pisa */
       if (el.value === d.val) { pend.splice(i, 1); continue; }
       if (el.value !== (d.o || '')) continue;   /* el dato ha cambiado desde entonces (lo cambió otro): no se pisa, se ofrece para copiar */
