@@ -1,5 +1,5 @@
 # Estado actual de FERJUSANZ
-_Última revisión: 09/12/2026 (normal v955, pruebas v1133). Actualizar en cada publicación._
+_Última revisión: 09/12/2026 (normal v958, pruebas v1138). Actualizar en cada publicación._
 
 Leyenda: ✅ comprobado por Claude · 📝 sacado de documentos o del historial · ⚠️ por confirmar
 
