@@ -7130,7 +7130,7 @@ const anchoPC = on => { const m = document.querySelector('meta[name=viewport]');
 /* Tito, 8/12/2026: «cuando entro aquí no puedo salir»: en la vista de ordenador desde el móvil, «📱 Salir» siempre a la vista aunque se acerque pellizcando */
 const salirPC = () => { let b = document.getElementById('fj-salir-pc'); if (!sessionStorage.getItem('fj_ver_pc')) { if (b) b.remove(); return; } if (b) return;
   b = h('button', { id: 'fj-salir-pc', style: 'position:fixed;left:0;top:0;z-index:99999;transform-origin:0 0;background:#16a34a;color:#fff;border:3px solid #fff;border-radius:16px;padding:12px 20px;font-size:20px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.45)', onclick: () => aMenuApp() }, '📱 Salir');
-  const v = window.visualViewport, pon = () => { if (!b.isConnected) return; const s = v ? 1 / v.scale : 1, x = (v ? v.offsetLeft : 0) + 12 * s, y = (v ? v.offsetTop + v.height : innerHeight) - 150 * s; b.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+  const v = window.visualViewport, pon = () => { if (!b.isConnected) return; const s = v ? 1 / v.scale : 1, x = (v ? v.offsetLeft : 0) + 12 * s, y = (v ? v.offsetTop + v.height : innerHeight) - 230 * s; /* por encima del «← Volver» de abajo, que tapaba (9/12/2026) */ b.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
   document.body.append(b); pon(); if (v) { v.addEventListener('resize', pon); v.addEventListener('scroll', pon); } setTimeout(pon, 500); };
 const aMenuApp = () => { if (sessionStorage.getItem('fj_ver_pc')) { const bS = document.getElementById('fj-salir-pc'); if (bS) bS.remove(); sessionStorage.removeItem('fj_ver_pc'); anchoPC(false); } if (esCarmenP()) sessionStorage.removeItem('fj_carmen_ses'); else LS.set('fj_desk_no', 1); document.documentElement.classList.remove('desk-on'); go('inicio'); };
 /* Para qué sirve cada cosa del escritorio de Carmen y si ya se usa (Tito, 8/12/2026: «que expliques… para qué sirve cada botón… lo de albaranes, como no se empieza a hacer en la aplicación»).
@@ -7296,7 +7296,20 @@ async function vistaEscritorio(tab) {
     h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', onclick: conSel(r => mandarDeCodigo(r.codigo)) }, '📤 Mandarle lo que debe (su estado de cuenta)'),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: () => { LS.set('fj_deudas_modo', 'clientes'); go('deudas'); } }, '📣 Quién debe y avisos'),
     h('span', { class: 'sub' }, 'Pulsa una línea y «📤 Mandarle», o doble clic: abre su estado de cuenta con WhatsApp Business, Gmail y «Más opciones».')) : null;
+  /* La lupa de Golden (Tito, 9/12/2026: «quiero que esté lo de la lupita porque es lo que está acostumbrada a hacer»): abre una ventana, escribe y al pulsar uno (o Intro si sale uno solo) abre su ficha. */
+  function lupaDesk() {
+    const inp = h('input', { type: 'search', placeholder: 'Escribe nombre, código, NIF, teléfono…', style: 'width:100%;font-size:16px' }), res = h('div', { style: 'max-height:55vh;overflow:auto;margin-top:8px' });
+    const cs = T.cols.slice(0, 4); let hits = [], cerrar = null;
+    const elige = r => { cerrar(); selR = r; T.abre(r); };
+    const pintaL = () => { const q = sinTilde(inp.value.trim()); hits = q ? filas.filter(r => sinTilde(T.cols.map(c => val(r, c)).join(' ')).includes(q)).slice(0, 200) : [];
+      res.replaceChildren(!q ? h('p', { class: 'sub' }, 'Escribe una parte del nombre, el código, el NIF o el teléfono.' + (T.fechas ? ' Busca entre las fechas «Desde» y «Hasta» de la lista.' : '')) : !hits.length ? h('p', { class: 'sub' }, 'No sale ninguno con «' + inp.value.trim() + '».' + (T.fechas ? ' Si es de otras fechas, cambia «Desde» y «Hasta» y vuelve a buscar.' : '')) :
+        h('table', { style: 'width:100%;border-collapse:collapse' }, h('tbody', {}, ...hits.map(r => h('tr', { style: 'cursor:pointer;border-bottom:1px solid #ddd', title: 'Pulsa para abrir', onclick: () => elige(r) }, ...cs.map(c => h('td', { style: 'padding:6px 4px' }, val(r, c))))))),
+        hits.length ? h('p', { class: 'sub' }, hits.length + (hits.length === 200 ? '+ ' : ' ') + 'encontrados · pulsa uno para abrir su ficha' + (hits.length === 1 ? ' (o Intro)' : '')) : null); };
+    inp.oninput = debounce(pintaL, 120); inp.onkeydown = e => { if (e.key === 'Enter') { pintaL(); if (hits.length === 1) elige(hits[0]); } };
+    cerrar = hoja('🔍 Buscar ' + (T.ficha ? T.ficha.nombre : 'en ' + T.t.toLowerCase()), h('div', {}, inp, res)); pintaL(); setTimeout(() => inp.focus(), 50);
+  }
   const accs = T.ficha ? h('div', { class: 'vt accs', style: 'gap:6px;flex-wrap:wrap' },
+    h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', title: 'Buscar como en Golden', onclick: lupaDesk }, '🔍 Buscar'),
     h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', onclick: () => fichaDesk(null) }, '➕ Nuevo ' + T.ficha.nombre),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(fichaDesk) }, '✏️ Abrir / modificar'),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(bajaDesk) }, bajas ? '✅ Volver a dar de alta' : '🚫 Dar de baja'),
@@ -7331,12 +7344,13 @@ async function vistaEscritorio(tab) {
     if (F.tabla === 'productos') { productosCache = null; try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } } if (F.tabla === 'clientes') { _deskCli = null; clientesCache = null; }
     selR = null; toast(bajas ? 'Dado de alta otra vez' : 'Dado de baja', 'ok'); carga();
   }
-  const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
+  const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, h('button', { type: 'button', title: 'Buscar como en Golden', style: 'min-height:26px;padding:0 8px;cursor:pointer', onclick: lupaDesk }, '🔍'), busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
   salirPC();
   $app.replaceChildren(h('div', { class: 'desk' },
     h('div', { class: 'tit' }, '🖥️ Ferjusanz · Gestión comercial — Inicio de Carmen', h('button', { class: 'bguia', onclick: verGuia }, '❓ Guía de Carmen'), h('button', { class: 'bguia', onclick: verGuiasFotos }, '📖 Guías con fotos'), h('button', { class: 'bguia menuapp', title: 'El menú de la app, el de todos (con fichar)', onclick: aMenuApp }, sessionStorage.getItem('fj_ver_pc') === '1' ? '📱 Volver a mi móvil' : '🏠 Menú de la app'), sessionStorage.getItem('fj_ver_pc') === '1' ? h('span', { style: 'background:#fde68a;color:#7c2d12;padding:2px 8px;border-radius:4px;font-weight:700' }, '👁 Vista de Tito: así lo ve Carmen en su ordenador · pellizca para acercar') : null, h('span', { class: 'x' }, (state.perfil.nombre || '') + ' · ' + fechaES(hoy()))), menu, barra,
     h('div', { class: 'cuerpo' }, deskArbol(tab), h('div', { class: 'ventana' }, guiaBox, vt, explicaLinea('tab:' + tab), accs, accsCartera, rej)), est));
+  pintaFlot();   // quita el «← Volver» de abajo que quedaba de la ficha y aquí no hacía nada (Tito, 9/12/2026: «No funciona el volver de abajo a la izquierda»)
   if (LS.get('fj_desk_guia_dia', '') !== hoy()) { LS.set('fj_desk_guia_dia', hoy()); verGuia(); }
   else if (sessionStorage.getItem('fj_guia_abierta')) { verGuia(); const y = Number(sessionStorage.getItem('fj_guia_scroll') || 0); setTimeout(() => { const v = guiaBox.closest('.ventana'); if (v) v.scrollTop = y; }, 50); }   // la guía sale sola la primera vez de cada día
   function pinta() {
@@ -7389,7 +7403,8 @@ async function verGuiasFotos() {
   if (q.error || !q.data) { toast(isNetErr(q.error) ? 'Sin conexión: la guía con fotos necesita internet.' : 'No se ha podido abrir la guía con fotos. Avisa a Tito.', 'err'); return; }
   // Los botones «Abrir» de la guía llevan a una pantalla: se abren aquí mismo (target _top, misma app: normal o pruebas). Con target _blank el sandbox los bloqueaba.
   const fr = h('iframe', { sandbox: 'allow-top-navigation-by-user-activation', title: 'Guías de Carmen con fotos', style: 'width:100%;height:78vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff' });
-  fr.srcdoc = (await q.data.text()).replace(/href="https:\/\/ferjusanz-productos\.fernandosanzalba\.workers\.dev\/\?([^"]*)" target="_blank" rel="noopener"/g, (m, qs) => 'href="' + location.origin + location.pathname + '?' + qs + '" target="_top"');
+  fr.srcdoc = (await q.data.text()).replace(/href="https:\/\/ferjusanz-productos\.fernandosanzalba\.workers\.dev\/\?([^"]*)" target="_blank" rel="noopener"/g, (m, qs) => 'href="' + location.origin + location.pathname + '?' + qs + '" target="_top"')
+    .replace(/href="#/g, 'href="about:srcdoc#');   // sin esto, «#productos» se resolvía contra la dirección de la app y el marco se quedaba en blanco al pulsar una guía
   hoja('📖 Guías de Carmen (con fotos)', h('div', {}, fr));
 }
 /* 🔵🟠 Carmen marca el color de cada cliente (Tito, 8/12/2026: «que Carmen lo ponga en la app… para que conste»). color_revisado = cuándo se confirmó; vacío = sin revisar (cuenta como naranja). */
