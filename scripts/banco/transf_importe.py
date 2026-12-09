@@ -21,7 +21,8 @@ def cargar(q, transf_sql):
     facs = q(f"select serie, numero, upper(codigo) cli, total, fecha_factura fecha from golden_tesoreria x where tipo = 'C' and total > 0 "
              f"and estado <> 'AN' and upper(codigo) in ({lista.upper()})")
     albs = q(f"select serie, numero, upper(cliente_codigo) cli, total, fecha, factura from golden_albaranes a where total > 0 and upper(cliente_codigo) in ({lista.upper()}) "
-             "and not exists (select 1 from albaran_pagos p where p.serie = a.serie and p.numero = a.numero and p.fuente in ('banco', 'carmen'))")
+             "and not exists (select 1 from albaran_pagos p where p.serie = a.serie and p.numero = a.numero and p.fuente = 'carmen')")   # lo del banco se rehace en cada vuelta: si no, cada 2.ª vuelta se perdían
+
     return movs, facs, albs
 
 def fac_txt(f):   # P + 20612 -> P/20.612 (como lo guarda golden_albaranes.factura)
