@@ -12910,7 +12910,7 @@ function vistaDudas() {
     const opc = (v, t) => h('button', { class: d.respuesta === v ? 'guardar' : 'ghost', style: 'width:100%;min-height:48px;margin-top:6px;text-align:left;font-size:16px' + (d.respuesta === v ? ';outline:3px solid #2f7d4a' : ''), 'aria-pressed': String(d.respuesta === v),
       onclick: () => { d.respuesta = d.respuesta === v ? null : v; if (!d.respuesta || !PAGADO_ALB.has(d.respuesta)) d.fecha_resp = null; d.nota = nota.value; guardar(d); pinta(); } }, (d.respuesta === v ? '✔ ' : '') + t);
     cuerpo.replaceChildren(h('div', { class: 'card' },
-      h('div', { class: 'sub' }, 'Pregunta ' + (i + 1) + ' de ' + ds.length + (d.tipo === 'datafono' ? ' · cobro del datáfono' : ' · albarán sin factura')),
+      h('div', { class: 'sub' }, 'Pregunta ' + (i + 1) + ' de ' + ds.length + (d.tipo === 'datafono' ? ' · cobro del datáfono' : d.tipo === 'caja' ? ' · caja y banco' : ' · albarán sin factura')),
       h('div', { class: 'nombre', style: 'font-size:18px;margin-top:4px' }, d.titulo), d.detalle ? h('div', { class: 'sub', style: 'margin-top:4px;font-size:15px' }, d.detalle) : null,
       d.tipo === 'albaran' && d.datos && d.datos.numero ? h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => abrirAlbaranGolden({}, d.datos.numero) }, '📦 Ver el albarán') : null,
       ...(d.opciones || []).map(o => opc(o.v, o.t)), opc('no_se', '🤷 No lo sé'),
