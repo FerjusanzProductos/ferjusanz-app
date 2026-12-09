@@ -153,6 +153,15 @@ def guardar(liqs, ident, nom):
     q("begin; delete from albaran_pagos where fuente = 'banco';" + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
       " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + "; commit;")
+    # tpv_cobros: todos los cobros del datáfono con su cliente, para el informe de Jorge (se rehace entero)
+    tc = []
+    for i, L in enumerate(liqs):
+        g = ident.get(i, ([], ''))[0]; niv = 'seguro' if i in uno else 'posible' if i in ident else 'sin identificar'
+        cl = ' + '.join(f"{nom.get(p['cli'], p['cli'])} ({p['cli']})" for p in g); docs = ' · '.join(d for p in g for d in p['docs'])
+        dif = round((L['imp'] - sum(p['imp'] for p in g)) / 100, 2) if g else 'null'
+        tc.append(f"({e(L['ap'])},'{L['dia']}','{L['abono']}',{L['imp'] / 100},'{niv}',{e(cl) if cl else 'null'},{e(docs) if docs else 'null'},{dif})")
+    q("begin; delete from tpv_cobros; insert into tpv_cobros (aparato, dia, abono, importe, nivel, clientes, documentos, diferencia) values " + ','.join(tc) +
+      " on conflict (aparato, dia) do update set importe = tpv_cobros.importe + excluded.importe; commit;")
     ult = D(q("select max(fecha) f from golden_albaranes")[0]['f'])
     desde = max(L['dia'] for L in liqs) - dt.timedelta(13)
     habituales = collections.Counter(p['cli'] for g in uno.values() for p in g)
