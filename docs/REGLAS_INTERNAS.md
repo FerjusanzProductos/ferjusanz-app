@@ -151,11 +151,13 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Hasta el 31/12/2026 se factura en Golden Soft**, no desde la app. **Desde el 1/1/2027 se factura en la app** (plan en `docs/PLAN_FACTURACION.md`). La copia ROSA del albarán muestra el nombre interno y el código para teclearlo bien.
 
 ## Lote en las facturas de Golden (Tito, 09/12/2026)
-- Golden **no guarda lotes**. En las facturas de Golden que enseña la app (factura en la app, su albarán, «Su página» / ver como cliente, estado de cuenta, PDF, JPG y Excel) cada producto lleva **el lote de la última compra de ese producto (mismo código) hecha el día del albarán o hasta 14 días antes**. Si ese día hubo varias compras del producto, salen todos sus lotes. Si no hay ninguna: «sin lote». Antes del **28/10/2026** (cuando empezaron los lotes de compras en la app) no se pone nada.
-- Es una **regla**, no un dato apuntado: los documentos lo dicen («Lote: el de la última compra de ese producto hasta el día del albarán»).
-- Las facturas que haga la app (desde 2027) llevan el lote **asignado de verdad** en la trazabilidad del albarán.
-- Lo calcula la base: `golden_lote()` y la columna `lote` de `golden_lineas` (`20261251a_lote_facturas_golden.sql` y `20261251b_lote_golden_seguro.sql`).
-- Si la fecha escrita en el albarán de Golden es imposible (p. ej. 31/02), se usa la fecha de la factura. Si hay varios lotes, el origen sale una vez por grupo.
+- Cada producto lleva **el lote real que se apuntó en Golden** («Nº Serie» de la línea, el mismo que sale en la factura de Golden), línea por línea. Tito: «que salga del lote que pertenece a su factura original de Golden».
+- Sale en todo: factura de Golden en la app, su albarán, «Su página» / ver como cliente, estado de cuenta, PDF, JPG y Excel.
+- Si Golden no tiene lote en esa línea: «lote no registrado» (desde el 28/10/2026; antes, nada). Si una línea tiene varios lotes, salen todos separados por comas.
+- La nota de los documentos (la ve el cliente, sin nombrar Golden): «Lote: el anotado en cada producto del albarán al servirlo. «Lote no registrado»: no se anotó.»
+- Las facturas que haga la app (desde 2027) llevan el lote **asignado** en la trazabilidad del albarán.
+- Datos: tabla `golden_series` (copia de la tabla «Series» de Golden, solo ventas) y las funciones `lote(golden_lineas)` / `lote(golden_albaran_lineas)` (`20261251d_lote_real_golden.sql`). La línea de factura se empareja por factura + albarán + producto (y por orden si el producto se repite en el mismo albarán); la de albarán, por su Contador.
+- (Hasta el 9/12/2026 se deducía de la última compra; se quitó al ver que Golden sí guarda el lote.)
 
 ## Qué debe un cliente (Tito, 09/12/2026)
 - A muchos clientes se les factura **una vez al mes, a final de mes**. Lo que **debe** es lo de las **facturas pendientes** (p. ej. Las Tejas: 275,17 € de noviembre). Los albaranes del mes en curso aún sin facturar son normales: se enseñan aparte y **no se suman** a lo que debe.

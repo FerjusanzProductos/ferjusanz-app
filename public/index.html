@@ -10310,8 +10310,8 @@ function avisoLotesOficina() {   // una sola vez por ordenador o móvil, a quien
   const cerrar = hoja('🏷️ Ya salen los lotes', h('div', {},
     p('Hola ' + String(state.perfil.nombre || '').split(' ')[0] + ' 👋. Desde hoy, las facturas y los albaranes de Golden llevan el lote de cada producto (la trazabilidad).'),
     p('📍 Dónde: en la ficha de cada cliente, recuadro azul «📒 Su estado de cuenta»: en el PDF, el JPG y el Excel, al tocar cada factura y cada albarán sin facturar, y en «👀 Su página», que es lo que ve el cliente.'),
-    p('❓ De dónde sale: Golden no guarda lotes. El lote sale de las facturas de proveedor que metes en la app (Compras). A cada producto vendido se le pone el lote de la última compra de ese mismo producto hecha el día del albarán o hasta 14 días antes. Si en esos días no hay ninguna compra con lote, pone «sin lote». Lo de antes del 28/10 no lleva lote. En cada documento sale una nota que lo explica.'),
-    h('p', { style: 'margin:8px 0;font-weight:700' }, '✅ Para que cuadre la trazabilidad: mete cada factura de proveedor en la app el mismo día o al día siguiente, con el producto bien puesto (el mismo código que en Golden). Así cada venta coge su lote bueno y salen menos «sin lote».'),
+    p('❓ De dónde sale: es el «Nº Serie» que tú apuntas en Golden en cada línea del albarán, el mismo que sale en la factura de Golden. La app lo copia tal cual de Golden, línea por línea. Si en Golden no se apuntó, pone «lote no registrado».'),
+    h('p', { style: 'margin:8px 0;font-weight:700' }, '✅ Para que cuadre la trazabilidad: sigue poniendo en Golden el Nº Serie (lote) de cada producto al meter el albarán. Así sale bien en todo y no sale «lote no registrado».'),
     p('🧾 Las facturas que hagas desde la app llevan el lote de cada albarán, igual que estas.'),
     h('button', { class: 'guardar', style: 'width:100%', onclick: ok }, 'Entendido')));
 }
@@ -18302,9 +18302,8 @@ const bajarPdfTabla = (nombre, titulo, info, filas, anchos) => ljBajar(new File(
 const verPdfTabla = (nombre, titulo, info, filas, anchos) => verArchivoLocal(new File([tablaPdf(titulo, info, filas, anchos)], nomArchivo(nombre) + '.pdf', { type: 'application/pdf' }), titulo);
 /* Una factura de Golden: líneas en tabla (el importe de Golden ya lleva el IVA) */
 /* 🏷️ Lote (trazabilidad) en las facturas de Golden (Tito, 9/12/2026: «lo tienes que añadir a todo… PDF, JPG, Excel… que no haya errores»).
-   Golden no guarda lotes: lo calcula la base (columna «lote» de golden_lineas y portal_factura, 20261251a) con la regla que eligió Tito:
-   el lote de la última compra de ese producto del día del albarán o hasta 14 días antes; si no hay, «sin lote»; antes del 28/10/2026, nada. */
-const LOTE_NOTA = 'Lote: el de la última compra de ese producto hasta el día del albarán.';
+   Es el lote real de Golden («Nº Serie», tabla Series → golden_series, 20261251d), línea por línea; si Golden no lo tiene, «lote no registrado». */
+const LOTE_NOTA = 'Lote: el anotado en cada producto del albarán al servirlo. «Lote no registrado»: no se anotó.';
 const loteG = l => l && l.lote ? 'Lote: ' + l.lote : '';
 const hayLoteG = L => (L || []).some(l => l && l.lote);
 /* JPG de cualquier PDF hecho por la app: se pinta el mismo PDF (pdf.js), así el JPG es igual que el PDF. Una imagen por hoja. */
