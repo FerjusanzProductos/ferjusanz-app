@@ -7403,7 +7403,8 @@ async function verGuiasFotos() {
   if (q.error || !q.data) { toast(isNetErr(q.error) ? 'Sin conexión: la guía con fotos necesita internet.' : 'No se ha podido abrir la guía con fotos. Avisa a Tito.', 'err'); return; }
   // Los botones «Abrir» de la guía llevan a una pantalla: se abren aquí mismo (target _top, misma app: normal o pruebas). Con target _blank el sandbox los bloqueaba.
   const fr = h('iframe', { sandbox: 'allow-top-navigation-by-user-activation', title: 'Guías de Carmen con fotos', style: 'width:100%;height:78vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff' });
-  fr.srcdoc = (await q.data.text()).replace(/href="https:\/\/ferjusanz-productos\.fernandosanzalba\.workers\.dev\/\?([^"]*)" target="_blank" rel="noopener"/g, (m, qs) => 'href="' + location.origin + location.pathname + '?' + qs + '" target="_top"');
+  fr.srcdoc = (await q.data.text()).replace(/href="https:\/\/ferjusanz-productos\.fernandosanzalba\.workers\.dev\/\?([^"]*)" target="_blank" rel="noopener"/g, (m, qs) => 'href="' + location.origin + location.pathname + '?' + qs + '" target="_top"')
+    .replace(/href="#/g, 'href="about:srcdoc#');   // sin esto, «#productos» se resolvía contra la dirección de la app y el marco se quedaba en blanco al pulsar una guía
   hoja('📖 Guías de Carmen (con fotos)', h('div', {}, fr));
 }
 /* 🔵🟠 Carmen marca el color de cada cliente (Tito, 8/12/2026: «que Carmen lo ponga en la app… para que conste»). color_revisado = cuándo se confirmó; vacío = sin revisar (cuenta como naranja). */
