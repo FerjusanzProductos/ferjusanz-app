@@ -1,7 +1,7 @@
 ---
 foto: ../../../../web/fotos/2026/11/novedad-2026-11-24-limon-v3.jpg
 pie: Limones en el almacén de Ferjusanz (foto: Ferjusanz)
-medio: (sin enviar; Hostelería Digital rebotó)
+medio: Gastronomía & Cía
 ---
 # El limón en hostelería: el producto que más se usa y menos se mira
 

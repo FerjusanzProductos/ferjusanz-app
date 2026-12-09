@@ -470,14 +470,19 @@
    "persona": "",
    "tema": "crítica gastronómica",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-23",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-09",
+     "titulo": "Melón en diciembre: lo que una carta cuenta cuando sirve fruta fuera de temporada",
+     "archivo": "2026-12-09-gastroactitud.md"
     }
    ]
   },
@@ -488,14 +493,19 @@
    "persona": "",
    "tema": "alimentación, producto y cocina",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-23",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-09",
+     "titulo": "El limón en hostelería: el producto que más se usa y menos se mira",
+     "archivo": "2026-12-09-gastronomia-y-cia.md"
     }
    ]
   },
@@ -506,14 +516,19 @@
    "persona": "",
    "tema": "revista gastronómica digital",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-23",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-09",
+     "titulo": "El huevo en la cocina: cómo saber si es fresco y cómo guardarlo para que dure",
+     "archivo": "2026-12-09-7-canibales.md"
     }
    ]
   },
@@ -524,14 +539,19 @@
    "persona": "",
    "tema": "guía de comer y beber en Madrid",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-23",
    "pide": "",
    "notas": "Cambiaron de correo: escribir a redaccion-madrid@timeout.es (hilo del reenvío).",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-09",
+     "titulo": "Del mercado al cocido: la verdura, la patata y la legumbre que piden los restaurantes de Madrid en invierno",
+     "archivo": "2026-12-09-time-out-madrid.md"
     }
    ]
   },
