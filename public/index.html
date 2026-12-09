@@ -1358,6 +1358,28 @@ function navRestaura(m) {
   };
   paso();
 }
+/* Volver a la pantalla donde estabas (Tito, 09/12/2026: «cuando salgo de la app siempre se me quita de la pantalla en la que lo dejé y se
+   me vuelve a inicio»). Android cierra la app en segundo plano y la app se recarga sola con cada versión nueva: al salir (o recargar) se
+   apunta la pantalla, sus filtros y el scroll; al abrir, si es el mismo usuario y han pasado menos de 12 h, se vuelve ahí (con «atrás» a Inicio). */
+const ULTIMA_MS = 12 * 3600e3;
+function esPlano(o, n = 0) { if (o == null || ['string', 'number', 'boolean'].includes(typeof o)) return true; if (n > 6 || typeof o !== 'object') return false;
+  if (Array.isArray(o)) return o.length < 500 && o.every(x => esPlano(x, n + 1)); if (Object.getPrototypeOf(o) !== Object.prototype) return false; return Object.values(o).every(x => esPlano(x, n + 1)); }
+function guardaUltima() {
+  try { if (!state.user || window.__PUBLICA) return;
+    const ui = esPlano(state.ui) ? state.ui : null, p = esPlano(state.params) ? state.params : null; if (p == null) return;
+    LS.set('fj_ultima', { uid: state.user.id, v: state.view, p, u: ui, y: window.scrollY, q: Array.from(document.querySelectorAll('main input[placeholder^="Buscar"]')).map(i => i.value), t: Date.now() });
+  } catch (e) { }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardaUltima(); });   /* va antes que la recarga por versión nueva */
+addEventListener('pagehide', guardaUltima);
+function reponerUltima() {
+  const u = LS.get('fj_ultima', null); LS.set('fj_ultima', null);   /* si esa pantalla fallara al abrir, la próxima vez se empieza en Inicio */
+  if (!u || !state.user || !state.perfil || u.uid !== state.user.id || !u.v || u.v === 'inicio' || !(Date.now() - u.t < ULTIMA_MS) || MR.dentro()) return;
+  go(u.v, u.p || {});
+  if (state.view !== u.v) return;
+  if (u.u && typeof u.u === 'object') { state.ui = u.u; render(); }
+  navRestaura({ y: u.y, q: u.q });
+}
 function navSnap(d) { let p = {}; try { p = JSON.parse(JSON.stringify(state.params || {})); } catch (e) { } return { v: state.view, p, d }; }
 const navClave = (v, p) => { try { return v + JSON.stringify(p || {}); } catch (e) { return v; } };
 /* Ir a una pantalla que ya está más atrás (Inicio, la lista de la que vienes…) VUELVE a ella en vez de abrirla otra vez encima:
@@ -20241,15 +20263,18 @@ async function init() {
   }
   if (ses) await cargarPerfil(ses.user);
   else if (!PRACTICA) { const sl = sesionLocal(), pl = LS.get('fj_perfil', null); if (sl && pl && pl.id === sl.user.id) { state.user = sl.user; state.perfil = pl; cargarQuienCli(); } }
+  /* algo pendiente de abrir (enlace a una pantalla, aviso, texto de WhatsApp) manda sobre «volver donde estabas» */
+  let pend = false; try { pend = !!(LS.get('fj_ir_ver', null) || LS.get('fj_ir', null) || LS.get('fj_ir_ayuda', null) || localStorage.getItem('fj_wa_pend_raw')); } catch (e) { }
   aplicarCompartido(); render(); cargarGente(); setTimeout(guardarCatalogoReal, 4000); setTimeout(guardarCompraReal, 9000);
   try { history.replaceState({ guarda: 1 }, ''); history.pushState(navSnap(0), ''); } catch (e) { } NAV.pila = [navClave(state.view, state.params)];
+  if (pend) LS.set('fj_ultima', null); else try { reponerUltima(); } catch (e) { }
   /* iPhone con la app instalada: no hay botón «atrás» ni deslizar desde el borde; deslizar el dedo desde el borde izquierdo hacia la derecha = volver */
   if (navigator.standalone) { let sx = null, sy = 0;
     addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX < 24 ? t.clientX : null; sy = t.clientY; }, { passive: true });
     addEventListener('touchend', e => { if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy); sx = null;
       if (dx < 80 || dy > 60) return;
       if (document.querySelector('.visordoc, .pres-ov, .capa-atras, .overlay')) history.back(); else { const b = document.querySelector('header .back'); if (b) b.click(); } }, { passive: true }); }
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { state.user = null; state.perfil = null; render(); } });
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { LS.set('fj_ultima', null); state.user = null; state.perfil = null; render(); } });
   window.addEventListener('online', () => { renderBanner(); sincronizar(); sincronizarCarga(); sincronizarFichaje(); sincronizarCobros(); sincronizarEntregas(); sincronizarFirmas(); sincronizarOrden(); sincronizarInc(); refrescarVista(); });
   window.addEventListener('offline', renderBanner);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
