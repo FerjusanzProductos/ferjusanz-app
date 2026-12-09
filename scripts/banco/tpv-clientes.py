@@ -113,6 +113,11 @@ def analizar(liqs, pd, fac, desp=0, descubrir=True):
 
 def main():
     tpv, alb, tes = cargar()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import transf_importe as TI   # transferencias sin factura que cuadran con UNA factura o UN albarán del cliente
+    seg_ti, dud_ti = TI.buscar(*TI.cargar(q, TRANSF))
+    ya_ti = {(a['serie'], a['numero']) for _, al in seg_ti for a in al}
+    alb = [a for a in alb if (a['serie'], a['numero']) not in ya_ti]   # pagados por transferencia: no son del datáfono
+    print(f"transferencias por importe: {len(seg_ti)} seguras ({len(ya_ti)} albaranes) · {len(dud_ti)} con varias opciones (no se apuntan)")
     liqs = liquidaciones(tpv); pd, fac = piezas(alb, tes)
     nom = {a['cliente_codigo']: a['nom'] for a in alb}
     S, ident = analizar(liqs, pd, fac)
@@ -150,9 +155,9 @@ def main():
     print(f"\nSemana {lun:%d/%m} a {dom:%d/%m}: {len(filas)} cobros")
     for f in filas: print(f"  {f['dia']:%d/%m} …{f['ap'][-3:]} {f['imp']:8.2f} € {f['nivel']:15} {f['clientes']} | {f['docs']}")
     if arg('--excel'): excel(arg('--excel'), lun, dom, filas, clientes, len(liqs), len(ident), pI)
-    if '--guardar' in sys.argv: guardar(liqs, ident, nom)
+    if '--guardar' in sys.argv: guardar(liqs, ident, nom, seg_ti)
 
-def guardar(liqs, ident, nom):
+def guardar(liqs, ident, nom, seg_ti=()):
     """albaran_pagos (fuente 'banco'): albaranes de cobros «seguros» de UN solo cliente. Se rehace entero cada vez; el banco manda sobre lo
     que se haya contestado. Lo de varios clientes NO se reparte (REGLAS_INTERNAS: se pregunta): va a «dudas» con la propuesta.
     dudas: cobros de las 2 últimas semanas sin dueño claro, menos los días que Golden aún no tiene (va un día por detrás)."""
@@ -160,11 +165,15 @@ def guardar(liqs, ident, nom):
     uno = {i: g for i, (g, niv) in ident.items() if niv == 'seguro' and len({p['cli'] for p in g}) == 1}
     filas = [f"({e(s)},{e(n)},{e(p['cli'])},'datafono','{liqs[i]['dia']}',{t},{e(liqs[i]['ap'][-3:])},'banco')"
              for i, g in uno.items() for p in g if p['tipo'] == 'alb' for s, n, t in p['refs']]
+    ti = [f"({e(a['serie'])},{e(a['numero'])},{e(m['codigo'])},'transferencia','{m['fecha']}',{a['total']},'banco','Cuadra por importe con la transferencia del {D(m['fecha']):%d/%m}')"
+          for m, al in seg_ti for a in al]
+    ti_sql = (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota) values " + ','.join(ti) +
+              " on conflict (serie, numero) do nothing;") if ti else ''
     q("begin; delete from albaran_pagos where fuente = 'banco'; " + TRANSF +
       "insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente) select serie, numero, cliente_codigo, 'transferencia', fecha, total, 'banco' from t"
       " where not exists (select 1 from clientes c where upper(c.codigo) = upper(t.cliente_codigo) and c.sin_iva)"
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, cliente_codigo = excluded.cliente_codigo,"
-      " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
+      " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + ti_sql + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
       " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + "; commit;")
     ult = D(q("select max(fecha) f from golden_albaranes")[0]['f'])
