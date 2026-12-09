@@ -18899,6 +18899,9 @@ function bancoFilasExcel(filas) {
   cuerpo.forEach(x => { const [y, m, d] = x.fe.split('-'); if (x.f[col.fecha] instanceof Date && +d <= 12 && d !== m) x.alt = y + '-' + d + '-' + m; });
   const ancla = cuerpo.findIndex(x => !x.alt); const cerca = (x, ref) => { if (x.alt && Math.abs(new Date(x.alt) - new Date(ref)) < Math.abs(new Date(x.fe) - new Date(ref))) x.fe = x.alt; };
   if (ancla >= 0) { for (let i = ancla + 1; i < cuerpo.length; i++) cerca(cuerpo[i], cuerpo[i - 1].fe); for (let i = ancla - 1; i >= 0; i--) cerca(cuerpo[i], cuerpo[i + 1].fe); }
+  else if (cuerpo.length) { // todas del 1 al 12 (p. ej. del 1 al 9/12, Tito 9/12/2026): el banco gira todas a la vez; se queda la lectura con las fechas más juntas
+    const tramo = k => { const v = cuerpo.map(x => x[k] || x.fe).sort(); return [new Date(v[v.length - 1]) - new Date(v[0]), v[v.length - 1] > hoy(new Date()) ? 1 : 0, Math.abs(new Date() - new Date(v[v.length - 1]))]; };
+    const [a, b] = [tramo('fe'), tramo('alt')], i = [0, 1, 2].find(k => a[k] !== b[k]); if (i != null && b[i] < a[i]) cuerpo.forEach(x => { if (x.alt) x.fe = x.alt; }); }
   const movs = [];
   for (const { f, fe } of cuerpo) {
     let imp = col.importe >= 0 ? num(f[col.importe]) : null;
