@@ -4,6 +4,7 @@ Guías cortas con fotos para el trabajo de oficina desde enero de 2027. Hechas p
 | Guía | Archivo |
 |---|---|
 | Lo de cada día (desde el 9/12/2026) | `0-lo-de-cada-dia.md` |
+| Cómo se llama cada producto (códigos para Golden) | `1-productos.md` |
 | Hacer una factura | `2-facturar.md` |
 | Caja (efectivo) | `3-caja.md` |
 | Banco | `4-banco.md` |
