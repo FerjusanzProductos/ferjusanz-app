@@ -271,6 +271,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Del banco (manda)**: un cobro del datáfono que cuadra al céntimo con los albaranes de **un solo cliente** (±1 día; el día es el DDMM del concepto, el de la venta). Si cuadra con varios clientes, **no se reparte**: se le pregunta a Carmen.
 - **De Carmen**: lo que conteste en «❓ Dudas». No pisa lo del banco.
 - **Efectivo**: solo si lo dice Carmen (o la caja de la app cuando se use). Nunca suponerlo por ser «contado» en Golden.
+- **Clientes 🔵 azules**: pagan siempre en efectivo. En sus albaranes no se pone cómo se pagaron, ni en la app ni en su página. Solo sale si lo deben. No se le pregunta a Carmen por ellos y no entran en el cruce del datáfono (Tito, 09/12/2026).
 
 ## Recibos domiciliados: «FATIR» en el banco (comprobado 09/12/2026)
 - «FATIR<nº> … TIR ABONO ADEUDOS» es la **remesa de recibos domiciliados** que pasa Ferjusanz a sus clientes; «PR.FA<mismo nº> · PREC.FATUR.DOMICIL» es la comisión del banco por esa remesa.
