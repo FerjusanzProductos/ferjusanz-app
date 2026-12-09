@@ -31,9 +31,20 @@ TRANSF = ("with m as (select m.id, m.fecha, m.importe from banco_movimientos m w
           "t as (select a.serie, a.numero, a.cliente_codigo, a.total, min(m.fecha) fecha from m, jsonb_array_elements((select facturas from banco_movimientos where id = m.id)) f "
           "join golden_albaranes a on a.factura = f->>'numero' group by 1, 2, 3, 4) ")
 
+# Cobros que Tito o Claude ya confirmaron a mano con el banco o la caja (golden_cobros_confirmados): su nota dice cómo se pagó. Se apunta
+# en sus albaranes con el día del cobro de verdad (el datáfono no suele ser el día que Golden lo da cobrado). Lo de arriba manda.
+CONFIRMADOS = (" with g as (select *, case when nota ~* 'dat[aá]fono|tarjeta' then 'datafono' when nota ~* 'transferencia' then 'transferencia'"
+               " when nota ~* 'efectivo' then 'efectivo' end medio from golden_cobros_confirmados where fecha_cobro is not null)"
+               " insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota)"
+               " select distinct on (a.serie, a.numero) a.serie, a.numero, a.cliente_codigo, g.medio, g.fecha_cobro, a.total,"
+               " case g.medio when 'efectivo' then 'caja' else 'banco' end, 'Cobro confirmado: ' || left(g.nota, 200)"
+               " from g join golden_albaranes a on replace(a.factura, '.', '') = g.serie || '/' || g.numero or (a.serie = g.serie and a.numero = g.numero)"
+               " where g.medio is not null and not exists (select 1 from clientes c where upper(c.codigo) = upper(a.cliente_codigo) and c.sin_iva)"
+               " order by a.serie, a.numero, g.fecha_cobro on conflict (serie, numero) do nothing;")
+
 def cargar():
     tpv = q("select fecha, importe, concepto from banco_movimientos where importe > 0 and concepto ~ 'ON [0-9]{9} [0-9]{4}'")
-    alb = q(TRANSF + "select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago "
+    alb = q(TRANSF + "select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago, factura "
             "from golden_albaranes g where total > 0 and not exists (select 1 from clientes c where upper(c.codigo) = upper(g.cliente_codigo) and c.sin_iva)"  # azules: siempre en efectivo
             " and not exists (select 1 from t where t.serie = g.serie and t.numero = g.numero)")
     tes = q("select serie, numero, codigo, nombre, total, fecha_cobro_pago from golden_tesoreria "
@@ -60,8 +71,12 @@ def piezas(alb, tes):
                           docs=[f"{a['serie']}/{a['numero']} {float(a['total']):.2f}" for a in xs],
                           refs=[(a['serie'], a['numero'], a['total']) for a in xs]))
     fac = collections.defaultdict(list)  # facturas que Golden da cobradas un día: se buscan ±3 días
+    # sus albaranes, para apuntar cómo se pagaron (Tito, 09/12/2026: la factura cobrada otro día con el datáfono también cuenta)
+    porfac = collections.defaultdict(list)
+    for a in alb: porfac[a['factura'] or f"{a['serie']}/{a['numero']}"].append((a['serie'], a['numero'], a['total']))
     for t in tes: fac[D(t['fecha_cobro_pago'])].append(dict(cli=t['codigo'], imp=cent(t['total']), dia=D(t['fecha_cobro_pago']), tipo='fac',
-                                                            docs=[f"Fra. {t['serie']}/{t['numero']} {float(t['total']):.2f}"]))
+                                                            docs=[f"Fra. {t['serie']}/{t['numero']} {float(t['total']):.2f}"],
+                                                            refs=porfac.get(f"{t['serie']}/{int(t['numero']):,}".replace(',', '.')) or porfac.get(f"{t['serie']}/{t['numero']}", [])))
     return pd, fac
 
 def ventana(pd, fac, d, k=1, kf=3):
@@ -164,7 +179,7 @@ def guardar(liqs, ident, nom, seg_ti=()):
     e = lambda v: "'" + str(v).replace("'", "''") + "'"
     uno = {i: g for i, (g, niv) in ident.items() if niv == 'seguro' and len({p['cli'] for p in g}) == 1}
     filas = [f"({e(s)},{e(n)},{e(p['cli'])},'datafono','{liqs[i]['dia']}',{t},{e(liqs[i]['ap'][-3:])},'banco')"
-             for i, g in uno.items() for p in g if p['tipo'] == 'alb' for s, n, t in p['refs']]
+             for i, g in uno.items() for p in g for s, n, t in p.get('refs', [])]
     ti = [f"({e(a['serie'])},{e(a['numero'])},{e(m['codigo'])},'transferencia','{m['fecha']}',{a['total']},'banco','Cuadra por importe con la transferencia del {D(m['fecha']):%d/%m}')"
           for m, al in seg_ti for a in al]
     ti_sql = (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota) values " + ','.join(ti) +
@@ -175,7 +190,7 @@ def guardar(liqs, ident, nom, seg_ti=()):
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, cliente_codigo = excluded.cliente_codigo,"
       " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + ti_sql + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
-      " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + "; commit;")
+      " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + ";" + CONFIRMADOS + " commit;")
     ult = D(q("select max(fecha) f from golden_albaranes")[0]['f'])
     # --todo: pregunta todo el año (Tito, 09/12/2026: «quiero los cobros de todo el año»); sin él, las 2 últimas semanas
     desde = DESDE if '--todo' in sys.argv else max(L['dia'] for L in liqs) - dt.timedelta(13)
