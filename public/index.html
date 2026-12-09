@@ -3408,7 +3408,8 @@ async function vistaPortalCliente(tok) {
       h('div', { class: 'sub', style: 'margin:6px 0' }, 'Toca una factura para verla entera y descargarla en PDF.'),
       ...FAC.facturas.slice(0, 30).map(f => h('button', { class: 'pub-fila', onclick: () => verFac(f) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, 'Factura ' + f.numero + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: f.estado === 'pendiente' ? 'color:#b91c1c;font-weight:700' : 'color:#166534' }, estadoFac(f)), detalleFacPend(f), f.albaranes ? h('div', { class: 'sub' }, 'Albaranes ' + f.albaranes) : null), h('b', {}, eur(f.total) + ' €'))),
       FAC.albaranes.length ? h('div', { style: 'margin-top:10px' }, h('div', { style: 'font-weight:700' }, '📦 Albaranes entregados que aún no están en ninguna factura'), h('div', { class: 'sub' }, 'Toca un albarán para verlo entero.'), ...FAC.albaranes.map(a => h('button', { class: 'pub-fila', onclick: () => verAlb(a, cli) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, 'Albarán ' + a.numero + ' · ' + fechaES(a.fecha)), h('div', { class: 'sub' }, 'Entregado, aún sin facturar')), h('b', {}, eur(a.total) + ' €')))) : null,
-      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { bajar(await pdfCuentaCliente(tok, nombreCliDoc(cli || {})), nombrePdf('Facturas', nombreCliDoc(cli || {})), 'application/pdf'); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '📄 Bajar mis facturas y albaranes, con los lotes (PDF)'));
+      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { bajar(await pdfCuentaCliente(tok, nombreCliDoc(cli || {})), nombrePdf('Facturas', nombreCliDoc(cli || {})), 'application/pdf'); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '📄 Bajar mis facturas y albaranes, con los lotes (PDF)'),
+      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:8px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { await xlsxCuentaCliente(tok, nombreCliDoc(cli || {})); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '📊 Bajar mis facturas y albaranes, con los lotes (Excel)'));
   };
   const cargaFac = async cli => { if (FAC) { pintaFac(cli); return; } try { const r = await sb.rpc('portal_facturas', { p_token: tok }); if (!r.error) { FAC = r.data; pintaFac(cli); } } catch (e) { } };
   const lista = async () => {
@@ -12386,22 +12387,7 @@ function barraCuenta(c, FAC, caja, irFact) {
       b('👀 Su página', async () => { const t = await tok(); verComoCliente(urlPortal(t)); }),
       b('📄 PDF', async () => { const t = await tok(), by = await pdfCuentaCliente(t, nom), u = URL.createObjectURL(new Blob([by], { type: 'application/pdf' })), a = h('a', { href: u, download: nombrePdf('Facturas', nom) }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas', 'ok'); }),
       b('🖼 JPG', async () => { const t = await tok(); await pdfAJpg(await pdfCuentaCliente(t, nom), nombrePdf('Facturas', nom)); }),
-      b('📊 Excel', async () => { if (!FAC) { const r = await sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }); if (r.error) throw r.error; FAC = r.data && r.data.ok ? r.data : null; } if (!FAC) throw new Error('No hay facturas suyas en Golden.'); const tit = 'Estado de cuenta · ' + nom;
-        const fs = (FAC.facturas || []).map(f => [fechaES(f.fecha), 'Factura ' + f.numero, Number(f.total), f.estado === 'pendiente' ? Number(f.pend) : 0, f.estado === 'pendiente' ? 'Pendiente' : estadoFacTxt(f).replace(/^[✔⏳] /, '')]);
-        const al = (FAC.albaranes || []).map(a => [fechaES(a.fecha), 'Albarán ' + a.numero + ' (sin facturar)', Number(a.total), '', 'Sin facturar']);
-        /* Lo mismo que el PDF: detrás, cada factura pendiente con sus productos y su lote (trazabilidad) */
-        const pend = (FAC.facturas || []).filter(f => f.estado === 'pendiente'), t = pend.length || (FAC.albaranes || []).length ? await tok() : null;
-        const det = t ? (await Promise.all(pend.map(f => sb.rpc('portal_factura', { p_token: t, p_numero: f.numero }).then(q => { if (q.error) throw q.error; return q.data; })))).filter(x => x && x.ok) : [];
-        const dl = det.length ? [[], ['Detalle de las facturas pendientes'], ['Factura', 'Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €'],
-          ...det.flatMap(x => filasAlbG(x.lineas, l => ['Factura ' + x.numero + ' · ' + fechaES(x.fecha), l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0],
-            (t, n, c, ce) => ['Factura ' + x.numero, '', t + ce + ' ' + eur(c) + ' €', '', '', '', '', n]))]
-          .concat(det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
-        /* y cada albarán sin facturar con sus productos y su lote (Tito, 9/12/2026) */
-        const da = t ? (await Promise.all((FAC.albaranes || []).map(a => albGolden(t, a.numero)))).filter(x => x && x.lineas.length) : [];
-        const dla = da.length ? [[], ['Detalle de los albaranes sin facturar'], ['Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €', 'Importe con IVA €'],
-          ...da.flatMap(x => x.lineas.map(l => ['Albarán ' + x.numero + ' · ' + fechaES(x.fecha), l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, Number(l.iva), Number(l.neto) || 0, Number(l.importe) || 0]))]
-          .concat(da.some(x => hayLoteG(x.lineas)) && !det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
-        bajarXlsx('Estado_cuenta_' + nom.replace(/[^\w]+/g, '_'), tit, [[tit], ['Pendiente en facturas: ' + eur(FAC.debe || 0) + ' € (los albaranes sin facturar van aparte, abajo)'], [], ['Fecha', 'Documento', 'Total €', 'Pendiente €', 'Estado'], ...fs, ...al, ...dl, ...dla], 4); }),
+      b('📊 Excel', async () => { if (!FAC) { const r = await sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }); if (r.error) throw r.error; FAC = r.data && r.data.ok ? r.data : null; } if (!FAC) throw new Error('No hay facturas suyas en Golden.'); await xlsxCuentaCliente(await tok(), nom, FAC); }),
       b('📤 Mandárselo', async () => { if (irFact) { barraCuenta.mandar = true; irFact(); return; } abrirMandar(caja); })),
     act); }
 function estadoCuenta(FAC, abierto, codigo) { const fs = FAC.facturas || [];
@@ -12478,6 +12464,26 @@ async function albGolden(tok, num) { const [s, n] = String(num).split('/'); cons
   x.iva = Object.values(T).map(t => ({ tipo: t.tipo, base: r2(t.base), cuota: r2(t.tot - t.base) }));
   if (Math.abs(Object.values(T).reduce((a, t) => a + t.tot, 0) - Number(x.total)) > 0.05) x.iva = [];   // con recargo o si no cuadra al céntimo, solo el total de Golden
   x.numero = s + '/' + n; x.titCopia = 'Albarán ' + x.numero + ' · ' + fechaES(x.fecha); x.pieCopia = 'Albarán entregado que aún no está en ninguna factura (copia informativa). Importe de cada línea sin IVA; el total, con IVA.'; return x; }
+/* 📊 El estado de cuenta en Excel: lo mismo que el PDF (facturas pendientes y las del último mes, enteras con su lote y la suma de cada albarán, y los albaranes sin facturar).
+   Desde la ficha (Carmen) y desde «su página» (el cliente). Tito, 9/12/2026: «Y excel». */
+async function xlsxCuentaCliente(tok, nom, FAC) {
+  if (!FAC) { const r = await sb.rpc('portal_facturas', { p_token: tok }); if (r.error) throw r.error; FAC = r.data; } if (!FAC || !FAC.ok) throw new Error('No hay facturas en Golden.');
+  const tit = 'Estado de cuenta · ' + nom;
+  const fs = (FAC.facturas || []).map(f => [fechaES(f.fecha), 'Factura ' + f.numero, Number(f.total), f.estado === 'pendiente' ? Number(f.pend) : 0, f.estado === 'pendiente' ? 'Pendiente' : estadoFacTxt(f).replace(/^[✔⏳] /, '')]);
+  const al = (FAC.albaranes || []).map(a => [fechaES(a.fecha), 'Albarán ' + a.numero + ' (sin facturar)', Number(a.total), '', 'Sin facturar']);
+  const mes = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10), pend = (FAC.facturas || []).filter(f => f.estado === 'pendiente' || String(f.fecha) >= mes).slice(0, 15);
+  const det = (await Promise.all(pend.map(f => sb.rpc('portal_factura', { p_token: tok, p_numero: f.numero }).then(q => { if (q.error) throw q.error; return q.data; })))).filter(x => x && x.ok);
+  const dl = det.length ? [[], ['Detalle de las facturas (las pendientes y las del último mes)'], ['Factura', 'Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €'],
+    ...det.flatMap(x => filasAlbG(x.lineas, l => ['Factura ' + x.numero + ' · ' + fechaES(x.fecha), l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0],
+      (t, n, c, ce) => ['Factura ' + x.numero, '', t + ce + ' ' + eur(c) + ' €', '', '', '', '', n]))]
+    .concat(det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
+  const da = (await Promise.all((FAC.albaranes || []).slice(0, 15).map(a => albGolden(tok, a.numero).catch(() => null)))).filter(x => x && x.lineas.length);
+  const dla = da.length ? [[], ['Detalle de los albaranes sin facturar'], ['Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €', 'Importe con IVA €'],
+    ...da.flatMap(x => x.lineas.map(l => ['Albarán ' + x.numero + ' · ' + fechaES(x.fecha), l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, Number(l.iva), Number(l.neto) || 0, Number(l.importe) || 0])
+      .concat([['Albarán ' + x.numero, 'Suma del albarán · total ' + eur(x.total) + ' €', '', '', '', '', '', Number(x.total)]]))]
+    .concat(da.some(x => hayLoteG(x.lineas)) && !det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
+  bajarXlsx('Estado_cuenta_' + nom.replace(/[^\w]+/g, '_'), tit, [[tit], ['Pendiente en facturas: ' + eur(FAC.debe || 0) + ' € (los albaranes sin facturar van aparte, abajo)'], [], ['Fecha', 'Documento', 'Total €', 'Pendiente €', 'Estado'], ...fs, ...al, ...dl, ...dla], 4);
+}
 /* Resumen + copia de cada factura pendiente o del último mes y de cada albarán sin facturar (máx. 15 + 15), con su lote, en un solo PDF:
    que el cliente lo tenga todo sin tener que pinchar nada (Tito, 9/12/2026: «no me gusta… sale lo de pincha aquí y hay que volver a guiar al cliente») */
 async function pdfCuentaCliente(tok, nombre) {
