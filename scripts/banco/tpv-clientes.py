@@ -9,7 +9,7 @@
 #      (hasta 5, un solo reparto posible), y clientes nuevos que aparecen 2+ veces junto a ellos (una pieza de otro, un solo reparto).
 #   3. Cada prueba se compara con un «placebo» (las mismas cuentas con los albaranes de otras semanas): lo que sale por casualidad.
 # Solo LEE Golden y el banco. Con --guardar apunta en albaran_pagos los albaranes pagados con datáfono y deja en «dudas» los cobros sin dueño.
-# Uso: python3 -I scripts/banco/tpv-clientes.py [--semana AAAA-MM-DD] [--excel salida.xlsx] [--guardar [--todo]]
+# Uso: python3 -I scripts/banco/tpv-clientes.py [--semana AAAA-MM-DD] [--excel salida.xlsx] [--guardar [--todo] [--dudas]]
 #      --semana: el informe de esa semana (lunes a domingo, por día de venta); sin ella, la semana pasada.
 import sys, os, re, json, itertools, collections, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'esquema'))
@@ -232,6 +232,8 @@ def guardar(liqs, ident, nom, seg_ti=()):
                    + (f' Por los importes podría ser: {prop}. Si es así, elige «Otro cliente o varios» y escribe «sí».' if prop else ' Si son varios, escribe los nombres en la nota.'))
         datos = json.dumps({'aparato': L['ap'], 'dia': str(dia), 'importe': L['imp'] / 100, 'propuesta': prop, 'peso': L['imp'] / 100}, ensure_ascii=False)
         dud.append(f"({e('tpv:' + L['ap'] + ':' + str(dia))},'datafono',(select id from perfiles where nombre = 'Carmen Segura' limit 1),{e(titulo)},{e(detalle)},{e(ops)}::jsonb,{e(datos)}::jsonb)")
+    # Tito, 9/12/2026: «Vamos a quitar lo de las preguntas a Carmen en la app… las haré yo de manera interna»: sin dudas salvo con --dudas
+    if '--dudas' not in sys.argv: dud, pregunta = [], []
     if dud:
         q("insert into dudas (clave, tipo, para, titulo, detalle, opciones, datos) values " + ','.join(dud) + " on conflict (clave) do nothing")
     # Fuera las que ya no hacen falta (identificadas o que no se preguntan), si Carmen no ha empezado a contestarlas
