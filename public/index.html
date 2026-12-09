@@ -1373,28 +1373,57 @@ const campoBorr = el => el && el.matches && el.matches('input, textarea, select'
   && !String(el.placeholder || '').startsWith('Buscar') && !/password|one-time-code/i.test(el.getAttribute('autocomplete') || '') && !/contrase|clave|pin\b|token|secret/i.test((el.name || '') + ' ' + (el.placeholder || '') + ' ' + (el.getAttribute('aria-label') || ''));   /* contraseñas nunca, ni con «Mostrar» (revisor) */
 /* solo textos se rellenan solos: cantidades, precios, cobros, fechas, desplegables y casillas guardan al cambiar y podrían pisar datos (revisor) */
 const esTexto = el => (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && ['text', 'email', 'tel', 'url', 'search', ''].includes(el.getAttribute('type') || ''))) && !/numeric|decimal/.test(el.inputMode || '');
+/* cantidades y precios (Tito, 09/12/2026: «procura que no acaben en otra línea o se regrese en lo anterior puesto»): se apuntan con SU línea
+   (el texto de la fila sin números, p. ej. el nombre del producto) y solo se rellenan si esa línea está una sola vez en la pantalla y su casilla
+   sigue con el valor de antes. Si no, no se toca (queda lo que había) y se ofrece para copiar con el nombre de la línea. Nunca por posición. */
+const esNumero = el => el.tagName === 'INPUT' && (el.type === 'number' || (['text', ''].includes(el.getAttribute('type') || '') && /numeric|decimal/.test(el.inputMode || '')));
+const esRellenable = el => esTexto(el) || esNumero(el);
+/* memoria de una pasada (guardar o reponer): con cientos de líneas (precios del día) calcular cada casilla una sola vez */
+let MEMO_B = null;
+const enMemo = (tipo, el, f) => { if (!MEMO_B) return f(); const k = MEMO_B[tipo] || (MEMO_B[tipo] = new Map()); if (!k.has(el)) k.set(el, f()); return k.get(el); };
+const conMemo = f => { const ya = MEMO_B; if (!ya) MEMO_B = {}; try { return f(); } finally { if (!ya) MEMO_B = null; } };
+const claveCampo = el => enMemo('c', el, () => el.tagName + '|' + (el.type || '') + '|' + borrEtiqueta(el));
+const camposDe = raiz => enMemo('r', raiz, () => [...raiz.querySelectorAll('input, textarea, select')].filter(x => campoBorr(x)));
+function borrFila(el) { return enMemo('f', el, () => borrFila0(el)); }
+function borrFila0(el) {   /* la fila: el bloque más grande alrededor del campo que no tiene otro campo igual */
+  const raiz = el.closest('.overlay') || el.closest('main'); if (!raiz) return null; const k = claveCampo(el); let a = el, fila = null;
+  while (a.parentElement && a.parentElement !== raiz) { const p = a.parentElement; if (camposDe(p).filter(x => claveCampo(x) === k).length !== 1) break; fila = p; a = p; }
+  if (!fila) return null; const c = fila.cloneNode(true); c.querySelectorAll('input, textarea, select, option, button').forEach(x => x.remove());
+  const firma = (c.textContent || '').replace(/\d+([.,]\d+)*/g, ' ').replace(/[€%·:|()+*\/=<>–—-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
+  const nom = fila.querySelector('.nombre, b, strong, h3'); let nombre = String((nom && nom.textContent) || firma).replace(/\s+/g, ' ').trim().slice(0, 60);
+  /* el grupo de encima (p. ej. el producto de una línea de cliente): así «LA CHURRE» de los ajos no se confunde con la de los tomates */
+  for (let g = fila.parentElement; g && g !== raiz; g = g.parentElement) { const t = [...g.querySelectorAll('.nombre, b, strong, h3')].find(x => { if (fila.contains(x) || x.contains(fila)) return false;
+      let c = x; while (c.parentElement && c.parentElement !== g) c = c.parentElement; return !camposDe(c).some(y => claveCampo(y) === k); });   /* un título del grupo, no el nombre de otra línea igual */
+    if (t) { const tt = String(t.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (tt && tt !== nombre) nombre = tt + ' · ' + nombre; return firma.length >= 3 ? { firma: tt + ' @ ' + firma, nombre } : null; } }
+  return firma.length >= 3 ? { firma, nombre } : null;
+}
 document.addEventListener('focusin', e => { const el = e.target; if (campoBorr(el) && !TOCADOS.has(el)) el.__orig = el.value; }, true);   /* el valor que tenía antes de tocarlo */
 document.addEventListener('input', e => { if (campoBorr(e.target)) TOCADOS.add(e.target); }, true);
 document.addEventListener('change', e => { if (campoBorr(e.target)) TOCADOS.add(e.target); }, true);
 /* al pulsar guardar / enviar / crear… lo de ese bloque ya no es un borrador */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (!b || !/guardar|enviar|crear|apuntar|confirmar|emitir|añadir|grabar|mandar|registrar/i.test(b.textContent || '')) return;
   const zona = b.closest('.overlay') || b.closest('main') || document.body; TOCADOS.forEach(el => { if (!el.isConnected || zona.contains(el)) TOCADOS.delete(el); }); }, true);
-function borrClave(el) { const raiz = el.closest('.overlay') || el.closest('main'); if (!raiz) return null;
+function borrClave(el) { return conMemo(() => borrClave0(el)); }
+function borrClave0(el) { const raiz = el.closest('.overlay') || el.closest('main'); if (!raiz) return null;
   if (el.name && raiz.querySelectorAll('[name="' + CSS.escape(el.name) + '"]').length === 1) return 'n:' + el.name;
   if (el.id && document.querySelectorAll('#' + CSS.escape(el.id)).length === 1) return 'i:' + el.id;
   const et = borrEtiqueta(el); if (et.length < 2) return null; const k = 'l:' + el.tagName + '|' + (el.type || '') + '|' + et;   /* por su etiqueta («Notas», «Teléfono»…), solo si no se repite en la pantalla */
-  return [...raiz.querySelectorAll('input, textarea, select')].filter(x => campoBorr(x) && 'l:' + x.tagName + '|' + (x.type || '') + '|' + borrEtiqueta(x) === k).length === 1 ? k : null; }
+  if ([...raiz.querySelectorAll('input, textarea, select')].filter(x => campoBorr(x) && 'l:' + x.tagName + '|' + (x.type || '') + '|' + borrEtiqueta(x) === k).length === 1) return k;
+  const f = borrFila(el); if (!f) return null; const kf = 'f:' + claveCampo(el) + '|' + f.firma;   /* por su línea */
+  return camposDe(raiz).filter(x => claveCampo(x) === claveCampo(el) && (borrFila(x) || {}).firma === f.firma).length === 1 ? kf : null; }
 function borrEtiqueta(el) { const l = el.getAttribute('aria-label') || el.placeholder || (el.labels && el.labels[0] && el.labels[0].textContent) || (el.closest('label') && el.closest('label').textContent) || (el.previousElementSibling && el.previousElementSibling.textContent) || '';
   return String(l).replace(/\s+/g, ' ').trim().slice(0, 70); }
-function borradores() {
+function borradores() { return conMemo(borradores0); }
+function borradores0() {
   const out = [];
-  TOCADOS.forEach(el => { if (!el.isConnected || out.length >= 30 || !campoBorr(el) || !esTexto(el)) return; const val = String(el.value || '').slice(0, 5000), o = String(el.__orig == null ? '' : el.__orig).slice(0, 5000);
+  TOCADOS.forEach(el => { if (!el.isConnected || out.length >= 40 || !campoBorr(el) || !esRellenable(el)) return; const val = String(el.value || '').slice(0, 5000), o = String(el.__orig == null ? '' : el.__orig).slice(0, 5000);
     if (val === o || !val.trim()) return;   /* sin cambios o vacío: nada que recuperar */
-    const en = el.closest('.overlay') ? 'hoja' : el.closest('main') ? 'main' : 'otro';
-    out.push({ k: en === 'main' ? borrClave(el) : null, en, l: borrEtiqueta(el), val, o, t: el.tagName === 'TEXTAREA' ? 'textarea' : 'text' }); });
+    const en = el.closest('.overlay') ? 'hoja' : el.closest('main') ? 'main' : 'otro', f = borrFila(el);
+    out.push({ k: en === 'main' ? borrClave(el) : null, en, l: borrEtiqueta(el), fn: f ? f.nombre : '', val, o, t: el.tagName === 'TEXTAREA' ? 'textarea' : esNumero(el) ? 'num' : 'text' }); });
   return out;
 }
 function guardaUltima() {
+  try { if (window.__alSalirPantalla) window.__alSalirPantalla(); } catch (e) { }
   try { if (!state.user || window.__PUBLICA) return;
     const ui = esPlano(state.ui) ? state.ui : null, p = esPlano(state.params) ? state.params : null; if (p == null) return;
     LS.set('fj_ultima', { uid: state.user.id, v: state.view, p, u: ui, y: window.scrollY, q: Array.from(document.querySelectorAll('main input[placeholder^="Buscar"]')).map(i => i.value), b: borradores(), t: Date.now() });
@@ -1414,20 +1443,23 @@ function reponerUltima(soloEscrito) {
   if (Array.isArray(u.b) && u.b.length) reponerBorradores(u.b, enPantalla);
 }
 function reponerBorradores(b, enPantalla) {
-  const pend = b.filter(d => d && (d.k || (typeof d.val === 'string' && d.val.trim()))); let puestos = 0, n = 0;
+  const pend = b.filter(d => d && (d.k || (typeof d.val === 'string' && d.val.trim()))); let puestos = 0, n = 0, quieto = 0, antes = -1;
   const buscaEl = k => { const m = document.querySelector('main'); if (!m || !k) return null; const [t, x] = [k.slice(0, 2), k.slice(2)];
     const l = t === 'n:' ? m.querySelectorAll('[name="' + CSS.escape(x) + '"]') : t === 'i:' ? m.querySelectorAll('#' + CSS.escape(x))
+      : t === 'f:' ? camposDe(m).filter(e => k.startsWith('f:' + claveCampo(e) + '|') && 'f:' + claveCampo(e) + '|' + ((borrFila(e) || {}).firma || '') === k)
       : [...m.querySelectorAll('input, textarea, select')].filter(e => campoBorr(e) && 'l:' + e.tagName + '|' + (e.type || '') + '|' + borrEtiqueta(e) === k); return l.length === 1 ? l[0] : null; };
-  const paso = () => {
+  const paso = () => conMemo(paso0);
+  const paso0 = () => {
     if (enPantalla) for (let i = pend.length - 1; i >= 0; i--) { const d = pend[i]; if (d.en !== 'main' || !d.k) continue; const el = buscaEl(d.k); if (!el) continue;
-      if (!esTexto(el) || typeof d.val !== 'string') continue;   /* se queda para copiar */
+      if (!esRellenable(el) || typeof d.val !== 'string' || (d.t === 'num') !== esNumero(el)) continue;   /* se queda para copiar */
       if (TOCADOS.has(el) || document.activeElement === el) { pend.splice(i, 1); continue; }   /* ya lo está tocando: no se le pisa */
       if (el.value === d.val) { pend.splice(i, 1); continue; }
       if (el.value !== (d.o || '')) continue;   /* el dato ha cambiado desde entonces (lo cambió otro): no se pisa, se ofrece para copiar */
-      pend.splice(i, 1); el.value = d.val; el.dispatchEvent(new Event('input', { bubbles: true })); puestos++; }   /* solo «input», nunca «change» (revisor) */
-    if (enPantalla && pend.some(d => d.en === 'main' && d.k) && ++n < 40) { setTimeout(paso, 250); return; }   /* la pantalla carga sus datos después: hasta ~10 s */
+      pend.splice(i, 1); el.value = d.val; el.dispatchEvent(new Event('input', { bubbles: true })); puestos++; MEMO_B = {}; }   /* la pantalla puede cambiar al rellenar: se recalcula */   /* solo «input», nunca «change» (revisor) */
+    const m = document.querySelector('main'), cuantos = m ? m.querySelectorAll('input, textarea, select').length : 0; quieto = cuantos && cuantos === antes ? quieto + 1 : 0; antes = cuantos;
+    if (enPantalla && pend.some(d => d.en === 'main' && d.k) && ++n < 40 && !(n >= 8 && quieto >= 4)) { setTimeout(paso, 250); return; }   /* hasta que la pantalla deja de cargar (o ~10 s) */   /* la pantalla carga sus datos después: hasta ~10 s */
     if (puestos) toast('↩️ He vuelto a poner lo que estabas escribiendo. Revísalo y pulsa «Guardar».', 'ok', 8000);
-    const resto = pend.filter(d => typeof d.val === 'string' && d.val.trim().length >= 2);
+    const resto = pend.filter(d => typeof d.val === 'string' && d.val.trim().length >= (d.t === 'num' ? 1 : 2));
     if (resto.length) mostrarRecuperado(resto);
   };
   setTimeout(paso, 300);
@@ -1436,8 +1468,9 @@ function mostrarRecuperado(resto) {
   const copiar = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 Copiado. Mantén el dedo donde va y pulsa «Pegar».', 'ok')).catch(() => prompt('Copia este texto:', t));
   hoja('📝 Lo que estabas escribiendo', h('div', {},
     h('p', { class: 'sub', style: 'margin-top:0' }, 'La app se cerró mientras escribías y esto no se llegó a guardar. Cópialo y pégalo donde iba.'),
-    ...resto.map(d => h('div', { class: 'card', style: 'margin:8px 0;padding:10px' }, d.l ? h('div', { class: 'sub', style: 'font-weight:700' }, d.l) : null,
-      h('div', { style: 'white-space:pre-wrap;font-size:17px;margin:6px 0;word-break:break-word' }, d.val),
+    ...resto.map(d => h('div', { class: 'card', style: 'margin:8px 0;padding:10px' }, (d.fn || d.l) ? h('div', { class: 'sub', style: 'font-weight:700' }, [d.fn, d.l].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ')) : null,
+      h('div', { style: 'white-space:pre-wrap;font-size:17px;margin:6px 0;word-break:break-word' }, d.t === 'num' ? 'Tú habías puesto: ' + d.val : d.val),
+      d.t === 'num' ? h('div', { class: 'sub' }, d.o ? 'Se ha dejado lo que había: ' + d.o + ' (no se ha cambiado nada).' : 'No se ha cambiado nada.') : null,
       h('button', { class: 'ghost', style: 'width:100%;min-height:48px', onclick: () => copiar(d.val) }, '📋 Copiar')))));
 }
 function navSnap(d) { let p = {}; try { p = JSON.parse(JSON.stringify(state.params || {})); } catch (e) { } return { v: state.view, p, d }; }
@@ -9134,6 +9167,7 @@ function vistaNuevo() {
   const guardaBorr = (aviso) => { try { if (nuevo.cliente || nuevo.lineas.length || nuevo.notas) { LS.set(BORR, { t: Date.now(), cliente: nuevo.cliente, fecha: nuevo.fecha, lineas: nuevo.lineas, notas: nuevo.notas }); if (aviso) toast('Borrador guardado ✔ (no se pierde si sales)', 'ok'); } else if (aviso) toast('Todavía no hay nada que guardar', 'err'); } catch (e) { } };
   try { const b = LS.get(BORR, null); if (b && Date.now() - b.t < 86400000 && (b.cliente || (b.lineas || []).length || b.notas)) { nuevo.cliente = b.cliente || null; nuevo.fecha = state.params.fecha || b.fecha || nuevo.fecha; nuevo.lineas = b.lineas || []; nuevo.notas = b.notas || ''; setTimeout(() => toast('Recuperado el pedido que estabas apuntando', 'ok'), 400); } } catch (e) { }
   const tBorr = setInterval(() => { if (!document.body.contains(raiz)) { clearInterval(tBorr); return; } guardaBorr(false); }, 2500);
+  window.__alSalirPantalla = () => { if (document.body.contains(raiz)) guardaBorr(false); };   /* al salir de la app, también lo de los últimos segundos */
   $app.replaceChildren(shell('Nuevo pedido', raiz)); renderBanner();
 
   const cliBox = h('div', {}); const lineasBox = h('div', {}); const prodBox = h('div', {}); const atajos = h('div', { style: 'margin:8px 0' });
