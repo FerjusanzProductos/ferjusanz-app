@@ -18501,8 +18501,15 @@ async function gesInforme(tipo, desde, hasta) {
     return { filas, n: fj.length };
   }
 }
+/* Manda archivos a Jorge por correo (función informes-jorge; te llega copia). */
+async function mandarJorge(periodo, lista, files) {
+  const archivos = []; for (const f of files) { const u = new Uint8Array(await f.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); archivos.push({ nombre: f.name, base64: btoa(bin) }); }
+  const r = await sb.functions.invoke('informes-jorge', { body: { periodo, lista, archivos } });
+  let err = r.error ? (r.error.message || 'No se pudo enviar') : (r.data && r.data.error); if (r.error && r.error.context && r.error.context.json) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
+  if (err) throw new Error('No se ha enviado: ' + err);
+}
 function vistaGestoria() {
-  state.view = 'gestoria'; if (!esOficina()) { go('inicio'); return; }
+  state.view = 'gestoria'; if (!esOficina() || !veCifras()) { go('inicio'); return; }
   const ahora = new Date(); const mesPasado = new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1);
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -18554,14 +18561,44 @@ function vistaGestoria() {
     const x = await prepararEnvio('¿Lo has revisado? Se manda AHORA por correo a Jorge (' + JORGE_EMAIL + '), con los archivos adjuntos. Te llega una copia.'); if (!x) return;
     if (ES_PRUEBAS) { avisoPruebas(); resultado.replaceChildren(h('div', { class: 'card', style: 'background:#fff7ed;border-color:#f97316' }, '🟠 PRUEBAS: no se ha enviado nada. En la app normal se mandarían a ' + JORGE_EMAIL + ' ' + x.files.length + ' archivo(s).')); return; }
     bCorreo.textContent = 'Enviando a Jorge…';
-    const archivos = []; for (const f of x.files) { const u = new Uint8Array(await f.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); archivos.push({ nombre: f.name, base64: btoa(bin) }); }
-    const r = await sb.functions.invoke('informes-jorge', { body: { periodo: periodo(), lista: x.van.join('\n'), archivos } });
-    let err = r.error ? (r.error.message || 'No se pudo enviar') : (r.data && r.data.error); if (r.error && r.error.context && r.error.context.json) { try { const j = await r.error.context.json(); if (j && j.error) err = j.error; } catch (e) { } }
-    if (err) throw new Error('No se ha enviado: ' + err);
+    await mandarJorge(periodo(), x.van.join('\n'), x.files);
     toast('✔ Enviado a Jorge (' + x.files.length + ' archivos).', 'ok');
     resultado.replaceChildren(h('div', { class: 'card', style: 'background:#dcfce7;border-color:#22c55e' }, h('b', {}, '✔ Enviado por correo a Jorge'), h('div', { class: 'sub' }, periodo() + ' · ' + x.files.length + ' archivo(s) · ' + new Date().toLocaleString('es-ES')),
       h('button', { class: 'small', style: 'margin-top:6px', onclick: () => waJorge('Hola Jorge, te acabo de mandar por correo los informes de Ferjusanz de ' + periodo().toLowerCase() + '. Un saludo.') }, '💬 Avisar a Jorge por WhatsApp')));
   });
+  /* Cobros con datáfono de la semana (Tito, 09/12/2026: «ponlo en Informes para Jorge»): cada cobro que trae el cuaderno 43 del banco,
+     de qué cliente es y qué albaranes paga. Lo rellena scripts/banco/tpv-clientes.py --guardar cada día (tabla tpv_cobros). */
+  const lunes = d => { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+  const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const fmtD = v => v ? v.slice(8, 10) + '/' + v.slice(5, 7) : '';
+  const selSem = comInput('date', isoD(lunes(new Date(Date.now() - 7 * 864e5)))); const cajaTpv = h('div', { class: 'sub' });
+  const NIVEL_TPV = { seguro: 'Seguro', posible: 'Probable (comprobar)', 'sin identificar': 'Sin identificar' };
+  const tpvSemana = async () => {
+    const l0 = lunes(new Date(selSem.value + 'T12:00')), l1 = new Date(l0); l1.setDate(l1.getDate() + 6); const d0 = isoD(l0), d1 = isoD(l1);
+    const [{ data, error }, du] = await Promise.all([sb.from('tpv_cobros').select('*').gte('dia', d0).lte('dia', d1).order('dia').order('aparato'),
+      sb.from('dudas').select('clave,respuesta,nota,opciones').eq('tipo', 'datafono').gte('clave', 'tpv:').lt('clave', 'tpv;')]);
+    if (error) throw error;
+    const resp = {}; for (const d of du.data || []) { if (!d.respuesta) continue; const o = (d.opciones || []).find(o => o.v === d.respuesta);
+      resp[d.clave] = (d.respuesta === 'no_se' ? 'No lo sabe' : d.respuesta === 'otro' ? '' : o ? o.t : d.respuesta) + (d.nota ? (d.respuesta === 'otro' ? '' : ' · ') + d.nota : ''); }
+    const filas = [['Día de la venta', 'Llegó al banco', 'Datáfono', 'Importe (€)', 'De quién', 'Albaranes / facturas', 'Seguridad', 'Lo dice Carmen']];
+    for (const c of data) filas.push([c.dia, c.abono, '…' + c.aparato.slice(-3), Number(c.importe), c.clientes || '', c.documentos || '', NIVEL_TPV[c.nivel] || c.nivel, resp['tpv:' + c.aparato + ':' + c.dia] || '']);
+    const total = data.reduce((t, c) => t + Number(c.importe), 0), sinId = data.filter(c => c.nivel === 'sin identificar').length;
+    const titulo = 'Cobros con datáfono del ' + fmtD(d0) + ' al ' + fmtD(d1) + '/' + d1.slice(0, 4);
+    const file = new File([tablaXlsx('Datáfono', filas, 0)], 'ferjusanz_datafono_' + d0 + '.xlsx', { type: LJ_MIME.xlsx });
+    cajaTpv.replaceChildren(h('b', {}, data.length ? data.length + ' cobro(s) · total ' + eur(total) + '\u00a0€' + (sinId ? ' · ' + sinId + ' sin identificar' : '') : 'No hay cobros con datáfono esa semana (o el banco aún no los ha traído).'),
+      ...data.map(c => h('div', {}, fmtD(c.dia) + ' · ' + eur(c.importe) + '\u00a0€ · ' + (c.clientes || '¿?') + (c.nivel === 'seguro' ? '' : ' (' + (NIVEL_TPV[c.nivel] || c.nivel).toLowerCase() + ')'))));
+    return { titulo, file, n: data.length };
+  };
+  const bTpvX = h('button', { class: 'small' }, '📊 Excel'), bTpvC = h('button', { class: 'small' }, '📧 Enviar a Jorge');
+  bTpvX.onclick = () => ocupado(bTpvX, 'Preparando…', async () => { const r = await tpvSemana(); if (r.n) ljBajar(r.file); });
+  bTpvC.onclick = () => ocupado(bTpvC, 'Preparando…', async () => { const r = await tpvSemana(); if (!r.n) return toast('No hay cobros con datáfono esa semana.', 'err');
+    if (!await confirmar(r.titulo + '\n\n' + r.n + ' cobro(s). ¿Lo has revisado? Se manda AHORA por correo a Jorge (' + JORGE_EMAIL + ') con el Excel. Te llega una copia.')) return;
+    if (ES_PRUEBAS) { avisoPruebas(); return toast('PRUEBAS: no se ha enviado nada.', 'ok'); }
+    await mandarJorge(r.titulo, 'Cobros con datáfono (' + r.n + ')', [r.file]); toast('✔ Enviado a Jorge.', 'ok'); });
+  selSem.addEventListener('change', () => cajaTpv.replaceChildren());
+  const cardTpv = h('div', { class: 'card' }, h('div', { class: 'nombre' }, '💳 Cobros con datáfono de la semana'),
+    h('div', { class: 'sub' }, 'Lo que entra en el banco del datáfono, de qué cliente es y qué albaranes paga. Sale del fichero del banco (cuaderno 43) que se carga cada semana. Elige un día de la semana:'),
+    selSem, cajaTpv, h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, h('button', { class: 'small', onclick: e => ocupado(e.currentTarget, 'Mirando…', tpvSemana) }, '👀 Ver'), bTpvX, bTpvC));
   const bCompartir = h('button', { class: 'small', style: 'margin-top:8px' }, '📤 Compartir de otra forma');
   bCompartir.onclick = () => ocupado(bCompartir, 'Preparando…', async () => {
     const x = await prepararEnvio('¿Lo has revisado? Se abrirá «Compartir» (correo o WhatsApp) para que elijas tú.'); if (!x) return;
@@ -18578,7 +18615,7 @@ function vistaGestoria() {
         '2. En Compras › ', h('a', { href: '#', onclick: e => { e.preventDefault(); LS.set('fj_compras_modo', 'recib'); go('compras'); } }, 'facturas de proveedores'), ', que todas tengan su «🧾 NIF e IVA» (si no, no salen en COMPRAS).', h('br'),
         '3. Pulsa «📧 Enviar a Jorge por correo»: antes verás qué se manda, qué no (vacío) y los avisos, y tienes que confirmarlo.', h('br'),
         '4. Si quieres, avísale por WhatsApp de que se lo has mandado.')),
-    chipsP, campoP, cuerpo, bCorreo, resultado, h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, bCompartir, bWa),
+    chipsP, campoP, cuerpo, bCorreo, resultado, cardTpv, h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, bCompartir, bWa),
     h('div', { class: 'sub', style: 'margin-top:6px' }, 'Jorge Ruiz Onetti (gestoría) · ' + JORGE_EMAIL + ' · ' + JORGE_TEL.replace(/^34(\d{3})(\d{3})(\d{3})$/, '+34 $1 $2 $3')))));
   pintarP(); pintar();
 }
