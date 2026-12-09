@@ -22,10 +22,20 @@ MAXS = 5         # piezas como mucho en un cobro
 DESDE = dt.date(2026, 1, 3)
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 
+# Albaranes de facturas pagadas por transferencia (Tito, 09/12/2026: «muchos pagos son por transferencia»): ingreso de un cliente en el
+# banco que lleva sus facturas de Golden y cuyo importe es la suma de esas facturas (±5 céntimos). Esos albaranes no son del datáfono.
+TRANSF = ("with m as (select m.id, m.fecha, m.importe from banco_movimientos m where m.tipo = 'entrada' and m.quien_tipo = 'cliente' "
+          "and m.concepto !~ 'ON [0-9]{9} [0-9]{4}' and jsonb_array_length(coalesce(m.facturas, '[]')) > 0 "
+          "and abs(m.importe - (select sum((f->>'total')::numeric) from jsonb_array_elements(m.facturas) f)) <= 0.05 "
+          "and not exists (select 1 from jsonb_array_elements(m.facturas) f where f->>'tipo' <> 'golden')), "
+          "t as (select a.serie, a.numero, a.cliente_codigo, a.total, min(m.fecha) fecha from m, jsonb_array_elements((select facturas from banco_movimientos where id = m.id)) f "
+          "join golden_albaranes a on a.factura = f->>'numero' group by 1, 2, 3, 4) ")
+
 def cargar():
     tpv = q("select fecha, importe, concepto from banco_movimientos where importe > 0 and concepto ~ 'ON [0-9]{9} [0-9]{4}'")
-    alb = q("select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago "
-            "from golden_albaranes g where total > 0 and not exists (select 1 from clientes c where upper(c.codigo) = upper(g.cliente_codigo) and c.sin_iva)")  # azules: siempre en efectivo
+    alb = q(TRANSF + "select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago "
+            "from golden_albaranes g where total > 0 and not exists (select 1 from clientes c where upper(c.codigo) = upper(g.cliente_codigo) and c.sin_iva)"  # azules: siempre en efectivo
+            " and not exists (select 1 from t where t.serie = g.serie and t.numero = g.numero)")
     tes = q("select serie, numero, codigo, nombre, total, fecha_cobro_pago from golden_tesoreria "
             "where tipo = 'C' and estado = 'CO' and fecha_cobro_pago is not null and total > 0")
     return tpv, alb, tes
@@ -150,7 +160,11 @@ def guardar(liqs, ident, nom):
     uno = {i: g for i, (g, niv) in ident.items() if niv == 'seguro' and len({p['cli'] for p in g}) == 1}
     filas = [f"({e(s)},{e(n)},{e(p['cli'])},'datafono','{liqs[i]['dia']}',{t},{e(liqs[i]['ap'][-3:])},'banco')"
              for i, g in uno.items() for p in g if p['tipo'] == 'alb' for s, n, t in p['refs']]
-    q("begin; delete from albaran_pagos where fuente = 'banco';" + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
+    q("begin; delete from albaran_pagos where fuente = 'banco'; " + TRANSF +
+      "insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente) select serie, numero, cliente_codigo, 'transferencia', fecha, total, 'banco' from t"
+      " where not exists (select 1 from clientes c where upper(c.codigo) = upper(t.cliente_codigo) and c.sin_iva)"
+      " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, cliente_codigo = excluded.cliente_codigo,"
+      " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
       " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + "; commit;")
     ult = D(q("select max(fecha) f from golden_albaranes")[0]['f'])
@@ -170,7 +184,7 @@ def guardar(liqs, ident, nom):
         dud.append(f"({e('tpv:' + L['ap'] + ':' + str(dia))},'datafono',(select id from perfiles where nombre = 'Carmen Segura' limit 1),{e(titulo)},{e(detalle)},{e(ops)}::jsonb,{e(datos)}::jsonb)")
     if dud:
         q("insert into dudas (clave, tipo, para, titulo, detalle, opciones, datos) values " + ','.join(dud) + " on conflict (clave) do nothing")
-    print('albaran_pagos (datáfono, banco):', q("select count(*) n from albaran_pagos where fuente = 'banco'")[0]['n'],
+    print('albaran_pagos (banco):', q("select medio, count(*) n from albaran_pagos where fuente = 'banco' group by 1"),
           '· dudas de datáfono:', q("select count(*) n from dudas where tipo = 'datafono'")[0]['n'])
 
 def excel(ruta, lun, dom, filas, clientes, nliq, nid, pI):
