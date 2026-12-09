@@ -3374,9 +3374,16 @@ async function vistaPortalCliente(tok) {
         h('div', { style: 'margin-top:10px;border-top:2px solid #9ca3af;padding-top:6px' }, ...(x.iva || []).map(v => h('div', { class: 'sub', style: 'text-align:right' }, 'Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''))), h('div', { style: 'text-align:right;font-size:20px;font-weight:800' }, 'Total ' + eur(x.total) + ' €')),
         h('button', { class: 'guardar', style: 'width:100%;min-height:52px;margin-top:12px', onclick: () => bajar(pdfFactura(x), 'Copia-factura-' + x.numero.replace(/[^\w.-]+/g, '-') + '.pdf', 'application/pdf') }, '📄 Descargar la factura (PDF)'),
         h('button', { class: 'ghost', style: 'width:100%;min-height:52px;margin-top:8px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { await pdfAJpg(pdfFactura(x), 'Copia-factura-' + x.numero.replace(/[^\w.-]+/g, '-')); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '🖼 Descargar la factura (JPG)'),
+        h('button', { class: 'ghost', style: 'width:100%;min-height:52px;margin-top:8px', onclick: () => xlsxDoc(x, 'Factura ' + x.numero) }, '📊 Descargar la factura (Excel)'),
         h('div', { class: 'sub', style: 'margin-top:6px' }, 'Es copia de la factura que te hicimos. Si necesitas la original firmada, pídenosla.'));
     } catch (e) { cuerpo.replaceChildren(h('p', {}, isNetErr(e) ? 'Comprueba tu conexión.' : msgErr(e))); } };
   /* Un albarán aún sin facturar, entero y con sus lotes (Tito, 9/12/2026) */
+  /* Excel de una factura o un albarán, con el lote de cada producto (Tito, 9/12/2026: «también quiero que la pueda descargar en Excel») */
+  const xlsxDoc = (x, tit) => { const info = [fechaES(x.fecha) + ' · ' + (x.cliente || '')].concat(hayLoteG(x.lineas) ? [LOTE_NOTA] : []);
+    bajarXlsx(tit.replace(/[\\/]+/g, '-'), tit, [[tit], ...info.map(i => [i]), [], ['Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €'],
+      ...(x.lineas || []).map(l => [l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0]), [],
+      ...(x.iva || []).map(v => ['', 'Base al ' + Number(v.tipo) + ' %', '', '', '', '', Number(v.base)]).concat((x.iva || []).map(v => ['', 'IVA al ' + Number(v.tipo) + ' %', '', '', '', '', Number(v.cuota)])),
+      ...(x.iva || []).filter(v => Number(v.cuota_re)).map(v => ['', 'Recargo al ' + Number(v.tipo) + ' %', '', '', '', '', Number(v.cuota_re)]), ['', 'TOTAL', '', '', '', '', Number(x.total)]], info.length + 2); };
   const verAlb = async (a, cli) => { pubPaso(lista); const cuerpo = h('div', {}, h('p', { class: 'sub' }, 'Cargando el albarán…'));
     caja.replaceChildren(pubCabecera(), h('button', { class: 'ghost', style: 'margin-top:10px;width:100%;min-height:52px;font-size:17px;font-weight:700', onclick: () => pubVolver(lista) }, '← Todas mis facturas'), cuerpo, pubPie()); window.scrollTo(0, 0);
     try { const x = await albGolden(tok, a.numero); if (!x || !x.lineas.length) { cuerpo.replaceChildren(h('p', {}, 'Todavía no tenemos el detalle de este albarán. Pídenoslo si lo necesitas.')); return; }
@@ -3387,6 +3394,7 @@ async function vistaPortalCliente(tok) {
         h('div', { style: 'margin-top:10px;border-top:2px solid #9ca3af;padding-top:6px' }, ...x.iva.map(v => h('div', { class: 'sub', style: 'text-align:right' }, 'Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + '\u00a0€ · IVA ' + eur(v.cuota) + '\u00a0€')), h('div', { style: 'text-align:right;font-size:20px;font-weight:800' }, 'Total ' + eur(x.total) + '\u00a0€')),
         h('button', { class: 'guardar', style: 'width:100%;min-height:52px;margin-top:12px', onclick: () => bajar(pdfFactura(x), nom + '.pdf', 'application/pdf') }, '📄 Descargar el albarán (PDF)'),
         h('button', { class: 'ghost', style: 'width:100%;min-height:52px;margin-top:8px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { await pdfAJpg(pdfFactura(x), nom); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '🖼 Descargar el albarán (JPG)'),
+        h('button', { class: 'ghost', style: 'width:100%;min-height:52px;margin-top:8px', onclick: () => xlsxDoc(x, 'Albarán ' + x.numero) }, '📊 Descargar el albarán (Excel)'),
         h('div', { class: 'sub', style: 'margin-top:6px' }, 'Saldrá en tu próxima factura.'));
     } catch (e) { cuerpo.replaceChildren(h('p', {}, isNetErr(e) ? 'Comprueba tu conexión.' : msgErr(e))); } };
   const pintaFac = cli => { if (!FAC || !FAC.ok || (!FAC.facturas.length && !FAC.albaranes.length)) { facBox.replaceChildren(); return; }
