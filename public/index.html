@@ -1364,21 +1364,75 @@ function navRestaura(m) {
 const ULTIMA_MS = 12 * 3600e3;
 function esPlano(o, n = 0) { if (o == null || ['string', 'number', 'boolean'].includes(typeof o)) return true; if (n > 6 || typeof o !== 'object') return false;
   if (Array.isArray(o)) return o.length < 500 && o.every(x => esPlano(x, n + 1)); if (Object.getPrototypeOf(o) !== Object.prototype) return false; return Object.values(o).every(x => esPlano(x, n + 1)); }
+/* Lo que se estaba escribiendo tampoco se pierde (Tito, 09/12/2026: «para todos los usuarios igual. Imagínate que están haciendo algo importante
+   y no saben llegar de nuevo ahí»). Se apuntan los campos que la persona ha tocado y no ha guardado; al volver: los de la pantalla con nombre
+   único se rellenan solos; lo demás (ventanas encima, campos sin nombre) se enseña en «📝 Lo que estabas escribiendo» para copiarlo. Nunca se
+   rellena un campo «por posición»: en una lista que cambia acabaría en la fila equivocada. */
+const TOCADOS = new Set();
+const campoBorr = el => el && el.matches && el.matches('input, textarea, select') && !['password', 'file', 'hidden', 'button', 'submit', 'reset', 'image'].includes(el.type)
+  && !String(el.placeholder || '').startsWith('Buscar') && el.autocomplete !== 'one-time-code';
+document.addEventListener('input', e => { if (campoBorr(e.target)) TOCADOS.add(e.target); }, true);
+document.addEventListener('change', e => { if (campoBorr(e.target)) TOCADOS.add(e.target); }, true);
+/* al pulsar guardar / enviar / crear… lo de ese bloque ya no es un borrador */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (!b || !/guardar|enviar|crear|apuntar|confirmar|emitir|añadir|grabar|mandar|registrar/i.test(b.textContent || '')) return;
+  const zona = b.closest('.overlay') || b.closest('main') || document.body; TOCADOS.forEach(el => { if (!el.isConnected || zona.contains(el)) TOCADOS.delete(el); }); }, true);
+function borrClave(el) { const raiz = el.closest('.overlay') || el.closest('main'); if (!raiz) return null;
+  if (el.name && raiz.querySelectorAll('[name="' + CSS.escape(el.name) + '"]').length === 1) return 'n:' + el.name;
+  if (el.id && document.querySelectorAll('#' + CSS.escape(el.id)).length === 1) return 'i:' + el.id;
+  const et = borrEtiqueta(el); if (et.length < 2) return null; const k = 'l:' + el.tagName + '|' + (el.type || '') + '|' + et;   /* por su etiqueta («Notas», «Teléfono»…), solo si no se repite en la pantalla */
+  return [...raiz.querySelectorAll('input, textarea, select')].filter(x => campoBorr(x) && 'l:' + x.tagName + '|' + (x.type || '') + '|' + borrEtiqueta(x) === k).length === 1 ? k : null; }
+function borrEtiqueta(el) { const l = el.getAttribute('aria-label') || el.placeholder || (el.labels && el.labels[0] && el.labels[0].textContent) || (el.closest('label') && el.closest('label').textContent) || (el.previousElementSibling && el.previousElementSibling.textContent) || '';
+  return String(l).replace(/\s+/g, ' ').trim().slice(0, 70); }
+function borradores() {
+  const out = [];
+  TOCADOS.forEach(el => { if (!el.isConnected || out.length >= 30) return; const val = el.type === 'checkbox' || el.type === 'radio' ? el.checked : String(el.value || '').slice(0, 5000);
+    const en = el.closest('.overlay') ? 'hoja' : el.closest('main') ? 'main' : 'otro';
+    out.push({ k: en === 'main' ? borrClave(el) : null, en, l: borrEtiqueta(el), val, t: el.tagName === 'TEXTAREA' ? 'textarea' : el.type || 'text' }); });
+  return out;
+}
 function guardaUltima() {
   try { if (!state.user || window.__PUBLICA) return;
     const ui = esPlano(state.ui) ? state.ui : null, p = esPlano(state.params) ? state.params : null; if (p == null) return;
-    LS.set('fj_ultima', { uid: state.user.id, v: state.view, p, u: ui, y: window.scrollY, q: Array.from(document.querySelectorAll('main input[placeholder^="Buscar"]')).map(i => i.value), t: Date.now() });
+    LS.set('fj_ultima', { uid: state.user.id, v: state.view, p, u: ui, y: window.scrollY, q: Array.from(document.querySelectorAll('main input[placeholder^="Buscar"]')).map(i => i.value), b: borradores(), t: Date.now() });
   } catch (e) { }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardaUltima(); });   /* va antes que la recarga por versión nueva */
 addEventListener('pagehide', guardaUltima);
-function reponerUltima() {
+function reponerUltima(soloEscrito) {
   const u = LS.get('fj_ultima', null); LS.set('fj_ultima', null);   /* si esa pantalla fallara al abrir, la próxima vez se empieza en Inicio */
-  if (!u || !state.user || !state.perfil || u.uid !== state.user.id || !u.v || u.v === 'inicio' || !(Date.now() - u.t < ULTIMA_MS) || hoy(new Date(u.t)) !== hoy() || u.v === 'modoreparto' || MR.dentro()) return;   /* solo el mismo día: con fechas de ayer y el modo reparto del día no se mezcla (revisor) */
-  go(u.v, u.p || {});
-  if (state.view !== u.v) return;
-  if (u.u && typeof u.u === 'object') { state.ui = u.u; render(); }
-  navRestaura({ y: u.y, q: u.q });
+  if (!u || !state.user || !state.perfil || u.uid !== state.user.id || !(Date.now() - u.t < ULTIMA_MS) || hoy(new Date(u.t)) !== hoy()) return;   /* solo el mismo día: con fechas de ayer y el modo reparto del día no se mezcla (revisor) */
+  let enPantalla = state.view === u.v;
+  if (soloEscrito) enPantalla = false;
+  else if (!enPantalla && u.v && u.v !== 'inicio' && u.v !== 'modoreparto' && !MR.dentro()) {
+    go(u.v, u.p || {});
+    if (state.view === u.v) { enPantalla = true; if (u.u && typeof u.u === 'object') { state.ui = u.u; render(); } navRestaura({ y: u.y, q: u.q }); }
+  }
+  if (Array.isArray(u.b) && u.b.length) reponerBorradores(u.b, enPantalla);
+}
+function reponerBorradores(b, enPantalla) {
+  const pend = b.filter(d => d && (d.k || (typeof d.val === 'string' && d.val.trim()))); let puestos = 0, n = 0;
+  const buscaEl = k => { const m = document.querySelector('main'); if (!m || !k) return null; const [t, x] = [k.slice(0, 2), k.slice(2)];
+    const l = t === 'n:' ? m.querySelectorAll('[name="' + CSS.escape(x) + '"]') : t === 'i:' ? m.querySelectorAll('#' + CSS.escape(x))
+      : [...m.querySelectorAll('input, textarea, select')].filter(e => campoBorr(e) && 'l:' + e.tagName + '|' + (e.type || '') + '|' + borrEtiqueta(e) === k); return l.length === 1 ? l[0] : null; };
+  const paso = () => {
+    if (enPantalla) for (let i = pend.length - 1; i >= 0; i--) { const d = pend[i]; if (d.en !== 'main' || !d.k) continue; const el = buscaEl(d.k); if (!el) continue;
+      pend.splice(i, 1); if (TOCADOS.has(el) || document.activeElement === el) continue;   /* ya lo está tocando: no se le pisa */
+      if (typeof d.val === 'boolean') { if (el.checked === d.val) continue; el.checked = d.val; } else { if (el.value === d.val) continue; el.value = d.val; if (el.value !== d.val) continue; }
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); puestos++; }
+    if (enPantalla && pend.some(d => d.en === 'main' && d.k) && ++n < 40) { setTimeout(paso, 250); return; }   /* la pantalla carga sus datos después: hasta ~10 s */
+    if (puestos) toast('↩️ He vuelto a poner lo que estabas escribiendo. Revísalo y pulsa «Guardar».', 'ok', 8000);
+    const resto = pend.filter(d => typeof d.val === 'string' && d.val.trim().length >= 2 && ['textarea', 'text', 'email', 'tel', 'url', 'search'].includes(d.t));
+    if (resto.length) mostrarRecuperado(resto);
+  };
+  setTimeout(paso, 300);
+}
+function mostrarRecuperado(resto) {
+  const copiar = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 Copiado. Mantén el dedo donde va y pulsa «Pegar».', 'ok')).catch(() => prompt('Copia este texto:', t));
+  hoja('📝 Lo que estabas escribiendo', h('div', {},
+    h('p', { class: 'sub', style: 'margin-top:0' }, 'La app se cerró mientras escribías y esto no se llegó a guardar. Cópialo y pégalo donde iba.'),
+    ...resto.map(d => h('div', { class: 'card', style: 'margin:8px 0;padding:10px' }, d.l ? h('div', { class: 'sub', style: 'font-weight:700' }, d.l) : null,
+      h('div', { style: 'white-space:pre-wrap;font-size:17px;margin:6px 0;word-break:break-word' }, d.val),
+      h('button', { class: 'ghost', style: 'width:100%;min-height:48px', onclick: () => copiar(d.val) }, '📋 Copiar')))));
 }
 function navSnap(d) { let p = {}; try { p = JSON.parse(JSON.stringify(state.params || {})); } catch (e) { } return { v: state.view, p, d }; }
 const navClave = (v, p) => { try { return v + JSON.stringify(p || {}); } catch (e) { return v; } };
@@ -20304,7 +20358,7 @@ async function init() {
   let pend = false; try { pend = !!(LS.get('fj_ir_ver', null) || LS.get('fj_ir', null) || LS.get('fj_ir_ayuda', null) || localStorage.getItem('fj_wa_pend_raw')); } catch (e) { }
   aplicarCompartido(); render(); cargarGente(); setTimeout(guardarCatalogoReal, 4000); setTimeout(guardarCompraReal, 9000);
   try { history.replaceState({ guarda: 1 }, ''); history.pushState(navSnap(0), ''); } catch (e) { } NAV.pila = [navClave(state.view, state.params)];
-  if (pend) LS.set('fj_ultima', null); else try { reponerUltima(); } catch (e) { }
+  try { reponerUltima(pend); } catch (e) { }   /* con algo pendiente de abrir, solo se recupera lo escrito, no la pantalla */
   /* iPhone con la app instalada: no hay botón «atrás» ni deslizar desde el borde; deslizar el dedo desde el borde izquierdo hacia la derecha = volver */
   if (navigator.standalone) { let sx = null, sy = 0;
     addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX < 24 ? t.clientX : null; sy = t.clientY; }, { passive: true });
