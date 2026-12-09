@@ -264,6 +264,12 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 - **Facturas anuladas por una rectificativa (Tito, 26/11/2026)**: si a una factura pendiente le sigue un abono (rectificativa, importe negativo) del mismo cliente por el mismo importe, la factura **no es deuda** aunque Golden la siga dejando «pendiente». Caso real: Cafetería El 93 (C/ Cartagena 93), P/19508 de 279,65 € anulada con R/41 porque el local había cambiado de dueño. En la copia de la app queda con estado `AN` (anulada) y no sale en deudas, panel ni app. En Golden conviene marcarla cobrada.
 
+## Recibos domiciliados: «FATIR» en el banco (comprobado 09/12/2026)
+- «FATIR<nº> … TIR ABONO ADEUDOS» es la **remesa de recibos domiciliados** que pasa Ferjusanz a sus clientes; «PR.FA<mismo nº> · PREC.FATUR.DOMICIL» es la comisión del banco por esa remesa.
+- Van a primeros de mes (las facturas mensuales P del mes anterior) y una pequeña hacia el día 15. Golden marca esas facturas cobradas el día que se presenta la remesa; el dinero entra 1-3 días después.
+- Clientes en la remesa de primeros (2026): **Midia Asesores (LEON), Bastian Catering, Café Reggio y Los Cinco de Sax (TERTULIA)**; Young Whale (DEFI) a veces. Cuadres: 5/10 = 4.843,70 €; 5/11 = 5.828,21 €; 7/12 = 4.124,83 € (P/20.620 2.301,38 + P/20.613 839,75 + P/20.632 613,09 + P/20.618 370,61); 23/11 = 77,58 € (Young Whale P/20.581).
+- Si un recibo vuelve (devolución), sale en el banco como cargo «RETROC. REC.» o «DEVOLUCION»: entonces esa factura vuelve a ser deuda.
+
 ## Golden va un día por detrás (Tito, 09/12/2026: «Carmen los mete un día después. Tenlo en cuenta en todo esa regla»)
 - Carmen mete en Golden los albaranes de cada día **al día siguiente** de trabajo: los del lunes, el martes; los del miércoles, el jueves; los del sábado, el lunes.
 - Los **festivos y domingos no se trabaja**: no hay albaranes de ese día (p. ej. el martes 8/12/2026, Inmaculada).
