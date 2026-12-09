@@ -25,7 +25,7 @@ arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 def cargar():
     tpv = q("select fecha, importe, concepto from banco_movimientos where importe > 0 and concepto ~ 'ON [0-9]{9} [0-9]{4}'")
     alb = q("select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago "
-            "from golden_albaranes where total > 0")
+            "from golden_albaranes g where total > 0 and not exists (select 1 from clientes c where upper(c.codigo) = upper(g.cliente_codigo) and c.sin_iva)")  # azules: siempre en efectivo
     tes = q("select serie, numero, codigo, nombre, total, fecha_cobro_pago from golden_tesoreria "
             "where tipo = 'C' and estado = 'CO' and fecha_cobro_pago is not null and total > 0")
     return tpv, alb, tes
