@@ -124,6 +124,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Pantalla **Semana**: mover pedidos de día («solo esta vez» o «siempre») y ordenar el reparto.
 - **📆 Pasar a otro día** (botón en el previsto o deslizar su tarjeta en Preparar): lo mismo que Semana, eligiendo el día de una lista o la fecha.
 - **«Contador a cero»**: en la app de PRUEBAS, botón «🔄 Poner contadores a cero» (Copia de seguridad, solo admin; albaranes de prueba en la serie PRUEBA-F). En la base REAL no existe: allí, `supabase/contador_a_cero.sql` solo si Fernando lo pide con esas palabras.
+- **Los números de albarán salen de los talonarios físicos** (Tito, 9/12/2026): suele haber 4 o 5 talonarios abiertos a la vez (los de urgencia, para hacer una nota a un cliente…), así que en Golden los números **no van en orden de fecha** y hay saltos. Es normal. Un albarán va **nulo** si tiene tachones, si se equivocó la suma a mano o si el cliente de la ruta «de preguntar» no quiso nada.
 - **Numeración de albaranes**: cuando se empiece de verdad, la app **sigue la numeración que ya se tenía** (Golden, serie F). Fernando avisará y dirá el último número; entonces `setval('public.albaran_f_seq', <último + 1>, false)` en lugar de empezar en 1.
 
 ## Imprimir
@@ -244,6 +245,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Un apunte de caja nunca se borra**: se corrige o se anula, siempre con motivo. Todo queda registrado y sale en el informe de Jorge.
 - Con empresas o autónomos, nada en efectivo si la operación llega a **1.000 €** (Ley 7/2012): la app avisa.
 - **La caja puede quedar en negativo** (Fernando, 18/11/2026: «a veces es necesario»): la app **no lo bloquea**. No volver a proponerlo.
+- **Descuadres de más de 20 €, siempre con su porqué** (Tito, 9/12/2026): un «redondeo» son céntimos. Si un «Redondeo», «Trae de menos / de más» o «Pone lo que faltaba» pasa de 20 €, la app pide escribir la «Explicación». Vale para todos.
 
 ## Datos de clientes y proveedores: manda Golden (Fernando, 18/11/2026)
 - Lo que dice **Golden** (NIF, razón social, dirección, código) **manda** sobre lo buscado en internet por el nombre y sobre las **fichas provisionales** que puso Fernando sin Golden (código «Falta poner N», «Por poner…», NIF «FALTA PONER»).

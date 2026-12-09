@@ -9,7 +9,7 @@
 #      (hasta 5, un solo reparto posible), y clientes nuevos que aparecen 2+ veces junto a ellos (una pieza de otro, un solo reparto).
 #   3. Cada prueba se compara con un «placebo» (las mismas cuentas con los albaranes de otras semanas): lo que sale por casualidad.
 # Solo LEE Golden y el banco. Con --guardar apunta en albaran_pagos los albaranes pagados con datáfono y deja en «dudas» los cobros sin dueño.
-# Uso: python3 -I scripts/banco/tpv-clientes.py [--semana AAAA-MM-DD] [--excel salida.xlsx] [--guardar]
+# Uso: python3 -I scripts/banco/tpv-clientes.py [--semana AAAA-MM-DD] [--excel salida.xlsx] [--guardar [--todo]]
 #      --semana: el informe de esa semana (lunes a domingo, por día de venta); sin ella, la semana pasada.
 import sys, os, re, json, itertools, collections, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'esquema'))
@@ -163,7 +163,8 @@ def guardar(liqs, ident, nom):
     q("begin; delete from tpv_cobros; insert into tpv_cobros (aparato, dia, abono, importe, nivel, clientes, documentos, diferencia) values " + ','.join(tc) +
       " on conflict (aparato, dia) do update set importe = tpv_cobros.importe + excluded.importe; commit;")
     ult = D(q("select max(fecha) f from golden_albaranes")[0]['f'])
-    desde = max(L['dia'] for L in liqs) - dt.timedelta(13)
+    # --todo: pregunta todo el año (Tito, 09/12/2026: «quiero los cobros de todo el año»); sin él, las 2 últimas semanas
+    desde = DESDE if '--todo' in sys.argv else max(L['dia'] for L in liqs) - dt.timedelta(13)
     habituales = collections.Counter(p['cli'] for g in uno.values() for p in g)
     ops = json.dumps([{'v': c, 't': f"{nom.get(c, c)} ({c})"} for c, _ in habituales.most_common(15)] + [{'v': 'otro', 't': 'Otro cliente o varios (escríbelo en la nota)'}], ensure_ascii=False)
     dud = []

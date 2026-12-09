@@ -18698,6 +18698,8 @@ function cajaFormulario(tipo, m, alGuardar, nCaja, fechaDia) {
     if (!con.value.trim()) { toast('Escribe el concepto', 'err'); return; }
     if (/^saldo inicial$/i.test(con.value.trim())) { toast('«Saldo inicial» no se apunta a mano: pide a Tito que lo cambie', 'err'); return; }
     if (!nuevo && !motivo.value.trim()) { toast('Escribe el motivo de la corrección', 'err'); return; }
+    /* Descuadres de más de 20 € siempre con su porqué, para todos (Tito, 9/12/2026): un «redondeo» son céntimos */
+    if (importe > 20 && /redondeo|de menos|de m[aá]s\b|faltaba|cuadr/i.test(con.value) && !nota.value.trim()) { toast('Más de 20 €: escribe en «Explicación» qué ha pasado (un redondeo son céntimos)', 'err'); nota.focus(); return; }
     if (fec.value > hoy()) { toast('La fecha no puede ser de un día que aún no ha llegado', 'err'); return; }
     if (importe >= 1000 && !await confirmar('OJO: con una empresa o un autónomo NO se puede pagar en efectivo una operación de 1.000 € o más (Ley 7/2012).\n\n¿Seguro que es en efectivo?')) return;
     const fila = { caja: Number(selCaja.value), fecha: fec.value, tipo, importe, persona: per.value.trim(), nif: nif.value.trim().toUpperCase().replace(/[\s.\-\/]/g, '') || null, concepto: con.value.trim(), nota: nota.value.trim() || null, cliente_id: elegido.cliente_id, proveedor_id: elegido.proveedor_id };
