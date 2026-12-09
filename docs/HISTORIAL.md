@@ -1123,3 +1123,7 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - **08/12/2026 · Captación (residencias)**: 6 seguimientos personales (correo nuevo, uno por uno, con folleto y web, revisor «Todo bien») a residencias del correo en tanda del 26/11: Begon Vista Alegre, Albertia Moratalaz, Residencia Don Bosco, Casablanca El Plantío, Salus Ríos Rosas y Centro de Día Madrid. Apuntado en prospectos (próximo contacto 20/12). 0 sitios nuevos: Firecrawl llegó a su límite diario sin cuenta.
 
 - **09/12/2026 · Captación (escuelas infantiles)**: 2 nuevas con cocina propia (Muchos Peques, Boadilla; Mi Pequeña Granja, Pozuelo) y 6 seguimientos personales a escuelas del correo en tanda del 27/11 (Chamberines, Alba, Cangurito, El Sitio de Tu Recreo, Aloha, DOMO). Uno por uno, con folleto y web, revisor «Todo bien». Apuntado en prospectos (próximo contacto 21/12). Candidatas con cocina propia sin correo público para otro día: Tito Gusanito, Manoplas, Gente Pequeña (Alcobendas), Travesuras de Marieta, Pequeñeces, Kiduu (Pozuelo), Lullaby, Caperucita Roja (Las Rozas).
+
+## 09/12/2026 · Reseñas y Zapier
+- Tito preguntó para qué se usa Zapier: publica solo cada guía nueva de la web en la ficha de Google (unas 20 desde el 28/11) y es la vía para contestar reseñas. La prueba gratis acaba el 11/12 (falta decidir).
+- Con su «sí», contestadas las 3 reseñas de 5★ del 7-8/12 (Ismael Khalaf, Luis Ortiz, José Antonio García). 12 reseñas, todas contestadas. El asistente de cada mañana trae ya escrita la respuesta de cada reseña nueva.
