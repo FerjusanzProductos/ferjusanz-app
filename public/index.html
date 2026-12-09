@@ -1360,7 +1360,7 @@ function navRestaura(m) {
 }
 /* Volver a la pantalla donde estabas (Tito, 09/12/2026: «cuando salgo de la app siempre se me quita de la pantalla en la que lo dejé y se
    me vuelve a inicio»). Android cierra la app en segundo plano y la app se recarga sola con cada versión nueva: al salir (o recargar) se
-   apunta la pantalla, sus filtros y el scroll; al abrir, si es el mismo usuario y han pasado menos de 12 h, se vuelve ahí (con «atrás» a Inicio). */
+   apunta la pantalla, sus filtros y el scroll; al abrir, si es el mismo usuario, el mismo día y han pasado menos de 12 h, se vuelve ahí (con «atrás» a Inicio). */
 const ULTIMA_MS = 12 * 3600e3;
 function esPlano(o, n = 0) { if (o == null || ['string', 'number', 'boolean'].includes(typeof o)) return true; if (n > 6 || typeof o !== 'object') return false;
   if (Array.isArray(o)) return o.length < 500 && o.every(x => esPlano(x, n + 1)); if (Object.getPrototypeOf(o) !== Object.prototype) return false; return Object.values(o).every(x => esPlano(x, n + 1)); }
@@ -1374,7 +1374,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('pagehide', guardaUltima);
 function reponerUltima() {
   const u = LS.get('fj_ultima', null); LS.set('fj_ultima', null);   /* si esa pantalla fallara al abrir, la próxima vez se empieza en Inicio */
-  if (!u || !state.user || !state.perfil || u.uid !== state.user.id || !u.v || u.v === 'inicio' || !(Date.now() - u.t < ULTIMA_MS) || MR.dentro()) return;
+  if (!u || !state.user || !state.perfil || u.uid !== state.user.id || !u.v || u.v === 'inicio' || !(Date.now() - u.t < ULTIMA_MS) || hoy(new Date(u.t)) !== hoy() || u.v === 'modoreparto' || MR.dentro()) return;   /* solo el mismo día: con fechas de ayer y el modo reparto del día no se mezcla (revisor) */
   go(u.v, u.p || {});
   if (state.view !== u.v) return;
   if (u.u && typeof u.u === 'object') { state.ui = u.u; render(); }
