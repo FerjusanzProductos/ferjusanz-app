@@ -154,14 +154,15 @@ def guardar(liqs, ident, nom):
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
       " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + "; commit;")
     # tpv_cobros: todos los cobros del datáfono con su cliente, para el informe de Jorge (se rehace entero)
-    tc = []
+    tc, visto = [], set()
     for i, L in enumerate(liqs):
+        if (L['ap'], L['dia']) in visto: continue  # shortcut: un 2.º apunte igual del mismo aparato y día se salta (hoy no hay ninguno)
+        visto.add((L['ap'], L['dia']))
         g = ident.get(i, ([], ''))[0]; niv = 'seguro' if i in uno else 'posible' if i in ident else 'sin identificar'
         cl = ' + '.join(f"{nom.get(p['cli'], p['cli'])} ({p['cli']})" for p in g); docs = ' · '.join(d for p in g for d in p['docs'])
         dif = round((L['imp'] - sum(p['imp'] for p in g)) / 100, 2) if g else 'null'
         tc.append(f"({e(L['ap'])},'{L['dia']}','{L['abono']}',{L['imp'] / 100},'{niv}',{e(cl) if cl else 'null'},{e(docs) if docs else 'null'},{dif})")
-    q("begin; delete from tpv_cobros; insert into tpv_cobros (aparato, dia, abono, importe, nivel, clientes, documentos, diferencia) values " + ','.join(tc) +
-      " on conflict (aparato, dia) do update set importe = tpv_cobros.importe + excluded.importe; commit;")
+    if tc: q("begin; delete from tpv_cobros; insert into tpv_cobros (aparato, dia, abono, importe, nivel, clientes, documentos, diferencia) values " + ','.join(tc) + "; commit;")
     ult = D(q("select max(fecha) f from golden_albaranes")[0]['f'])
     # --todo: pregunta todo el año (Tito, 09/12/2026: «quiero los cobros de todo el año»); sin él, las 2 últimas semanas
     desde = DESDE if '--todo' in sys.argv else max(L['dia'] for L in liqs) - dt.timedelta(13)
