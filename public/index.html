@@ -12678,7 +12678,7 @@ const PAGADO_ALB = new Set(['datafono', 'efectivo', 'transferencia', 'recibo']);
 const textoPagoCli = p => p && PAGADO_ALB.has(p.medio) ? MEDIO_PAGO[p.medio] + (p.fecha ? ' el ' + fechaES(p.fecha) : '') : '';
 const textoPagoPlano = p => textoPagoCli(p).replace(/^\S+\s/, '');   // sin el dibujito, para el PDF y el Excel
 const pagoDeAlb = (x, alb) => (x && x.pago) || ((x && x.pagos) || {})[(String(alb || '').match(/([A-Z0-9]+\/\d+)/) || [])[1]] || null;
-const textoPagoAlb = p => !p ? '' : (MEDIO_PAGO[p.medio] || p.medio) + (p.fecha ? ' el ' + fechaES(p.fecha) : '') + (p.medio === 'datafono' && p.aparato ? ' (datáfono …' + p.aparato + ')' : '') + (p.fuente === 'banco' ? ' · según el banco' : ' · lo dice Carmen') + (p.nota ? ' · ' + p.nota : '');
+const textoPagoAlb = p => !p ? '' : (MEDIO_PAGO[p.medio] || p.medio) + (p.fecha ? ' el ' + fechaES(p.fecha) : '') + (p.medio === 'datafono' && p.aparato ? ' (datáfono …' + p.aparato + ')' : '') + (p.fuente === 'banco' ? ' · según el banco' : p.fuente === 'caja' ? ' · según la hoja de caja' : ' · lo dice Carmen') + (p.nota ? ' · ' + p.nota : '');
 const lineaPagoAlb = p => p ? h('div', { class: 'sub', style: 'font-weight:700;color:' + (PAGADO_ALB.has(p.medio) ? 'var(--verde-osc)' : p.medio === 'debe' ? 'var(--rojo)' : 'inherit') }, textoPagoAlb(p)) : null;
 async function conPagos(albs) { const m = await pagosAlb(); albs.forEach(a => { a.pago = m[a.serie + '/' + a.numero] || null; a.azul = !!(m.azul && m.azul.has(String(a.cliente_codigo || '').toUpperCase())); }); return albs; }
 /* Albaranes de Golden que aún no están en ninguna factura (Golden no dice si se han cobrado: lo dice albaran_pagos) */
@@ -12895,7 +12895,7 @@ function vistaDudas() {
   const cabeza = h('div', {}), cuerpo = h('div', {}), estado = h('div', { class: 'sub', style: 'min-height:22px;font-weight:700', 'aria-live': 'polite' });
   function pintaCabeza() { const n = ds.filter(d => !d.respuesta).length;
     cabeza.replaceChildren(h('div', { class: 'card', style: 'border-left:5px solid #2563eb' }, h('div', { class: 'nombre' }, n ? 'Te quedan ' + n + ' de ' + ds.length + ' por contestar' : '✔ Todas contestadas (' + ds.length + ')'),
-      h('div', { class: 'sub' }, 'Cada respuesta se guarda sola al tocarla. Puedes salir cuando quieras y seguir otro día: lo contestado no se pierde. Si no lo sabes, pulsa «🤷 No lo sé». Lo que contestes se apunta solo en el albarán y en Cobros.'),
+      h('div', { class: 'sub' }, 'Van de la más importante a la menos. No hace falta contestarlas de golpe: cada respuesta se guarda sola al tocarla, puedes salir cuando quieras y seguir otro día por donde ibas. Si no lo sabes, pulsa «🤷 No lo sé». Lo que contestes se apunta solo en el albarán y en Cobros.'),
       h('div', { style: 'height:8px;background:var(--borde);border-radius:4px;margin-top:6px;overflow:hidden' }, h('div', { style: 'height:100%;background:#2f7d4a;width:' + (ds.length ? Math.round((ds.length - n) * 100 / ds.length) : 100) + '%' })))); }
   function pintaEstado() { const d = ds[i]; if (!d) { estado.textContent = ''; return; } const e = est[d.id];
     estado.style.color = /^error/.test(e || '') ? 'var(--rojo)' : e === 'cola' ? '#ea580c' : 'var(--verde-osc)';
@@ -12910,7 +12910,7 @@ function vistaDudas() {
     const opc = (v, t) => h('button', { class: d.respuesta === v ? 'guardar' : 'ghost', style: 'width:100%;min-height:48px;margin-top:6px;text-align:left;font-size:16px' + (d.respuesta === v ? ';outline:3px solid #2f7d4a' : ''), 'aria-pressed': String(d.respuesta === v),
       onclick: () => { d.respuesta = d.respuesta === v ? null : v; if (!d.respuesta || !PAGADO_ALB.has(d.respuesta)) d.fecha_resp = null; d.nota = nota.value; guardar(d); pinta(); } }, (d.respuesta === v ? '✔ ' : '') + t);
     cuerpo.replaceChildren(h('div', { class: 'card' },
-      h('div', { class: 'sub' }, 'Pregunta ' + (i + 1) + ' de ' + ds.length + (d.tipo === 'datafono' ? ' · cobro del datáfono' : d.tipo === 'caja' ? ' · caja y banco' : ' · albarán sin factura')),
+      h('div', { class: 'sub' }, 'Pregunta ' + (i + 1) + ' de ' + ds.length + (d.tipo === 'datafono' ? ' · cobro del datáfono' : d.tipo === 'caja' ? ' · caja y banco' : d.tipo === 'cliente_pago' ? ' · cómo paga un cliente' : ' · albarán sin factura')),
       h('div', { class: 'nombre', style: 'font-size:18px;margin-top:4px' }, d.titulo), d.detalle ? h('div', { class: 'sub', style: 'margin-top:4px;font-size:15px' }, d.detalle) : null,
       d.tipo === 'albaran' && d.datos && d.datos.numero ? h('button', { class: 'ghost small', style: 'margin-top:6px', onclick: () => abrirAlbaranGolden({}, d.datos.numero) }, '📦 Ver el albarán') : null,
       ...(d.opciones || []).map(o => opc(o.v, o.t)), opc('no_se', '🤷 No lo sé'),
@@ -12925,10 +12925,12 @@ function vistaDudas() {
   }
   (async () => {
     try { await enviarColaDudas().catch(() => { });
-      const r = await sb.from('dudas').select('*').order('tipo').order('creado').order('clave').limit(500); if (r.error) throw r.error;
-      const c = cola(); ds = (r.data || []).map(d => c[d.id] ? Object.assign(d, { respuesta: c[d.id].r, nota: c[d.id].n, fecha_resp: c[d.id].f }) : d);   // lo que aún no llegó a enviarse manda
+      const todas = await gesTodas(() => sb.from('dudas').select('*').order('creado').order('clave'));   // todas, sin límite (Tito, 9/12/2026)
+      const c = cola(); ds = todas.map(d => c[d.id] ? Object.assign(d, { respuesta: c[d.id].r, nota: c[d.id].n, fecha_resp: c[d.id].f }) : d);   // lo que aún no llegó a enviarse manda
       Object.keys(c).forEach(id => { est[id] = 'cola'; });
-      ds.sort((a, b) => (!!a.respuesta - !!b.respuesta)); i = 0;
+      /* Primero las que faltan, y de la más importante a la menos (lo que pesa: el importe, o «peso» si lo puso Claude) */
+      const peso = d => { const x = d.datos || {}; return Number(x.peso != null ? x.peso : x.importe != null ? x.importe : x.total) || 0; };
+      ds.sort((a, b) => (!!a.respuesta - !!b.respuesta) || peso(b) - peso(a)); i = 0;
       box.replaceChildren(cabeza, cuerpo); pintaCabeza(); pinta();
     } catch (e) { box.replaceChildren(h('div', { class: 'card sub' }, isNetErr(e) ? 'Necesitas conexión para ver las dudas. Lo que ya contestaste está guardado.' : /dudas|schema cache/i.test((e && e.message) || '') ? 'Falta actualizar la base de datos (dudas).' : msgErr(e))); }
   })();

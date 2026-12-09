@@ -31,13 +31,36 @@ TRANSF = ("with m as (select m.id, m.fecha, m.importe from banco_movimientos m w
           "t as (select a.serie, a.numero, a.cliente_codigo, a.total, min(m.fecha) fecha from m, jsonb_array_elements((select facturas from banco_movimientos where id = m.id)) f "
           "join golden_albaranes a on a.factura = f->>'numero' group by 1, 2, 3, 4) ")
 
+# Cobros que Tito o Claude ya confirmaron a mano con el banco o la caja (golden_cobros_confirmados): su nota dice cómo se pagó. Se apunta
+# en sus albaranes con el día del cobro de verdad (el datáfono no suele ser el día que Golden lo da cobrado). Lo de arriba manda.
+CONFIRMADOS = (" with g as (select *, case when nota ~* 'dat[aá]fono|tarjeta' then 'datafono' when nota ~* 'transferencia' then 'transferencia'"
+               " when nota ~* 'efectivo' then 'efectivo' end medio from golden_cobros_confirmados where fecha_cobro is not null)"
+               " insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota)"
+               " select distinct on (a.serie, a.numero) a.serie, a.numero, a.cliente_codigo, g.medio, g.fecha_cobro, a.total,"
+               " case g.medio when 'efectivo' then 'caja' else 'banco' end, 'Cobro confirmado: ' || left(g.nota, 200)"
+               " from g join golden_albaranes a on replace(a.factura, '.', '') = g.serie || '/' || g.numero or (a.serie = g.serie and a.numero = g.numero)"
+               " where g.medio is not null and not exists (select 1 from clientes c where upper(c.codigo) = upper(a.cliente_codigo) and c.sin_iva)"
+               " order by a.serie, a.numero, g.fecha_cobro on conflict (serie, numero) do nothing;")
+
+# Cómo paga cada cliente, según Carmen (dudas tipo 'cliente_pago', 9/12/2026): 'datafono'/'mezcla' = cliente de datáfono;
+# 'efectivo'/'transferencia'/'recibo' = sus albaranes no van en el datáfono.
+import functools
+@functools.lru_cache(None)
+def pago_clientes():
+    r = q("select datos->>'cliente' c, respuesta from dudas where tipo = 'cliente_pago' and respuesta is not null and respuesta <> 'no_se'")
+    return {x['c'] for x in r if x['respuesta'] in ('datafono', 'mezcla')}, {x['c'] for x in r if x['respuesta'] in ('efectivo', 'transferencia', 'recibo')}
+
 def cargar():
     tpv = q("select fecha, importe, concepto from banco_movimientos where importe > 0 and concepto ~ 'ON [0-9]{9} [0-9]{4}'")
-    alb = q(TRANSF + "select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago "
+    alb = q(TRANSF + "select serie, numero, fecha, cliente_codigo, coalesce(nullif(nombre_comercial,''), nombre_fiscal) nom, total, forma_pago, factura "
             "from golden_albaranes g where total > 0 and not exists (select 1 from clientes c where upper(c.codigo) = upper(g.cliente_codigo) and c.sin_iva)"  # azules: siempre en efectivo
-            " and not exists (select 1 from t where t.serie = g.serie and t.numero = g.numero)")
+            " and not exists (select 1 from t where t.serie = g.serie and t.numero = g.numero)"
+            # pagados en efectivo según las hojas de caja de Carmen (fuente 'caja', 9/12/2026): no pueden ir en un cobro del datáfono
+            " and not exists (select 1 from albaran_pagos p where p.serie = g.serie and p.numero = g.numero and p.medio = 'efectivo' and p.fuente = 'caja')")
     tes = q("select serie, numero, codigo, nombre, total, fecha_cobro_pago from golden_tesoreria "
             "where tipo = 'C' and estado = 'CO' and fecha_cobro_pago is not null and total > 0")
+    SI, NO = pago_clientes()
+    alb = [a for a in alb if a['cliente_codigo'] not in NO]; tes = [t for t in tes if t['codigo'] not in NO]
     return tpv, alb, tes
 
 def liquidaciones(tpv):
@@ -60,8 +83,12 @@ def piezas(alb, tes):
                           docs=[f"{a['serie']}/{a['numero']} {float(a['total']):.2f}" for a in xs],
                           refs=[(a['serie'], a['numero'], a['total']) for a in xs]))
     fac = collections.defaultdict(list)  # facturas que Golden da cobradas un día: se buscan ±3 días
+    # sus albaranes, para apuntar cómo se pagaron (Tito, 09/12/2026: la factura cobrada otro día con el datáfono también cuenta)
+    porfac = collections.defaultdict(list)
+    for a in alb: porfac[a['factura'] or f"{a['serie']}/{a['numero']}"].append((a['serie'], a['numero'], a['total']))
     for t in tes: fac[D(t['fecha_cobro_pago'])].append(dict(cli=t['codigo'], imp=cent(t['total']), dia=D(t['fecha_cobro_pago']), tipo='fac',
-                                                            docs=[f"Fra. {t['serie']}/{t['numero']} {float(t['total']):.2f}"]))
+                                                            docs=[f"Fra. {t['serie']}/{t['numero']} {float(t['total']):.2f}"],
+                                                            refs=porfac.get(f"{t['serie']}/{int(t['numero']):,}".replace(',', '.')) or porfac.get(f"{t['serie']}/{t['numero']}", [])))
     return pd, fac
 
 def ventana(pd, fac, d, k=1, kf=3):
@@ -93,7 +120,7 @@ def analizar(liqs, pd, fac, desp=0, descubrir=True):
     for i, L in enumerate(liqs):
         ps = [p for p in ventana(pd, {}, mover(L['dia'])) if abs(p['imp'] - L['imp']) <= TOL]
         if len({p['cli'] for p in ps}) == 1 and len(ps) == 1: semillas[ps[0]['cli']].append(i); ident[i] = ([ps[0]], 'seguro')
-    S = {c for c, v in semillas.items() if len({liqs[i]['dia'] for i in v}) >= 2}
+    S = {c for c, v in semillas.items() if len({liqs[i]['dia'] for i in v}) >= 2} | pago_clientes()[0]
     for i in list(ident):
         if ident[i][0][0]['cli'] not in S: ident[i] = (ident[i][0], 'probable')
     for i, L in enumerate(liqs):
@@ -113,6 +140,11 @@ def analizar(liqs, pd, fac, desp=0, descubrir=True):
 
 def main():
     tpv, alb, tes = cargar()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import transf_importe as TI   # transferencias sin factura que cuadran con UNA factura o UN albarán del cliente
+    seg_ti, dud_ti = TI.buscar(*TI.cargar(q, TRANSF))
+    ya_ti = {(a['serie'], a['numero']) for _, al in seg_ti for a in al}
+    alb = [a for a in alb if (a['serie'], a['numero']) not in ya_ti]   # pagados por transferencia: no son del datáfono
+    print(f"transferencias por importe: {len(seg_ti)} seguras ({len(ya_ti)} albaranes) · {len(dud_ti)} con varias opciones (no se apuntan)")
     liqs = liquidaciones(tpv); pd, fac = piezas(alb, tes)
     nom = {a['cliente_codigo']: a['nom'] for a in alb}
     S, ident = analizar(liqs, pd, fac)
@@ -150,23 +182,27 @@ def main():
     print(f"\nSemana {lun:%d/%m} a {dom:%d/%m}: {len(filas)} cobros")
     for f in filas: print(f"  {f['dia']:%d/%m} …{f['ap'][-3:]} {f['imp']:8.2f} € {f['nivel']:15} {f['clientes']} | {f['docs']}")
     if arg('--excel'): excel(arg('--excel'), lun, dom, filas, clientes, len(liqs), len(ident), pI)
-    if '--guardar' in sys.argv: guardar(liqs, ident, nom)
+    if '--guardar' in sys.argv: guardar(liqs, ident, nom, seg_ti)
 
-def guardar(liqs, ident, nom):
+def guardar(liqs, ident, nom, seg_ti=()):
     """albaran_pagos (fuente 'banco'): albaranes de cobros «seguros» de UN solo cliente. Se rehace entero cada vez; el banco manda sobre lo
     que se haya contestado. Lo de varios clientes NO se reparte (REGLAS_INTERNAS: se pregunta): va a «dudas» con la propuesta.
     dudas: cobros de las 2 últimas semanas sin dueño claro, menos los días que Golden aún no tiene (va un día por detrás)."""
     e = lambda v: "'" + str(v).replace("'", "''") + "'"
     uno = {i: g for i, (g, niv) in ident.items() if niv == 'seguro' and len({p['cli'] for p in g}) == 1}
     filas = [f"({e(s)},{e(n)},{e(p['cli'])},'datafono','{liqs[i]['dia']}',{t},{e(liqs[i]['ap'][-3:])},'banco')"
-             for i, g in uno.items() for p in g if p['tipo'] == 'alb' for s, n, t in p['refs']]
+             for i, g in uno.items() for p in g for s, n, t in p.get('refs', [])]
+    ti = [f"({e(a['serie'])},{e(a['numero'])},{e(m['codigo'])},'transferencia','{m['fecha']}',{a['total']},'banco','Cuadra por importe con la transferencia del {D(m['fecha']):%d/%m}')"
+          for m, al in seg_ti for a in al]
+    ti_sql = (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota) values " + ','.join(ti) +
+              " on conflict (serie, numero) do nothing;") if ti else ''
     q("begin; delete from albaran_pagos where fuente = 'banco'; " + TRANSF +
       "insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente) select serie, numero, cliente_codigo, 'transferencia', fecha, total, 'banco' from t"
       " where not exists (select 1 from clientes c where upper(c.codigo) = upper(t.cliente_codigo) and c.sin_iva)"
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, cliente_codigo = excluded.cliente_codigo,"
-      " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
+      " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + ti_sql + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
-      " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + "; commit;")
+      " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + ";" + CONFIRMADOS + " commit;")
     # tpv_cobros: todos los cobros del datáfono con su cliente, para el informe de Jorge (se rehace entero)
     tc, visto = [], set()
     for i, L in enumerate(liqs):
@@ -182,18 +218,25 @@ def guardar(liqs, ident, nom):
     desde = DESDE if '--todo' in sys.argv else max(L['dia'] for L in liqs) - dt.timedelta(13)
     habituales = collections.Counter(p['cli'] for g in uno.values() for p in g)
     ops = json.dumps([{'v': c, 't': f"{nom.get(c, c)} ({c})"} for c, _ in habituales.most_common(15)] + [{'v': 'otro', 't': 'Otro cliente o varios (escríbelo en la nota)'}], ensure_ascii=False)
-    dud = []
+    dud, pregunta = [], []
     for i, L in enumerate(liqs):
         if i in uno or L['dia'] < desde or L['dia'] >= ult: continue
+        # Solo lo que Carmen puede saber (Tito, 9/12/2026: «intenta reducir»): lo de las últimas 5 semanas y, de antes, lo que tiene
+        # propuesta (contesta «sí»). El resto se vuelve a cruzar cuando diga cómo paga cada cliente (preguntas «cliente_pago»).
+        if L['dia'] < max(x['dia'] for x in liqs) - dt.timedelta(34) and i not in ident: continue
+        pregunta.append(L)
         euros = f"{L['imp'] / 100:.2f}".replace('.', ','); dia, abono, ap = L['dia'], L['abono'], L['ap'][-3:]
         titulo = f'Cobro con datáfono del {dia:%d/%m}: {euros} €'
         prop = ' + '.join(f"{nom.get(p['cli'], p['cli'])} ({', '.join(d.split()[0] for d in p['docs'])})" for p in ident[i][0]) if i in ident else ''
         detalle = (f'Entró en el banco el {abono:%d/%m} (datáfono …{ap}). Puede ser de un cliente o de varios. ¿De quién es?'
                    + (f' Por los importes podría ser: {prop}. Si es así, elige «Otro cliente o varios» y escribe «sí».' if prop else ' Si son varios, escribe los nombres en la nota.'))
-        datos = json.dumps({'aparato': L['ap'], 'dia': str(dia), 'importe': L['imp'] / 100, 'propuesta': prop}, ensure_ascii=False)
+        datos = json.dumps({'aparato': L['ap'], 'dia': str(dia), 'importe': L['imp'] / 100, 'propuesta': prop, 'peso': L['imp'] / 100}, ensure_ascii=False)
         dud.append(f"({e('tpv:' + L['ap'] + ':' + str(dia))},'datafono',(select id from perfiles where nombre = 'Carmen Segura' limit 1),{e(titulo)},{e(detalle)},{e(ops)}::jsonb,{e(datos)}::jsonb)")
     if dud:
         q("insert into dudas (clave, tipo, para, titulo, detalle, opciones, datos) values " + ','.join(dud) + " on conflict (clave) do nothing")
+    # Fuera las que ya no hacen falta (identificadas o que no se preguntan), si Carmen no ha empezado a contestarlas
+    claves = ','.join(e('tpv:' + L['ap'] + ':' + str(L['dia'])) for L in pregunta) or "''"
+    q(f"delete from dudas where tipo = 'datafono' and respuesta is null and nota is null and clave not in ({claves})")
     print('albaran_pagos (banco):', q("select medio, count(*) n from albaran_pagos where fuente = 'banco' group by 1"),
           '· dudas de datáfono:', q("select count(*) n from dudas where tipo = 'datafono'")[0]['n'])
 
