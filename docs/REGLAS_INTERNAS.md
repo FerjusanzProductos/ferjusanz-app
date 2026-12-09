@@ -150,6 +150,12 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Desde el 19/11/2026 (Tito): a los azules se les trata igual que al resto**: albarán y factura con su IVA, sin la línea «Descuento por productos». El IVA se declara entero. Al cobrar, el repartidor les rebaja a mano unos euros (como mucho el IVA del albarán) y queda apuntado como cobro «🔵 Rebaja cliente azul» (antes «Descuento sin IVA»; no es dinero; esa diferencia la pierde la empresa). Sale aparte en la caja del día, en «Por repartidor», en el resumen del día y en el Excel de cobros. Nada se esconde: no se lleva ninguna venta fuera de la facturación.
 - **Hasta el 31/12/2026 se factura en Golden Soft**, no desde la app. **Desde el 1/1/2027 se factura en la app** (plan en `docs/PLAN_FACTURACION.md`). La copia ROSA del albarán muestra el nombre interno y el código para teclearlo bien.
 
+## Lote en las facturas de Golden (Tito, 09/12/2026)
+- Golden **no guarda lotes**. En las facturas de Golden que enseña la app (factura en la app, su albarán, «Su página» / ver como cliente, estado de cuenta, PDF, JPG y Excel) cada producto lleva **el lote de la última compra de ese producto (mismo código) hecha el día del albarán o hasta 14 días antes**. Si ese día hubo varias compras del producto, salen todos sus lotes. Si no hay ninguna: «sin lote». Antes del **28/10/2026** (cuando empezaron los lotes de compras en la app) no se pone nada.
+- Es una **regla**, no un dato apuntado: los documentos lo dicen («Lote: el de la última compra de ese producto hasta el día del albarán»).
+- Las facturas que haga la app (desde 2027) llevan el lote **asignado de verdad** en la trazabilidad del albarán.
+- Lo calcula la base: `golden_lote()` y la columna `lote` de `golden_lineas` (`20261251a_lote_facturas_golden.sql`).
+
 ## Envío del albarán al cliente (desde 10/11/2026)
 - **Correo:** automático al marcar la entrega, desde fernandosanzalba@gmail.com, al correo de la ficha o al que dejó el cliente con el QR **solo después de que la oficina lo acepte** («✅ Guardar en su ficha»). Fernando, 16/11/2026 (auditoría de seguridad): así nadie con un enlace suelto se apunta solo.
 - **WhatsApp:** hasta nueva orden lo manda **cada repartidor desde su propio WhatsApp** (botón que sale al marcar «Entregado»). Si el cliente no tiene móvil, el repartidor lo escribe y queda apuntado en «Móviles y correos de clientes».
