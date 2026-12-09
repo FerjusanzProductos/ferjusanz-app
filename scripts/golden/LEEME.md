@@ -20,6 +20,7 @@ Golden Soft 4.5.7 (TeamSystem), módulo Facturación .Net, guarda todo en **SQL 
    Comprobar: `select sum(base), sum(coste) from golden_facturas where fecha >= '2026-01-01'` debe dar lo mismo que el «Listado de beneficios» de Golden (18/11/2026: 804.258,55 € y 488.932,86 €).
 
 ## Si deja de llegar
+- **(Tito, 09/12/2026)** El Drive para ordenador que manda la copia está en **el ordenador de la oficina de Tito**, no en el de Carmen. Ese ordenador tiene que estar **encendido, con la sesión de Windows abierta y Drive en marcha**; si se apaga, no llega nada (ni copia ni `_error.txt`). Lo que Carmen mete en Golden llega en la siguiente copia que mande ese ordenador.
 - 18–20/11/2026: `_actualizado.txt` se movía pero los CSV no (la versión vieja del programa no avisaba si no conectaba con 192.168.1.30). Si vuelve a pasar, mirar `_error.txt`.
 - **Sábados y domingos no se trabaja** (Tito, 05/12/2026): el ordenador de Golden se apaga el viernes por la tarde y `_error.txt` del fin de semana es normal. Por eso la tarea diaria «Golden a la app» va solo de lunes a viernes (9:13); el lunes trae también lo del viernes tarde. **Los festivos igual** (Tito, 07/12/2026): el ordenador de Golden está apagado y `_error.txt` es normal; no avisar como fallo.
 - `_actualizado.txt` con más de 2 días: EQUIPO-2 apagado, dormido (suspensión puesta en «Nunca» el 18/11/2026), sin sesión abierta o Drive para ordenador parado.

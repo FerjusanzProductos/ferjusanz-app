@@ -157,6 +157,10 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Lo calcula la base: `golden_lote()` y la columna `lote` de `golden_lineas` (`20261251a_lote_facturas_golden.sql` y `20261251b_lote_golden_seguro.sql`).
 - Si la fecha escrita en el albarán de Golden es imposible (p. ej. 31/02), se usa la fecha de la factura. Si hay varios lotes, el origen sale una vez por grupo.
 
+## Qué debe un cliente (Tito, 09/12/2026)
+- A muchos clientes se les factura **una vez al mes, a final de mes**. Lo que **debe** es lo de las **facturas pendientes** (p. ej. Las Tejas: 275,17 € de noviembre). Los albaranes del mes en curso aún sin facturar son normales: se enseñan aparte y **no se suman** a lo que debe.
+- Si paga un albarán al entregar otro, se apunta en el albarán (Golden «a cuenta» u observación) y la app lo descuenta de su factura.
+
 ## Envío del albarán al cliente (desde 10/11/2026)
 - **Correo:** automático al marcar la entrega, desde fernandosanzalba@gmail.com, al correo de la ficha o al que dejó el cliente con el QR **solo después de que la oficina lo acepte** («✅ Guardar en su ficha»). Fernando, 16/11/2026 (auditoría de seguridad): así nadie con un enlace suelto se apunta solo.
 - **WhatsApp:** hasta nueva orden lo manda **cada repartidor desde su propio WhatsApp** (botón que sale al marcar «Entregado»). Si el cliente no tiene móvil, el repartidor lo escribe y queda apuntado en «Móviles y correos de clientes».
