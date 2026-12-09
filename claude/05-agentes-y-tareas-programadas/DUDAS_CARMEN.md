@@ -1,5 +1,7 @@
 # Dudas para Carmen: repasar sus respuestas y preparar las nuevas
 
+> **QUITADO el 09/12/2026** (Tito: «Vamos a quitar lo de las preguntas a Carmen en la app. Es mucho jaleo… las haré yo de manera interna»). Sin botón en Inicio, dudas sin contestar borradas, tarea «Dudas de Carmen (L-S)» desactivada y `tpv-clientes.py` ya no crea dudas (solo con `--dudas`). No volver a crear preguntas para Carmen en la app sin que Tito lo pida. Lo de abajo queda como referencia.
+
 Pedido por Tito el 09/12/2026: «Todas esas dudas que tendría que preguntar yo a Carmen te las va a resolver ella así… que lo pongas tú automáticamente corregido en función de lo que diga. Autorizo y permito todo».
 
 ## Cómo funciona
