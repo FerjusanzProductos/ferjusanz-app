@@ -3366,9 +3366,10 @@ async function vistaPortalCliente(tok) {
   const verFac = async f => { pubPaso(lista); const cuerpo = h('div', {}, h('p', { class: 'sub' }, 'Cargando la factura…'));
     caja.replaceChildren(pubCabecera(), h('button', { class: 'ghost', style: 'margin-top:10px;width:100%;min-height:52px;font-size:17px;font-weight:700', onclick: () => pubVolver(lista) }, '← Todas mis facturas'), cuerpo, pubPie()); window.scrollTo(0, 0);
     try { const r = await sb.rpc('portal_factura', { p_token: tok, p_numero: f.numero }); if (r.error) throw r.error; const x = r.data; if (!x || !x.ok) { cuerpo.replaceChildren(h('p', {}, 'No encontramos esta factura.')); return; }
-      let alb = null; const fil = [];
-      (x.lineas || []).forEach(l => { if (l.albaran && l.albaran !== alb) { alb = l.albaran; fil.push(h('div', { style: 'font-weight:700;color:#166534;margin-top:10px' }, '📦 ' + alb)); }
-        fil.push(h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('div', { style: 'min-width:0' }, h('div', {}, l.descripcion), h('div', { class: 'sub' }, String(l.cantidad).replace('.', ',') + ' × ' + eur(l.precio) + ' € · IVA ' + Number(l.iva) + ' %'), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', { style: 'white-space:nowrap' }, eur(l.neto) + ' €'))); });
+      let alb = null; const fil = [], SA = sumaAlbG(x.lineas);
+      (x.lineas || []).forEach((l, i, L) => { if (l.albaran && l.albaran !== alb) { alb = l.albaran; fil.push(h('div', { style: 'font-weight:700;color:#166534;margin-top:10px' }, '📦 ' + alb)); }
+        fil.push(h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('div', { style: 'min-width:0' }, h('div', {}, l.descripcion), h('div', { class: 'sub' }, String(l.cantidad).replace('.', ',') + ' × ' + eur(l.precio) + ' € · IVA ' + Number(l.iva) + ' %'), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', { style: 'white-space:nowrap' }, eur(l.neto) + ' €')));
+        if (finAlbG(L, i)) fil.push(h('div', { style: 'text-align:right;font-weight:700;color:#166534;padding:4px 0 2px;border-top:1px solid #9ca3af' }, txtAlbG(SA[l.albaran]))); });
       if (hayLoteG(x.lineas)) fil.push(h('div', { class: 'sub', style: 'margin-top:6px' }, '🏷️ ' + LOTE_NOTA));
       cuerpo.replaceChildren(h('h2', { style: 'margin:14px 0 2px' }, 'Factura ' + x.numero), h('div', { class: 'sub' }, fechaES(x.fecha) + ' · ' + (x.cliente || '')), h('div', { style: 'font-weight:700;margin:6px 0;color:' + (f.estado === 'pendiente' ? '#b91c1c' : '#166534') }, estadoFac(f)), detalleFacPend(f), ...fil,
         h('div', { style: 'margin-top:10px;border-top:2px solid #9ca3af;padding-top:6px' }, ...(x.iva || []).map(v => h('div', { class: 'sub', style: 'text-align:right' }, 'Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''))), h('div', { style: 'text-align:right;font-size:20px;font-weight:800' }, 'Total ' + eur(x.total) + ' €')),
@@ -5017,8 +5018,10 @@ async function abrirFacturaGolden(f) {
       h('button', { class: 'ghost', onclick: () => { const x = t(); bajarPdfTabla(nom, tit, x.info, x.filas, x.anchos); } }, '📄 Descargar PDF'),
       h('button', { class: 'ghost', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { const x = t(); await pdfAJpg(tablaPdf(tit, x.info, x.filas, x.anchos), nomArchivo(nom)); } catch (er) { toast(isNetErr(er) ? 'Necesitas conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '🖼 Descargar JPG'),
       h('button', { class: 'ghost', onclick: () => { const x = t(); bajarXlsx(nom, tit, [[tit], ...x.info.map(i => [i]), [], ...x.filas], x.info.length + 2); } }, '📊 Descargar Excel'))]; let alb = null;
-    (r.data || []).forEach(l => { if (l.albaran !== alb) { alb = l.albaran; if (alb) kids.push(h('div', { class: 'letra' }, alb)); }
-      kids.push(h('div', { class: 'card fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, l.descripcion), h('div', { class: 'sub' }, num(l.cantidad) + ' × ' + eur(l.precio) + '\u00a0€' + (l.iva ? ' · IVA ' + num(l.iva) + ' %' : '')), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', {}, eur(l.importe) + '\u00a0€'))); });
+    const SA = sumaAlbG(r.data);
+    (r.data || []).forEach((l, i, L) => { if (l.albaran !== alb) { alb = l.albaran; if (alb) kids.push(h('div', { class: 'letra' }, alb)); }
+      kids.push(h('div', { class: 'card fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, l.descripcion), h('div', { class: 'sub' }, num(l.cantidad) + ' × ' + eur(l.precio) + '\u00a0€' + (l.iva ? ' · IVA ' + num(l.iva) + ' %' : '')), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', {}, eur(l.importe) + '\u00a0€')));
+      if (finAlbG(L, i)) kids.push(h('div', { style: 'text-align:right;font-weight:700;color:#166534;margin:2px 4px 8px' }, txtAlbG(SA[l.albaran]))); });
     if (!f.compra && hayLoteG(r.data)) kids.push(h('div', { class: 'sub', style: 'margin-top:6px' }, '🏷️ ' + LOTE_NOTA));
     cuerpo.replaceChildren(...(kids.length ? kids : [h('p', { class: 'vacio' }, 'Sin líneas.')]));
   } catch (e) { cuerpo.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
@@ -12417,10 +12420,11 @@ function pdfCopiaFactura(doc, x, nifEmp) { const M = 40; let y = 0; const c = x.
   cab(); doc.texto((nifEmp ? 'NIF ' + nifEmp + ' · ' : '') + EMPRESA.dir + ' · ' + EMPRESA.telsAlb, M, y, 8.5, { color: '#374151' }); y += 20;
   doc.texto('Cliente: ' + (c.nombre || x.cliente || '') + (c.nif ? ' · NIF ' + c.nif : ''), M, y, 11, { neg: true }); y += 14; if (c.direccion) { doc.texto([c.direccion, [c.cp, c.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', '), M, y, 9); y += 14; } y += 8;
   const col = () => { doc.texto('Producto', M, y, 9, { neg: true }); doc.texto('Cantidad', 340, y, 9, { neg: true, align: 'right' }); doc.texto('Precio', 420, y, 9, { neg: true, align: 'right' }); doc.texto('IVA', 470, y, 9, { neg: true, align: 'right' }); doc.texto('Importe', 555, y, 9, { neg: true, align: 'right' }); y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 14; };
-  col(); let alb = null;
-  (x.lineas || []).forEach(l => { if (y > 765) { doc.pagina(); cab(); col(); } if (l.albaran && l.albaran !== alb) { alb = l.albaran; doc.texto(alb, M, y, 9, { neg: true, color: '#166534' }); y += 14; }
+  col(); let alb = null; const SA = sumaAlbG(x.lineas);
+  (x.lineas || []).forEach((l, i, L) => { if (y > 765) { doc.pagina(); cab(); col(); } if (l.albaran && l.albaran !== alb) { alb = l.albaran; doc.texto(alb, M, y, 9, { neg: true, color: '#166534' }); y += 14; }
     doc.texto(String(l.descripcion || '').slice(0, 52), M + 8, y, 9.5); doc.texto(String(l.cantidad).replace('.', ','), 340, y, 9.5, { align: 'right' }); doc.texto(eur(l.precio), 420, y, 9.5, { align: 'right' }); doc.texto((l.iva != null ? Number(l.iva) : '') + ' %', 470, y, 9.5, { align: 'right' }); doc.texto(eur(l.neto), 555, y, 9.5, { align: 'right' }); y += 14;
-    if (loteG(l)) partirPdf(loteG(l), 7.5, 290).forEach(t => { doc.texto(t, M + 14, y - 3, 7.5, { color: '#6b7280' }); y += 10; }); });
+    if (loteG(l)) partirPdf(loteG(l), 7.5, 290).forEach(t => { doc.texto(t, M + 14, y - 3, 7.5, { color: '#6b7280' }); y += 10; });
+    if (finAlbG(L, i)) { doc.linea(340, y - 8, 555, y - 8, '#d1d5db'); doc.texto(txtAlbG(SA[l.albaran]), 555, y + 2, 9, { neg: true, align: 'right', color: '#166534' }); y += 18; } });
   if (y > 700) { doc.pagina(); cab(); } y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 18;
   (x.iva || []).forEach(v => { doc.texto('Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''), 555, y, 10, { align: 'right' }); y += 15; });
   doc.texto('TOTAL ' + eur(x.total) + ' €', 555, y + 6, 14, { neg: true, align: 'right', color: '#166534' }); y += 36;
@@ -18306,6 +18310,11 @@ const verPdfTabla = (nombre, titulo, info, filas, anchos) => verArchivoLocal(new
 const LOTE_NOTA = 'Lote: el anotado en cada producto del albarán al servirlo. «Lote no registrado»: no se anotó.';
 const loteG = l => l && l.lote ? 'Lote: ' + l.lote : '';
 const hayLoteG = L => (L || []).some(l => l && l.lote);
+/* Suma de cada albarán dentro de una factura de Golden (Tito, 9/12/2026: «pasas de uno a otro y no pones la cantidad… así no hay ni un control») */
+const sumaAlbG = L => { const S = {}; (L || []).forEach(l => { if (!l || !l.albaran || l.repetida) return; const s = S[l.albaran] = S[l.albaran] || { neto: 0, total: 0 };
+  const n = l.neto != null ? Number(l.neto) : Number(l.importe) / (1 + (Number(l.iva) || 0) / 100); s.neto += n || 0; s.total += (l.importe != null ? Number(l.importe) : n * (1 + (Number(l.iva) || 0) / 100)) || 0; }); return S; };
+const finAlbG = (L, i) => L[i].albaran && (!L[i + 1] || L[i + 1].albaran !== L[i].albaran);   // ¿última línea de su albarán?
+const txtAlbG = s => 'Suma del albarán: ' + eur(s.neto) + ' € sin IVA · ' + eur(s.total) + ' € con IVA';
 /* JPG de cualquier PDF hecho por la app: se pinta el mismo PDF (pdf.js), así el JPG es igual que el PDF. Una imagen por hoja. */
 async function pdfAJpg(bytes, base) {
   const hs = await presPdfHojas(bytes, 1600), POR = 4, grupos = [];   // hasta 4 hojas (más gasta mucha memoria en el móvil) en una sola imagen, una debajo de otra (si hay más, otra imagen)
