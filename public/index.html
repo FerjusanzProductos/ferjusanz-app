@@ -3363,7 +3363,6 @@ async function vistaPortalCliente(tok) {
   const facBox = h('div', {}); let FAC = null;
   const estadoFac = estadoFacTxt;
   const pdfFactura = x => { const d = pdfNuevo(595.28, 841.89); pdfCopiaFactura(d, x, FAC && FAC.nif_empresa); return d.bytes(); };
-  const pdfCuenta = cli => { const d = pdfNuevo(595.28, 841.89); pdfResumenFacturas(d, FAC, nombreCliDoc(cli || {})); return d.bytes(); };
   const verFac = async f => { pubPaso(lista); const cuerpo = h('div', {}, h('p', { class: 'sub' }, 'Cargando la factura…'));
     caja.replaceChildren(pubCabecera(), h('button', { class: 'ghost', style: 'margin-top:10px;width:100%;min-height:52px;font-size:17px;font-weight:700', onclick: () => pubVolver(lista) }, '← Todas mis facturas'), cuerpo, pubPie()); window.scrollTo(0, 0);
     try { const r = await sb.rpc('portal_factura', { p_token: tok, p_numero: f.numero }); if (r.error) throw r.error; const x = r.data; if (!x || !x.ok) { cuerpo.replaceChildren(h('p', {}, 'No encontramos esta factura.')); return; }
@@ -3377,6 +3376,19 @@ async function vistaPortalCliente(tok) {
         h('button', { class: 'ghost', style: 'width:100%;min-height:52px;margin-top:8px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { await pdfAJpg(pdfFactura(x), 'Copia-factura-' + x.numero.replace(/[^\w.-]+/g, '-')); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '🖼 Descargar la factura (JPG)'),
         h('div', { class: 'sub', style: 'margin-top:6px' }, 'Es copia de la factura que te hicimos. Si necesitas la original firmada, pídenosla.'));
     } catch (e) { cuerpo.replaceChildren(h('p', {}, isNetErr(e) ? 'Comprueba tu conexión.' : msgErr(e))); } };
+  /* Un albarán aún sin facturar, entero y con sus lotes (Tito, 9/12/2026) */
+  const verAlb = async (a, cli) => { pubPaso(lista); const cuerpo = h('div', {}, h('p', { class: 'sub' }, 'Cargando el albarán…'));
+    caja.replaceChildren(pubCabecera(), h('button', { class: 'ghost', style: 'margin-top:10px;width:100%;min-height:52px;font-size:17px;font-weight:700', onclick: () => pubVolver(lista) }, '← Todas mis facturas'), cuerpo, pubPie()); window.scrollTo(0, 0);
+    try { const x = await albGolden(tok, a.numero); if (!x || !x.lineas.length) { cuerpo.replaceChildren(h('p', {}, 'Todavía no tenemos el detalle de este albarán. Pídenoslo si lo necesitas.')); return; }
+      x.cliente = nombreCliDoc(cli || {}); const nom = 'Albaran-' + x.numero.replace(/[^\w.-]+/g, '-');
+      cuerpo.replaceChildren(h('h2', { style: 'margin:14px 0 2px' }, 'Albarán ' + x.numero), h('div', { class: 'sub' }, fechaES(x.fecha) + ' · entregado, aún sin facturar'),
+        ...x.lineas.map(l => h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('div', { style: 'min-width:0' }, h('div', {}, l.descripcion), h('div', { class: 'sub' }, String(l.cantidad).replace('.', ',') + ' × ' + eur(l.precio) + '\u00a0€ · IVA ' + Number(l.iva) + ' %'), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', { style: 'white-space:nowrap' }, eur(l.neto) + '\u00a0€'))),
+        hayLoteG(x.lineas) ? h('div', { class: 'sub', style: 'margin-top:6px' }, '🏷️ ' + LOTE_NOTA) : null,
+        h('div', { style: 'margin-top:10px;border-top:2px solid #9ca3af;padding-top:6px' }, ...x.iva.map(v => h('div', { class: 'sub', style: 'text-align:right' }, 'Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + '\u00a0€ · IVA ' + eur(v.cuota) + '\u00a0€')), h('div', { style: 'text-align:right;font-size:20px;font-weight:800' }, 'Total ' + eur(x.total) + '\u00a0€')),
+        h('button', { class: 'guardar', style: 'width:100%;min-height:52px;margin-top:12px', onclick: () => bajar(pdfFactura(x), nom + '.pdf', 'application/pdf') }, '📄 Descargar el albarán (PDF)'),
+        h('button', { class: 'ghost', style: 'width:100%;min-height:52px;margin-top:8px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { await pdfAJpg(pdfFactura(x), nom); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '🖼 Descargar el albarán (JPG)'),
+        h('div', { class: 'sub', style: 'margin-top:6px' }, 'Saldrá en tu próxima factura.'));
+    } catch (e) { cuerpo.replaceChildren(h('p', {}, isNetErr(e) ? 'Comprueba tu conexión.' : msgErr(e))); } };
   const pintaFac = cli => { if (!FAC || !FAC.ok || (!FAC.facturas.length && !FAC.albaranes.length)) { facBox.replaceChildren(); return; }
     facBox.replaceChildren(h('h2', { style: 'margin:14px 0 6px' }, '🧾 Tus facturas'),
       FAC.debe > 0.009 ? h('div', { class: 'pub-mes', style: 'background:#fef2f2;border-color:#fca5a5;color:#991b1b;flex-wrap:wrap' }, h('span', {}, 'Pendiente de pago'), h('b', {}, eur(FAC.debe) + ' €'))
@@ -3385,8 +3397,8 @@ async function vistaPortalCliente(tok) {
       cajaTransferencia(FAC, nombreCliDoc(cli || {})),
       h('div', { class: 'sub', style: 'margin:6px 0' }, 'Toca una factura para verla entera y descargarla en PDF.'),
       ...FAC.facturas.slice(0, 30).map(f => h('button', { class: 'pub-fila', onclick: () => verFac(f) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, 'Factura ' + f.numero + ' · ' + fechaES(f.fecha)), h('div', { class: 'sub', style: f.estado === 'pendiente' ? 'color:#b91c1c;font-weight:700' : 'color:#166534' }, estadoFac(f)), detalleFacPend(f), f.albaranes ? h('div', { class: 'sub' }, 'Albaranes ' + f.albaranes) : null), h('b', {}, eur(f.total) + ' €'))),
-      FAC.albaranes.length ? h('div', { style: 'margin-top:10px' }, h('div', { style: 'font-weight:700' }, '📦 Albaranes entregados que aún no están en ninguna factura'), ...FAC.albaranes.map(a => h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('span', {}, fechaES(a.fecha) + ' · Albarán ' + a.numero), h('b', {}, eur(a.total) + ' €')))) : null,
-      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: () => bajar(pdfCuenta(cli), nombrePdf('Facturas', nombreCliDoc(cli || {})), 'application/pdf') }, '📄 Bajar el resumen de mis facturas (PDF)'));
+      FAC.albaranes.length ? h('div', { style: 'margin-top:10px' }, h('div', { style: 'font-weight:700' }, '📦 Albaranes entregados que aún no están en ninguna factura'), h('div', { class: 'sub' }, 'Toca un albarán para verlo entero.'), ...FAC.albaranes.map(a => h('button', { class: 'pub-fila', onclick: () => verAlb(a, cli) }, h('div', { style: 'text-align:left;min-width:0;flex:1' }, h('div', { class: 'nombre' }, 'Albarán ' + a.numero + ' · ' + fechaES(a.fecha)), h('div', { class: 'sub' }, 'Entregado, aún sin facturar')), h('b', {}, eur(a.total) + ' €')))) : null,
+      h('button', { class: 'ghost', style: 'width:100%;min-height:50px;margin-top:10px', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { bajar(await pdfCuentaCliente(tok, nombreCliDoc(cli || {})), nombrePdf('Facturas', nombreCliDoc(cli || {})), 'application/pdf'); } catch (er) { toast(isNetErr(er) ? 'Comprueba tu conexión.' : msgErr(er), 'err'); } finally { bt.disabled = false; } } }, '📄 Bajar mis facturas y albaranes, con los lotes (PDF)'));
   };
   const cargaFac = async cli => { if (FAC) { pintaFac(cli); return; } try { const r = await sb.rpc('portal_facturas', { p_token: tok }); if (!r.error) { FAC = r.data; pintaFac(cli); } } catch (e) { } };
   const lista = async () => {
@@ -6253,7 +6265,7 @@ function vistaCliente() {
     const x = rs.find(r => String(r.codigo || '').toUpperCase() === String(c.codigo).toUpperCase()), ult = ((uc && uc.data) || [])[0], hoyS = hoy();
     const nombres = h('div', { class: 'sub' }, [c.nombre_comercial && 'Nombre comercial: ' + c.nombre_comercial, c.nombre && 'Nombre fiscal: ' + c.nombre, c.nif && 'NIF ' + c.nif].filter(Boolean).join(' · '));
     const sAl = als.reduce((a, z) => a + Number(z.total), 0);
-    const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado. Toca uno para ver lo entregado.'), ...als.map(a => h('div', { class: 'tap', style: 'cursor:pointer', onclick: () => abrirAlbaranGolden({}, String(a.numero)) }, filaAlbaranSuelto(a)))) : null;
+    const sueltos = als.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer' }, '📦 ' + als.length + (als.length === 1 ? ' albarán' : ' albaranes') + ' sin facturar en Golden (' + eur(sAl) + '\u00a0€)'), h('div', { class: 'sub' }, 'Aún no están en ninguna factura; Golden no dice si se han cobrado. Toca uno para ver lo entregado.'), ...als.map(a => h('div', { class: 'tap', style: 'cursor:pointer', onclick: () => abrirAlbaranGolden({ serieAlb: a.serie }, String(a.numero)) }, filaAlbaranSuelto(a)))) : null;
     /* 💶 Cobros apuntados en la app (día, forma, quién), con «Deshacer» por si se apuntó mal */
     const cobApp = cg.length ? h('details', { style: 'margin-top:6px' }, h('summary', { style: 'font-weight:700;min-height:40px;cursor:pointer;color:var(--verde-osc)' }, '💶 Cobros apuntados en la app (' + cg.length + ')'),
       ...cg.map(g => h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:600' }, 'Fra. ' + numGolden(g.serie, g.numero)), h('div', { class: 'sub' }, textoCobroG(g, state.gente))),
@@ -10283,6 +10295,18 @@ async function vistaReglasProd() {
     h('div', { class: 'card' }, h('b', {}, '🔎 Todos los productos y su código'), h('div', { style: 'margin:8px 0' }, bus), res));
   pintaRes();
 }
+/* Aviso a Carmen de los lotes en las facturas y albaranes de Golden (Tito, 9/12/2026: «dale el aviso a Carmen… mañana… dile de dónde han salido los lotes») */
+function avisoLotesOficina() {   // una sola vez por ordenador o móvil, a quien es de oficina, desde el 10/12/2026
+  try { if (PRACTICA || !state.perfil || state.perfil.rol !== 'oficina' || hoy() < '2026-12-10' || LS.get('fj_aviso_lotes_v1', false)) return; } catch (e) { return; }
+  const p = t => h('p', { style: 'margin:8px 0' }, t), ok = () => { LS.set('fj_aviso_lotes_v1', true); cerrar(); };
+  const cerrar = hoja('🏷️ Ya salen los lotes', h('div', {},
+    p('Hola ' + String(state.perfil.nombre || '').split(' ')[0] + ' 👋. Desde hoy, las facturas y los albaranes de Golden llevan el lote de cada producto (la trazabilidad).'),
+    p('📍 Dónde: en la ficha de cada cliente, recuadro azul «📒 Su estado de cuenta»: en el PDF, el JPG y el Excel, al tocar cada factura y cada albarán sin facturar, y en «👀 Su página», que es lo que ve el cliente.'),
+    p('❓ De dónde sale: Golden no guarda lotes. El lote sale de las facturas de proveedor que metes en la app (Compras). A cada producto vendido se le pone el lote de la última compra de ese mismo producto hecha el día del albarán o hasta 14 días antes. Si en esos días no hay ninguna compra con lote, pone «sin lote». Lo de antes del 28/10 no lleva lote. En cada documento sale una nota que lo explica.'),
+    h('p', { style: 'margin:8px 0;font-weight:700' }, '✅ Para que cuadre la trazabilidad: mete cada factura de proveedor en la app el mismo día o al día siguiente, con el producto bien puesto (el mismo código que en Golden). Así cada venta coge su lote bueno y salen menos «sin lote».'),
+    p('🧾 Las facturas que hagas desde la app llevan el lote de cada albarán, igual que estas.'),
+    h('button', { class: 'guardar', style: 'width:100%', onclick: ok }, 'Entendido')));
+}
 function avisoReglasSecretaria() {   // una sola vez por móvil, a quien es de oficina
   try { if (PRACTICA || !state.perfil || state.perfil.rol !== 'oficina' || LS.get('fj_aviso_reglasprod_v1', false)) return; } catch (e) { return; }
   const cerrar = hoja('📋 Una cosa importante', h('div', {},
@@ -12354,12 +12378,17 @@ function barraCuenta(c, FAC, caja, irFact) {
         const fs = (FAC.facturas || []).map(f => [fechaES(f.fecha), 'Factura ' + f.numero, Number(f.total), f.estado === 'pendiente' ? Number(f.pend) : 0, f.estado === 'pendiente' ? 'Pendiente' : estadoFacTxt(f).replace(/^[✔⏳] /, '')]);
         const al = (FAC.albaranes || []).map(a => [fechaES(a.fecha), 'Albarán ' + a.numero + ' (sin facturar)', Number(a.total), '', 'Sin facturar']);
         /* Lo mismo que el PDF: detrás, cada factura pendiente con sus productos y su lote (trazabilidad) */
-        const pend = (FAC.facturas || []).filter(f => f.estado === 'pendiente'), t = pend.length ? await tok() : null;
+        const pend = (FAC.facturas || []).filter(f => f.estado === 'pendiente'), t = pend.length || (FAC.albaranes || []).length ? await tok() : null;
         const det = t ? (await Promise.all(pend.map(f => sb.rpc('portal_factura', { p_token: t, p_numero: f.numero }).then(q => { if (q.error) throw q.error; return q.data; })))).filter(x => x && x.ok) : [];
         const dl = det.length ? [[], ['Detalle de las facturas pendientes'], ['Factura', 'Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €'],
           ...det.flatMap(x => (x.lineas || []).map(l => ['Factura ' + x.numero + ' · ' + fechaES(x.fecha), l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0]))]
           .concat(det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
-        bajarXlsx('Estado_cuenta_' + nom.replace(/[^\w]+/g, '_'), tit, [[tit], ['Pendiente en facturas: ' + eur(FAC.debe || 0) + ' € (los albaranes sin facturar van aparte, abajo)'], [], ['Fecha', 'Documento', 'Total €', 'Pendiente €', 'Estado'], ...fs, ...al, ...dl], 4); }),
+        /* y cada albarán sin facturar con sus productos y su lote (Tito, 9/12/2026) */
+        const da = t ? (await Promise.all((FAC.albaranes || []).map(a => albGolden(t, a.numero)))).filter(x => x && x.lineas.length) : [];
+        const dla = da.length ? [[], ['Detalle de los albaranes sin facturar'], ['Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €', 'Importe con IVA €'],
+          ...da.flatMap(x => x.lineas.map(l => ['Albarán ' + x.numero + ' · ' + fechaES(x.fecha), l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, Number(l.iva), Number(l.neto) || 0, Number(l.importe) || 0]))]
+          .concat(da.some(x => hayLoteG(x.lineas)) && !det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
+        bajarXlsx('Estado_cuenta_' + nom.replace(/[^\w]+/g, '_'), tit, [[tit], ['Pendiente en facturas: ' + eur(FAC.debe || 0) + ' € (los albaranes sin facturar van aparte, abajo)'], [], ['Fecha', 'Documento', 'Total €', 'Pendiente €', 'Estado'], ...fs, ...al, ...dl, ...dla], 4); }),
       b('📤 Mandárselo', async () => { if (irFact) { barraCuenta.mandar = true; irFact(); return; } abrirMandar(caja); })),
     act); }
 function estadoCuenta(FAC, abierto, codigo) { const fs = FAC.facturas || [];
@@ -12376,7 +12405,7 @@ function resumenPend(FAC) { const ps = (FAC.facturas || []).filter(f => f.estado
 const estadoFacTxt = f => { const fm = [...new Set((f.cobros || []).map(g => FORMA_COBRO[g.forma]).filter(Boolean))].join(' y ');
   return f.estado === 'pagada' ? '✔ Pagada' + (f.pagada_el ? ' el ' + fechaES(f.pagada_el) : '') + (fm ? ' ' + fm : '') : f.estado === 'pendiente' ? '⏳ Pendiente de pago: ' + eur(f.pend) + ' €' + (Number(f.pend) < Number(f.total) - 0.009 ? ' (de ' + eur(f.total) + ' €; el resto ya está pagado' + (fm ? ' ' + fm : '') + ')' : '') : f.estado === 'anulada' ? 'Anulada' : ''; };
 function pdfCopiaFactura(doc, x, nifEmp) { const M = 40; let y = 0; const c = x.cliente_datos || {};
-  const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Copia de la factura ' + x.numero + ' · ' + fechaES(x.fecha), M, 54, 15, { neg: true, color: '#facc15' }); y = 96; };
+  const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto(x.titCopia || 'Copia de la factura ' + x.numero + ' · ' + fechaES(x.fecha), M, 54, 15, { neg: true, color: '#facc15' }); y = 96; };
   cab(); doc.texto((nifEmp ? 'NIF ' + nifEmp + ' · ' : '') + EMPRESA.dir + ' · ' + EMPRESA.telsAlb, M, y, 8.5, { color: '#374151' }); y += 20;
   doc.texto('Cliente: ' + (c.nombre || x.cliente || '') + (c.nif ? ' · NIF ' + c.nif : ''), M, y, 11, { neg: true }); y += 14; if (c.direccion) { doc.texto([c.direccion, [c.cp, c.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', '), M, y, 9); y += 14; } y += 8;
   const col = () => { doc.texto('Producto', M, y, 9, { neg: true }); doc.texto('Cantidad', 340, y, 9, { neg: true, align: 'right' }); doc.texto('Precio', 420, y, 9, { neg: true, align: 'right' }); doc.texto('IVA', 470, y, 9, { neg: true, align: 'right' }); doc.texto('Importe', 555, y, 9, { neg: true, align: 'right' }); y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 14; };
@@ -12387,7 +12416,7 @@ function pdfCopiaFactura(doc, x, nifEmp) { const M = 40; let y = 0; const c = x.
   if (y > 700) { doc.pagina(); cab(); } y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 18;
   (x.iva || []).forEach(v => { doc.texto('Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''), 555, y, 10, { align: 'right' }); y += 15; });
   doc.texto('TOTAL ' + eur(x.total) + ' €', 555, y + 6, 14, { neg: true, align: 'right', color: '#166534' }); y += 36;
-  doc.texto('Copia informativa de la factura emitida por ' + EMPRESA.nombre + '.', M, y, 8.5, { color: '#6b7280' }); if (hayLoteG(x.lineas)) doc.texto(LOTE_NOTA, M, y + 12, 8.5, { color: '#6b7280' }); }
+  doc.texto(x.pieCopia || 'Copia informativa de la factura emitida por ' + EMPRESA.nombre + '.', M, y, 8.5, { color: '#6b7280' }); if (hayLoteG(x.lineas)) doc.texto(LOTE_NOTA, M, y + 12, 8.5, { color: '#6b7280' }); }
 /* Explicación de lo que se debe, factura por factura, para el final del PDF (Tito, 6/12/2026: «un resumen con explicación con lo que se debe porque en muchos casos es un lío») */
 function explicaPend(FAC) { const ps = (FAC && FAC.ok ? FAC.facturas : []).filter(f => f.estado === 'pendiente').slice().reverse(); if (!ps.length) return [];
   const ls = ps.map(f => { const R = repartoFac(f), n = (f.albs || []).length;
@@ -12409,10 +12438,11 @@ function cajaTransferencia(FAC, nombre) { if (!(FAC && FAC.ok && FAC.debe > 0.00
   return h('div', { style: 'background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:8px 10px;margin:8px 0' }, h('div', { style: 'font-weight:800;color:#166534' }, '🏦 Para pagar por transferencia'),
     fila('Beneficiario', EMPRESA.nombre, EMPRESA.nombre), FAC.iban ? fila('IBAN', ibanBonito(FAC.iban), ibanLimpio(FAC.iban)) : null, fila('Importe', eur(FAC.debe) + ' €', eur(FAC.debe)), fila('Concepto', concepto, concepto),
     h('div', { class: 'sub', style: 'margin-top:4px' }, 'Copia cada dato y pégalo en tu banco. También puedes pagarlo al repartidor en la próxima entrega. Si ya lo has pagado, dínoslo y lo comprobamos.')); }
-function pdfResumenFacturas(doc, FAC, nombre, url) { const M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas y albaranes · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
+function pdfResumenFacturas(doc, FAC, nombre, url, completo) { const M = 40; let y = 0; const cab = () => { doc.rect(0, 0, 595.28, 70, '#166534'); doc.texto(EMPRESA.nombre, M, 30, 13, { neg: true, color: '#ffffff' }); doc.texto('Tus facturas y albaranes · ' + fechaES(hoy()), M, 54, 16, { neg: true, color: '#facc15' }); y = 100; };
   cab(); if (nombre) { y += 4; partirPdf(nombre, 22, 515, true).forEach(t => { doc.texto(t, M, y, 22, { neg: true, color: '#166534' }); y += 26; }); y += 2; }
   /* enlace que SÍ se puede pinchar dentro del PDF (WhatsApp no deja pinchar enlaces de números que el cliente no tiene guardados) */
-  if (url) { doc.rect(M, y - 4, 515, 30, '#166534'); doc.texto('Pincha aquí y verás lo esencial: lo que debes, tus facturas y albaranes', M + 257, y + 15, 11, { neg: true, color: '#ffffff', align: 'center' }); doc.enlace(M, y - 4, 515, 30, url); y += 44; }
+  if (completo) { doc.texto('En las hojas siguientes tienes cada factura y cada albarán sin facturar, enteros y con el lote de cada producto.', M, y + 6, 9.5, { color: '#374151' }); y += 24; }
+  else if (url) { doc.rect(M, y - 4, 515, 30, '#166534'); doc.texto('Pincha aquí y verás lo esencial: lo que debes, tus facturas y albaranes', M + 257, y + 15, 11, { neg: true, color: '#ffffff', align: 'center' }); doc.enlace(M, y - 4, 515, 30, url); y += 44; }
   doc.texto(FAC.debe > 0.009 ? 'Pendiente de pago: ' + eur(FAC.debe) + ' €' : 'Al día: sin facturas pendientes', M, y, 13, { neg: true, color: FAC.debe > 0.009 ? '#b91c1c' : '#166534' }); y += 18;
   if (FAC.debe > 0.009) { const lp = lineasPend(FAC); if (lp.length) { doc.texto('Te queda por pagar:', M, y, 11, { neg: true, color: '#991b1b' }); y += 15;
       lp.forEach(l => { const rs = []; let r = ''; l.split(' ').forEach(w => { if ((r + ' ' + w).length > 100 && r) { rs.push(r); r = '   ' + w; } else r = r ? r + ' ' + w : w; }); rs.push(r);
@@ -12426,12 +12456,24 @@ function pdfResumenFacturas(doc, FAC, nombre, url) { const M = 40; let y = 0; co
   /* Al final, el resumen explicado de lo que se debe */
   const ex = explicaPend(FAC); if (ex.length) { y += 14; if (y > 740) { doc.pagina(); cab(); } doc.linea(M, y, 555, y, '#166534', 1.2); y += 20; doc.texto('Resumen: qué se debe y por qué', M, y, 13, { neg: true, color: '#166534' }); y += 18;
     ex.forEach(l => { partirPdf(l, 10, 505).forEach((t, k) => { if (y > 800) { doc.pagina(); cab(); } doc.texto(t, M + (k ? 10 : 0), y, 10, { neg: /^En total/.test(l) && !k }); y += 13; }); y += 4; }); } }
-/* Resumen + copia de cada factura pendiente (máx. 15), en un solo PDF, para mandarlo adjunto */
+/* Albarán de Golden aún sin facturar, con sus líneas y lotes, con la forma de portal_factura (portal_albaran_golden, 20261251c) */
+async function albGolden(tok, num) { const [s, n] = String(num).split('/'); const r = await sb.rpc('portal_albaran_golden', { p_token: tok, p_serie: s, p_numero: n }); if (r.error) throw r.error;
+  const x = r.data; if (!x || !x.ok) return null; const r2 = v => Math.round(v * 100) / 100, T = {};
+  x.lineas = (x.lineas || []).filter(l => l.producto_codigo || Number(l.importe)).map(l => Object.assign({}, l, { neto: Number(l.neto) }));
+  x.lineas.forEach(l => { const t = T[l.iva] = T[l.iva] || { tipo: l.iva, base: 0, tot: 0 }; t.base += l.neto; t.tot += Number(l.importe) || 0; });
+  x.iva = Object.values(T).map(t => ({ tipo: t.tipo, base: r2(t.base), cuota: r2(t.tot - t.base) }));
+  if (Math.abs(Object.values(T).reduce((a, t) => a + t.tot, 0) - Number(x.total)) > 0.05) x.iva = [];   // con recargo o si no cuadra al céntimo, solo el total de Golden
+  x.numero = s + '/' + n; x.titCopia = 'Albarán ' + x.numero + ' · ' + fechaES(x.fecha); x.pieCopia = 'Albarán entregado que aún no está en ninguna factura (copia informativa). Importe de cada línea sin IVA; el total, con IVA.'; return x; }
+/* Resumen + copia de cada factura pendiente o del último mes y de cada albarán sin facturar (máx. 15 + 15), con su lote, en un solo PDF:
+   que el cliente lo tenga todo sin tener que pinchar nada (Tito, 9/12/2026: «no me gusta… sale lo de pincha aquí y hay que volver a guiar al cliente») */
 async function pdfCuentaCliente(tok, nombre) {
   const r = await sb.rpc('portal_facturas', { p_token: tok }); if (r.error) throw r.error; const FAC = r.data; if (!FAC || !FAC.ok) throw new Error('No hay facturas de este cliente en Golden.');
-  const pend = FAC.facturas.filter(f => f.estado === 'pendiente').slice(0, 15);
+  const mes = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10), pend = FAC.facturas.filter(f => f.estado === 'pendiente' || String(f.fecha) >= mes).slice(0, 15);
   const det = await Promise.all(pend.map(f => sb.rpc('portal_factura', { p_token: tok, p_numero: f.numero }).then(q => q.data).catch(() => null)));
-  const doc = pdfNuevo(595.28, 841.89); pdfResumenFacturas(doc, FAC, nombre, urlPortal(tok)); det.filter(x => x && x.ok).forEach(x => { doc.pagina(); pdfCopiaFactura(doc, x, FAC.nif_empresa); });
+  const dal = await Promise.all((FAC.albaranes || []).slice(0, 15).map(a => albGolden(tok, a.numero).catch(() => null)));
+  const doc = pdfNuevo(595.28, 841.89); pdfResumenFacturas(doc, FAC, nombre, urlPortal(tok), true);
+  det.filter(x => x && x.ok).forEach(x => { doc.pagina(); pdfCopiaFactura(doc, x, FAC.nif_empresa); });
+  dal.filter(x => x && x.lineas.length).forEach(x => { x.cliente = nombre; doc.pagina(); pdfCopiaFactura(doc, x, FAC.nif_empresa); });
   return doc.bytes();
 }
 async function tokenCliente(cid) { const r = await sb.rpc('crear_enlace_cliente', { p_cliente: cid, p_nuevo: false }); if (r.error) throw r.error; return r.data; }
@@ -12678,9 +12720,11 @@ async function abrirAlbaranGolden(t, n, p) {
   const cuerpo = h('div', {}, h('p', { class: 'vacio' }, 'Buscando el albarán ' + n + '…')); hoja('Albarán ' + n, cuerpo);
   try { const r = await sb.from('golden_lineas').select('factura_numero,albaran,orden,producto_codigo,descripcion,cantidad,precio,iva,importe,repetida,lote').ilike('albaran', 'Alb. %/' + n + ' de %').order('orden'); if (r.error) throw r.error;
     const fra = numGolden(t.serie, t.numero), G = {}; (r.data || []).filter(l => !l.repetida).forEach(l => { const k = l.albaran + '|' + l.factura_numero; (G[k] = G[k] || { alb: l.albaran, fra: l.factura_numero, ls: [] }).ls.push(l); });
-    const gs = Object.values(G).sort((a, b) => (b.fra === fra) - (a.fra === fra)); if (!gs.length) { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'El albarán ' + n + ' no está en el historial de Golden de la app.')); return; }
+    const gs = Object.values(G).sort((a, b) => (b.fra === fra) - (a.fra === fra)); if (!gs.length) { let q = sb.from('golden_albaran_lineas').select('*,lote').eq('numero', String(n)).order('orden'); if (t.serieAlb) q = q.eq('serie', t.serieAlb); const r2 = await q; if (r2.error) throw r2.error;
+      const ls = (r2.data || []).filter(l => l.producto_codigo || Number(l.importe)); if (ls.length) gs.push({ alb: 'Albarán ' + (t.serieAlb ? t.serieAlb + '/' : '') + n, fra: null, ls }); }
+    if (!gs.length) { cuerpo.replaceChildren(h('p', { class: 'vacio' }, 'El albarán ' + n + ' no está en el historial de Golden de la app.')); return; }
     cuerpo.replaceChildren(...gs.flatMap(g => { const tot = Math.round(g.ls.reduce((a, l) => a + Number(l.importe || 0), 0) * 100) / 100;
-      return [h('div', { class: 'letra' }, g.alb.replace(/^Alb\.\s*/, 'Albarán ') + ' · factura ' + g.fra),
+      return [h('div', { class: 'letra' }, g.alb.replace(/^Alb\.\s*/, 'Albarán ') + (g.fra ? ' · factura ' + g.fra : ' · aún sin facturar')),
         ...g.ls.map(l => h('div', { class: 'card fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, l.descripcion), h('div', { class: 'sub' }, num(l.cantidad) + ' × ' + eur(l.precio) + ' €' + (l.iva ? ' · IVA ' + num(l.iva) + ' %' : '')), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', {}, eur(l.importe) + ' €'))),
         hayLoteG(g.ls) ? h('div', { class: 'sub' }, '🏷️ ' + LOTE_NOTA) : null,
         h('div', { class: 'card' }, h('div', { class: 'fila' }, h('span', {}, 'Total del albarán'), h('b', {}, eur(tot) + ' €')), p && p.importe != null && g.fra === fra ? h('div', { class: 'fila' }, h('span', {}, 'Según la nota (' + (p.tipo === 'pagado' ? 'pagado' : 'a cuenta') + ')'), h('b', {}, eur(p.importe) + ' €')) : null)]; }));
@@ -20070,6 +20114,7 @@ async function init() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   setInterval(tick, 8000);
   setTimeout(() => { try { if (state.user) avisoReglasSecretaria(); } catch (e) { } }, 4000);
+  setTimeout(() => { try { if (state.user && !document.querySelector('.overlay,.ov')) avisoLotesOficina(); } catch (e) { } }, 6500);
   if ('serviceWorker' in navigator) {
     // Aviso de versión nueva: cuando se publica una versión, el service worker nuevo toma el control y se ofrece recargar.
     const habiaVersion = !!navigator.serviceWorker.controller;
