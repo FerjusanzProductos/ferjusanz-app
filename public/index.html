@@ -5034,7 +5034,7 @@ function panelGoldenCliente(c) {
   const cont = h('div', {}, h('p', { class: 'vacio' }, 'Cargando historial de Golden…'));
   (async () => { try { await cargarGente().catch(() => { }); const [r, tq, cq, bq, aq, cgL] = await Promise.all([sb.from('golden_facturas').select('*').ilike('cliente_codigo', c.codigo).order('fecha', { ascending: false }).limit(500), sb.from('golden_tesoreria').select(TES_SEL).eq('tipo', 'C').eq('estado', 'PEN').ilike('codigo', c.codigo).order('vencimiento'),
       sb.from('golden_tesoreria').select('serie,numero,fecha_cobro_pago').eq('tipo', 'C').eq('estado', 'CO').ilike('codigo', c.codigo).limit(1000), c.id && BANCO_APP && veCifras() ? sb.from('banco_movimientos').select('fecha,estado,facturas').eq('cliente_id', c.id).eq('tipo', 'entrada').limit(500) : { data: [] },
-      sb.from('golden_albaranes').select('serie,numero,fecha,total,facturado,factura').ilike('cliente_codigo', c.codigo).order('fecha', { ascending: false }).limit(300), cobrosGoldenDe(c.codigo)]);
+      sb.from('golden_albaranes').select('serie,numero,fecha,total,facturado,factura,cliente_codigo').ilike('cliente_codigo', c.codigo).order('fecha', { ascending: false }).limit(300), cobrosGoldenDe(c.codigo)]);
     const cgDe = {}; (cgL || []).forEach(g => { (cgDe[numGolden(g.serie, g.numero)] = cgDe[numGolden(g.serie, g.numero)] || []).push(g); });
     /* ✔ Pagada: con fecha y de dónde sale (Golden la da por cobrada, o el banco con su nº de factura) (Tito, 6/12/2026: «Facturas y pago. Que salga pagado») */
     const pagoG = {}; ((cq && cq.data) || []).forEach(t => { pagoG[numGolden(t.serie, t.numero)] = t.fecha_cobro_pago; }); const pagoB = {}; ((bq && bq.data) || []).forEach(m => (m.facturas || []).forEach(f => { if (f.numero && (!pagoB[f.numero] || m.estado === 'confirmado')) pagoB[f.numero] = m; }));
@@ -12669,7 +12669,9 @@ function tarjetaDeudor(x, repintar) {
 /* Cómo se pagó cada albarán de Golden (Tito, 9/12/2026: «que en cobros y todo lo relacionado salga como paga cada albarán»).
    albaran_pagos: fuente 'banco' = cobro del datáfono que cuadra exacto (scripts/banco/tpv-clientes.py) · 'carmen' = lo contestó en «❓ Dudas» */
 let PAGOS_ALB = null;
-function pagosAlb() { if (!PAGOS_ALB || Date.now() - PAGOS_ALB.t > 60000) PAGOS_ALB = { t: Date.now(), p: sb.from('albaran_pagos').select('*').limit(10000).then(r => { const m = {}; (r.data || []).forEach(x => { m[x.serie + '/' + x.numero] = x; }); return m; }, () => ({})) }; return PAGOS_ALB.p; }
+/* Clientes 🔵 azules: pagan siempre en efectivo, así que no se pone cómo pagaron; solo si lo deben (Tito, 9/12/2026) */
+function pagosAlb() { if (!PAGOS_ALB || Date.now() - PAGOS_ALB.t > 60000) PAGOS_ALB = { t: Date.now(), p: Promise.all([sb.from('albaran_pagos').select('*').limit(10000), sb.from('clientes').select('codigo').eq('sin_iva', true)]).then(([r, az]) => {
+  const azul = new Set(((az && az.data) || []).map(c => String(c.codigo || '').toUpperCase())), m = {}; (r.data || []).forEach(x => { if (x.medio === 'debe' || !azul.has(String(x.cliente_codigo || '').toUpperCase())) m[x.serie + '/' + x.numero] = x; }); m.azul = azul; return m; }, () => ({ azul: new Set() })) }; return PAGOS_ALB.p; }
 const MEDIO_PAGO = { datafono: '💳 Pagado con datáfono', efectivo: '💶 Pagado en efectivo', transferencia: '🏦 Pagado por transferencia', recibo: '🏦 Pagado con recibo del banco', otra_factura: '🧾 Va en otra factura', debe: '⏳ No está pagado: lo debe', anulado: '❌ Anulado (no se sirvió)' };
 const PAGADO_ALB = new Set(['datafono', 'efectivo', 'transferencia', 'recibo']);
 /* Para el cliente (su página, PDF, Excel): solo lo pagado y el día, sin quién lo dijo. x.pago (albarán) o x.pagos['F/123'] (factura) */
@@ -12678,14 +12680,14 @@ const textoPagoPlano = p => textoPagoCli(p).replace(/^\S+\s/, '');   // sin el d
 const pagoDeAlb = (x, alb) => (x && x.pago) || ((x && x.pagos) || {})[(String(alb || '').match(/([A-Z0-9]+\/\d+)/) || [])[1]] || null;
 const textoPagoAlb = p => !p ? '' : (MEDIO_PAGO[p.medio] || p.medio) + (p.fecha ? ' el ' + fechaES(p.fecha) : '') + (p.medio === 'datafono' && p.aparato ? ' (datáfono …' + p.aparato + ')' : '') + (p.fuente === 'banco' ? ' · según el banco' : ' · lo dice Carmen') + (p.nota ? ' · ' + p.nota : '');
 const lineaPagoAlb = p => p ? h('div', { class: 'sub', style: 'font-weight:700;color:' + (PAGADO_ALB.has(p.medio) ? 'var(--verde-osc)' : p.medio === 'debe' ? 'var(--rojo)' : 'inherit') }, textoPagoAlb(p)) : null;
-async function conPagos(albs) { const m = await pagosAlb(); albs.forEach(a => { a.pago = m[a.serie + '/' + a.numero] || null; }); return albs; }
+async function conPagos(albs) { const m = await pagosAlb(); albs.forEach(a => { a.pago = m[a.serie + '/' + a.numero] || null; a.azul = !!(m.azul && m.azul.has(String(a.cliente_codigo || '').toUpperCase())); }); return albs; }
 /* Albaranes de Golden que aún no están en ninguna factura (Golden no dice si se han cobrado: lo dice albaran_pagos) */
 async function albaranesSueltos(codigo) {
   let q = sb.from('golden_albaranes').select('serie,numero,fecha,cliente_codigo,nombre_fiscal,nombre_comercial,total,a_cuenta,forma_pago').eq('facturado', false).neq('total', 0).order('fecha');
   if (codigo) q = q.ilike('cliente_codigo', codigo); const r = await q.limit(2000); if (r.error) throw r.error; return conPagos(r.data || []);
 }
-function filaAlbaranSuelto(a, conNombre) { const viejo = a.fecha < hoy().slice(0, 8) + '01' && !(a.pago && a.pago.medio !== 'debe');
-  return h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, (conNombre ? (a.nombre_comercial || a.nombre_fiscal || a.cliente_codigo) + ' · ' : '') + 'Alb. ' + a.serie + '/' + a.numero), h('div', { class: 'sub', style: viejo ? 'color:var(--rojo)' : '' }, fechaES(a.fecha) + (a.pago ? '' : viejo ? ' · de un mes anterior sin factura: ¿cobrado o lo debe? (lo contesta Carmen en «❓ Dudas»)' : ' · se factura a fin de mes') + (Number(a.a_cuenta) ? ' · a cuenta ' + eur(a.a_cuenta) + ' €' : '')), lineaPagoAlb(a.pago)),
+function filaAlbaranSuelto(a, conNombre) { const viejo = a.fecha < hoy().slice(0, 8) + '01' && !(a.pago && a.pago.medio !== 'debe') && !(a.azul && !a.pago);   /* azul: lo paga en efectivo, no es deuda salvo que conste «lo debe» */
+  return h('div', { class: 'fila', style: 'min-height:40px;border-top:1px solid var(--borde)' }, h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, (conNombre ? (a.nombre_comercial || a.nombre_fiscal || a.cliente_codigo) + ' · ' : '') + 'Alb. ' + a.serie + '/' + a.numero), h('div', { class: 'sub', style: viejo ? 'color:var(--rojo)' : '' }, fechaES(a.fecha) + (a.pago || a.azul ? '' : viejo ? ' · de un mes anterior sin factura: ¿cobrado o lo debe? (lo contesta Carmen en «❓ Dudas»)' : ' · se factura a fin de mes') + (Number(a.a_cuenta) ? ' · a cuenta ' + eur(a.a_cuenta) + ' €' : '')), lineaPagoAlb(a.pago)),
     h('b', { style: 'white-space:nowrap' + (viejo ? ';color:var(--rojo)' : '') }, eur(a.total) + ' €')); }
 /* Panel completo de quién debe: «Hoy toca recordar», la lista de deudores y los albaranes sin facturar. Para Deudas y Cobros (oficina). */
 function panelDeudores(opc) {
