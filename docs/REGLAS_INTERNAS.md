@@ -264,6 +264,12 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 - **Facturas anuladas por una rectificativa (Tito, 26/11/2026)**: si a una factura pendiente le sigue un abono (rectificativa, importe negativo) del mismo cliente por el mismo importe, la factura **no es deuda** aunque Golden la siga dejando «pendiente». Caso real: Cafetería El 93 (C/ Cartagena 93), P/19508 de 279,65 € anulada con R/41 porque el local había cambiado de dueño. En la copia de la app queda con estado `AN` (anulada) y no sale en deudas, panel ni app. En Golden conviene marcarla cobrada.
 
+## Cómo se pagó cada albarán (Tito, 09/12/2026)
+- Cada albarán dice cómo se pagó: «💳 datáfono», «💶 efectivo», «🏦 transferencia» o «🏦 recibo», con el día. Si no está pagado: «⏳ lo debe». También puede estar «❌ anulado» o ir «🧾 en otra factura». Está en la tabla `albaran_pagos`.
+- **Del banco (manda)**: un cobro del datáfono que cuadra al céntimo con los albaranes de **un solo cliente** (±1 día; el día es el DDMM del concepto, el de la venta). Si cuadra con varios clientes, **no se reparte**: se le pregunta a Carmen.
+- **De Carmen**: lo que conteste en «❓ Dudas». No pisa lo del banco.
+- **Efectivo**: solo si lo dice Carmen (o la caja de la app cuando se use). Nunca suponerlo por ser «contado» en Golden.
+
 ## Recibos domiciliados: «FATIR» en el banco (comprobado 09/12/2026)
 - «FATIR<nº> … TIR ABONO ADEUDOS» es la **remesa de recibos domiciliados** que pasa Ferjusanz a sus clientes; «PR.FA<mismo nº> · PREC.FATUR.DOMICIL» es la comisión del banco por esa remesa.
 - Van a primeros de mes (las facturas mensuales P del mes anterior) y una pequeña hacia el día 15. Golden marca esas facturas cobradas el día que se presenta la remesa; el dinero entra 1-3 días después.
