@@ -3369,7 +3369,7 @@ async function vistaPortalCliente(tok) {
       let alb = null; const fil = [], SA = sumaAlbG(x.lineas);
       (x.lineas || []).forEach((l, i, L) => { if (l.albaran && l.albaran !== alb) { alb = l.albaran; fil.push(h('div', { style: 'font-weight:700;color:#166534;margin-top:10px' }, '📦 ' + alb)); }
         fil.push(h('div', { class: 'fila', style: 'padding:4px 0;border-top:1px solid #e5e7eb' }, h('div', { style: 'min-width:0' }, h('div', {}, l.descripcion), h('div', { class: 'sub' }, String(l.cantidad).replace('.', ',') + ' × ' + eur(l.precio) + ' € · IVA ' + Number(l.iva) + ' %'), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', { style: 'white-space:nowrap' }, eur(l.neto) + ' €')));
-        if (finAlbG(L, i)) fil.push(h('div', { style: 'text-align:right;font-weight:700;color:#166534;padding:4px 0 2px;border-top:1px solid #9ca3af' }, txtAlbG(SA[l.albaran]))); });
+        if (finAlbG(L, i) && SA[l.albaran]) fil.push(h('div', { style: 'text-align:right;font-weight:700;color:#166534;padding:4px 0 2px;border-top:1px solid #9ca3af' }, txtAlbG(SA[l.albaran]))); });
       if (hayLoteG(x.lineas)) fil.push(h('div', { class: 'sub', style: 'margin-top:6px' }, '🏷️ ' + LOTE_NOTA));
       cuerpo.replaceChildren(h('h2', { style: 'margin:14px 0 2px' }, 'Factura ' + x.numero), h('div', { class: 'sub' }, fechaES(x.fecha) + ' · ' + (x.cliente || '')), h('div', { style: 'font-weight:700;margin:6px 0;color:' + (f.estado === 'pendiente' ? '#b91c1c' : '#166534') }, estadoFac(f)), detalleFacPend(f), ...fil,
         h('div', { style: 'margin-top:10px;border-top:2px solid #9ca3af;padding-top:6px' }, ...(x.iva || []).map(v => h('div', { class: 'sub', style: 'text-align:right' }, 'Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''))), h('div', { style: 'text-align:right;font-size:20px;font-weight:800' }, 'Total ' + eur(x.total) + ' €')),
@@ -3382,7 +3382,8 @@ async function vistaPortalCliente(tok) {
   /* Excel de una factura o un albarán, con el lote de cada producto (Tito, 9/12/2026: «también quiero que la pueda descargar en Excel») */
   const xlsxDoc = (x, tit) => { const info = [fechaES(x.fecha) + ' · ' + (x.cliente || '')].concat(hayLoteG(x.lineas) ? [LOTE_NOTA] : []);
     bajarXlsx(tit.replace(/[\\/]+/g, '-'), tit, [[tit], ...info.map(i => [i]), [], ['Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €'],
-      ...(x.lineas || []).map(l => [l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0]), [],
+      ...filasAlbG(x.lineas, l => [l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0],
+        (t, n, c) => ['', t + ' · con IVA ' + eur(c) + ' €', '', '', '', '', n]), [],
       ...(x.iva || []).map(v => ['', 'Base al ' + Number(v.tipo) + ' %', '', '', '', '', Number(v.base)]).concat((x.iva || []).map(v => ['', 'IVA al ' + Number(v.tipo) + ' %', '', '', '', '', Number(v.cuota)])),
       ...(x.iva || []).filter(v => Number(v.cuota_re)).map(v => ['', 'Recargo al ' + Number(v.tipo) + ' %', '', '', '', '', Number(v.cuota_re)]), ['', 'TOTAL', '', '', '', '', Number(x.total)]], info.length + 2); };
   const verAlb = async (a, cli) => { pubPaso(lista); const cuerpo = h('div', {}, h('p', { class: 'sub' }, 'Cargando el albarán…'));
@@ -5021,7 +5022,7 @@ async function abrirFacturaGolden(f) {
     const SA = sumaAlbG(r.data);
     (r.data || []).forEach((l, i, L) => { if (l.albaran !== alb) { alb = l.albaran; if (alb) kids.push(h('div', { class: 'letra' }, alb)); }
       kids.push(h('div', { class: 'card fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, l.descripcion), h('div', { class: 'sub' }, num(l.cantidad) + ' × ' + eur(l.precio) + '\u00a0€' + (l.iva ? ' · IVA ' + num(l.iva) + ' %' : '')), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', {}, eur(l.importe) + '\u00a0€')));
-      if (finAlbG(L, i)) kids.push(h('div', { style: 'text-align:right;font-weight:700;color:#166534;margin:2px 4px 8px' }, txtAlbG(SA[l.albaran]))); });
+      if (finAlbG(L, i) && SA[l.albaran]) kids.push(h('div', { style: 'text-align:right;font-weight:700;color:#166534;margin:2px 4px 8px' }, txtAlbG(SA[l.albaran]))); });
     if (!f.compra && hayLoteG(r.data)) kids.push(h('div', { class: 'sub', style: 'margin-top:6px' }, '🏷️ ' + LOTE_NOTA));
     cuerpo.replaceChildren(...(kids.length ? kids : [h('p', { class: 'vacio' }, 'Sin líneas.')]));
   } catch (e) { cuerpo.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
@@ -12392,7 +12393,8 @@ function barraCuenta(c, FAC, caja, irFact) {
         const pend = (FAC.facturas || []).filter(f => f.estado === 'pendiente'), t = pend.length || (FAC.albaranes || []).length ? await tok() : null;
         const det = t ? (await Promise.all(pend.map(f => sb.rpc('portal_factura', { p_token: t, p_numero: f.numero }).then(q => { if (q.error) throw q.error; return q.data; })))).filter(x => x && x.ok) : [];
         const dl = det.length ? [[], ['Detalle de las facturas pendientes'], ['Factura', 'Albarán', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Precio €', '% IVA', 'Importe sin IVA €'],
-          ...det.flatMap(x => (x.lineas || []).map(l => ['Factura ' + x.numero + ' · ' + fechaES(x.fecha), l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0]))]
+          ...det.flatMap(x => filasAlbG(x.lineas, l => ['Factura ' + x.numero + ' · ' + fechaES(x.fecha), l.albaran || '', l.descripcion || '', l.lote || '', Number(l.cantidad) || 0, Number(l.precio) || 0, l.iva != null ? Number(l.iva) : '', Number(l.neto) || 0],
+            (t, n, c) => ['Factura ' + x.numero, '', t + ' · con IVA ' + eur(c) + ' €', '', '', '', '', n]))]
           .concat(det.some(x => hayLoteG(x.lineas)) ? [[LOTE_NOTA]] : []) : [];
         /* y cada albarán sin facturar con sus productos y su lote (Tito, 9/12/2026) */
         const da = t ? (await Promise.all((FAC.albaranes || []).map(a => albGolden(t, a.numero)))).filter(x => x && x.lineas.length) : [];
@@ -12424,7 +12426,7 @@ function pdfCopiaFactura(doc, x, nifEmp) { const M = 40; let y = 0; const c = x.
   (x.lineas || []).forEach((l, i, L) => { if (y > 765) { doc.pagina(); cab(); col(); } if (l.albaran && l.albaran !== alb) { alb = l.albaran; doc.texto(alb, M, y, 9, { neg: true, color: '#166534' }); y += 14; }
     doc.texto(String(l.descripcion || '').slice(0, 52), M + 8, y, 9.5); doc.texto(String(l.cantidad).replace('.', ','), 340, y, 9.5, { align: 'right' }); doc.texto(eur(l.precio), 420, y, 9.5, { align: 'right' }); doc.texto((l.iva != null ? Number(l.iva) : '') + ' %', 470, y, 9.5, { align: 'right' }); doc.texto(eur(l.neto), 555, y, 9.5, { align: 'right' }); y += 14;
     if (loteG(l)) partirPdf(loteG(l), 7.5, 290).forEach(t => { doc.texto(t, M + 14, y - 3, 7.5, { color: '#6b7280' }); y += 10; });
-    if (finAlbG(L, i)) { doc.linea(340, y - 8, 555, y - 8, '#d1d5db'); doc.texto(txtAlbG(SA[l.albaran]), 555, y + 2, 9, { neg: true, align: 'right', color: '#166534' }); y += 18; } });
+    if (finAlbG(L, i) && SA[l.albaran]) { doc.linea(340, y - 8, 555, y - 8, '#d1d5db'); doc.texto(txtAlbG(SA[l.albaran]), 555, y + 2, 9, { neg: true, align: 'right', color: '#166534' }); y += 18; } });
   if (y > 700) { doc.pagina(); cab(); } y += 6; doc.linea(M, y, 555, y, '#9ca3af'); y += 18;
   (x.iva || []).forEach(v => { doc.texto('Base al ' + Number(v.tipo) + ' %: ' + eur(v.base) + ' € · IVA ' + eur(v.cuota) + ' €' + (Number(v.cuota_re) ? ' · R.E. ' + eur(v.cuota_re) + ' €' : ''), 555, y, 10, { align: 'right' }); y += 15; });
   doc.texto('TOTAL ' + eur(x.total) + ' €', 555, y + 6, 14, { neg: true, align: 'right', color: '#166534' }); y += 36;
@@ -18314,6 +18316,8 @@ const hayLoteG = L => (L || []).some(l => l && l.lote);
 const sumaAlbG = L => { const S = {}; (L || []).forEach(l => { if (!l || !l.albaran || l.repetida) return; const s = S[l.albaran] = S[l.albaran] || { neto: 0, total: 0 };
   const n = l.neto != null ? Number(l.neto) : Number(l.importe) / (1 + (Number(l.iva) || 0) / 100); s.neto += n || 0; s.total += (l.importe != null ? Number(l.importe) : n * (1 + (Number(l.iva) || 0) / 100)) || 0; }); return S; };
 const finAlbG = (L, i) => L[i].albaran && (!L[i + 1] || L[i + 1].albaran !== L[i].albaran);   // ¿última línea de su albarán?
+const filasAlbG = (L, fila, suma) => { const SA = sumaAlbG(L), r = x => Math.round(x * 100) / 100;   // filas de Excel/tabla con la suma tras cada albarán
+  return (L || []).flatMap((l, i, A) => finAlbG(A, i) && SA[l.albaran] ? [fila(l), suma('Suma del albarán ' + l.albaran.replace(/^Alb\.\s*/, ''), r(SA[l.albaran].neto), r(SA[l.albaran].total))] : [fila(l)]); };
 const txtAlbG = s => 'Suma del albarán: ' + eur(s.neto) + ' € sin IVA · ' + eur(s.total) + ' € con IVA';
 /* JPG de cualquier PDF hecho por la app: se pinta el mismo PDF (pdf.js), así el JPG es igual que el PDF. Una imagen por hoja. */
 async function pdfAJpg(bytes, base) {
@@ -18330,7 +18334,8 @@ function goldenFacturaTabla(f, L) {
   const r2 = x => Math.round(x * 100) / 100, base = Number(f.base) || 0, total = Number(f.total) || 0, lt = !f.compra, v = lt ? [''] : [];
   return { info: [fechaES(f.fecha) + ' · ' + (f.cliente_nombre || '') + (f.cliente_codigo ? ' (' + f.cliente_codigo + ')' : '') + (f.borrador ? ' · BORRADOR de Golden' : ''), 'Copia de consulta sacada del histórico de Golden.'].concat(lt && hayLoteG(L) ? [LOTE_NOTA] : []),
     filas: [['Albarán', 'Código', 'Producto', ...(lt ? ['Lote (trazabilidad)'] : []), 'Cantidad', 'Precio (€)', 'Base (€)', '% IVA', 'Importe con IVA (€)'],
-      ...L.map(l => [l.albaran || '', l.producto_codigo || '', l.descripcion || '', ...(lt ? [l.lote || ''] : []), Number(l.cantidad) || 0, Number(l.precio) || 0, r2((Number(l.cantidad) || 0) * (Number(l.precio) || 0)), Number(l.iva) || 0, Number(l.importe) || 0]),
+      ...filasAlbG(L, l => [l.albaran || '', l.producto_codigo || '', l.descripcion || '', ...(lt ? [l.lote || ''] : []), Number(l.cantidad) || 0, Number(l.precio) || 0, r2((Number(l.cantidad) || 0) * (Number(l.precio) || 0)), Number(l.iva) || 0, Number(l.importe) || 0],
+        (t, n, c) => ['', '', t, ...v, '', '', n, '', c]),
       [], ['', '', 'Base imponible', ...v, '', '', base], ['', '', 'IVA', ...v, '', '', r2(total - base)], ['', '', 'TOTAL', ...v, '', '', '', '', total]],
     anchos: lt ? [14, 8, 26, 16, 8, 9, 9, 6, 11] : [16, 9, 34, 9, 9, 10, 7, 13] };
 }
