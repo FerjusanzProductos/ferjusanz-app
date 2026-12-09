@@ -264,6 +264,12 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 - **Facturas anuladas por una rectificativa (Tito, 26/11/2026)**: si a una factura pendiente le sigue un abono (rectificativa, importe negativo) del mismo cliente por el mismo importe, la factura **no es deuda** aunque Golden la siga dejando «pendiente». Caso real: Cafetería El 93 (C/ Cartagena 93), P/19508 de 279,65 € anulada con R/41 porque el local había cambiado de dueño. En la copia de la app queda con estado `AN` (anulada) y no sale en deudas, panel ni app. En Golden conviene marcarla cobrada.
 
+## Golden va un día por detrás (Tito, 09/12/2026: «Carmen los mete un día después. Tenlo en cuenta en todo esa regla»)
+- Carmen mete en Golden los albaranes de cada día **al día siguiente** de trabajo: los del lunes, el martes; los del miércoles, el jueves; los del sábado, el lunes.
+- Los **festivos y domingos no se trabaja**: no hay albaranes de ese día (p. ej. el martes 8/12/2026, Inmaculada).
+- Por eso, que en Golden falten los albaranes del **último día trabajado** es lo normal, **no un fallo ni un olvido de Carmen**. Solo se avisa si faltan los de **dos o más días trabajados** hacia atrás.
+- Vale para todo: cargas de Golden, paneles, avisos de cobro, «qué ha metido Carmen», estados de cuenta, comercial (un cliente no «ha dejado de pedir» por no tener albarán de ayer) y lo que se le diga a Tito.
+
 ## ✅ Cuándo ha pagado un cliente: LA REGLA (Tito, 8/12/2026: «que quede conciso y bien definido… quitar al máximo dudas»)
 1. **Un cobro tiene una sola fecha: el día en que el cliente paga** (da el dinero, pasa la tarjeta o hace la transferencia). **Nunca** el día en que llega al banco ni el día en que Carmen lo mete en Golden.
 2. **Tres pasos, siempre en este orden**:

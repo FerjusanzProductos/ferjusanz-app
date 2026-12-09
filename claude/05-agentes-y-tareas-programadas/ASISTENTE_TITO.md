@@ -20,3 +20,5 @@
 5. **A quién llamar**: solo el enlace a «Comercial Ferjusanz» (https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh); no repetir esa lista.
 6. Reescribir `docs/asistente.html` con el mismo diseño (cambiar solo el texto de las secciones y la fecha/hora de arriba), leer la página con Artifact `action: "read"` y publicarla pasando `url: https://claude.ai/artifact/MxB8nhUcYdC5SWVvaRmp21` (sin cambiar el icono, sin crear otra).
 7. No tocar la app, la base de datos ni el repositorio (sin commits ni push). Respuesta final (llega al móvil): lo urgente en 3 líneas + «Borradores nuevos: N» + el enlace a la página.
+
+**Golden va un día por detrás** (Tito, 09/12/2026): Carmen mete los albaranes al día siguiente de trabajo; festivos y domingos no hay. Que falte el último día trabajado no es un aviso.

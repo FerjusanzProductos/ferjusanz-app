@@ -29,3 +29,5 @@ Golden Soft 4.5.7 (TeamSystem), módulo Facturación .Net, guarda todo en **SQL 
 
 ## Tablas útiles (NET_FJS)
 `Cabecera Facturacion`/`Lineas Facturacion` (ventas: Tipo A albarán, F factura; enlace Tipo+Serie+Numero; las líneas llevan `Precio costo`), `Cabecera/Lineas Facturacion Compras`, `Clientes` (+`Direcciones`, `Personas`, `Clientes2`), `Proveedores` (+`DireccionesProv`, `PersonasProv`), `Articulos`, `Stocks`, `Tesoreria` (cobros/pagos), `TarifasProveedor`, `Movimientos Almacen`.
+
+**Golden va un día por detrás** (Tito, 09/12/2026): Carmen mete los albaranes al día siguiente de trabajo; festivos y domingos no hay. Al comprobar una carga, que falte el último día trabajado es lo normal (ver `docs/REGLAS_INTERNAS.md`).

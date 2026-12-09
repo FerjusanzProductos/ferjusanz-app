@@ -28,6 +28,9 @@ Fernando trabaja **solo desde su Samsung** (Android, Chrome). Su ordenador tiene
 3. `docs/PENDIENTES.md`: qué está pedido y qué no.
 4. Según la tarea: `docs/FUNCIONALIDADES.md`, `docs/OPERATIVA.md`, `docs/HISTORIAL.md` y `supabase/functions/harvey/LEEME.md`.
 
+## Golden va un día por detrás (Tito, 09/12/2026)
+Carmen mete los albaranes en Golden **al día siguiente** de trabajo, y festivos y domingos no se trabaja. Que falte el último día trabajado es normal: no avisar de ello ni sacar conclusiones. Ver `docs/REGLAS_INTERNAS.md`.
+
 ## Dónde está todo
 - **Mapa de Claude en la empresa** (una carpeta por área, con qué hace Claude en cada una): `claude/LEEME.md`. Textos para empezar chats: `claude/08-textos-para-empezar-chats/`.
 - **Repositorio maestro: GitLab** `https://gitlab.com/ferjusanz-productos/ferjusanz-app.git` (rama `main`).
