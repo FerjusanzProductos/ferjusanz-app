@@ -45,10 +45,13 @@ CONFIRMADOS = (" with g as (select *, case when nota ~* 'dat[aá]fono|tarjeta' t
 # Cómo paga cada cliente, según Carmen (dudas tipo 'cliente_pago', 9/12/2026): 'datafono'/'mezcla' = cliente de datáfono;
 # 'efectivo'/'transferencia'/'recibo' = sus albaranes no van en el datáfono.
 import functools
+# Clientes que, según Tito, pagan SIEMPRE con tarjeta: cuentan como de datáfono y, si el banco no da otra cosa, sus albaranes se apuntan
+# con datáfono (fuente 'tito'; lo del banco manda y lo pisa). Tito, 09/12/2026: «del vicens lo sé 100%».
+TARJETA_TITO = {'VICENS': 'Tito 09/12/2026: Vicens paga siempre con tarjeta'}
 @functools.lru_cache(None)
 def pago_clientes():
     r = q("select datos->>'cliente' c, respuesta from dudas where tipo = 'cliente_pago' and respuesta is not null and respuesta <> 'no_se'")
-    return {x['c'] for x in r if x['respuesta'] in ('datafono', 'mezcla')}, {x['c'] for x in r if x['respuesta'] in ('efectivo', 'transferencia', 'recibo')}
+    return {x['c'] for x in r if x['respuesta'] in ('datafono', 'mezcla')} | set(TARJETA_TITO), {x['c'] for x in r if x['respuesta'] in ('efectivo', 'transferencia', 'recibo')}
 
 def cargar():
     tpv = q("select fecha, importe, concepto from banco_movimientos where importe > 0 and concepto ~ 'ON [0-9]{9} [0-9]{4}'")
@@ -184,14 +187,22 @@ def main():
     if arg('--excel'): excel(arg('--excel'), lun, dom, filas, clientes, len(liqs), len(ident), pI)
     if '--guardar' in sys.argv: guardar(liqs, ident, nom, seg_ti)
 
+TITO = ''.join(f" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota)"
+               f" select serie, numero, cliente_codigo, 'datafono', fecha, total, 'tito', '{n}' from golden_albaranes"
+               f" where upper(cliente_codigo) = '{c}' and total > 0 and fecha >= '{DESDE}' on conflict (serie, numero) do nothing;" for c, n in TARJETA_TITO.items())
+
 def guardar(liqs, ident, nom, seg_ti=()):
-    """albaran_pagos (fuente 'banco'): albaranes de cobros «seguros» de UN solo cliente. Se rehace entero cada vez; el banco manda sobre lo
-    que se haya contestado. Lo de varios clientes NO se reparte (REGLAS_INTERNAS: se pregunta): va a «dudas» con la propuesta.
+    """albaran_pagos (fuente «banco»): albaranes de cobros «seguros» (un solo reparto posible con clientes de datáfono). Se rehace entero cada vez; el banco manda sobre lo
+    que se haya contestado. Lo que cuadra de varias maneras no se apunta.
     dudas: cobros de las 2 últimas semanas sin dueño claro, menos los días que Golden aún no tiene (va un día por detrás)."""
     e = lambda v: "'" + str(v).replace("'", "''") + "'"
-    uno = {i: g for i, (g, niv) in ident.items() if niv == 'seguro' and len({p['cli'] for p in g}) == 1}
+    # Tito, 09/12/2026 («Sí. Para todos en general»): también los de varios clientes de datáfono si solo cuadran de UNA manera
+    # (28 cobros así contra 0 en el placebo de otras semanas).
+    uno = {i: g for i, (g, niv) in ident.items() if niv == 'seguro'}
+    veces_alb = collections.Counter((s, n) for g in uno.values() for p in g for s, n, t in p.get('refs', []))
+    # un albarán que sale en dos cobros (suelto y dentro de su factura) es dudoso: no se apunta
     filas = [f"({e(s)},{e(n)},{e(p['cli'])},'datafono','{liqs[i]['dia']}',{t},{e(liqs[i]['ap'][-3:])},'banco')"
-             for i, g in uno.items() for p in g for s, n, t in p.get('refs', [])]
+             for i, g in uno.items() for p in g for s, n, t in p.get('refs', []) if veces_alb[(s, n)] == 1]
     ti = [f"({e(a['serie'])},{e(a['numero'])},{e(m['codigo'])},'transferencia','{m['fecha']}',{a['total']},'banco','Cuadra por importe con la transferencia del {D(m['fecha']):%d/%m}')"
           for m, al in seg_ti for a in al]
     ti_sql = (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, fuente, nota) values " + ','.join(ti) +
@@ -202,7 +213,7 @@ def guardar(liqs, ident, nom, seg_ti=()):
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, cliente_codigo = excluded.cliente_codigo,"
       " aparato = null, fuente = 'banco', duda_id = null, nota = null;" + ti_sql + (" insert into albaran_pagos (serie, numero, cliente_codigo, medio, fecha, importe, aparato, fuente) values " + ','.join(filas) +
       " on conflict (serie, numero) do update set medio = excluded.medio, fecha = excluded.fecha, importe = excluded.importe, aparato = excluded.aparato,"
-      " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + ";" + CONFIRMADOS + " commit;")
+      " cliente_codigo = excluded.cliente_codigo, fuente = 'banco', duda_id = null, nota = null" if filas else '') + ";" + CONFIRMADOS + TITO + " commit;")
     # tpv_cobros: todos los cobros del datáfono con su cliente, para el informe de Jorge (se rehace entero)
     tc, visto = [], set()
     for i, L in enumerate(liqs):
