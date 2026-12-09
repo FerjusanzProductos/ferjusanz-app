@@ -5774,10 +5774,11 @@ function sifBajarPdf(d) {
 function sifBajarXlsx(d) {
   const f = d.f, c = f.cliente || {}, nom = (f.tipo === 'rectificativa' ? 'Rectificativa ' : 'Factura ') + f.codigo;
   bajarXlsx(nom.replace(' ', '_'), nom, [[nom + (f.prueba ? ' · PRUEBA, SIN VALOR FISCAL' : '') + (d.anul ? ' · ANULADA' : '')], ['Fecha', f.fecha], ['Cliente', c.nombre || ''], ['NIF', c.nif || ''], ['Dirección', [c.direccion, c.codigo_postal, c.localidad].filter(Boolean).join(' ')], ['Forma de pago', SIF_FORMA_TXT[f.forma_pago] || f.forma_pago], f.rectifica_codigo ? ['Rectifica a', f.rectifica_codigo + (f.motivo ? ' · ' + f.motivo : '')] : [], [],
-    ['Albarán', 'Código', 'Producto', 'Cantidad', 'Unidad', 'Precio (€)', 'Base (€)', '% IVA', 'Cuota IVA (€)', 'Recargo (€)', 'Total (€)'],
-    ...d.L.map(l => [l.albaran || '', l.codigo || '', l.descripcion, Number(l.cantidad), l.unidad || '', Number(l.precio), Number(l.base), Number(l.tipo_iva), Number(l.cuota_iva), Number(l.cuota_re) || 0, Number(l.total)]),
-    [], ...d.I.map(i => ['', '', 'IVA ' + num(i.tipo_iva) + ' %', '', '', '', Number(i.base), Number(i.tipo_iva), Number(i.cuota_iva), Number(i.cuota_re) || 0]),
-    ['', '', 'TOTAL', '', '', '', Number(f.base), '', Number(f.cuota_iva), Number(f.cuota_re) || 0, Number(f.total)]], 8);
+    /* Lote (trazabilidad), el mismo texto que la factura en pantalla y en PDF (Tito, 9/12/2026: en el Excel no salía) */
+    ['Albarán', 'Código', 'Producto', 'Lote (trazabilidad)', 'Cantidad', 'Unidad', 'Precio (€)', 'Base (€)', '% IVA', 'Cuota IVA (€)', 'Recargo (€)', 'Total (€)'],
+    ...d.L.map(l => [l.albaran || '', l.codigo || '', l.descripcion, sifLote(d, l).replace(/^Lote: /, ''), Number(l.cantidad), l.unidad || '', Number(l.precio), Number(l.base), Number(l.tipo_iva), Number(l.cuota_iva), Number(l.cuota_re) || 0, Number(l.total)]),
+    [], ...d.I.map(i => ['', '', 'IVA ' + num(i.tipo_iva) + ' %', '', '', '', '', Number(i.base), Number(i.tipo_iva), Number(i.cuota_iva), Number(i.cuota_re) || 0]),
+    ['', '', 'TOTAL', '', '', '', '', Number(f.base), '', Number(f.cuota_iva), Number(f.cuota_re) || 0, Number(f.total)]], 8);
 }
 /* Semana (lunes a domingo) de una fecha AAAA-MM-DD, cortada al mes de esa fecha: [desde, hasta] */
 function sifSemana(f) {
