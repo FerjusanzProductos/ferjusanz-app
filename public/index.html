@@ -7296,7 +7296,20 @@ async function vistaEscritorio(tab) {
     h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', onclick: conSel(r => mandarDeCodigo(r.codigo)) }, '📤 Mandarle lo que debe (su estado de cuenta)'),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: () => { LS.set('fj_deudas_modo', 'clientes'); go('deudas'); } }, '📣 Quién debe y avisos'),
     h('span', { class: 'sub' }, 'Pulsa una línea y «📤 Mandarle», o doble clic: abre su estado de cuenta con WhatsApp Business, Gmail y «Más opciones».')) : null;
+  /* La lupa de Golden (Tito, 9/12/2026: «quiero que esté lo de la lupita porque es lo que está acostumbrada a hacer»): abre una ventana, escribe y al pulsar uno (o Intro si sale uno solo) abre su ficha. */
+  function lupaDesk() {
+    const inp = h('input', { type: 'search', placeholder: 'Escribe nombre, código, NIF, teléfono…', style: 'width:100%;font-size:16px' }), res = h('div', { style: 'max-height:55vh;overflow:auto;margin-top:8px' });
+    const cs = T.cols.slice(0, 4); let hits = [], cerrar = null;
+    const elige = r => { cerrar(); selR = r; T.abre(r); };
+    const pintaL = () => { const q = sinTilde(inp.value.trim()); hits = q ? filas.filter(r => sinTilde(T.cols.map(c => val(r, c)).join(' ')).includes(q)).slice(0, 200) : [];
+      res.replaceChildren(!q ? h('p', { class: 'sub' }, 'Escribe una parte del nombre, el código, el NIF o el teléfono.' + (T.fechas ? ' Busca entre las fechas «Desde» y «Hasta» de la lista.' : '')) : !hits.length ? h('p', { class: 'sub' }, 'No sale ninguno con «' + inp.value.trim() + '».' + (T.fechas ? ' Si es de otras fechas, cambia «Desde» y «Hasta» y vuelve a buscar.' : '')) :
+        h('table', { style: 'width:100%;border-collapse:collapse' }, h('tbody', {}, ...hits.map(r => h('tr', { style: 'cursor:pointer;border-bottom:1px solid #ddd', title: 'Pulsa para abrir', onclick: () => elige(r) }, ...cs.map(c => h('td', { style: 'padding:6px 4px' }, val(r, c))))))),
+        hits.length ? h('p', { class: 'sub' }, hits.length + (hits.length === 200 ? '+ ' : ' ') + 'encontrados · pulsa uno para abrir su ficha' + (hits.length === 1 ? ' (o Intro)' : '')) : null); };
+    inp.oninput = debounce(pintaL, 120); inp.onkeydown = e => { if (e.key === 'Enter') { pintaL(); if (hits.length === 1) elige(hits[0]); } };
+    cerrar = hoja('🔍 Buscar ' + (T.ficha ? T.ficha.nombre : 'en ' + T.t.toLowerCase()), h('div', {}, inp, res)); pintaL(); setTimeout(() => inp.focus(), 50);
+  }
   const accs = T.ficha ? h('div', { class: 'vt accs', style: 'gap:6px;flex-wrap:wrap' },
+    h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', title: 'Buscar como en Golden', onclick: lupaDesk }, '🔍 Buscar'),
     h('button', { class: 'guardar', style: 'min-height:34px;padding:4px 12px', onclick: () => fichaDesk(null) }, '➕ Nuevo ' + T.ficha.nombre),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(fichaDesk) }, '✏️ Abrir / modificar'),
     h('button', { style: 'min-height:34px;padding:4px 12px', onclick: conSel(bajaDesk) }, bajas ? '✅ Volver a dar de alta' : '🚫 Dar de baja'),
@@ -7331,7 +7344,7 @@ async function vistaEscritorio(tab) {
     if (F.tabla === 'productos') { productosCache = null; try { localStorage.removeItem(PRE + 'fj_wa_prod'); } catch (e) { } } if (F.tabla === 'clientes') { _deskCli = null; clientesCache = null; }
     selR = null; toast(bajas ? 'Dado de alta otra vez' : 'Dado de baja', 'ok'); carga();
   }
-  const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, busca), exp);
+  const vt = h('div', { class: 'vt' }, T.t + (bajas ? ' · DADOS DE BAJA' : ''), T.fechas ? h('label', {}, 'Desde ', desde) : null, T.fechas ? h('label', {}, 'Hasta ', hasta) : null, h('label', { style: 'margin-left:auto' }, h('button', { type: 'button', title: 'Buscar como en Golden', style: 'min-height:26px;padding:0 8px;cursor:pointer', onclick: lupaDesk }, '🔍'), busca), exp);
   const guiaBox = h('div', {}); const verGuia = () => deskGuia(guiaBox);
   salirPC();
   $app.replaceChildren(h('div', { class: 'desk' },
