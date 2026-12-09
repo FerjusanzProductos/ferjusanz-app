@@ -1134,3 +1134,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 ## 09/12/2026 · Reseñas y Zapier
 - Tito preguntó para qué se usa Zapier: publica solo cada guía nueva de la web en la ficha de Google (unas 20 desde el 28/11) y es la vía para contestar reseñas. La prueba gratis acaba el 11/12 (falta decidir).
 - Con su «sí», contestadas las 3 reseñas de 5★ del 7-8/12 (Ismael Khalaf, Luis Ortiz, José Antonio García). 12 reseñas, todas contestadas. El asistente de cada mañana trae ya escrita la respuesta de cada reseña nueva.
+
+- **09/12/2026 · Respuestas comerciales**: la Residencia Don Bosco (Mensajeros de la Paz) contestó que las compras están centralizadas en su central (91 364 39 40). Contestado en el hilo pidiendo el contacto de compras; apuntado en prospectos (próximo contacto 11/12) y aviso a Tito por Jarvis.
