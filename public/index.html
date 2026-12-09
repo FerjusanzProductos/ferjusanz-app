@@ -1369,8 +1369,11 @@ function esPlano(o, n = 0) { if (o == null || ['string', 'number', 'boolean'].in
    único se rellenan solos; lo demás (ventanas encima, campos sin nombre) se enseña en «📝 Lo que estabas escribiendo» para copiarlo. Nunca se
    rellena un campo «por posición»: en una lista que cambia acabaría en la fila equivocada. */
 const TOCADOS = new Set();
-const campoBorr = el => el && el.matches && el.matches('input, textarea, select') && !['password', 'file', 'hidden', 'button', 'submit', 'reset', 'image'].includes(el.type)
-  && !String(el.placeholder || '').startsWith('Buscar') && el.autocomplete !== 'one-time-code';
+const campoBorr = el => el && el.matches && el.matches('input, textarea, select') && !(el.type === 'password' ? (el.__secreto = true) : el.__secreto) && !['password', 'file', 'hidden', 'button', 'submit', 'reset', 'image'].includes(el.type)
+  && !String(el.placeholder || '').startsWith('Buscar') && !/password|one-time-code/i.test(el.getAttribute('autocomplete') || '') && !/contrase|clave|pin\b|token|secret/i.test((el.name || '') + ' ' + (el.placeholder || '') + ' ' + (el.getAttribute('aria-label') || ''));   /* contraseñas nunca, ni con «Mostrar» (revisor) */
+/* solo textos se rellenan solos: cantidades, precios, cobros, fechas, desplegables y casillas guardan al cambiar y podrían pisar datos (revisor) */
+const esTexto = el => (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && ['text', 'email', 'tel', 'url', 'search', ''].includes(el.getAttribute('type') || ''))) && !/numeric|decimal/.test(el.inputMode || '');
+document.addEventListener('focusin', e => { const el = e.target; if (campoBorr(el) && !TOCADOS.has(el)) el.__orig = el.value; }, true);   /* el valor que tenía antes de tocarlo */
 document.addEventListener('input', e => { if (campoBorr(e.target)) TOCADOS.add(e.target); }, true);
 document.addEventListener('change', e => { if (campoBorr(e.target)) TOCADOS.add(e.target); }, true);
 /* al pulsar guardar / enviar / crear… lo de ese bloque ya no es un borrador */
@@ -1385,9 +1388,10 @@ function borrEtiqueta(el) { const l = el.getAttribute('aria-label') || el.placeh
   return String(l).replace(/\s+/g, ' ').trim().slice(0, 70); }
 function borradores() {
   const out = [];
-  TOCADOS.forEach(el => { if (!el.isConnected || out.length >= 30) return; const val = el.type === 'checkbox' || el.type === 'radio' ? el.checked : String(el.value || '').slice(0, 5000);
+  TOCADOS.forEach(el => { if (!el.isConnected || out.length >= 30 || !campoBorr(el) || !esTexto(el)) return; const val = String(el.value || '').slice(0, 5000), o = String(el.__orig == null ? '' : el.__orig).slice(0, 5000);
+    if (val === o || !val.trim()) return;   /* sin cambios o vacío: nada que recuperar */
     const en = el.closest('.overlay') ? 'hoja' : el.closest('main') ? 'main' : 'otro';
-    out.push({ k: en === 'main' ? borrClave(el) : null, en, l: borrEtiqueta(el), val, t: el.tagName === 'TEXTAREA' ? 'textarea' : el.type || 'text' }); });
+    out.push({ k: en === 'main' ? borrClave(el) : null, en, l: borrEtiqueta(el), val, o, t: el.tagName === 'TEXTAREA' ? 'textarea' : 'text' }); });
   return out;
 }
 function guardaUltima() {
@@ -1402,7 +1406,7 @@ function reponerUltima(soloEscrito) {
   const u = LS.get('fj_ultima', null); LS.set('fj_ultima', null);   /* si esa pantalla fallara al abrir, la próxima vez se empieza en Inicio */
   if (!u || !state.user || !state.perfil || u.uid !== state.user.id || !(Date.now() - u.t < ULTIMA_MS) || hoy(new Date(u.t)) !== hoy()) return;   /* solo el mismo día: con fechas de ayer y el modo reparto del día no se mezcla (revisor) */
   let enPantalla = state.view === u.v;
-  if (soloEscrito) enPantalla = false;
+  if (soloEscrito || u.v === 'modoreparto' || MR.dentro()) enPantalla = false;   /* en el modo reparto no se rellena nada solo: se ofrece para copiar */
   else if (!enPantalla && u.v && u.v !== 'inicio' && u.v !== 'modoreparto' && !MR.dentro()) {
     go(u.v, u.p || {});
     if (state.view === u.v) { enPantalla = true; if (u.u && typeof u.u === 'object') { state.ui = u.u; render(); } navRestaura({ y: u.y, q: u.q }); }
@@ -1416,12 +1420,14 @@ function reponerBorradores(b, enPantalla) {
       : [...m.querySelectorAll('input, textarea, select')].filter(e => campoBorr(e) && 'l:' + e.tagName + '|' + (e.type || '') + '|' + borrEtiqueta(e) === k); return l.length === 1 ? l[0] : null; };
   const paso = () => {
     if (enPantalla) for (let i = pend.length - 1; i >= 0; i--) { const d = pend[i]; if (d.en !== 'main' || !d.k) continue; const el = buscaEl(d.k); if (!el) continue;
-      pend.splice(i, 1); if (TOCADOS.has(el) || document.activeElement === el) continue;   /* ya lo está tocando: no se le pisa */
-      if (typeof d.val === 'boolean') { if (el.checked === d.val) continue; el.checked = d.val; } else { if (el.value === d.val) continue; el.value = d.val; if (el.value !== d.val) continue; }
-      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); puestos++; }
+      if (!esTexto(el) || typeof d.val !== 'string') continue;   /* se queda para copiar */
+      if (TOCADOS.has(el) || document.activeElement === el) { pend.splice(i, 1); continue; }   /* ya lo está tocando: no se le pisa */
+      if (el.value === d.val) { pend.splice(i, 1); continue; }
+      if (el.value !== (d.o || '')) continue;   /* el dato ha cambiado desde entonces (lo cambió otro): no se pisa, se ofrece para copiar */
+      pend.splice(i, 1); el.value = d.val; el.dispatchEvent(new Event('input', { bubbles: true })); puestos++; }   /* solo «input», nunca «change» (revisor) */
     if (enPantalla && pend.some(d => d.en === 'main' && d.k) && ++n < 40) { setTimeout(paso, 250); return; }   /* la pantalla carga sus datos después: hasta ~10 s */
     if (puestos) toast('↩️ He vuelto a poner lo que estabas escribiendo. Revísalo y pulsa «Guardar».', 'ok', 8000);
-    const resto = pend.filter(d => typeof d.val === 'string' && d.val.trim().length >= 2 && ['textarea', 'text', 'email', 'tel', 'url', 'search'].includes(d.t));
+    const resto = pend.filter(d => typeof d.val === 'string' && d.val.trim().length >= 2);
     if (resto.length) mostrarRecuperado(resto);
   };
   setTimeout(paso, 300);
