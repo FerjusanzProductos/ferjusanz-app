@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Almacén con cámara: cuentas con 5 productos</title>
-<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas solo con patata, tomate, naranja, limón y huevos. Muestra el margen por día, semana y mes, tres escenarios de ahorro comprando mejor y cuánto tarda en pagarse el alquiler. Hoja de números sencilla para leer en el móvil.">
+<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas con patata, tomate, cebolla, naranja, limón y ajo. Muestra cuánto se ahorra al día, a la semana y al mes comprando 5 céntimos más barato el kilo, y cuánto tarda en pagarse el alquiler y la entrada. Hoja de números sencilla para leer en el móvil.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: claro y honesto, para convencer con números, no con promesas
@@ -38,64 +38,38 @@ ul{padding-left:20px}li{margin:6px 0}
 .box{background:var(--card);padding:12px 16px;border-radius:10px}
 </style></head><body>
 <div class="band">
-<h1>El almacén se paga si compramos 7,5 céntimos el kilo más barato</h1>
-<p class="lead">Cuentas hechas <b>solo</b> con patata agria, tomate (Rambo y pera), naranja de zumo, limón y huevos, con lo comprado y vendido en Golden del 2 de enero al 4 de diciembre de 2026 (48 semanas). Previsión: seguir vendiendo lo mismo, sin contar clientes nuevos.</p>
-
-<h2>Lo que ya dejan hoy estos 5 productos</h2>
+<h1>Con 5 céntimos menos el kilo, el almacén se paga solo</h1>
+<p class="lead">Supuesto único: compramos <b>5 céntimos más barato cada kilo</b> de patata agria, tomate, cebolla, naranja, limón y ajo. Cantidades: lo comprado en Golden de enero a noviembre de 2026. Se trabaja de lunes a sábado. Alquiler: 1.500 € al mes, con la luz incluida.</p>
+<h2>Lo que se ahorra</h2>
 <div class="k">
-<div><b>543 €</b><span>de margen al día (6 días a la semana)</span></div>
-<div><b>3.257 €</b><span>de margen a la semana</span></div>
-<div><b>14.086 €</b><span>de margen al mes</span></div>
-<div><b>33.216 €</b><span>vendidos al mes</span></div>
+<div><b>73 €</b><span>al día</span></div>
+<div><b>435 €</b><span>a la semana</span></div>
+<div><b>1.886 €</b><span>al mes</span></div>
 </div>
-<p class="note">Margen = lo vendido menos lo que costó la mercancía. Cada mes se compran unos 26.400 kg de patata agria, 3.460 kg de tomate, 2.370 kg de naranja, 1.200 kg de limón y 820 unidades de huevos (como se apuntan en Golden).</p>
-
-<h2>Cuánto se ahorraría al mes con la cámara</h2>
-<div class="bars" id="bars"></div>
-<p class="note">La raya roja son los 2.500 € al mes del almacén.</p>
-
+<h2>Lo que queda después del alquiler</h2>
+<div class="k">
+<div><b>21 días</b><span>de trabajo para pagar el alquiler del mes (3 semanas y media)</span></div>
+<div><b>+386 €</b><span>de beneficio al mes, ya pagado el alquiler</span></div>
+<div><b>+89 €</b><span>de beneficio a la semana, ya pagado el alquiler</span></div>
+</div>
+<h2>Los 2.500 € de entrada</h2>
+<div class="k">
+<div><b>6 semanas</b><span>si se usa todo el ahorro (34 días de trabajo)</span></div>
+<div><b>6 meses y medio</b><span>si se paga solo con lo que sobra tras el alquiler (28 semanas)</span></div>
+</div>
+<h2>De dónde sale el ahorro</h2>
 <div class="scroll"><table>
-<thead><tr><th>Escenario</th><th>Al día</th><th>A la semana</th><th>Al mes</th><th>Menos 2.500 €</th><th>Días para pagar 2.500 €</th></tr></thead>
-<tbody id="tb"></tbody></table></div>
-
-<h2>De dónde sale cada escenario</h2>
-<ul>
-<li><b>Prudente</b> (lo que teme tu padre): no compramos más barato que hoy; solo comprar siempre al proveedor que ese mismo mes ya nos lo dio más barato (sale de las facturas de compra de Golden).</li>
-<li><b>Medio</b>: con cámara se puede guardar género 1-2 semanas, así que se compra en los días baratos. Se calcula con el precio de los días más baratos de cada mes (la cuarta parte más barata de nuestras compras), no con el mínimo.</li>
-<li><b>Bueno</b>: lo anterior más 3 céntimos menos el kilo de patata por comprar tráiler completo. Ese precio <b>no está confirmado</b>: hay que pedírselo a Ibérica Patatas y a otros dos.</li>
-</ul>
-
-<h2>Ahorro por producto al mes</h2>
-<div class="scroll"><table>
-<thead><tr><th>Producto</th><th>Precio medio hoy</th><th>Prudente</th><th>Medio</th></tr></thead>
-<tbody id="tp"></tbody></table></div>
-<p class="note">Casi todo el ahorro está en la patata y el tomate. Naranja, limón y huevos apenas mueven la cuenta.</p>
-
-<h2>Si los 2.500 € son un pago único</h2>
-<p>Se recuperan en <b>unos 2 meses</b> en el escenario prudente y en <b>1 mes</b> en el medio.</p>
-
-<h2>El mes de prueba</h2>
-<div class="box">
-<p>Para salir de dudas, el primer mes se mide una sola cosa: <b>el precio medio al que compramos cada producto</b> frente al de este año. Para cubrir 2.500 € hay que bajar de media <b>7,5 céntimos el kilo</b> (contando la patata, 9,5 céntimos si solo ahorramos en patata).</p>
-<p>Precios de este año a batir: patata agria 0,362 €/kg · tomate Rambo 1,520 · tomate pera 1,220 · naranja zumo 0,752 · limón 1,401 · huevos 2,274.</p>
+<thead><tr><th>Producto</th><th>Kilos al mes</th><th>Ahorro al mes</th></tr></thead>
+<tbody>
+<tr><td>Patata agria</td><td>26.417</td><td>1.321 €</td></tr>
+<tr><td>Tomates (todos)</td><td>4.165</td><td>208 €</td></tr>
+<tr><td>Cebollas (sin pelar)</td><td>3.203</td><td>160 €</td></tr>
+<tr><td>Naranjas</td><td>2.611</td><td>131 €</td></tr>
+<tr><td>Limones</td><td>1.204</td><td>60 €</td></tr>
+<tr><td>Ajos (sin pelar)</td><td>126</td><td>6 €</td></tr>
+<tr><td><b>Total</b></td><td><b>37.726</b></td><td><b>1.886 €</b></td></tr>
+</tbody></table></div>
+<p class="note">La patata es el 70 % del ahorro. Los huevos no van por kilos y no se cuentan. Es el escenario más bajo: si la patata baja 7-10 céntimos con el tráiler, el ahorro sube mucho (cada céntimo más en patata son 264 € al mes).</p>
+<p class="note">Datos: facturas de compra de Golden, enero a noviembre de 2026. Cálculo del 10/12/2026.</p>
 </div>
-
-<h2>Lo que no está en la cuenta</h2>
-<ul>
-<li>A favor: menos género tirado, menos viajes de compra cada día, poder servir a más clientes y el resto de productos que también irían a la cámara.</li>
-<li>En contra: la luz de la cámara, el seguro y las horas de mover el género. No tengo esas cifras.</li>
-</ul>
-<p class="note">Datos: facturas de venta y de compra de Golden. Cálculo del 10/12/2026.</p>
-</div>
-<script>
-{
-const S=[["Prudente",1248,"var(--o)"],["Medio",2411,"var(--g)"],["Bueno",3203,"var(--g)"]];
-const eu=n=>n.toLocaleString('es-ES',{maximumFractionDigits:0})+' €';
-const max=3500;
-document.getElementById('bars').innerHTML=S.map(([n,v,c])=>`<div class="bar"><p><b>${n}</b><span>${eu(v)} al mes</span></p><div class="trk"><div class="fill" style="width:${v/max*100}%;background:${c}"></div><div class="goal" style="left:${2500/max*100}%"></div></div></div>`).join('');
-document.getElementById('tb').innerHTML=S.map(([n,v])=>{const d=v-2500;return `<tr><td>${n}</td><td>${eu(v/26)}</td><td>${eu(v*12/52)}</td><td>${eu(v)}</td><td class="${d>=0?'pos':'neg'}">${d>=0?'+':''}${eu(d)}</td><td>${Math.round(2500/(v/26))}</td></tr>`}).join('');
-const P=[["Patata agria","0,362 €/kg",595,1283],["Tomate Rambo","1,520 €/kg",449,619],["Tomate pera","1,220 €/kg",150,350],["Limón","1,401 €/kg",24,66],["Naranja zumo","0,752 €/kg",21,56],["Huevos","2,274 €/u",9,38]];
-document.getElementById('tp').innerHTML=P.map(([n,p,a,b])=>`<tr><td>${n}</td><td>${p}</td><td>${eu(a)}</td><td>${eu(b)}</td></tr>`).join('');
-}
-</script>
 </body></html>
