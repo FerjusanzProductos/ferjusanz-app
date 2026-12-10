@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Almacén con cámara: cuentas con 5 productos</title>
-<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas con patata, tomate, cebolla, naranja, limón y ajo. Muestra cuánto se ahorra al día, a la semana y al mes comprando 5 céntimos más barato el kilo, frente a los 2.500 € al mes que cuesta la cámara. Hoja de números sencilla para leer en el móvil.">
+<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas con patata, tomate, cebolla, naranja, limón y ajo. Muestra lo que se gana a la semana y al mes, a cuánto hay que comprar cada producto 10 céntimos más barato y a cuánto se vende, con precios de compra y venta actuales, frente a los 2.500 € al mes que cuesta la cámara. Hoja de números sencilla para leer en el móvil.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: claro y honesto, para convencer con números, no con promesas
@@ -36,37 +36,32 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 .pos{color:var(--g);font-weight:700}.neg{color:var(--r);font-weight:700}
 ul{padding-left:20px}li{margin:6px 0}
 .box{background:var(--card);padding:12px 16px;border-radius:10px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:11em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:10.5em;margin-inline-start:-11em;color:var(--mut)}.stack td:empty{display:none}}
 </style></head><body>
 <div class="band">
-<h1>La cámara cuesta 2.500 € al mes: se paga si compramos 7 céntimos más barato el kilo</h1>
-<p class="lead">2.500 € al mes con todo incluido (luz y demás), sin nada más que pagar. Cantidades: lo comprado en Golden de enero a noviembre de 2026 de patata agria, tomate, cebolla, naranja, limón y ajo (37.726 kg al mes). Se trabaja de lunes a sábado. La cámara cuesta <b>577 € a la semana</b>, <b>96 € por día de trabajo</b>.</p>
-<h2>Según cuánto más barato compremos el kilo</h2>
-<div class="scroll"><table>
-<thead><tr><th>Más barato el kilo</th><th>Ahorro a la semana</th><th>Queda a la semana</th><th>Queda al mes</th><th>Días de trabajo para pagar el mes</th></tr></thead>
-<tbody>
-<tr><td>5 céntimos</td><td>435 €</td><td class="neg">−142 €</td><td class="neg">−614 €</td><td>34 (no llega: el mes tiene 26)</td></tr>
-<tr><td>7 céntimos</td><td>609 €</td><td class="pos">+32 €</td><td class="pos">+141 €</td><td>25</td></tr>
-<tr><td>10 céntimos</td><td>871 €</td><td class="pos">+294 €</td><td class="pos">+1.273 €</td><td>17</td></tr>
-</tbody></table></div>
-<p class="note">Se queda en paz con 6,6 céntimos menos el kilo de media.</p>
-<h2>A cuánto hay que comprar para sacar 10 céntimos el kilo</h2>
-<div class="scroll"><table>
-<thead><tr><th>Producto</th><th>Kilos al mes</th><th>Precio medio hoy</th><th>Hay que comprar a</th><th>Ahorro al mes</th></tr></thead>
-<tbody><tr><td>Patata agria</td><td>26.417</td><td>0,362 €</td><td><b>0,26 €</b></td><td>2.642 €</td></tr><tr><td>Tomate Rambo</td><td>1.766</td><td>1,52 €</td><td><b>1,42 €</b></td><td>177 €</td></tr><tr><td>Tomate pera</td><td>1.697</td><td>1,22 €</td><td><b>1,12 €</b></td><td>170 €</td></tr><tr><td>Cebolla gorda</td><td>2.831</td><td>0,48 €</td><td><b>0,38 €</b></td><td>283 €</td></tr><tr><td>Naranja de zumo</td><td>2.371</td><td>0,75 €</td><td><b>0,65 €</b></td><td>237 €</td></tr><tr><td>Limón</td><td>1.204</td><td>1,40 €</td><td><b>1,30 €</b></td><td>120 €</td></tr><tr><td>Otros tomates, cebollas, naranja de mesa y ajos</td><td>1.419</td><td>—</td><td>10 cts menos</td><td>141 €</td></tr><tr><td><b>Total</b></td><td><b>37.726</b></td><td></td><td></td><td><b>3.770 €</b></td></tr></tbody></table></div>
-<p class="note">Con 10 céntimos: 3.770 € ahorrados al mes, 871 € a la semana, 145 € al día. Pagada la cámara, quedan 1.270 € al mes (293 € a la semana) y la cámara se paga en 17 días de trabajo.</p>
-<h2>De dónde sale el ahorro</h2>
-<div class="scroll"><table>
-<thead><tr><th>Producto</th><th>Kilos al mes</th><th>Ahorro al mes a 5 céntimos</th></tr></thead>
-<tbody>
-<tr><td>Patata agria</td><td>26.417</td><td>1.321 €</td></tr>
-<tr><td>Tomates (todos)</td><td>4.165</td><td>208 €</td></tr>
-<tr><td>Cebollas (sin pelar)</td><td>3.203</td><td>160 €</td></tr>
-<tr><td>Naranjas</td><td>2.611</td><td>131 €</td></tr>
-<tr><td>Limones</td><td>1.204</td><td>60 €</td></tr>
-<tr><td>Ajos (sin pelar)</td><td>126</td><td>6 €</td></tr>
-<tr><td><b>Total</b></td><td><b>37.726</b></td><td><b>1.886 €</b></td></tr>
-</tbody></table></div>
-<p class="note">La patata es el 70 % del ahorro: cada céntimo más barato en patata son 264 € al mes. Los huevos no van por kilos y no se cuentan.</p>
-<p class="note">Datos: facturas de compra de Golden, enero a noviembre de 2026. Cálculo del 10/12/2026.</p>
+<h1>Comprando 10 céntimos más barato, la cámara se paga en 17 días y sobran 1.279 € al mes</h1>
+<p class="lead">Precios de <b>ahora</b>: compra, media del 21/11 al 5/12; venta, media del 21/11 al 7/12 (Golden). Cantidades: media semanal del año (enero a noviembre). Cámara: 2.500 € al mes con todo incluido. Se trabaja de lunes a sábado. Huevos comprados a 1,90 €.</p>
+<h2>A la semana</h2>
+<div class="k">
+<div><b>3.874 €</b><span>ganamos hoy con estos productos</span></div>
+<div><b>4.746 €</b><span>ganaríamos comprando 10 céntimos más barato</span></div>
+<div><b>−577 €</b><span>lo que cuesta la cámara</span></div>
+<div><b>+295 €</b><span>de más que hoy, ya pagada la cámara</span></div>
 </div>
+<h2>Al mes</h2>
+<div class="k">
+<div><b>3.779 €</b><span>de ahorro en la compra</span></div>
+<div><b>+1.279 €</b><span>de más que hoy, ya pagada la cámara</span></div>
+<div><b>17 días</b><span>de trabajo para pagar el mes de cámara (el mes tiene 26)</span></div>
+<div><b>145 €</b><span>de ahorro por día de trabajo (la cámara cuesta 96 €)</span></div>
+</div>
+<h2>Producto por producto</h2>
+<table class="stack">
+<thead><tr><th>Producto</th><th>Compramos a la semana</th><th>Compramos hoy a</th><th>Hay que comprar a</th><th>Vendemos hoy a</th><th>Ganamos a la semana hoy</th><th>Ganaríamos con cámara</th></tr></thead>
+<tbody><tr><td>Patata agria</td><td>6.096 kg</td><td>0,45 €</td><td><b>0,35 €</b></td><td>0,76 €</td><td>1.890 €</td><td><b>2.499 €</b></td></tr><tr><td>Cebolla gorda</td><td>653 kg</td><td>0,43 €</td><td><b>0,33 €</b></td><td>0,87 €</td><td>287 €</td><td><b>352 €</b></td></tr><tr><td>Naranja de zumo</td><td>547 kg</td><td>0,61 €</td><td><b>0,51 €</b></td><td>1,18 €</td><td>313 €</td><td><b>368 €</b></td></tr><tr><td>Tomate Rambo</td><td>407 kg</td><td>1,03 €</td><td><b>0,93 €</b></td><td>1,85 €</td><td>332 €</td><td><b>372 €</b></td></tr><tr><td>Tomate pera</td><td>392 kg</td><td>0,96 €</td><td><b>0,86 €</b></td><td>1,82 €</td><td>336 €</td><td><b>376 €</b></td></tr><tr><td>Limón</td><td>278 kg</td><td>0,99 €</td><td><b>0,89 €</b></td><td>1,82 €</td><td>230 €</td><td><b>258 €</b></td></tr><tr><td>Cebolla morada</td><td>50 kg</td><td>1,57 €</td><td><b>1,47 €</b></td><td>1,87 €</td><td>15 €</td><td><b>20 €</b></td></tr><tr><td>Naranja de mesa</td><td>55 kg</td><td>0,90 €</td><td><b>0,80 €</b></td><td>1,52 €</td><td>34 €</td><td><b>40 €</b></td></tr><tr><td>Tomate rosa</td><td>45 kg</td><td>3,27 €</td><td><b>3,17 €</b></td><td>5,06 €</td><td>82 €</td><td><b>86 €</b></td></tr><tr><td>Tomate rama</td><td>37 kg</td><td>0,76 €</td><td><b>0,66 €</b></td><td>1,65 €</td><td>33 €</td><td><b>37 €</b></td></tr><tr><td>Tomate raf</td><td>32 kg</td><td>2,72 €</td><td><b>2,62 €</b></td><td>4,12 €</td><td>45 €</td><td><b>48 €</b></td></tr><tr><td>Tomate cherry</td><td>32 kg</td><td>4,32 €</td><td><b>4,22 €</b></td><td>6,96 €</td><td>84 €</td><td><b>87 €</b></td></tr><tr><td>Ajos extras</td><td>28 kg</td><td>2,77 €</td><td><b>2,67 €</b></td><td>4,49 €</td><td>47 €</td><td><b>50 €</b></td></tr><tr><td>Cebolla dulce</td><td>24 kg</td><td>1,47 €</td><td><b>1,37 €</b></td><td>2,34 €</td><td>21 €</td><td><b>23 €</b></td></tr><tr><td>Tomate azul</td><td>14 kg</td><td>2,28 €</td><td><b>2,18 €</b></td><td>4,32 €</td><td>29 €</td><td><b>31 €</b></td></tr><tr><td>Cebolla butis</td><td>9 kg</td><td>0,70 €</td><td><b>0,60 €</b></td><td>—</td><td>0 €</td><td><b>1 €</b></td></tr><tr><td>Huevos</td><td>189 u</td><td>1,91 €</td><td><b>1,90 €</b></td><td>2,42 €</td><td>96 €</td><td><b>98 €</b></td></tr><tr><td><b>Total</b></td><td><b>8.890 kg y u</b></td><td></td><td></td><td></td><td><b>3.874 €</b></td><td><b>4.746 €</b></td></tr></tbody></table>
+<p class="note">«Vendemos hoy a»: se sigue vendiendo al mismo precio que ahora. Precios por kilo (huevos, por unidad de Golden). Los huevos ya se están comprando a 1,91 €, así que a 1,90 € casi no cambian. La naranja de mesa no se compra desde el 10/11 (se pone su último precio) y la cebolla butis no se ha vendido estas semanas.</p>
+<p class="note">La patata es casi todo: 610 € de los 872 € de ahorro a la semana. Hoy se compra a 0,45 € de media; con cámara habría que comprarla a 0,35 €.</p>
+<p class="note">Datos: facturas de compra y albaranes de venta de Golden. Cálculo del 10/12/2026.</p>
+</div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body></html>
