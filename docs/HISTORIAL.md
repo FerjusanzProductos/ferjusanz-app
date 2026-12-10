@@ -1168,3 +1168,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - Con su «sí», contestadas las 3 reseñas de 5★ del 7-8/12 (Ismael Khalaf, Luis Ortiz, José Antonio García). 12 reseñas, todas contestadas. El asistente de cada mañana trae ya escrita la respuesta de cada reseña nueva.
 
 - **09/12/2026 · Respuestas comerciales**: la Residencia Don Bosco (Mensajeros de la Paz) contestó que las compras están centralizadas en su central (91 364 39 40). Contestado en el hilo pidiendo el contacto de compras; apuntado en prospectos (próximo contacto 11/12) y aviso a Tito por Jarvis.
+
+- **10/12/2026 · Captación (caterings)**: 5 nuevos (Artigot, Produxit, Palacio del Negralejo, Doña Col, Life Gourmet) y 6 seguimientos a restaurantes (Urrechu como correo nuevo; El Pradal, Asador Las Cañas, La Chopera, Restaurante Córdoba y Píkaro Pozuelo en su hilo). Uno por uno, folleto y web, revisor «Todo bien». Excluido Colectividades Chabe (ya es cliente). Apuntado en prospectos (próximo contacto 22/12).
