@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almacén con cámara: cuentas con 5 productos</title>
+<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas solo con patata, tomate, naranja, limón y huevos. Muestra el margen por día, semana y mes, tres escenarios de ahorro comprando mejor y cuánto tarda en pagarse el alquiler. Hoja de números sencilla para leer en el móvil.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y honesto, para convencer con números, no con promesas
+   IDEA: la hoja de cuentas del mostrador de Mercamadrid
+   PICTURE: tres barras de ahorro al mes contra la raya de 2.500 €
+   COLOUR and TYPE: blanco, verde huerta, rojo tomate de acento; Figtree
+   LAYOUT: conclusión, cifras, gráfico, tabla, qué medir el mes de prueba */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1411);--ink:light-dark(#15201a,#e8efe9);--mut:light-dark(#5b6b61,#9fb0a5);--g:light-dark(#1f7a3f,#4cc27a);--r:light-dark(#d8361f,#ff6a4d);--o:light-dark(#e98a10,#ffb347);--line:light-dark(#dfe6e1,#26322b);--card:light-dark(#f3f7f4,#16201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:auto}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;margin:32px 0 10px}
+.lead{font-size:17px;max-width:62ch}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.k div{background:var(--card);border-radius:12px;padding:14px}
+.k b{display:block;font-size:clamp(24px,5vw,32px);white-space:nowrap}
+.k span{color:var(--mut);font-size:14px}
+.bars{display:grid;gap:14px;margin-top:8px}
+.bar{position:relative}
+.bar p{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.trk{position:relative;height:34px;background:var(--card);border-radius:8px}
+.fill{height:100%;border-radius:8px}
+.goal{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--r)}
+.note{color:var(--mut);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.pos{color:var(--g);font-weight:700}.neg{color:var(--r);font-weight:700}
+ul{padding-left:20px}li{margin:6px 0}
+.box{border-left:4px solid var(--g);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0}
+</style></head><body>
+<div class="band">
+<h1>El almacén se paga si compramos 7,5 céntimos el kilo más barato</h1>
+<p class="lead">Cuentas hechas <b>solo</b> con patata agria, tomate (Rambo y pera), naranja de zumo, limón y huevos, con lo comprado y vendido en Golden del 2 de enero al 4 de diciembre de 2026 (48 semanas). Previsión: seguir vendiendo lo mismo, sin contar clientes nuevos.</p>
+
+<h2>Lo que ya dejan hoy estos 5 productos</h2>
+<div class="k">
+<div><b>543 €</b><span>de margen al día (6 días a la semana)</span></div>
+<div><b>3.257 €</b><span>de margen a la semana</span></div>
+<div><b>14.086 €</b><span>de margen al mes</span></div>
+<div><b>33.216 €</b><span>vendidos al mes</span></div>
+</div>
+<p class="note">Margen = lo vendido menos lo que costó la mercancía. Cada mes se compran unos 26.400 kg de patata agria, 3.460 kg de tomate, 2.370 kg de naranja, 1.200 kg de limón y 820 unidades de huevos (como se apuntan en Golden).</p>
+
+<h2>Cuánto se ahorraría al mes con la cámara</h2>
+<div class="bars" id="bars"></div>
+<p class="note">La raya roja son los 2.500 € al mes del almacén.</p>
+
+<div class="scroll"><table>
+<thead><tr><th>Escenario</th><th>Al día</th><th>A la semana</th><th>Al mes</th><th>Menos 2.500 €</th><th>Días para pagar 2.500 €</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+
+<h2>De dónde sale cada escenario</h2>
+<ul>
+<li><b>Prudente</b> (lo que teme tu padre): no compramos más barato que hoy; solo comprar siempre al proveedor que ese mismo mes ya nos lo dio más barato (sale de las facturas de compra de Golden).</li>
+<li><b>Medio</b>: con cámara se puede guardar género 1-2 semanas, así que se compra en los días baratos. Se calcula con el precio de los días más baratos de cada mes (la cuarta parte más barata de nuestras compras), no con el mínimo.</li>
+<li><b>Bueno</b>: lo anterior más 3 céntimos menos el kilo de patata por comprar tráiler completo. Ese precio <b>no está confirmado</b>: hay que pedírselo a Ibérica Patatas y a otros dos.</li>
+</ul>
+
+<h2>Ahorro por producto al mes</h2>
+<div class="scroll"><table>
+<thead><tr><th>Producto</th><th>Precio medio hoy</th><th>Prudente</th><th>Medio</th></tr></thead>
+<tbody id="tp"></tbody></table></div>
+<p class="note">Casi todo el ahorro está en la patata y el tomate. Naranja, limón y huevos apenas mueven la cuenta.</p>
+
+<h2>Si los 2.500 € son un pago único</h2>
+<p>Se recuperan en <b>unos 2 meses</b> en el escenario prudente y en <b>1 mes</b> en el medio.</p>
+
+<h2>El mes de prueba</h2>
+<div class="box">
+<p>Para salir de dudas, el primer mes se mide una sola cosa: <b>el precio medio al que compramos cada producto</b> frente al de este año. Para cubrir 2.500 € hay que bajar de media <b>7,5 céntimos el kilo</b> (contando la patata, 9,5 céntimos si solo ahorramos en patata).</p>
+<p>Precios de este año a batir: patata agria 0,362 €/kg · tomate Rambo 1,520 · tomate pera 1,220 · naranja zumo 0,752 · limón 1,401 · huevos 2,274.</p>
+</div>
+
+<h2>Lo que no está en la cuenta</h2>
+<ul>
+<li>A favor: menos género tirado, menos viajes de compra cada día, poder servir a más clientes y el resto de productos que también irían a la cámara.</li>
+<li>En contra: la luz de la cámara, el seguro y las horas de mover el género. No tengo esas cifras.</li>
+</ul>
+<p class="note">Datos: facturas de venta y de compra de Golden. Cálculo del 10/12/2026.</p>
+</div>
+<script>
+{
+const S=[["Prudente",1248,"var(--o)"],["Medio",2411,"var(--g)"],["Bueno",3203,"var(--g)"]];
+const eu=n=>n.toLocaleString('es-ES',{maximumFractionDigits:0})+' €';
+const max=3500;
+document.getElementById('bars').innerHTML=S.map(([n,v,c])=>`<div class="bar"><p><b>${n}</b><span>${eu(v)} al mes</span></p><div class="trk"><div class="fill" style="width:${v/max*100}%;background:${c}"></div><div class="goal" style="left:${2500/max*100}%"></div></div></div>`).join('');
+document.getElementById('tb').innerHTML=S.map(([n,v])=>{const d=v-2500;return `<tr><td>${n}</td><td>${eu(v/26)}</td><td>${eu(v*12/52)}</td><td>${eu(v)}</td><td class="${d>=0?'pos':'neg'}">${d>=0?'+':''}${eu(d)}</td><td>${Math.round(2500/(v/26))}</td></tr>`}).join('');
+const P=[["Patata agria","0,362 €/kg",595,1283],["Tomate Rambo","1,520 €/kg",449,619],["Tomate pera","1,220 €/kg",150,350],["Limón","1,401 €/kg",24,66],["Naranja zumo","0,752 €/kg",21,56],["Huevos","2,274 €/u",9,38]];
+document.getElementById('tp').innerHTML=P.map(([n,p,a,b])=>`<tr><td>${n}</td><td>${p}</td><td>${eu(a)}</td><td>${eu(b)}</td></tr>`).join('');
+}
+</script>
+</body></html>
