@@ -9,9 +9,9 @@
    "tema": "producción, comercialización y distribución hortofrutícola",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-10",
+   "proximo": "2026-12-17",
    "pide": "",
-   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga.",
+   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace.",
    "enviados": [
     {
      "fecha": "2026-11-28",
@@ -20,7 +20,14 @@
     {
      "fecha": "2026-12-03",
      "titulo": "Lo que pide la cocina profesional al sector hortofrutícola, visto desde un puesto de Mercamadrid",
-     "archivo": "medios/2026-12-03-interempresas-horticultura.md"
+     "archivo": "medios/2026-12-03-interempresas-horticultura.md",
+     "publicado": "2026-12-09",
+     "enlace": "https://www.horticulturamarket.com/articulos/671824-Lo-que-pide-cocina-profesional-al-sector-hortofruticola-visto-desde-puesto-Mercamadrid.html"
+    },
+    {
+     "fecha": "2026-12-10",
+     "titulo": "La clementina de diciembre: cómo llega la campaña de cítricos pequeños del campo a las cocinas",
+     "archivo": "medios/2026-12-10-interempresas-horticultura.md"
     }
    ]
   },
@@ -32,8 +39,8 @@
    "tema": "distribución alimentaria y supermercados",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-10",
-   "pide": "Siguientes posibles (los que propuso ella): cómo elegir el surtido de frutas y verduras de un supermercado; qué frutas y verduras ganan protagonismo cada temporada.",
+   "proximo": "2026-12-17",
+   "pide": "Siguiente posible (lo propuso ella): qué frutas y verduras ganan protagonismo cada temporada.",
    "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
    "enviados": [
     {
@@ -46,6 +53,11 @@
      "fecha": "2026-12-03",
      "titulo": "Del puesto de Mercamadrid al lineal: cómo se abastece la sección de frutas y verduras",
      "archivo": "medios/2026-12-03-financial-food.md"
+    },
+    {
+     "fecha": "2026-12-10",
+     "titulo": "Cómo elegir el surtido de frutas y verduras de un supermercado de barrio",
+     "archivo": "medios/2026-12-10-financial-food.md"
     }
    ]
   },
@@ -515,11 +527,11 @@
    "hilo": "1a21a4c1cc03c7ee",
    "persona": "",
    "tema": "revista gastronómica digital",
-   "estado": "sin_respuesta",
+   "estado": "pausado",
    "seguimientos": 1,
-   "proximo": "2026-12-23",
+   "proximo": "",
    "pide": "",
-   "notas": "",
+   "notas": "09/12: contesta Esperanza Peláez (directora, epelaez@vocento.com), con copia a Alba Gimeno (comercial, alba@grupgsr.com): solo publican contenido patrocinado, de pago. En pausa; lo decide Fernando. No se les ha contestado.",
    "enviados": [
     {
      "fecha": "2026-11-26",
@@ -562,14 +574,19 @@
    "persona": "Concha Crespo",
    "tema": "periodismo gastronómico (freelance)",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-04",
+   "seguimientos": 1,
+   "proximo": "2026-12-24",
    "pide": "",
    "notas": "",
    "enviados": [
     {
      "fecha": "2026-11-26",
      "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+    },
+    {
+     "fecha": "2026-12-10",
+     "titulo": "La manzana reineta: la manzana de cocina del invierno",
+     "archivo": "medios/2026-12-10-concha-crespo.md"
     }
    ]
   },
