@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Almacén con cámara: cuentas con 5 productos</title>
-<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas con patata, tomate, cebolla, naranja, limón y ajo. Muestra cuánto se ahorra al día, a la semana y al mes comprando 5 céntimos más barato el kilo, y cuánto tarda en pagarse el alquiler y la entrada. Hoja de números sencilla para leer en el móvil.">
+<meta name="claude:search" content="Cuentas de un almacén con cámara frigorífica para un mayorista de frutas y verduras, hechas con patata, tomate, cebolla, naranja, limón y ajo. Muestra cuánto se ahorra al día, a la semana y al mes comprando 5 céntimos más barato el kilo, frente a los 2.500 € al mes que cuesta la cámara. Hoja de números sencilla para leer en el móvil.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: claro y honesto, para convencer con números, no con promesas
@@ -38,28 +38,20 @@ ul{padding-left:20px}li{margin:6px 0}
 .box{background:var(--card);padding:12px 16px;border-radius:10px}
 </style></head><body>
 <div class="band">
-<h1>Con 5 céntimos menos el kilo, el almacén se paga solo</h1>
-<p class="lead">Supuesto único: compramos <b>5 céntimos más barato cada kilo</b> de patata agria, tomate, cebolla, naranja, limón y ajo. Cantidades: lo comprado en Golden de enero a noviembre de 2026. Se trabaja de lunes a sábado. Alquiler: 1.500 € al mes, con la luz incluida.</p>
-<h2>Lo que se ahorra</h2>
-<div class="k">
-<div><b>73 €</b><span>al día</span></div>
-<div><b>435 €</b><span>a la semana</span></div>
-<div><b>1.886 €</b><span>al mes</span></div>
-</div>
-<h2>Lo que queda después del alquiler</h2>
-<div class="k">
-<div><b>21 días</b><span>de trabajo para pagar el alquiler del mes (3 semanas y media)</span></div>
-<div><b>+386 €</b><span>de beneficio al mes, ya pagado el alquiler</span></div>
-<div><b>+89 €</b><span>de beneficio a la semana, ya pagado el alquiler</span></div>
-</div>
-<h2>Los 2.500 € de entrada</h2>
-<div class="k">
-<div><b>6 semanas</b><span>si se usa todo el ahorro (34 días de trabajo)</span></div>
-<div><b>6 meses y medio</b><span>si se paga solo con lo que sobra tras el alquiler (28 semanas)</span></div>
-</div>
+<h1>La cámara cuesta 2.500 € al mes: se paga si compramos 7 céntimos más barato el kilo</h1>
+<p class="lead">2.500 € al mes con todo incluido (luz y demás), sin nada más que pagar. Cantidades: lo comprado en Golden de enero a noviembre de 2026 de patata agria, tomate, cebolla, naranja, limón y ajo (37.726 kg al mes). Se trabaja de lunes a sábado. La cámara cuesta <b>577 € a la semana</b>, <b>96 € por día de trabajo</b>.</p>
+<h2>Según cuánto más barato compremos el kilo</h2>
+<div class="scroll"><table>
+<thead><tr><th>Más barato el kilo</th><th>Ahorro a la semana</th><th>Queda a la semana</th><th>Queda al mes</th><th>Días de trabajo para pagar el mes</th></tr></thead>
+<tbody>
+<tr><td>5 céntimos</td><td>435 €</td><td class="neg">−142 €</td><td class="neg">−614 €</td><td>34 (no llega: el mes tiene 26)</td></tr>
+<tr><td>7 céntimos</td><td>609 €</td><td class="pos">+32 €</td><td class="pos">+141 €</td><td>25</td></tr>
+<tr><td>10 céntimos</td><td>871 €</td><td class="pos">+294 €</td><td class="pos">+1.273 €</td><td>17</td></tr>
+</tbody></table></div>
+<p class="note">Se queda en paz con 6,6 céntimos menos el kilo de media.</p>
 <h2>De dónde sale el ahorro</h2>
 <div class="scroll"><table>
-<thead><tr><th>Producto</th><th>Kilos al mes</th><th>Ahorro al mes</th></tr></thead>
+<thead><tr><th>Producto</th><th>Kilos al mes</th><th>Ahorro al mes a 5 céntimos</th></tr></thead>
 <tbody>
 <tr><td>Patata agria</td><td>26.417</td><td>1.321 €</td></tr>
 <tr><td>Tomates (todos)</td><td>4.165</td><td>208 €</td></tr>
@@ -69,7 +61,7 @@ ul{padding-left:20px}li{margin:6px 0}
 <tr><td>Ajos (sin pelar)</td><td>126</td><td>6 €</td></tr>
 <tr><td><b>Total</b></td><td><b>37.726</b></td><td><b>1.886 €</b></td></tr>
 </tbody></table></div>
-<p class="note">La patata es el 70 % del ahorro. Los huevos no van por kilos y no se cuentan. Es el escenario más bajo: si la patata baja 7-10 céntimos con el tráiler, el ahorro sube mucho (cada céntimo más en patata son 264 € al mes).</p>
+<p class="note">La patata es el 70 % del ahorro: cada céntimo más barato en patata son 264 € al mes. Los huevos no van por kilos y no se cuentan.</p>
 <p class="note">Datos: facturas de compra de Golden, enero a noviembre de 2026. Cálculo del 10/12/2026.</p>
 </div>
 </body></html>
