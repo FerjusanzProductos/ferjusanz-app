@@ -85,7 +85,27 @@
     "allow": [
       "mcp__Supabase__execute_sql",
       "mcp__Supabase__apply_migration",
-      "mcp__Supabase__deploy_edge_function"
+      "mcp__Supabase__deploy_edge_function",
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch",
+      "Agent",
+      "Skill",
+      "mcp__claude-code-remote",
+      "mcp__claude-artifacts",
+      "mcp__Gmail",
+      "mcp__Google_Drive",
+      "mcp__Google_Calendar",
+      "mcp__Google_Sheets",
+      "mcp__gitlab",
+      "mcp__Supabase",
+      "mcp__playwright",
+      "mcp__firecrawl",
+      "mcp__Claude_Docs",
+      "mcp__memory"
     ]
   },
   "hooks": {
