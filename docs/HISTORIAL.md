@@ -1180,3 +1180,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - **10/12/2026 · Respuestas comerciales**: Produxit Catering contestó que ahora no presta ese servicio. Contestado agradeciendo; queda «descartado» en prospectos y aviso a Tito por Jarvis.
 
 - **11/12/2026 · Fotos del Drive del 11/12 en la web y la ficha de Google** (Tito: «recortamos donde se me ve… cuidamos género y pedido» · «Sube»): 5 novedades (tomate rosado, patata Agria en saco, shiitake, patata pelada, aguacate verde y maduro) y las 5 en la ficha; lámina de los aguacates para redes. Detalle en `web/DIARIO.md`.
+
+- **11/12/2026 · Captación automática (restaurantes)**: la tarea de las 7:07 se cortó antes de enviar; se envió por la tarde («Buenas tardes»). 5 nuevos de zonas con clientes: El Invernadero de Los Peñotes (Alcobendas), Monterrey (Las Rozas), La Parrilla de Arganda, Vinolio y Berrendero (Coslada). 3 seguimientos en su hilo: Gala, Gago, La Guisandera de Piñera (este salió a las 20:24 por un reinicio). Quedan para el lunes Casa Nemesio, Casa Benigna y Casa Paco. Revisión de respuestas de las 16:13: nada nuevo.
