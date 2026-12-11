@@ -3,21 +3,23 @@
 //                                    lo genera scripts/recordatorios-html.mjs).
 // /recordatorio/?d=lu,ju&n=Nombre  → sin lista. d y a también cambian los de un código (formulario de la página).
 // /recordatorio.ics?...            → mismo aviso en archivo de calendario (iPhone y cualquier calendario).
-// Aviso la víspera de cada reparto a las 12:00, 16:00 y 20:00 (a=1: solo 12:00). Para el lunes: viernes 12:00 y domingo 20:00.
+// Aviso la víspera de cada reparto a las 12:00, 16:00 y 19:00 (a=1: solo 12:00). Para el lunes: viernes 12:00 y domingo 19:00.
+// Pedido antes de las 21:00: se compra a las 4 de la mañana y a las 21:00 ya se está durmiendo (Tito, 11/12/2026).
 import LISTA from "./recordatorios.generado.json";
 
 const DIAS = ["lu", "ma", "mi", "ju", "vi", "sa", "do"];
 const RRULE = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 const NOMBRE = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
 const TITULO = "Hacer el pedido a Ferjusanz";
-const WHATSAPP = "34609100690";
+const WHATSAPP = "34609100690"; // el del almacén; un cliente puede llevar otro (w en el JSON, p. ej. Casa Miguel → Tito)
+export const HORAS = [12, 16, 19];
 
 export function datos(url, lista = LISTA) {
   const c = url.searchParams.get("c") || "", fijo = Object.hasOwn(lista, c) ? lista[c] : null;
   const pedidos = url.searchParams.getAll("d").join(",").toLowerCase().split(",").map(s => DIAS.indexOf(s.trim().slice(0, 2))).filter(i => i >= 0 && i <= 5);
   const reparto = [...new Set(pedidos.length || !fijo ? pedidos : fijo.d)].sort();
   const a = url.searchParams.get("a") || String(fijo?.a ?? 3);
-  return { c: fijo ? c : "", reparto, tres: a !== "1", nombre: (fijo?.n || url.searchParams.get("n") || "").slice(0, 60), productos: fijo?.p || [] };
+  return { c: fijo ? c : "", reparto, tres: a !== "1", nombre: (fijo?.n || url.searchParams.get("n") || "").slice(0, 60), productos: fijo?.p || [], w: fijo?.w || WHATSAPP };
 }
 
 // [[hora, [días de aviso, 0 = lunes]], …]
@@ -25,20 +27,20 @@ export function avisos(reparto, tres) {
   const porHora = {};
   const poner = (hora, dia) => (porHora[hora] ||= new Set()).add(dia);
   for (const r of reparto) {
-    if (r === 0) { poner(12, 4); poner(20, 6); continue; }
-    for (const h of tres ? [12, 16, 20] : [12]) poner(h, r - 1);
+    if (r === 0) { poner(12, 4); poner(19, 6); continue; }
+    for (const h of tres ? HORAS : [12]) poner(h, r - 1);
   }
   return Object.entries(porHora).map(([h, s]) => [Number(h), [...s].sort()]);
 }
 
-export function enlacePedido({ nombre, productos }) {
+export function enlacePedido({ nombre, productos, w = WHATSAPP }) {
   const texto = `Pedido${nombre ? " de " + nombre : ""} para mañana:\n` + productos.map(p => p + ": ").join("\n");
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+  return `https://wa.me/${w}?text=${encodeURIComponent(texto)}`;
 }
 
 function nota(d) {
   return (d.productos.length ? "Lo que sueles pedir: " + d.productos.join(", ") + "\n\n" : "") +
-    "Pedir por WhatsApp: " + enlacePedido(d) + "\nTeléfono: 91 763 21 86";
+    "Mándalo antes de las 21:00, que compramos de madrugada.\nPedir por WhatsApp: " + enlacePedido(d) + (d.w === WHATSAPP ? "\nTeléfono: 91 763 21 86" : "");
 }
 
 // Próxima fecha (en Madrid, AAAAMMDD) que cae en uno de esos días, para que el inicio encaje con la regla semanal.
@@ -91,7 +93,7 @@ export function pagina(url, lista = LISTA) {
     const detalle = [0, 1, 2, 3, 4, 5, 6].map(i => [i, av.filter(([, ds]) => ds.includes(i)).map(([h]) => h + ":00")]).filter(([, hs]) => hs.length)
       .map(([i, hs]) => `<li>${NOMBRE[i][0].toUpperCase() + NOMBRE[i].slice(1)}: ${y(hs)}</li>`).join("");
     const google = av.map(([h, ds], i) => `<a class="b" href="${esc(enlaceGoogle(h, ds, d))}" target="_blank" rel="noopener">${av.length > 1 ? `${i + 1}. ` : ""}Aviso de las ${h}:00</a>`).join("");
-    cuerpo = `<p>Días de reparto: <b>${y(d.reparto.map(i => NOMBRE[i]))}</b>. Te avisamos el día antes:</p><ul>${detalle}</ul>
+    cuerpo = `<p>Días de reparto: <b>${y(d.reparto.map(i => NOMBRE[i]))}</b>. Te avisamos el día antes. Mándanos el pedido antes de las 21:00, que compramos de madrugada.</p><ul>${detalle}</ul>
 <h2>En Android</h2><p>${av.length > 1 ? "Dale a cada botón y luego a Guardar." : "Dale al botón y luego a Guardar."}</p>${google}
 <h2>En iPhone</h2><p>Dale al botón y luego a Añadir todo.</p><a class="b" href="/recordatorio.ics?${esc(q)}">Añadir al calendario</a>`;
   }
@@ -104,7 +106,7 @@ h1{font-size:1.4em;margin:.2em 0}h2{font-size:1.1em;margin:1.4em 0 .3em}.b{displ
 button{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:#f3f4f6;margin-top:8px}small{color:#aab}</style></head>
 <body><main><img src="/marca/icono-32.png" alt="" width="32" height="32"><h1>Recordatorio del pedido${d.nombre ? " · " + esc(d.nombre) : ""}</h1>${cuerpo}${suele}
 <form action="/recordatorio/"><b>¿Otros días o menos avisos?</b><br>${casillas}<br>
-<label><input type="radio" name="a" value="3"${d.tres ? " checked" : ""}> 12:00, 16:00 y 20:00</label><label><input type="radio" name="a" value="1"${d.tres ? "" : " checked"}> solo a las 12:00</label>
+<label><input type="radio" name="a" value="3"${d.tres ? " checked" : ""}> 12:00, 16:00 y 19:00</label><label><input type="radio" name="a" value="1"${d.tres ? "" : " checked"}> solo a las 12:00</label>
 ${d.c ? `<input type="hidden" name="c" value="${esc(d.c)}">` : d.nombre ? `<input type="hidden" name="n" value="${esc(d.nombre)}">` : ""}<br><button>Ver mis avisos</button></form>
 <p><small>Ferjusanz · 91 763 21 86. Si ya no quieres los avisos, bórralos del calendario.</small></p></main></body></html>`;
 }
