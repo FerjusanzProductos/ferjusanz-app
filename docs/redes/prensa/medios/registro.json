@@ -11,7 +11,7 @@
    "seguimientos": 0,
    "proximo": "2026-12-17",
    "pide": "",
-   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace.",
+   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias.",
    "enviados": [
     {
      "fecha": "2026-11-28",
@@ -27,7 +27,9 @@
     {
      "fecha": "2026-12-10",
      "titulo": "La clementina de diciembre: cómo llega la campaña de cítricos pequeños del campo a las cocinas",
-     "archivo": "medios/2026-12-10-interempresas-horticultura.md"
+     "archivo": "medios/2026-12-10-interempresas-horticultura.md",
+     "publicado": "2026-12-10",
+     "enlace": "https://www.horticulturamarket.com/Articulos/672190-clementina-de-diciembre-como-llega-campana-de-citricos-pequenos-del-campo-a-cocinas.html"
     }
    ]
   },
