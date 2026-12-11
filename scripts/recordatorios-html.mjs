@@ -54,8 +54,8 @@ for (const f of filas) {
 }
 // Casos especiales que dice Tito. w = a qué WhatsApp llega el pedido.
 // Casa Miguel (11/12/2026): pide más o menos una vez a la semana sin día fijo y quiere mandarle los pedidos a Tito
-// porque al padre se le pasa. Se prueba con reparto el jueves (el día que más repite); él lo puede cambiar en la página.
-const ESPECIALES = { MIGUEL: { d: [3], w: "34609567354", texto: "Hola. Como me dijiste, a partir de ahora los pedidos me los mandas a mí. Te paso un enlace para que el móvil te avise el día antes; lo abres, le das a Guardar y desde ahí el pedido me llega directamente a mi WhatsApp." } };
+// porque al padre se le pasa. Reparto miércoles y viernes (Tito, 11/12/2026: «creo que es miércoles y viernes»).
+const ESPECIALES = { MIGUEL: { d: [2, 4], w: "34609567354", texto: "Hola. Como me dijiste, a partir de ahora los pedidos me los mandas a mí. Te paso un enlace para que el móvil te avise el día antes; lo abres, le das a Guardar y desde ahí el pedido me llega directamente a mi WhatsApp." } };
 for (const f of await q(`select codigo, coalesce(nullif(nombre_comercial,''), nombre) nombre, telefono, saludo from clientes where codigo in (${Object.keys(ESPECIALES).map(k => `'${k}'`).join(",")})`)) {
   const c = clientes[f.codigo] ||= { codigo: f.codigo, nombre: bonito(f.nombre), telefono: f.telefono, saludo: f.saludo, fijos: [], aveces: [] };
   Object.assign(c, { fijos: ESPECIALES[f.codigo].d, aveces: [], esp: ESPECIALES[f.codigo] });
@@ -72,12 +72,19 @@ const prod = await q(`with al as (select serie, numero, cliente_codigo c from go
   having t.n >= 3 and count(distinct (al.serie, al.numero)) >= 0.3 * t.n order by al.c, 3 desc`);
 for (const c of lista) c.productos = [...new Set(prod.filter(p => p.c === c.codigo).map(p => { const t = p.d.replace(/\s*-?\s*cal(ibre)?[\s:.-]*[\d-]+/i, "").replace(/\s+1ª/, "").replace(/\s+/g, " ").trim(); return t[0].toUpperCase() + t.slice(1); }))].slice(0, 12)
 
+// Patata pelada (Tito, 11/12/2026): hay que encargarla, así que piden antes de las 12:00. Cuenta quien la ha llevado
+// en al menos 2 albaranes de las últimas 8 semanas.
+const pelada = new Set((await q(`select a.cliente_codigo c from golden_albaranes a join golden_albaran_lineas l using (serie, numero)
+  where a.fecha >= current_date - 56 and l.descripcion ~* 'patat' and l.descripcion ~* 'pelad' and l.cantidad > 0
+  group by 1 having count(distinct (a.serie, a.numero)) >= 2`)).map(x => x.c));
+for (const c of lista) c.pelada = pelada.has(c.codigo);
+
 // 4. JSON para la web (se conservan los códigos viejos para que sus enlaces sigan valiendo).
 const codigo = c => createHash("sha256").update("ferjusanz-recordatorio:" + c).digest("hex").slice(0, 10);
 const web = existsSync(JSON_WEB) ? JSON.parse(readFileSync(JSON_WEB, "utf8")) : {};
 for (const c of lista.filter(c => c.fijos.length)) {
   c.token = codigo(c.codigo);
-  web[c.token] = { n: c.nombre, d: c.fijos, p: c.productos, a: c.fijos.length >= 4 ? 1 : 3, ...(c.esp?.w ? { w: c.esp.w } : {}) }; // 4 días o más: un aviso (no cansar)
+  web[c.token] = { n: c.nombre, d: c.fijos, p: c.productos, a: c.fijos.length >= 4 ? 1 : 3, ...(c.esp?.w ? { w: c.esp.w } : {}), ...(c.pelada ? { m: 1 } : {}) }; // 4 días o más: un aviso (no cansar)
 }
 writeFileSync(JSON_WEB, JSON.stringify(web, null, 1) + "\n");
 
@@ -101,7 +108,7 @@ const enviar = conDias.map(c => {
   const texto = (c.esp?.texto || `Hola${c.saludo ? ", " + c.saludo : ""}. Te mando un enlace para que el móvil te avise el día antes de cada pedido. Lo abres, le das a Guardar y ya te salta solo.`) + `\n${enlace}\nFernando Sanz – Ferjusanz`;
   const m = movil(c.telefono);
   const boton = m ? `<a class="b" href="https://wa.me/34${m}?text=${encodeURIComponent(texto)}">WhatsApp</a>` : `<span class="no">Sin móvil</span>`;
-  return `<tr><td><b>${esc(c.nombre)}</b><br><small>Pide ${y(c.fijos.map(pide))} · ${c.esp?.w ? "el pedido te llega a ti · " : ""}${c.fijos.length >= 4 ? "1 aviso" : "3 avisos"}${c.productos.length ? " · " + c.productos.length + " productos" : ""}</small></td>
+  return `<tr><td><b>${esc(c.nombre)}</b><br><small>Pide ${y(c.fijos.map(pide))} · ${c.esp?.w ? "el pedido te llega a ti · " : ""}${c.pelada ? "patata pelada: antes de las 12:00 · " + (c.fijos.length >= 4 ? "aviso a las 11:00" : "avisos a las 9:00 y 11:00") : c.fijos.length >= 4 ? "1 aviso" : "3 avisos"}${c.productos.length ? " · " + c.productos.length + " productos" : ""}</small></td>
 <td class="r">${boton}<br><a href="${esc(enlace)}">ver</a></td></tr>`;
 }).join("\n");
 
@@ -114,6 +121,6 @@ td{border-bottom:1px solid #e3e3e3;padding:10px 4px;vertical-align:top}td.r{text
 <body><h1>Recordatorios de pedido</h1>
 <p><small>Semanas enteras usadas: ${semanas.map(s => fmt(s[0]) + " al " + fmt(s[5])).join(", ")}. Habitual = ha recibido ese día ${fijo === S ? "todas las semanas" : `${fijo} de las ${S} semanas`}; «a veces» = ${aveces} de ${S} (no se les manda aviso ese día). Lo que suele pedir: lo que sale en al menos 3 de cada 10 albaranes de las últimas 8 semanas.</small></p>
 <h2>Qué día pide cada uno</h2>${porDia}
-<h2>Para mandar (${conDias.length})</h2><p><small>Pulsa «WhatsApp», mira el mensaje y envíalo. Avisos a las 12:00, 16:00 y 19:00 el día que piden (con 4 días o más, solo a las 12:00), y el pedido antes de las 21:00.</small></p>
+<h2>Para mandar (${conDias.length})</h2><p><small>Pulsa «WhatsApp», mira el mensaje y envíalo. Avisos a las 12:00, 16:00 y 19:00 el día que piden (con 4 días o más, solo a las 12:00), y el pedido antes de las 21:00. Los de patata pelada, antes de las 12:00: avisos a las 9:00 y 11:00.</small></p>
 <table>${enviar}</table><p><small>Hecho el ${hoy.toLocaleDateString("es-ES")} con scripts/recordatorios-html.mjs</small></p></body></html>`);
 console.log("semanas:", semanas.map(s => s[0]).join(" "), "| con días fijos:", conDias.length, "| sin móvil:", conDias.filter(c => !movil(c.telefono)).length);

@@ -144,7 +144,8 @@
    "Patatas Peladas Baston",
    "Patatas peladas panaderas"
   ],
-  "a": 3
+  "a": 3,
+  "m": 1
  },
  "4bdbbf4a20": {
   "n": "Colegio Santa Maria",
@@ -282,7 +283,8 @@
    4
   ],
   "p": [],
-  "a": 3
+  "a": 3,
+  "m": 1
  },
  "5328f621de": {
   "n": "Cerveceria L´europe",
@@ -500,7 +502,8 @@
   "p": [
    "Patatas Peladas Baston"
   ],
-  "a": 1
+  "a": 1,
+  "m": 1
  },
  "41eb436e2f": {
   "n": "Meson las Vegas",
@@ -532,13 +535,15 @@
  "64c4aebd41": {
   "n": "Restaurante Casa Miguel",
   "d": [
-   3
+   2,
+   4
   ],
   "p": [
    "Patatas Brava",
    "Patatas peladas env.al vacìo"
   ],
   "a": 3,
-  "w": "34609567354"
+  "w": "34609567354",
+  "m": 1
  }
 }
