@@ -2,6 +2,7 @@
 import ARCHIVOS from "./archivos.generado.js";
 import REDIRECCIONES from "./redirecciones.json";
 import OFERTAS_PRIVADA from "./ofertas-privada.generado.html";
+import { pagina as recordatorio, ics as recordatorioIcs, avisos, diasDeReparto } from "./recordatorio.js";
 
 // La copia de pruebas (*.workers.dev) no la guarda Google; en el dominio sí (desde el 23/11/2026).
 
@@ -60,6 +61,9 @@ export default {
     let ruta = decodeURI(url.pathname);
     if (ruta === "/favicon.ico") return Response.redirect(url.origin + "/marca/icono-32.png", 301); // el móvil lo pide aunque haya <link rel=icon>
     // Enlace fijo de reseñas (para la web y para un QR que no cambie): «Escribir una reseña» de la ficha de Google.
+    // Recordatorio semanal del pedido para el calendario del cliente (recordatorio.js).
+    if (ruta === "/recordatorio" || ruta === "/recordatorio/") return new Response(recordatorio(url), { headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-store" } });
+    if (ruta === "/recordatorio.ics") return new Response(recordatorioIcs(avisos(diasDeReparto(url), url.searchParams.get("a") !== "1")), { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": 'inline; filename="pedido-ferjusanz.ics"', "cache-control": "no-store" } });
     if (ruta === "/resena" || ruta === "/resena/") return Response.redirect("https://search.google.com/local/writereview?placeid=ChIJveByT-wuQg0R0N-q6Xi6yjA", 302);
     if (ruta === "/enviar-contacto") return enviarContacto(request, url, env);
     if (ruta === "/enviar-primer-pedido") return enviarPrimerPedido(request, url, env);
