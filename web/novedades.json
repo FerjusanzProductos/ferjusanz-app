@@ -664,5 +664,45 @@
   "titulo": "Alcachofa de temporada",
   "texto": "Alcachofas enteras y cerradas en su caja, con las hojas apretadas. En diciembre entran bien para la plancha, la menestra o confitadas en la carta de invierno.",
   "alt": "Alcachofa de temporada"
+ },
+ {
+  "fecha": "2026-12-11",
+  "foto": "/fotos/2026/12/novedad-2026-12-11-tomate-rosado.jpg",
+  "titulo": "Tomate rosado",
+  "texto": "En caja de madera, pieza a pieza, para ensaladas.",
+  "alt": "Tomate rosado",
+  "driveId": "19l95KUlN40VPBDqxEvnIJpFzE6vQMQ1F"
+ },
+ {
+  "fecha": "2026-12-11",
+  "foto": "/fotos/2026/12/novedad-2026-12-11-patata-agria-en-saco.jpg",
+  "titulo": "Patata Agria en saco",
+  "texto": "Patata de carne amarilla, buena para freír.",
+  "alt": "Patata Agria en saco",
+  "driveId": "1IKrGpSZTyW9MPHP-x2rRtvKgB-BUefdB"
+ },
+ {
+  "fecha": "2026-12-11",
+  "foto": "/fotos/2026/12/novedad-2026-12-11-setas-shiitake.jpg",
+  "titulo": "Setas shiitake",
+  "texto": "En caja, recién llegadas al puesto.",
+  "alt": "Setas shiitake",
+  "driveId": "1iaJUghPxPHfYyt3qA599SzMZzQqLBN7g"
+ },
+ {
+  "fecha": "2026-12-11",
+  "foto": "/fotos/2026/12/novedad-2026-12-11-patata-pelada-en-rodajas-y-en-baston.jpg",
+  "titulo": "Patata pelada en rodajas y en bastón",
+  "texto": "Al vacío, lista para la sartén o la freidora.",
+  "alt": "Patata pelada en rodajas y en bastón",
+  "driveId": "1qwA4AeZEsnvY4NUEttJaxioPERXdJUm6"
+ },
+ {
+  "fecha": "2026-12-11",
+  "foto": "/fotos/2026/12/novedad-2026-12-11-aguacate-verde-y-aguacate-maduro.jpg",
+  "titulo": "Aguacate verde y aguacate maduro",
+  "texto": "Si pide dos cajas, podemos mandarle una madura y otra más verde, para que no se le pase la segunda.",
+  "alt": "Aguacate verde y aguacate maduro",
+  "driveId": "1wg_XQgUgx9MKV9QAh7409VkjEZLYOcod"
  }
 ]

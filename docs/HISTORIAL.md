@@ -1176,3 +1176,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - **10/12/2026 · Captación (caterings)**: 5 nuevos (Artigot, Produxit, Palacio del Negralejo, Doña Col, Life Gourmet) y 6 seguimientos a restaurantes (Urrechu como correo nuevo; El Pradal, Asador Las Cañas, La Chopera, Restaurante Córdoba y Píkaro Pozuelo en su hilo). Uno por uno, folleto y web, revisor «Todo bien». Excluido Colectividades Chabe (ya es cliente). Apuntado en prospectos (próximo contacto 22/12).
 
 - **10/12/2026 · Respuestas comerciales**: Produxit Catering contestó que ahora no presta ese servicio. Contestado agradeciendo; queda «descartado» en prospectos y aviso a Tito por Jarvis.
+
+- **11/12/2026 · Fotos del Drive del 11/12 en la web y la ficha de Google** (Tito: «recortamos donde se me ve… cuidamos género y pedido» · «Sube»): 5 novedades (tomate rosado, patata Agria en saco, shiitake, patata pelada, aguacate verde y maduro) y las 5 en la ficha; lámina de los aguacates para redes. Detalle en `web/DIARIO.md`.
