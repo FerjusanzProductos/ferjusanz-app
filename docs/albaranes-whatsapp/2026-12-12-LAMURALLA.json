@@ -1,7 +1,7 @@
 {
   "cliente": "LAMURALLA",
   "fecha": "2026-12-12",
-  "nota": "Pedido por WhatsApp. Tomate a compra + 0,15 (ha subido, Tito). Resto a su precio de Golden o lista Hostelería. Pesos aprox.: tomate (2 cajas de 6 kg), 8 pimientos rojos, repollo.",
+  "nota": "Pedido por WhatsApp. Tomate a compra + 0,15 (ha subido, Tito). Resto a su precio de Golden o lista Hostelería. Pesos aprox.: tomate (2 cajas de 6 kg), 8 pimientos rojos, repollo. Apio en kg (manojo ~1,4 kg), como se vende en Golden.",
   "lineas": [
     {
       "codigo": "91-EN",
@@ -106,21 +106,21 @@
       "compra": 0.6,
       "compra_fecha": "2026-12-12",
       "proveedor": "COMERCIAL PATALETA S.A",
-      "precio": 1,
-      "precio_origen": "lista Hostelería",
-      "importe": 2
+      "precio": 1.55,
+      "precio_origen": "lo que vendemos en Golden (mediana 30 días)",
+      "importe": 3.1
     },
     {
       "codigo": "16",
       "pedido": "1 manojo",
-      "cantidad": 1,
-      "unidad": "manojo",
+      "cantidad": 1.4,
+      "unidad": "kg",
       "nombre": "Apio verde",
       "iva": 4,
       "lote": null,
-      "precio": 1.6,
-      "precio_origen": "lista Hostelería",
-      "importe": 1.6
+      "precio": 2.4,
+      "precio_origen": "lo que vendemos en Golden (mediana 30 días)",
+      "importe": 3.36
     },
     {
       "codigo": "691",
@@ -130,10 +130,10 @@
       "nombre": "Cilantro",
       "iva": 10,
       "lote": null,
-      "precio": 1,
-      "precio_origen": "lista Hostelería",
-      "importe": 1
+      "precio": 1.8,
+      "precio_origen": "lo que vendemos en Golden (mediana 30 días)",
+      "importe": 1.8
     }
   ],
-  "total": 62.13
+  "total": 65.98
 }

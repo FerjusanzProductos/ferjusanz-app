@@ -2,7 +2,7 @@
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/albaran-whatsapp.mjs docs/albaranes-whatsapp/<fecha>-<CLIENTE>.json
 // Rellena solo lo que falte en cada línea y vuelve a guardar el JSON (registro), más el PDF y el JPG para el cliente:
 //  - lote: el de la compra de ese día o del anterior (tabla lotes; «lote_de» para tomarlo de otro código, p. ej. tomate comprado como 91).
-//  - precio: «precio» puesto a mano > compra + «margen» > último precio de Golden a ese cliente > lista Hostelería > compra + 0,40.
+//  - precio: «precio» puesto a mano > compra + «margen» > último precio de Golden a ese cliente > lo que vendemos en Golden (mediana 30 días) > compra + 0,40. Nunca por debajo de compra + 0,15.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const q = async sql => { const r = await fetch('https://api.supabase.com/v1/projects/hvydnjaswdexttogsyen/database/query', {
@@ -29,13 +29,15 @@ for (const l of A.lineas) {
   }
   if (l.precio == null) {
     const [g] = await q(`select l.precio,a.fecha from golden_albaranes a join golden_albaran_lineas l on l.serie=a.serie and l.numero=a.numero where a.cliente_codigo=${s(A.cliente)} and l.producto_codigo=${s(l.codigo)} order by a.fecha desc limit 1`);
-    const [h] = await q(`select i.precio from listas_precios_items i join listas_precios ls on ls.id=i.lista_id join productos p on p.id=i.producto_id where ls.nombre='Hostelería' and p.codigo=${s(l.codigo)} and i.unidad=${s(l.unidad)} limit 1`);
+    // Tito, 12/12/2026: «¿por qué no pones para ganar?» → lo que vendemos ese producto en Golden (mediana de 30 días), no la lista Hostelería, que iba por debajo.
+    const [h] = await q(`select percentile_cont(0.5) within group (order by l.precio) precio from golden_albaranes a join golden_albaran_lineas l on l.serie=a.serie and l.numero=a.numero where a.fecha>=${s(A.fecha)}::date-30 and l.producto_codigo=${s(l.codigo)} and l.precio>0`);
     if (l.margen != null && l.compra != null) [l.precio, l.precio_origen] = [r2(l.compra + l.margen), `compra ${l.compra} + margen ${l.margen}`];
     else if (g) [l.precio, l.precio_origen] = [Number(g.precio), 'último precio de Golden a este cliente (' + g.fecha + ')'];
-    else if (h) [l.precio, l.precio_origen] = [Number(h.precio), 'lista Hostelería'];
+    else if (h && h.precio != null) [l.precio, l.precio_origen] = [r2(Number(h.precio)), 'lo que vendemos en Golden (mediana 30 días)'];
     else if (l.compra != null) [l.precio, l.precio_origen] = [r2(l.compra + 0.4), 'compra + 0,40'];
     else throw new Error('Sin precio para ' + l.codigo + ': ponlo a mano en el JSON');
   }
+  if (l.compra != null && l.precio < l.compra + 0.15) throw new Error(`${l.codigo}: precio ${l.precio} sin ganancia (compra ${l.compra})`);
   l.importe = r2(l.cantidad * l.precio);
 }
 const bases = {}; for (const l of A.lineas) bases[l.iva] = r2((bases[l.iva] || 0) + l.importe);

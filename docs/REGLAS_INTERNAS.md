@@ -129,7 +129,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 ## Albaranes para WhatsApp mientras no se usa la app (Tito, 12/12/2026)
 - Cuando Tito pide «hazme un albarán para X» para mandárselo él por WhatsApp: `docs/albaranes-whatsapp/<fecha>-<CLIENTE>.json` y `NODE_USE_ENV_PROXY=1 node scripts/albaran-whatsapp.mjs <ese .json>` → PDF y JPG en la misma carpeta. Se guarda siempre solo (el JSON queda como registro con lote, compra y de dónde sale cada precio) y se sube a GitLab.
-- **Precio**: si Tito dice «margen de X» = **compra de hoy o ayer + X** (p. ej. tomate + 0,15). El resto, **lo que ese cliente paga en Golden** (último precio); si nunca lo llevó, lista Hostelería; si no, compra + 0,40.
+- **Precio**: si Tito dice «margen de X» = **compra de hoy o ayer + X** (p. ej. tomate + 0,15). El resto, **lo que ese cliente paga en Golden** (último precio); si nunca lo llevó, **lo que vendemos ese producto en Golden** (mediana de 30 días), **no la lista Hostelería**, que va por debajo (Tito, 12/12/2026: «¿por qué no pones para ganar?»); si no, compra + 0,40. Nunca por debajo de compra + 0,15.
 - **Lotes**: los de lo comprado **hoy o ayer** (tabla `lotes`); si no hay, la línea va sin lote.
 - Peso aproximado cuando piden por unidades o cajas (caja de tomate ensalada 6 kg, manojo de apio ~1,4 kg): se avisa a Tito para que ponga el peso real.
 
