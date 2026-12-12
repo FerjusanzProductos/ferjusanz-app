@@ -132,7 +132,7 @@ Públicos: 🏫 colegios · 👵 residencias · 🍽️ restaurantes y hoteles �
 | S14 | ✅ Hecho el 09/12/2026: `/blog/por-que-se-ponen-negras-las-patatas-hosteleria/`. Saltar. Era: Artículo nuevo «Por qué se ponen negras las patatas (crudas, peladas y cocidas) y cómo evitarlo en cocina»; enlaza a la patata pelada y a la página de patatas. | por qué las patatas se ponen negras (14 puntos) |
 | S15 | ✅ Hecho el 10/12/2026: `/blog/patata-freidora-de-aire-hosteleria/`. Saltar. Era: Artículo nuevo «Patata para freír en freidora de aire: cuál va mejor y cómo cortarla»; enlaza a la patata agria y a la pelada. | mejor patata para freir en airfryer (28 puntos), patata asada airfryer |
 | S16 | ✅ Hecho el 11/12/2026: `/blog/patata-gallega-hosteleria/`. Saltar. Era: Artículo nuevo «Patata gallega: cómo es, para qué platos va y si sirve para freír»; solo lo general y sabido, sin decir que la vendemos si no está en docs. | patata gallega, patata gallega para freir |
-| S17 | Artículo nuevo «Patatas revolconas: qué patata usar y cómo prepararlas en cantidad para un comedor». | patatas revolconas (26 puntos), patata revolcona |
+| S17 | ✅ Hecho el 12/12/2026: `/blog/patatas-revolconas-comedor/`. Saltar. Era: Artículo nuevo «Patatas revolconas: qué patata usar y cómo prepararlas en cantidad para un comedor». | patatas revolconas (26 puntos), patata revolcona |
 
 Las grandes («distribuidor de frutas y verduras», «proveedores de frutas y verduras», ~100 veces vistas cada una, puesto 37-50) las ganan la portada y `/mayorista-de-frutas-y-verduras-madrid/` con tiempo, reseñas, directorios y enlaces de medios; los artículos S ayudan llevando enlaces a esas dos páginas.
 
