@@ -127,6 +127,12 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - **Los números de albarán salen de los talonarios físicos** (Tito, 9/12/2026): suele haber 4 o 5 talonarios abiertos a la vez (los de urgencia, para hacer una nota a un cliente…), así que en Golden los números **no van en orden de fecha** y hay saltos. Es normal. Un albarán va **nulo** si tiene tachones, si se equivocó la suma a mano o si el cliente de la ruta «de preguntar» no quiso nada.
 - **Numeración de albaranes**: cuando se empiece de verdad, la app **sigue la numeración que ya se tenía** (Golden, serie F). Fernando avisará y dirá el último número; entonces `setval('public.albaran_f_seq', <último + 1>, false)` en lugar de empezar en 1.
 
+## Albaranes para WhatsApp mientras no se usa la app (Tito, 12/12/2026)
+- Cuando Tito pide «hazme un albarán para X» para mandárselo él por WhatsApp: `docs/albaranes-whatsapp/<fecha>-<CLIENTE>.json` y `NODE_USE_ENV_PROXY=1 node scripts/albaran-whatsapp.mjs <ese .json>` → PDF y JPG en la misma carpeta. Se guarda siempre solo (el JSON queda como registro con lote, compra y de dónde sale cada precio) y se sube a GitLab.
+- **Precio**: si Tito dice «margen de X» = **compra de hoy o ayer + X** (p. ej. tomate + 0,15). El resto, **lo que ese cliente paga en Golden** (último precio); si nunca lo llevó, lista Hostelería; si no, compra + 0,40.
+- **Lotes**: los de lo comprado **hoy o ayer** (tabla `lotes`); si no hay, la línea va sin lote.
+- Peso aproximado cuando piden por unidades o cajas (caja de tomate ensalada 6 kg, manojo de apio ~1,4 kg): se avisa a Tito para que ponga el peso real.
+
 ## Imprimir
 - **Lo único que se imprime es la hoja de COMPRA y la hoja de CARGA** (la de carga, con todos los clientes preparados).
 - **Hoja de compra en el orden en que la escribe Tito** (3/12/2026): **verdura** (lechugas primero, luego todos los tomates, pimientos, padrón, calabacines, berenjenas y el resto: zanahoria, calabaza, pepino…), **fruta** (manzanas, peras, naranjas, piña, banana, aguacate…), **patatas, cebollas, ajos, huevos y limones** (con legumbres y lo pelado o cortado de El Parleño) y, al final, lo **suelto** que no va en cajas enteras y se compra en otros puestos (Móstoles, Perichán…: hierbas, manojos, mezclum, micro, setas de bandeja, champiñón). Código: `GRUPOS_COMPRA` en `public/index.html`.
