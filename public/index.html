@@ -14620,13 +14620,13 @@ async function pFiscalRecibidas(cont) {
 async function ultimosPreciosCompra(prod, n) {
   const out = []; let sinP54 = false; const pid = prod.id; const pv = r => (uno(r.proveedores) || {}).nombre || '';
   try { let r = await sb.from('tarifas_compra').select('precio,fecha,unidad,proveedores(nombre)').eq('producto_id', pid); if (r.error) r = await sb.from('tarifas_compra').select('precio,fecha,proveedores(nombre)').eq('producto_id', pid); (r.data || []).forEach(t => out.push({ fecha: String(t.fecha || '').slice(0, 10), precio: Number(t.precio), unidad: t.unidad || 'kg', prov: pv(t), fuente: '🧾 Factura registrada' })); } catch (e) { }
-  try { const r = await sb.from('lotes').select('precio_compra,unidad,compras(fecha,proveedores(nombre))').eq('producto_id', pid).limit(80); (r.data || []).forEach(l => { const c = uno(l.compras) || {}; if (l.precio_compra != null && c.fecha) out.push({ fecha: String(c.fecha).slice(0, 10), precio: Number(l.precio_compra), unidad: l.unidad || 'kg', prov: pv(c), fuente: '🛒 Compra registrada' }); }); } catch (e) { }
-  try { const r = await sb.from('precios_compra_dia').select('precio,fecha,unidad,nota').eq('producto_id', pid).limit(40); (r.data || []).forEach(m => out.push({ fecha: String(m.fecha || '').slice(0, 10), precio: Number(m.precio), unidad: m.unidad || 'kg', prov: '', fuente: '✍ Anotado a mano' + (m.nota ? ' · ' + m.nota : '') })); } catch (e) { }
+  try { const r = await sb.from('lotes').select('precio_compra,unidad,compras(fecha,proveedores(nombre))').eq('producto_id', pid).order('created_at', { ascending: false }).limit(80); (r.data || []).forEach(l => { const c = uno(l.compras) || {}; if (l.precio_compra != null && c.fecha) out.push({ fecha: String(c.fecha).slice(0, 10), precio: Number(l.precio_compra), unidad: l.unidad || 'kg', prov: pv(c), fuente: '🛒 Compra registrada' }); }); } catch (e) { }
+  try { const r = await sb.from('precios_compra_dia').select('precio,fecha,unidad,nota').eq('producto_id', pid).order('fecha', { ascending: false }).limit(40); (r.data || []).forEach(m => out.push({ fecha: String(m.fecha || '').slice(0, 10), precio: Number(m.precio), unidad: m.unidad || 'kg', prov: '', fuente: '✍ Anotado a mano' + (m.nota ? ' · ' + m.nota : '') })); } catch (e) { }
   try {
-    const r1 = await sb.from('lineas_factura_leida').select('precio,fecha,unidad,texto,dudoso,proveedores(nombre)').eq('producto_id', pid).limit(60);
+    const r1 = await sb.from('lineas_factura_leida').select('precio,fecha,unidad,texto,dudoso,proveedores(nombre)').eq('producto_id', pid).order('fecha', { ascending: false }).limit(60);
     if (r1.error) sinP54 = true; else (r1.data || []).forEach(l => out.push({ fecha: String(l.fecha || '').slice(0, 10), precio: Number(l.precio), unidad: l.unidad || 'kg', prov: pv(l), fuente: '🧾 Factura leída' + (l.dudoso ? ' (por confirmar)' : '') }));
     if (!sinP54) {
-      const r2 = await sb.from('lineas_factura_leida').select('precio,fecha,unidad,texto,proveedores(nombre)').is('producto_id', null).gte('fecha', hoy(new Date(Date.now() - 90 * 86400000))).limit(1500); const ind = waIndice([{ nombre: prod.nombre }]);
+      const r2 = await sb.from('lineas_factura_leida').select('precio,fecha,unidad,texto,proveedores(nombre)').is('producto_id', null).gte('fecha', hoy(new Date(Date.now() - 90 * 86400000))).order('fecha', { ascending: false }).limit(1000); const ind = waIndice([{ nombre: prod.nombre }]);
       (r2.data || []).forEach(l => { const c = fcCandidatos(l.texto, ind, 1)[0]; if (c && c.n >= 1 && (c.n === c.np || (c.n === c.nq && c.n >= 2) || (c.n >= 2 && c.n >= c.np - 1))) out.push({ fecha: String(l.fecha || '').slice(0, 10), precio: Number(l.precio), unidad: l.unidad || 'kg', prov: pv(l), fuente: '🧾 Factura sin emparejar' + (c.n < c.np ? ' (parecida)' : '') + ': «' + l.texto + '»' }); });
     }
   } catch (e) { sinP54 = true; }
@@ -14776,12 +14776,17 @@ async function costesCompra(ids) {
   } catch (e) { }
   /* Lo más nuevo manda: también cuentan los precios anotados a mano y los de las facturas leídas */
   try {
-    const mn = await sb.from('precios_compra_dia').select('producto_id,precio,fecha,unidad').in('producto_id', ids).limit(3000);
+    const mn = await sb.from('precios_compra_dia').select('producto_id,precio,fecha,unidad').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000);
     (mn.data || []).forEach(m => { if (!(Number(m.precio) > 0)) return; const o = out[m.producto_id]; if (!o || String(m.fecha || '') > String(o.fecha || '')) out[m.producto_id] = { precio: Number(m.precio), fecha: m.fecha, unidad: m.unidad || null, prov: 'anotado a mano' }; });
   } catch (e) { }
   try {
-    const lf = await sb.from('lineas_factura_leida').select('producto_id,precio,fecha,unidad,proveedores(nombre)').in('producto_id', ids).limit(3000);
+    const lf = await sb.from('lineas_factura_leida').select('producto_id,precio,fecha,unidad,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000);
     if (!lf.error) (lf.data || []).forEach(m => { if (!(Number(m.precio) > 0)) return; const o = out[m.producto_id]; if (!o || String(m.fecha || '') > String(o.fecha || '')) out[m.producto_id] = { precio: Number(m.precio), fecha: m.fecha, unidad: m.unidad || null, prov: (uno(m.proveedores) || {}).nombre || '' }; });
+  } catch (e) { }
+  /* Las compras registradas también cuentan: manda siempre la fecha más nueva */
+  try {
+    const lc = await sb.from('lotes').select('producto_id,precio_compra,unidad,compras(fecha,proveedores(nombre))').in('producto_id', ids).not('precio_compra', 'is', null).order('created_at', { ascending: false }).limit(1000);
+    if (!lc.error) (lc.data || []).forEach(l => { const c = uno(l.compras) || {}; if (!(Number(l.precio_compra) > 0) || !c.fecha) return; const o = out[l.producto_id]; if (!o || String(c.fecha) > String(o.fecha || '')) out[l.producto_id] = { precio: Number(l.precio_compra), fecha: c.fecha, unidad: l.unidad || null, prov: (uno(c.proveedores) || {}).nombre || '' }; });
   } catch (e) { }
   /* Sin factura registrada: vale el «Coste» que se anotó a mano en el producto (la factura puede llegar después) */
   try {
