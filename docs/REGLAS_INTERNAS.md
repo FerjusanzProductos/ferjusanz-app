@@ -4,6 +4,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 ## Patatas
 - **Patata general** = la de más volumen, la que se compra a diario. En las facturas de proveedor aparece como
   P.C. / patata consumo / hostelería / nueva / jelly. Se pone a **todos los clientes que no piden agria**.
+  - «Patata especial para freír» es la que se compra a **Ibérica Patatas Selectas**; a veces es variedad **jelly** (Tito, 14/12/2026).
   - **AHORA (temporada de patata nueva): 09-F «Patata nueva esp. freír»** — en el albarán: «Patata nueva esp. freír».
   - **Dentro de unos meses**, cuando la patata ya venga vieja y se sobreentienda que no es nueva: pasa a
     **01-F «Patata esp. freír»** — en el albarán: «Patata esp. freír». Fernando avisará («cambio de temporada patata»).
