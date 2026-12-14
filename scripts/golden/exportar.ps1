@@ -18,5 +18,8 @@ foreach($t in $n){ Sacar "select * from [$t]" $t }
 Sacar "select * from [Cabecera Facturacion] where Tipo='F' and Fecha>=dateadd(day,-45,getdate())" "Reciente Cabecera Facturacion"
 Sacar "select l.* from [Lineas Facturacion] l join [Cabecera Facturacion] h on h.Tipo=l.Tipo and h.Serie=l.Serie and h.Numero=l.Numero where h.Tipo='F' and h.Fecha>=dateadd(day,-45,getdate())" "Reciente Lineas Facturacion"
 $c.Close()
+# Años viejos (Tito, 14/12/2026: ver lo que gastaba cada cliente en 2023 y 2024): resumen por cliente y producto, una sola vez por año.
+foreach($y in 23,24,25){ $f="Ventas cliente producto 20$y"; if(-not (Test-Path "$out\$f.csv") -and -not (Test-Path "$out\$f.parte01.csv")){ try { $c=New-Object System.Data.SqlClient.SqlConnection "Server=192.168.1.30,1434;Database=NET_FJS$y;Integrated Security=true;Connect Timeout=30"; $c.Open()
+  Sacar "select h.[Cliente Proveedor] as cliente, max(h.[Nombre Fiscal]) as nombre, l.Producto as producto, max(l.Descripcion) as descripcion, count(*) as lineas, sum(l.[Uds Servidas]) as unidades, sum(l.[Importe Neto]) as importe, min(h.Fecha) as desde, max(h.Fecha) as hasta from [Lineas Facturacion] l join [Cabecera Facturacion] h on h.Tipo=l.Tipo and h.Serie=l.Serie and h.Numero=l.Numero where h.Tipo='F' group by h.[Cliente Proveedor], l.Producto" $f; $c.Close() } catch { "$(Get-Date -Format 'yyyy-MM-dd HH:mm') AVISO NET_FJS$y`: $($_.Exception.Message)" | Out-File "$out\_aviso_anos.txt" -Encoding utf8 } } }
 "Actualizado: $(Get-Date -Format 'yyyy-MM-dd HH:mm')" | Out-File "$out\_actualizado.txt" -Encoding utf8
 "BIEN: datos sacados en $out"
