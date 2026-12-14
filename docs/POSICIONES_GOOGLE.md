@@ -1,5 +1,7 @@
 # En qué puesto salimos en Google
 
+**Maps 14/12/2026** (frente al 08/12): patatas: proveedor **18.º** (21.º), mayorista **15.º** (18.º), distribuidor **11.º** (14.º), **patatas para hostelería 24.º** (antes no salía), patata pelada sigue sin salir; el 1.º en mayorista y distribuidor es ahora Patatas del Olmo. Lo que más sube del resto: mayorista de fruta **16.º** (33.º), proveedor de fruta y verdura **19.º** (36.º), proveedor de verdura **18.º** (32.º), distribuidor de fruta **9.º** (22.º), proveedor de fruta **25.º** (no salía), mayorista de frutas y hortalizas **10.º** (no salía), residencias **3.º** (4.º), colegios **5.º** (9.º), hostelería **10.º** (12.º), legumbres **9.º** (11.º). No baja ninguna; huevos: proveedor 50.º (no salía), mayorista 23.º (29.º).
+
 **Search Console 28 días hasta el 05/12/2026 (patatas, veces vistos · puesto medio)**: patata agria usos 94 · 20,6; patata roja 92 · 17,8; distribuidor patatas 87 · 30,5; clases de patatas 67 · 54,7; patatas rojas 66 · 13,0; tipos de patatas (todas sus formas) ~300 · 44-57; empresa de distribución de patatas 58 · 41,9; venta de patatas a domicilio 56 · 33,6; almacén de patatas 50 · 66,1; distribuidores de patatas 45 · 51,5. Todavía sin clics.
 
 **Qué busca el sector en general** (no solo lo que ya nos encuentra): `docs/BUSQUEDAS_SECTOR.md`, rehecho cada lunes desde las sugerencias de Google (tabla `google_sector`).

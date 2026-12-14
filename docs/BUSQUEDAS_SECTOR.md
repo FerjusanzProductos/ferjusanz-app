@@ -1,6 +1,6 @@
 # Qué busca la gente del sector en Google
 
-Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos» suma lo arriba que sale). Se rehace cada lunes (`scripts/seo/sector.cjs`). «❌ falta»: la web no tiene una página que hable de eso. Última vez: 2026-12-08.
+Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos» suma lo arriba que sale). Se rehace cada lunes (`scripts/seo/sector.cjs`). «❌ falta»: la web no tiene una página que hable de eso. Última vez: 2026-12-14.
 
 ## Preguntas que más se hacen (para artículos)
 
@@ -52,9 +52,10 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | Búsqueda | Puntos | ¿En la web? |
 |---|---|---|
 | patatas a la riojana | 30 | ✅ |
-| cuarta gama de alimentos ejemplos | 30 | ❌ falta |
+| cuarta gama de alimentos ejemplos | 30 | ✅ |
 | mejor patata para freír roja o blanca | 29 | ✅ |
 | mercamadrid como llegar | 29 | ✅ |
+| qué verduras hay ahora de temporada | 29 | ✅ |
 | mejor patata para freir en airfryer | 28 | ❌ falta |
 | verdura de temporada ahora | 28 | ✅ |
 | patatas al por mayor precio | 27 | ✅ |
@@ -62,34 +63,31 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | patata para freir nueva o vieja | 27 | ✅ |
 | como pelar una patata para freir | 27 | ✅ |
 | fruta de temporada ahora | 26 | ✅ |
-| patatas a lo pobre | 23 | ✅ |
+| patatas a la importancia | 25 | ✅ |
 | patatas al por mayor madrid | 23 | ✅ |
 | cuarta gama en ingles | 23 | ❌ falta |
-| patatas fritas en freidora de aire | 22 | ✅ |
+| patatas a lo pobre | 22 | ✅ |
 | qué fruta de temporada hay ahora | 22 | ✅ |
 | patata para freir cual es | 21 | ✅ |
-| verdura de temporada octubre | 21 | ✅ |
 | patatas al por mayor malaga | 20 | ✅ |
 | patata para freir cual es mejor | 20 | ✅ |
 | fruta del dragon | 20 | ✅ |
-| frutas y verduras de temporada | 20 | ✅ |
+| verdura de temporada octubre | 20 | ✅ |
+| frutas y verduras nito | 20 | ❌ falta |
 | mercamadrid donde esta | 20 | ✅ |
 | champiñones al ajillo | 20 | ✅ |
+| patatas al horno | 19 | ✅ |
+| patatas fritas en freidora de aire | 19 | ✅ |
 | patatas como conservar | 19 | ✅ |
 | cual patata es mejor para freir | 19 | ✅ |
 | proveedor de patatas fritas | 19 | ✅ |
 | patata para freir mercadona | 19 | ❌ falta |
 | patata para freir mercadona precio | 19 | ❌ falta |
 | proveedor de pulpas de fruta | 19 | ✅ |
-| frutas y verduras nito | 19 | ❌ falta |
-| setas de sevilla | 19 | ❌ falta |
-| qué verduras hay ahora de temporada | 19 | ✅ |
+| frutas y verduras de temporada | 19 | ✅ |
 | cuarta gama de alimentos | 19 | ✅ |
-| patatas a la importancia | 18 | ✅ |
-| patatas con costillas | 18 | ❌ falta |
 | patatas cuanto tiempo de coccion | 18 | ✅ |
 | por qué las patatas se ponen verdes | 18 | ✅ |
-| tipos de patatas fritas | 18 | ✅ |
 | patatas cuando se siembran | 18 | ✅ |
 | proveedor de patatas congeladas | 18 | ✅ |
 | sacos de patatas al por mayor | 18 | ✅ |
@@ -97,17 +95,19 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | patata roja para freir o cocer | 18 | ✅ |
 | ruedas de patata para freír mercadona | 18 | ❌ falta |
 | proveedor de fruta congelada | 18 | ✅ |
-| verdura de temporada septiembre | 18 | ✅ |
+| setas de sevilla | 18 | ❌ falta |
 | setas de cardo | 18 | ✅ |
 | legumbres en ingles | 18 | ❌ falta |
 | fruta de temporada octubre | 18 | ✅ |
 | cual es la verdura de temporada ahora | 18 | ✅ |
 | cuarta gama hosteleria | 18 | ✅ |
-| patatas al horno | 17 | ✅ |
 | patatas donde guardar | 17 | ✅ |
+| tipos de patatas fritas | 17 | ✅ |
+| tipos de patatas en españa | 17 | ✅ |
 | cual es la patata para freir | 17 | ✅ |
 | proveedor patatas mercadona | 17 | ❌ falta |
 | fruta de la pasion | 17 | ❌ falta |
-| proveedor de fruta deshidratada | 17 | ❌ falta |
+| verdura de temporada septiembre | 17 | ✅ |
+| frutas y verduras los huertos | 17 | ✅ |
+| huevos a la flamenca | 17 | ❌ falta |
 | fruta de temporada septiembre | 17 | ✅ |
-| qué patatas son buenas para freír | 16 | ✅ |
