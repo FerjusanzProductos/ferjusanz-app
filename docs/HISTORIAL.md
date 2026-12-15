@@ -1,6 +1,7 @@
 # Historial de FERJUSANZ
 _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab (`git log`). Aquí van los cambios importantes, las decisiones y los errores corregidos._
 
+- **15/12/2026 · Catálogo para La Diana (Kerlin), igual que Bocatas y Más,** con aviso en Tomates y en el mensaje: «el tomate ha subido estos días; normalmente lo vendemos por debajo de 1,40 € el kilo» (Tito). `catalogo-cliente.mjs` admite `"tomate=texto"`. Revisor: Todo bien.
 - **15/12/2026 · Catálogo para Bocatas y Más (C/ Manoteras 20), cliente nuevo:** igual que Nuevo Rincón (precios generales, huevos 2,35). `Ferjusanz-Bocatas-y-Mas.pdf`, hojas JPG y `Bocatas-y-Mas-mensaje.txt` (revisor: Todo bien).
 - **15/12/2026 · Taberna Jazmín: huevos L a 2,25 la docena** (Tito; cartón de 30 a 5,63 €, caja de 15 docenas a 33,75 €). `catalogo-cliente.mjs` admite precios por cliente: `"Huevos (tamaño L)=2,25"`.
 - **15/12/2026 · Catálogo para Taberna Jazmín (Víctor, 630 40 23 48) y Nuevo Rincón (Pinar de Chamartín, 631 66 98 45), clientes nuevos.** Misma lista que Cafetería Jiménez; además hoja de setas, champiñones y huevos con fotos, pedidos por WhatsApp o llamada el día anterior, enlace pulsable a /lista-de-ofertas/ y en amarillo lo que mejor está de precio (patata agria, cebollas, naranja de zumo, zanahoria, repollo, calabaza, huevos, banana, calabacín, iceberg). Script general `docs/hosteleria/catalogo-cliente.mjs "Cliente" archivo`; PDF, hojas JPG y `*-mensaje.txt` (revisor: Todo bien).

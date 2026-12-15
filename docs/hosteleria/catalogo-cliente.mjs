@@ -12,7 +12,8 @@ const fijos = { 'Patata agria': 0.68, 'Huevos (tamaño L)': 2.35, 'Naranjas de z
   'Patata nueva esp. freír': 0.65, 'Berenjena': 1.60, 'Calabacín': 1.40, 'Zanahoria': 0.95,
   'Tomate ensalada': 1.80 }; // la ref. de la lista era del 2/12; última compra en Golden 10/12: 1,40 (E. Sánchez, 59 kg)
 // Precios solo para ese cliente: argumentos «Nombre en la lista=precio» después del archivo.
-for (const a of process.argv.slice(4)) { const [n, p] = a.split('='); fijos[n] = +p.replace(',', '.'); }
+let notaTomate = ''; // «tomate=texto»: aviso en la cabecera de Tomates
+for (const a of process.argv.slice(4)) { const [n, p] = a.split('='); if (n === 'tomate') notaTomate = p; else fijos[n] = +p.replace(',', '.'); }
 const kgCaja = [[/aguacate/i, 4], [/champi/i, 2.5], [/limas/i, 4.3], [/^manzana \(caja/i, 7], [/raf/i, 7.35], [/yuca/i, 18], [/piel de sapo/i, 4]];
 const precio = i => {
   if (i.nombre in fijos) return fijos[i.nombre];
@@ -34,7 +35,7 @@ for (const i of L) por[grupos.findIndex(([, re]) => re.test(i.nombre))][1].push(
 // En amarillo, lo que mejor está de precio esta semana (criterio de Claude, 15/12/2026).
 const buenos = new Set(['Patata agria', 'Cebolla gorda calibre 2-3', 'Cebolla nueva', 'Naranjas de zumo', 'Zanahoria', 'Repollo', 'Calabaza', 'Huevos (tamaño L)', 'Bananas / plátanos', 'Calabacín', 'Lechuga iceberg gorda']);
 const e = n => +n === 0 ? 'de regalo' : (+n).toFixed(2).replace('.', ',') + ' €';
-const tabla = por.filter(([, x]) => x.length).map(([g, x]) => `<tr><th colspan=3>${g}</th></tr>` + x.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(i =>
+const tabla = por.filter(([, x]) => x.length).map(([g, x]) => `<tr><th colspan=3>${g}</th></tr>` + (g === 'Tomates' && notaTomate ? `<tr><td colspan=3 style="background:#fdf2e9;color:#7a1f1f;font-size:10.5px">${notaTomate}</td></tr>` : '') + x.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(i =>
   `<tr${buenos.has(i.nombre) ? ' class=y' : ''}><td>${i.nombre}${i.nota && !i.nombre.includes('caja') && !/huevo/i.test(i.nombre) ? ` <span class=n>(${i.nota})</span>` : ''}${(k => k ? `<br><span style="font-size:10px;color:#7a1f1f">Sale a ${e(i.precio / k[1])} el kilo (${/piel de sapo/i.test(i.nombre) ? 'pieza' : 'caja'} de unos ${String(k[1]).replace('.', ',')} kg)</span>` : '')(kgCaja.find(([re]) => re.test(i.nombre)))}${/huevo/i.test(i.nombre) ? `<br><span style="font-size:10px;color:#7a1f1f">Cartón de 30 huevos (2,5 docenas): ${e(i.precio * 2.5)} · Caja de 15 docenas (6 cartones de 30): ${e(i.precio * 15)}</span>` : ''}</td><td class=p>${e(i.precio)}</td><td class=u>${+i.precio === 0 ? 'con el pedido' : '/ ' + i.unidad}</td></tr>`).join('')).join('');
 const F = [['01-patata-en-saco', 'Patata en saco'], ['51-patata-pelada-y-cortada-por-cajas', 'Patata pelada y cortada'], ['21-repollo', 'Repollo'], ['12-tomate-de-temporada', 'Tomate'],
   ['08-huevos', 'Huevos'], ['23-champinon-blanco-y-portobello', 'Champiñón'], ['28-naranja-de-zumo-calibre-5-6', 'Naranja de zumo'], ['36-aguacate-hass', 'Aguacate Hass'],
