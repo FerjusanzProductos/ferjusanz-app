@@ -35,8 +35,13 @@ for (const i of L) por[grupos.findIndex(([, re]) => re.test(i.nombre))][1].push(
 // En amarillo, lo que mejor está de precio esta semana (criterio de Claude, 15/12/2026).
 const buenos = new Set(['Patata agria', 'Cebolla gorda calibre 2-3', 'Cebolla nueva', 'Naranjas de zumo', 'Zanahoria', 'Repollo', 'Calabaza', 'Huevos (tamaño L)', 'Bananas / plátanos', 'Calabacín', 'Lechuga iceberg gorda']);
 const e = n => +n === 0 ? 'de regalo' : (+n).toFixed(2).replace('.', ',') + ' €';
+// Formatos de venta conocidos (Tito: «a lo que sale en kg, docena, caja»): saco de patata 25 kg y naranja de zumo en caja de unos 10 kg (Maribel 6/12), iceberg caja de 10 piezas (nota de la lista).
+const formato = i => /huevo/i.test(i.nombre) ? `Cartón de 30 huevos: ${e(i.precio * 2.5)} · Caja de 15 docenas (6 cartones): ${e(i.precio * 15)}`
+  : i.nombre === 'Patata agria' ? `Saco de 25 kg: ${e(i.precio * 25)}` : i.nombre === 'Naranjas de zumo' ? `Caja de unos 10 kg: ${e(i.precio * 10)}`
+  : i.nombre === 'Lechuga iceberg gorda' ? `Caja de 10 piezas: ${e(i.precio * 10)}` : '';
+const porUnidad = u => ({ kg: 'el kilo', docena: 'la docena', pieza: 'la pieza', manojo: 'el manojo', bandeja: 'la bandeja', bolsa: 'la bolsa', caja: 'la caja' })[u] || u;
 const tabla = por.filter(([, x]) => x.length).map(([g, x]) => `<tr><th colspan=3>${g}</th></tr>` + (g === 'Tomates' && notaTomate ? `<tr><td colspan=3 style="background:#fdf2e9;color:#7a1f1f;font-size:10.5px">${notaTomate}</td></tr>` : '') + x.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(i =>
-  `<tr${buenos.has(i.nombre) ? ' class=y' : ''}><td>${i.nombre}${i.nota && !i.nombre.includes('caja') && !/huevo/i.test(i.nombre) ? ` <span class=n>(${i.nota})</span>` : ''}${(k => k ? `<br><span style="font-size:10px;color:#7a1f1f">Sale a ${e(i.precio / k[1])} el kilo (${/piel de sapo/i.test(i.nombre) ? 'pieza' : 'caja'} de unos ${String(k[1]).replace('.', ',')} kg)</span>` : '')(kgCaja.find(([re]) => re.test(i.nombre)))}${/huevo/i.test(i.nombre) ? `<br><span style="font-size:10px;color:#7a1f1f">Cartón de 30 huevos (2,5 docenas): ${e(i.precio * 2.5)} · Caja de 15 docenas (6 cartones de 30): ${e(i.precio * 15)}</span>` : ''}</td><td class=p>${e(i.precio)}</td><td class=u>${+i.precio === 0 ? 'con el pedido' : '/ ' + i.unidad}</td></tr>`).join('')).join('');
+  `<tr${buenos.has(i.nombre) ? ' class=y' : ''}><td>${i.nombre}${i.nota && !i.nombre.includes('caja') && !/huevo/i.test(i.nombre) ? ` <span class=n>(${i.nota})</span>` : ''}${(k => k ? `<br><span style="font-size:10px;color:#7a1f1f">Sale a ${e(i.precio / k[1])} el kilo (${/piel de sapo/i.test(i.nombre) ? 'pieza' : 'caja'} de unos ${String(k[1]).replace('.', ',')} kg)</span>` : '')(kgCaja.find(([re]) => re.test(i.nombre)))}${['Patata agria', 'Naranjas de zumo', 'Lechuga iceberg gorda'].includes(i.nombre) ? `<br><span style="font-size:10px;color:#7a1f1f">${formato(i)}</span>` : ''}${/huevo/i.test(i.nombre) ? `<br><span style="font-size:10px;color:#7a1f1f">Cartón de 30 huevos (2,5 docenas): ${e(i.precio * 2.5)} · Caja de 15 docenas (6 cartones de 30): ${e(i.precio * 15)}</span>` : ''}</td><td class=p>${e(i.precio)}</td><td class=u>${+i.precio === 0 ? 'con el pedido' : '/ ' + i.unidad}</td></tr>`).join('')).join('');
 const F = [['01-patata-en-saco', 'Patata en saco'], ['51-patata-pelada-y-cortada-por-cajas', 'Patata pelada y cortada'], ['21-repollo', 'Repollo'], ['12-tomate-de-temporada', 'Tomate'],
   ['08-huevos', 'Huevos'], ['23-champinon-blanco-y-portobello', 'Champiñón'], ['28-naranja-de-zumo-calibre-5-6', 'Naranja de zumo'], ['36-aguacate-hass', 'Aguacate Hass'],
   ['53-pimiento-rojo', 'Pimiento rojo'], ['15-calabacin', 'Calabacín'], ['03-cebolla-morada', 'Cebolla morada'], ['30-manzana-golden-calibre-26', 'Manzana Golden'],
@@ -68,4 +73,17 @@ fs.writeFileSync(dir + `catalogo-${slug}.html`, html);
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 800, height: 1100 } });
 await p.setContent(html); await p.pdf({ path: dir + `Ferjusanz-${slug}.pdf`, format: 'A4', margin: { top: '11mm', bottom: '11mm', left: '11mm', right: '11mm' } });
 await p.screenshot({ path: dir + `Ferjusanz-${slug}.jpg`, fullPage: true, type: 'jpeg', quality: 85 }); await b.close();
+// Hoja de «Ofertas de esta semana»: lo marcado en amarillo, con foto si la hay.
+const fotoOf = { 'Patata agria': '01-patata-en-saco', 'Naranjas de zumo': '28-naranja-de-zumo-calibre-5-6', 'Repollo': '21-repollo', 'Calabaza': '17-calabaza', 'Huevos (tamaño L)': '08-huevos', 'Calabacín': '15-calabacin' };
+const of = L.filter(i => buenos.has(i.nombre)).sort((a, b) => (fotoOf[b.nombre] ? 1 : 0) - (fotoOf[a.nombre] ? 1 : 0));
+const tarjeta = i => `<div class=t>${fotoOf[i.nombre] ? `<img src="${img(fotoOf[i.nombre])}">` : ''}<div class=tn>${i.nombre}</div><div class=tp>${e(i.precio)} <small>${porUnidad(i.unidad)}</small></div>${formato(i) ? `<div class=tx>${formato(i)}</div>` : ''}</div>`;
+const htmlOf = `<!doctype html><meta charset=utf-8><style>${css}.o2{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.t{border:2px solid #e8742b;border-radius:8px;padding:6px;background:#fff8d6;text-align:center}
+.t img{height:120px}.tn{font-weight:bold;font-size:13px;margin-top:4px}.tp{font-size:20px;color:#7a1f1f;font-weight:bold}.tp small{font-size:11px;color:#666}.tx{font-size:11px;color:#7a1f1f;font-weight:bold}</style>
+<h1>FERJUSANZ · Ofertas de esta semana</h1><div class=s>Para ${cliente} · del 15 al 19/12/2026 · IVA aparte · Lo que mejor está de precio en Mercamadrid esta semana</div>
+<div class=o2>${of.map(tarjeta).join('')}</div>
+<div class=b>Pedidos por WhatsApp (609 100 690) o por llamada (609 567 354) el día anterior a cuando lo necesiten · <b>Sin pedido mínimo</b><br>
+El resto del género, en el catálogo y en nuestra web: <a href="https://www.ferjusanz-frutas-verduras.es/lista-de-ofertas/" style="color:#7a1f1f">www.ferjusanz-frutas-verduras.es/lista-de-ofertas/</a></div>${pie}`;
+fs.writeFileSync(dir + `ofertas-${slug}.html`, htmlOf);
+const b2 = await chromium.launch(); const p2 = await b2.newPage();
+await p2.setContent(htmlOf); await p2.pdf({ path: dir + `Ferjusanz-${slug}-ofertas.pdf`, format: 'A4', margin: { top: '11mm', bottom: '11mm', left: '11mm', right: '11mm' } }); await b2.close();
 console.log(L.length, 'productos');
