@@ -1,0 +1,32 @@
+{
+  "cliente": "CAJIMENEZ",
+  "fecha": "2026-12-15",
+  "nota": "Cliente nuevo (Cafetería Jiménez). Precios puestos por Tito: patata agria 0,68 y repollo 1,35. 1 saco de patata (25 kg) y repollo 0,90 kg. Sin compra de hoy ni de ayer: sin lote.",
+  "lineas": [
+    {
+      "codigo": "01",
+      "pedido": "1 saco",
+      "cantidad": 25,
+      "unidad": "kg",
+      "precio": 0.68,
+      "precio_origen": "Tito",
+      "lote": null,
+      "nombre": "Patata Agria",
+      "iva": 4,
+      "importe": 17
+    },
+    {
+      "codigo": "132",
+      "nombre": "Repollo",
+      "pedido": "0,90 kg",
+      "cantidad": 0.9,
+      "unidad": "kg",
+      "precio": 1.35,
+      "precio_origen": "Tito",
+      "lote": null,
+      "iva": 4,
+      "importe": 1.22
+    }
+  ],
+  "total": 18.95
+}
