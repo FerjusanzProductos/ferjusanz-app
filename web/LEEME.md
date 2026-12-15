@@ -8,12 +8,13 @@ Web de FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L., sin WordPress, en Cloudflare (
 - FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · NIF B87446670 · C/ Carare, 2 · 28033 Madrid · ferjusanz@hotmail.com · 91 763 21 86.
 - WhatsApp y «Llamar» en la web: **el 609 100 690** (el del padre, conectado a 360dialog; Tito, 23/11/2026). El 609 567 354 de Tito solo sale en la tarjeta del QR (`/tarjeta/`). Horario: lunes a viernes, de 4:30 a 14:00, y sábados, de 4:30 a 13:00 (igual que la ficha de Google, Tito 26/11/2026).
 - **No prometer cambios ni devoluciones** («si algo llega mal, se lo cambiamos»): Tito dijo que no (26/11/2026).
-- **No decir «60 años en Mercamadrid»** (Tito, 26/11/2026: hace 60 años no se iba a Mercamadrid): «más de 60 años de experiencia» y «décadas en Mercamadrid».
+- **No decir «60 años en Mercamadrid»** (Tito, 26/11/2026: hace 60 años no se iba a Mercamadrid): «más de 60 años de experiencia».
+- **NUNCA nombrar Mercamadrid** (15/12/2026): Mercamadrid nos exigió por escrito no usar su marca, porque Ferjusanz no tiene puesto en el mercado. Tampoco «nuestro puesto», «desde el puesto» ni «empresa del mercado». Decir «empresa familiar de Madrid». El revisor lo bloquea.
 - Empresa familiar, **tercera generación**, **más de 60 años** (Fernando, 16/11/2026; antes ponía 40) en el sector («alegrando la vida / la mesa a mucha gente»).
 - Fruta, verdura, hortaliza, patatas (también peladas y cortadas), cebollas y ajos, setas, legumbres, hierbas y **huevos** (gallina y codorniz). Más de 200 productos activos.
 - La familia **empezó con patatas, cebollas y ajos** (Tito, 27/11/2026).
 - Clientes: hostelería, colectividades (colegios, residencias, comedores), fruterías. Género fresco cada día.
-- **NO hay cosecha propia** (Fernando, 15/11/2026): decir «agricultores de confianza» y Mercamadrid. Agricultura ecológica: «colaboramos con productores ecológicos siempre que tienen producto disponible». Reparto con camiones y furgonetas refrigerados (sí, confirmado).
+- **NO hay cosecha propia** (Fernando, 15/11/2026): decir «agricultores de confianza» (sin nombrar Mercamadrid). Agricultura ecológica: «colaboramos con productores ecológicos siempre que tienen producto disponible». Reparto con camiones y furgonetas refrigerados (sí, confirmado).
 - Confirmado por Fernando (15/11/2026): más de 200 productos, reparto en Segovia, sin pedido mínimo, pedidos hasta la tarde anterior, exportación posible, pago al contado o con factura.
 - Frase de Fernando (15/11/2026): «seleccionamos nuestros productos minuciosamente y pensamos en que nos sentamos a la mesa de ese restaurante a disfrutar del menú; vamos de la mano con nuestros clientes».
 - **No** se publican precios en ninguna página pública: siempre «pide precio por WhatsApp». Las ofertas de la semana salen en la portada y en /productos/ **sin precio** (Tito, 2/12/2026: «hay clientes que pueden verlos y ver que les vendemos más caro»). Con precio, fechas y «+ 4 % de IVA» solo en la **página privada** (abajo).

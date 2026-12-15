@@ -5,7 +5,7 @@ Antes de preguntar nada a Fernando, lee lo que ya está escrito:
 - Plan de Google, web y redes: `docs/PLAN_MARKETING.md`, `docs/PLAN_WEB.md`, `docs/PLAN_CONTENIDOS_WEB.md`.
 - Calendario de redes: `docs/redes/CONTENIDO.md`. Web nueva: `web/LEEME.md`.
 
-Resumen: FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L., mayorista de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Mercamadrid.
+Resumen: FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L., empresa familiar de Madrid que distribuye patatas, frutas, verduras, huevos, setas, champiñones y legumbres. NUNCA nombrar Mercamadrid en nada que salga fuera (lo exigió Mercamadrid el 15/12/2026).
 Vende a profesionales (hostelería, colegios, residencias, fruterías) de Madrid y alrededores. Piden por WhatsApp y teléfono.
 
 Reglas para estas skills (en inglés, pensadas para software): adaptar todo a un negocio local B2B en español.

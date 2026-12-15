@@ -1,6 +1,8 @@
 # FERJUSANZ — instrucciones permanentes para Claude
 
-Proyecto: app de **FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.** (mayorista de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Mercamadrid).
+Proyecto: app de **FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.** (empresa familiar de Madrid que distribuye patatas, frutas, verduras, huevos, setas, champiñones y legumbres).
+
+> **REGLA FIJA (15/12/2026): en todo lo que salga fuera (correos, web, artículos, redes, folletos, firmas) NUNCA se nombra Mercamadrid** ni se dice «nuestro puesto» o «empresa del mercado». Mercamadrid nos exigió por escrito no usar su marca porque Ferjusanz no tiene puesto en el mercado. Presentación: «empresa familiar de Madrid, tercera generación, más de 60 años en el sector». `web/revisar-texto.cjs` lo bloquea.
 Dueño y quien decide: **Fernando Sanz**.
 
 ## Cómo hablar con Fernando

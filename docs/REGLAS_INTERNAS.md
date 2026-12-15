@@ -183,10 +183,10 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 
 ## Lo que se puede decir de la empresa (Fernando, 15/11/2026)
-- **No decir «cosecha propia»** (no la hay) en web, presentaciones ni mensajes: «agricultores de confianza» y «elegido en Mercamadrid».
+- **No decir «cosecha propia»** (no la hay) en web, presentaciones ni mensajes: «agricultores de confianza» y «elegido cada madrugada». **Nunca nombrar Mercamadrid** en nada que salga fuera (lo exigió Mercamadrid el 15/12/2026).
 - **Años**: «**más de seis décadas**» en las frases («impacta más», Fernando, 16/11/2026) y «**+60 años**» en las cifras; antes se ponía 40, mal.
 - **Qué somos** (Fernando, 16/11/2026; Tito añadió setas, champiñones y legumbres el 20/11/2026: «mucha gente no sabe que lo vendemos»): «Ferjusanz: **patatas, frutas, verduras, huevos, setas, champiñones y legumbres**» (en ese orden), nunca solo «frutas y verduras». Siempre «setas **y champiñones**» (el champiñón no se ve como seta). Siempre en **plural** (Tito, 20/11/2026), también en logos y franjas: dos renglones «PATATAS · FRUTAS · VERDURAS · HUEVOS» / «SETAS · CHAMPIÑONES · LEGUMBRES». **Zona** (Tito, 20/11/2026): «mayorista en Madrid y alrededores, reparto en Segovia»; nunca solo «en Madrid». En títulos grandes, si no cabe: «Patatas, frutas y verduras…» y debajo «También huevos, setas, champiñones y legumbres».
-- **Orden** (Fernando, 16/11/2026): primero «agricultores de confianza» y después «Mercamadrid». Con posibles clientes: «destacamos por la relación calidad-precio» y la tarifa se calcula con lo que gastan.
+- **Orden** (Fernando, 16/11/2026): primero «agricultores de confianza» y después «elegido cada madrugada» (sin nombrar Mercamadrid). Con posibles clientes: «destacamos por la relación calidad-precio» y la tarifa se calcula con lo que gastan.
 - Agricultura ecológica: «colaboramos con productores ecológicos siempre que tienen producto disponible».
 - Camiones y furgonetas refrigerados: sí.
 - **También vendemos** (Tito, 23/11/2026): frutos secos (almendras, anacardos, avellanas, cacahuetes, dátiles…), aceite de oliva y de girasol, miel, mermeladas y compotas.

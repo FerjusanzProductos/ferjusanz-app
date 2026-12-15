@@ -35,7 +35,7 @@ Cada vez que Fernando cuente algo útil en una conversación con Claude (un truc
 - Cómo cuadrar el postre del menú del día con la fruta más barata de la semana.
 - Una patata que valga para todo (y cuándo compensa la patata pelada).
 - Fruta para colegios y residencias: por qué calibres pequeños y cómo pedirla.
-- Cómo elige un mayorista la fruta en Mercamadrid (la calidad manda).
+- Cómo se elige la fruta para una cocina (la calidad manda). (Sin nombrar Mercamadrid: 15/12/2026.)
 - Verdura para cremas y purés de comedor.
 
 ### 16/11/2026 (conversación con Claude)

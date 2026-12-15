@@ -149,11 +149,11 @@ Built:    14/11/2026  ·  Sources: nota de voz de Fernando (`web/LO_QUE_CUENTA_F
 Updated:  14/11/2026 — «tercera generación **en el sector**» (no «en el puesto»). Fernando pide decir siempre lo que nos diferencia: «a diferencia de otras empresas, cada semana les contamos cómo va el mercado y qué les recomendamos».
 
 Greeting:      "Buenos días:" (a colegios y empresas, de usted en plural: «les», «ustedes»)
-Sign-off:      "Un saludo,\nFernando Sanz\nFerjusanz · Mercamadrid\n609 567 354" (en los seguimientos, solo «Un saludo, Fernando»)
+Sign-off:      "Un saludo,\nFernando Sanz\nFerjusanz · Madrid\n609 567 354" (en los seguimientos, solo «Un saludo, Fernando»)
 Sentences:     Cortas y claras, sin rodeos.
 Exclamations:  No.
 Ask timing:    Al final, una sola pregunta: con quién hablo de las compras de la cocina.
-Calls it:      «género», «patatas, frutas, verduras, huevos, setas, champiñones y legumbres», «el puesto» (en Mercamadrid)
+Calls it:      «género», «patatas, frutas, verduras, huevos, setas, champiñones y legumbres», «el almacén» (NUNCA «el puesto» ni «Mercamadrid»: lo exigió Mercamadrid el 15/12/2026)
 
 Characteristic phrases:
   "Somos la tercera generación en el sector."
