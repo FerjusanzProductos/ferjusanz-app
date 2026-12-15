@@ -1,6 +1,7 @@
 # Historial de FERJUSANZ
 _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab (`git log`). Aquí van los cambios importantes, las decisiones y los errores corregidos._
 
+- **15/12/2026 · Catálogo para Los Barriletes**, igual que Bocatas y Más (precios generales; no los de su lista del 26/11). `Ferjusanz-Los-Barriletes.pdf`, hojas JPG y `Los-Barriletes-mensaje.txt` (revisor: Todo bien).
 - **15/12/2026 16:52 · Correo a Bocatas y Más (Manoteras) con el catálogo en PDF** (Tito: «envíaselo por correo… no tengo el teléfono»). Único correo encontrado: bemamanch@gmail.com (aviso legal de bocatasymas.es, NAJES S.I.C. S.L.; su web solo lista Albasanz y María Tubau). Teléfono del local según Yelp: 912 547 575; móvil de la web: 660 537 238. Texto en `docs/hosteleria/Bocatas-y-Mas-correo.txt` (revisor: Todo bien). SQL: 1 fila en `prospectos` (real), estado «contactado».
 - **15/12/2026 · Catálogo para La Diana (Kerlin), igual que Bocatas y Más,** con aviso en Tomates y en el mensaje: «el tomate ha subido estos días; normalmente lo vendemos por debajo de 1,40 € el kilo» (Tito). `catalogo-cliente.mjs` admite `"tomate=texto"`. Revisor: Todo bien.
 - **15/12/2026 · Catálogo para Bocatas y Más (C/ Manoteras 20), cliente nuevo:** igual que Nuevo Rincón (precios generales, huevos 2,35). `Ferjusanz-Bocatas-y-Mas.pdf`, hojas JPG y `Bocatas-y-Mas-mensaje.txt` (revisor: Todo bien).
