@@ -4,7 +4,20 @@ import fs from 'fs'; import { createRequire } from 'module';
 const { chromium } = createRequire('/home/user/ferjusanz-app/')('playwright');
 const dir = new URL('.', import.meta.url).pathname, fotos = '/home/user/ferjusanz-app/web/fotos/catalogo/';
 const fuera = new Set(['Pimiento de padrón', 'Naranjas de zumo 1ª cal-5-6', 'Manzana caja 7 kg', 'Pimiento rojo extra', 'Zumo naranja litro']); // repetidos
-const L = JSON.parse(fs.readFileSync(dir + 'jimenez-tarifa.json')).filter(i => !fuera.has(i.nombre));
+// Tito 15/12: precios fijos para ellos; el resto, última compra + 0,40 €/kg (en cajas y piezas, 0,40 por kg que llevan).
+const fijos = { 'Patata agria': 0.68, 'Huevos (tamaño L)': 2.35, 'Naranjas de zumo': 0.95, 'Ajo pelado': 4.50, 'Lechuga mézclum 500 g': 2.45, 'Limones': 1.55,
+  'Cebolla gorda calibre 2-3': 0.75, 'Cebolla nueva': 0.75, 'Perejil': 0,
+  'Tomate ensalada': 1.80 }; // la ref. de la lista era del 2/12; última compra en Golden 10/12: 1,40 (E. Sánchez, 59 kg)
+const kgCaja = [[/aguacate/i, 4], [/champi/i, 2.5], [/limas/i, 4.3], [/^manzana \(caja/i, 7], [/raf/i, 7.35], [/yuca/i, 18], [/piel de sapo/i, 4]];
+const precio = i => {
+  if (i.nombre in fijos) return fijos[i.nombre];
+  const c = +i.coste, r = i.compra_ref == null ? null : +i.compra_ref, k = kgCaja.find(([re]) => re.test(i.nombre));
+  if (k) return c + 0.40 * k[1];
+  return (r && r / c >= 0.85 && r / c <= 1.15 ? r : c) + 0.40; // ref. con otra unidad (caja, kg en manojo): se usa el coste de la lista
+};
+const L = JSON.parse(fs.readFileSync(dir + 'jimenez-tarifa.json')).filter(i => !fuera.has(i.nombre)).map(i => ({ ...i, antes: +i.precio, precio: Math.round(precio(i) * 100) / 100 }));
+for (const i of L) if (Math.abs(i.antes - i.precio) > 0.004) console.log(i.nombre, i.antes, '→', i.precio);
+console.assert(L.every(i => i.nombre === 'Perejil' || i.precio > +i.coste || i.nombre.startsWith('Cebolla')), 'algo por debajo de compra');
 const grupos = [
   ['Patatas', /patata/i], ['Huevos y champiñón', /huevo|champi/i],
   ['Tomates', /tomate/i],
@@ -15,7 +28,7 @@ const por = grupos.map(([g, re]) => [g, []]);
 for (const i of L) por[grupos.findIndex(([, re]) => re.test(i.nombre))][1].push(i);
 const e = n => +n === 0 ? 'de regalo' : (+n).toFixed(2).replace('.', ',') + ' €';
 const tabla = por.filter(([, x]) => x.length).map(([g, x]) => `<tr><th colspan=3>${g}</th></tr>` + x.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(i =>
-  `<tr><td>${i.nombre}${i.nota && !i.nombre.includes('caja') ? ` <span class=n>(${i.nota})</span>` : ''}</td><td class=p>${e(i.precio)}</td><td class=u>${+i.precio === 0 ? 'con el pedido' : '/ ' + i.unidad}</td></tr>`).join('')).join('');
+  `<tr><td>${i.nombre}${i.nota && !i.nombre.includes('caja') && !/huevo/i.test(i.nombre) ? ` <span class=n>(${i.nota})</span>` : ''}${/huevo/i.test(i.nombre) ? `<br><span style="font-size:10px;color:#7a1f1f">Cartón de 30 huevos (2,5 docenas): ${e(i.precio * 2.5)} · Caja de 15 docenas (6 cartones de 30): ${e(i.precio * 15)}</span>` : ''}</td><td class=p>${e(i.precio)}</td><td class=u>${+i.precio === 0 ? 'con el pedido' : '/ ' + i.unidad}</td></tr>`).join('')).join('');
 const F = [['01-patata-en-saco', 'Patata en saco'], ['51-patata-pelada-y-cortada-por-cajas', 'Patata pelada y cortada'], ['21-repollo', 'Repollo'], ['12-tomate-de-temporada', 'Tomate'],
   ['08-huevos', 'Huevos'], ['23-champinon-blanco-y-portobello', 'Champiñón'], ['28-naranja-de-zumo-calibre-5-6', 'Naranja de zumo'], ['36-aguacate-hass', 'Aguacate Hass'],
   ['53-pimiento-rojo', 'Pimiento rojo'], ['15-calabacin', 'Calabacín'], ['03-cebolla-morada', 'Cebolla morada'], ['30-manzana-golden-calibre-26', 'Manzana Golden'],
@@ -33,7 +46,7 @@ const html = `<!doctype html><meta charset=utf-8><style>${css}</style>
 <h1>FERJUSANZ · Catálogo para Cafetería Jiménez</h1><div class=s>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mayorista en Mercamadrid</div>
 <h2>Nuestro género</h2><div class=g>${fichas}</div>
 <div class=b>Elegido cada mañana en Mercamadrid · Reparto en furgoneta refrigerada · <b>Sin pedido mínimo</b> · También patata pelada y cortada, setas, legumbres y cuarta gama: pídanos precio de lo que no vea en la lista.</div>${pie}
-<div class=pg><h1>Lista de precios · Hostelería</h1><div class=s>Semana del 15/12/2026 · € por la unidad indicada, IVA aparte · Precios orientativos: en cada pedido, el precio del día según mercado</div>
+<div class=pg><h1>Lista de precios · Hostelería</h1><div class=s>Precios para Cafetería Jiménez · semana del 15/12/2026 · € por la unidad indicada, IVA aparte · Precios orientativos: en cada pedido, el precio del día según mercado</div>
 <div class=c><table>${tabla}</table></div>${pie}</div>`;
 fs.writeFileSync(dir + 'jimenez.html', html);
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 800, height: 1100 } });
