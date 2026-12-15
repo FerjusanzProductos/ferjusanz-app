@@ -33,6 +33,6 @@ on conflict (contador) do update set serie = excluded.serie, numero = excluded.n
   nombre_fiscal = excluded.nombre_fiscal, nombre_comercial = excluded.nombre_comercial, base = excluded.base, total = excluded.total,
   forma_pago = excluded.forma_pago, facturado = excluded.facturado, factura = excluded.factura, a_cuenta = excluded.a_cuenta,
   observaciones = excluded.observaciones, actualizado = now();
-delete from golden_albaranes where fecha >= '{desde.isoformat()}' and contador <> all (array[{','.join(map(str, alb))}]);
+delete from golden_albaranes where serie <> 'W' and fecha >= '{desde.isoformat()}' and contador <> all (array[{','.join(map(str, alb))}]);
 commit;""")
 print(f"-- {len(alb)} albaranes desde {desde}; sin facturar: {sum(1 for a in alb.values() if not a[10])}", file=sys.stderr)
