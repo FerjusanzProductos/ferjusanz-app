@@ -12887,8 +12887,25 @@ async function abrirAlbaranGolden(t, n, p) {
       return [h('div', { class: 'letra' }, g.alb.replace(/^Alb\.\s*/, 'Albarán ') + (g.fra ? ' · factura ' + g.fra : ' · aún sin facturar')),
         ...g.ls.map(l => h('div', { class: 'card fila' }, h('div', {}, h('div', { class: 'nombre', style: 'font-size:15px' }, l.descripcion), h('div', { class: 'sub' }, num(l.cantidad) + ' × ' + eur(l.precio) + ' €' + (l.iva ? ' · IVA ' + num(l.iva) + ' %' : '')), loteG(l) ? h('div', { class: 'sub' }, '🏷️ ' + loteG(l)) : null), h('b', {}, eur(l.importe) + ' €'))),
         hayLoteG(g.ls) ? h('div', { class: 'sub' }, '🏷️ ' + LOTE_NOTA) : null,
-        h('div', { class: 'card' }, h('div', { class: 'fila' }, h('span', {}, 'Total del albarán'), h('b', {}, eur(tot) + ' €')), lineaPagoAlb(sn && PM[sn]), p && p.importe != null && g.fra === fra ? h('div', { class: 'fila' }, h('span', {}, 'Según la nota (' + (p.tipo === 'pagado' ? 'pagado' : 'a cuenta') + ')'), h('b', {}, eur(p.importe) + ' €')) : null)]; }));
+        h('div', { class: 'card' }, h('div', { class: 'fila' }, h('span', {}, 'Total del albarán'), h('b', {}, eur(tot) + ' €')), lineaPagoAlb(sn && PM[sn]), p && p.importe != null && g.fra === fra ? h('div', { class: 'fila' }, h('span', {}, 'Según la nota (' + (p.tipo === 'pagado' ? 'pagado' : 'a cuenta') + ')'), h('b', {}, eur(p.importe) + ' €')) : null),
+        /^W\//.test(sn || '') && esOficina() ? h('button', { class: 'ghost', style: 'width:100%;margin-top:6px', onclick: () => corregirAlbaranW(sn.slice(2), g.ls) }, '✏️ Corregir albarán (número, fecha, artículos…)') : null]; }));
   } catch (e) { cuerpo.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); }
+}
+/* Albaranes por WhatsApp (serie W, aún no están en Golden): la oficina corrige número, fecha y líneas (Tito, 15/12/2026: «que Carmen pueda rectificar el número de albarán y demás») */
+async function corregirAlbaranW(numero, ls) {
+  let fecha = hoy(); try { const r = await sb.from('golden_albaranes').select('fecha').eq('serie', 'W').eq('numero', numero).maybeSingle(); if (r.data) fecha = r.data.fecha; } catch (e) { }
+  const inNum = h('input', { value: numero, inputmode: 'numeric' }), inFecha = h('input', { type: 'date', value: fecha }), filas = h('div', {});
+  const filaL = l => { const d = h('input', { value: l.descripcion || '', placeholder: 'Artículo' }), c = h('input', { value: l.cantidad ?? '', inputmode: 'decimal', placeholder: 'Cantidad' }), p = h('input', { value: l.precio ?? '', inputmode: 'decimal', placeholder: 'Precio €' });
+    const f = h('div', { class: 'card' }, d, h('div', { style: 'display:flex;gap:6px;margin-top:4px' }, c, p), h('div', { class: 'sub' }, 'Cantidad 0 = quitar la línea'));
+    f._v = () => ({ producto_codigo: l.producto_codigo || null, descripcion: d.value.trim(), cantidad: parseNum(c.value) || 0, precio: parseNum(p.value), iva: Number(l.iva ?? 4) }); return f; };
+  filas.append(...ls.map(filaL));
+  const msg = h('p', { class: 'err' }), btn = h('button', { class: 'guardar', style: 'width:100%' }, '✔ Guardar cambios');
+  let cerrar; btn.onclick = async () => { btn.disabled = true; msg.textContent = '';
+    try { const r = await sb.rpc('corregir_albaran_w', { p_numero: numero, p_nuevo_numero: inNum.value, p_fecha: inFecha.value, p_lineas: [...filas.children].map(f => f._v()) }); if (r.error) throw r.error;
+      PAGOS_ALB = null; cerrar(); const [an, aviso] = r.data.split(' · '); toast('✅ Albarán ' + an + ' corregido' + (aviso ? ' · ' + aviso : ''), aviso ? 'err' : 'ok'); abrirAlbaranGolden({ serieAlb: 'W', soloAlb: true }, an.slice(2)); }
+    catch (e) { msg.textContent = isNetErr(e) ? 'Necesitas conexión.' : msgErr(e); btn.disabled = false; } };
+  cerrar = hoja('✏️ Corregir albarán W/' + numero, h('div', {}, h('label', {}, 'Número de albarán'), inNum, h('label', {}, 'Fecha'), inFecha, h('div', { class: 'letra' }, 'Artículos'), filas,
+    h('button', { class: 'ghost', style: 'width:100%', onclick: () => filas.append(filaL({ iva: 4 })) }, '➕ Añadir línea'), h('div', { class: 'sub' }, 'Al guardar se recalcula el total (las líneas nuevas van al 4 % de IVA).'), msg, btn));
 }
 async function verFacturaPendiente(t) {
   try { const r = await sb.from('golden_facturas').select('*').eq('numero', numGolden(t.serie, t.numero)).maybeSingle(); if (r.error) throw r.error;
