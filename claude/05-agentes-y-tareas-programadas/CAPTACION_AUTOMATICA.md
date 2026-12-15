@@ -22,10 +22,10 @@ Lo hace la tarea programada **«Captación: correos a posibles clientes (L-V 7:0
    - Asunto corto y con su nombre (p. ej. «Fruta y verdura fresca para el comedor de <nombre>»).
    - «Buenos días» (sale de 7 a 12), su nombre en el saludo, el detalle suyo en la primera línea, y en 3-5 líneas qué hacemos: empresa familiar de Madrid, tercera generación, más de 60 años en el sector, fruta, verdura, patata (también pelada), huevos, setas y legumbres, reparto en Madrid. Solo datos de `web/LEEME.md`. **Sin precios, sin promesas, sin clientes con nombre, nada inventado.**
    - Una petición sencilla: si les viene bien que Fernando les llame o pase a verles, o que nos digan qué suelen pedir.
-   - El folleto: «Le dejo nuestro folleto con todo lo que servimos: https://drive.google.com/file/d/1mky9W-lhj6M967azDOQ2Bp9zgDjvALrC/view» (o el de la web si `web/DIARIO.md` dice que ya está).
+   - **Folleto: NO enlazarlo** (15/12/2026: el folleto A5 de Drive, 1mky9W-lhj6M967azDOQ2Bp9zgDjvALrC, dice «Mercamadrid»). Hasta que Tito apruebe uno nuevo sin esa palabra, solo la línea de la web.
    - Firma: «Un saludo, / Fernando Sanz / Ferjusanz Productos Hortofrutícolas · Madrid / 609 567 354 · www.ferjusanz-frutas-verduras.es».
    - Última línea: «Si no quiere recibir más correos nuestros, contésteme «baja» y no le escribiremos más.»
-   - **Siempre el folleto y la web** (Tito, 07/12/2026), también en los seguimientos: la línea del folleto y otra «Y aquí puede ver más: www.ferjusanz-frutas-verduras.es».
+   - **Siempre la web** (Tito, 07/12/2026), también en los seguimientos: «Y aquí puede ver más: www.ferjusanz-frutas-verduras.es». (El folleto, en pausa desde el 15/12/2026: ver arriba.)
    - **Que no parezca escrito con IA** (Tito, 07/12/2026): como lo escribiría Fernando desde el móvil. Frases cortas y normales, de usted, sin adornos ni palabras de folleto («soluciones», «calidad excepcional», «nos encantaría», «no dude en»), sin guiones largos, sin listas ni negritas, sin «no es X, es Y», sin tres adjetivos seguidos, sin preguntas retóricas. Cada correo distinto de los demás (no la misma plantilla cambiando el nombre). Antes del revisor, repasarlo con la skill `humanizer`.
    - El seguimiento: 2-3 líneas, recordando el primero y con otro detalle o algo de temporada, sin insistir.
    - **Antes de enviar**: el texto pasa por `node web/revisar-texto.cjs <archivo>.txt` hasta «Todo bien» (si no, se reescribe; nunca se toca el revisor).
