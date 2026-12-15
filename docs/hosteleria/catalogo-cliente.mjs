@@ -11,6 +11,8 @@ const fijos = { 'Patata agria': 0.68, 'Huevos (tamaño L)': 2.35, 'Naranjas de z
   'Cebolla gorda calibre 2-3': 0.75, 'Cebolla nueva': 0.75, 'Perejil': 0,
   'Patata nueva esp. freír': 0.65, 'Berenjena': 1.60, 'Calabacín': 1.40, 'Zanahoria': 0.95,
   'Tomate ensalada': 1.80 }; // la ref. de la lista era del 2/12; última compra en Golden 10/12: 1,40 (E. Sánchez, 59 kg)
+// Precios solo para ese cliente: argumentos «Nombre en la lista=precio» después del archivo.
+for (const a of process.argv.slice(4)) { const [n, p] = a.split('='); fijos[n] = +p.replace(',', '.'); }
 const kgCaja = [[/aguacate/i, 4], [/champi/i, 2.5], [/limas/i, 4.3], [/^manzana \(caja/i, 7], [/raf/i, 7.35], [/yuca/i, 18], [/piel de sapo/i, 4]];
 const precio = i => {
   if (i.nombre in fijos) return fijos[i.nombre];
