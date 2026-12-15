@@ -11,7 +11,7 @@ import f8 from "./public/blog/beneficios-patatas-y-hortalizas/index.html";
 import f9 from "./public/blog/calendario-frutas-verduras-temporada-mes-a-mes/index.html";
 import f10 from "./public/blog/caquis-de-temporada-faciles-de-pelar/index.html";
 import f11 from "./public/blog/catering-linea-fria-o-cocina-propia-comedor-escolar/index.html";
-import f12 from "./public/blog/como-elige-un-mayorista-la-fruta-en-mercamadrid/index.html";
+import f12 from "./public/blog/como-elige-un-mayorista-la-fruta/index.html";
 import f13 from "./public/blog/como-hacer-para-que-los-ninos-coman-frutas-y-verduras/index.html";
 import f14 from "./public/blog/como-se-garantiza-la-frescura-en-la-distribucion-de-frutas-y-verduras/index.html";
 import f15 from "./public/blog/comparar-proveedores-fruta-verdura-hosteleria/index.html";
@@ -255,7 +255,7 @@ export default {
   "/blog/calendario-frutas-verduras-temporada-mes-a-mes/": [f9, "text/html; charset=utf-8"],
   "/blog/caquis-de-temporada-faciles-de-pelar/": [f10, "text/html; charset=utf-8"],
   "/blog/catering-linea-fria-o-cocina-propia-comedor-escolar/": [f11, "text/html; charset=utf-8"],
-  "/blog/como-elige-un-mayorista-la-fruta-en-mercamadrid/": [f12, "text/html; charset=utf-8"],
+  "/blog/como-elige-un-mayorista-la-fruta/": [f12, "text/html; charset=utf-8"],
   "/blog/como-hacer-para-que-los-ninos-coman-frutas-y-verduras/": [f13, "text/html; charset=utf-8"],
   "/blog/como-se-garantiza-la-frescura-en-la-distribucion-de-frutas-y-verduras/": [f14, "text/html; charset=utf-8"],
   "/blog/comparar-proveedores-fruta-verdura-hosteleria/": [f15, "text/html; charset=utf-8"],

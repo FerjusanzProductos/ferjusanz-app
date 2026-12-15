@@ -27,7 +27,7 @@ const NIF = 'B87446670';
 const TEL = '91 763 21 86';
 const EMAIL = 'ferjusanz@hotmail.com';
 const DIRECCION = 'C/ Carare, 2 · 28033 Madrid';
-const HORARIO = 'Lunes a viernes, de 4:30 a 14:00; sábados, de 4:30 a 13:00'; // horario real de Mercamadrid, igual que la ficha de Google (Tito, 26/11/2026)
+const HORARIO = 'Lunes a viernes, de 4:30 a 14:00; sábados, de 4:30 a 13:00'; // horario real, igual que la ficha de Google (Tito, 26/11/2026)
 const WHATSAPP = [ // los dos móviles de la familia
   // Tito 23/11/2026: la cara pública es el WhatsApp del padre (609 100 690, el conectado a 360dialog); el 609 567 354 no sale en la web.
   // Si se vuelve a añadir otro número, el botón flotante enseña otra vez «¿Con quién desea hablar?».
@@ -47,7 +47,7 @@ const bandaResena = () => `<section class="resena-banda" aria-label="Reseñas"><
 const bandaConfianza = () => `<section class="bloque" aria-label="Confianza"><div class="envoltura">
   <div class="bloque-cabeza"><div><p class="antetitulo">Confianza asegurada</p><h2>Confianza asegurada: por qué pueden fiarse de nosotros</h2></div></div>
   <ul class="ventajas">
-    <li>${I.familia}<strong>Más de 60 años de experiencia</strong><span>Empresa familiar, ya en la tercera generación, y décadas en Mercamadrid eligiendo el género cada madrugada: la calidad manda.</span></li>
+    <li>${I.familia}<strong>Más de 60 años de experiencia</strong><span>Empresa familiar, ya en la tercera generación, que elige el género cada madrugada: la calidad manda.</span></li>
     <li>${I.hoja}<strong>Paga lo que recibe</strong><span>Cada albarán lleva el peso real, el precio y el IVA. Sin pedido mínimo.</span></li>
     <li>${I.camion}<strong>Reparto en frío, de lunes a sábado</strong><span>Camiones y furgonetas refrigerados propios en Madrid y Segovia.</span></li>
     <li>${I.wa}<strong>Trato directo con la familia</strong><span>Pedidos hasta la tarde anterior por WhatsApp o teléfono, y le contesta una persona.</span></li>
@@ -80,7 +80,7 @@ const FAMILIAS = [
     lema: 'De temporada y tropicales, todo el año.',
     lista: ['Manzana', 'Pera', 'Naranja de mesa y de zumo', 'Mandarina y clementina', 'Limón y lima', 'Plátano y banana', 'Kiwi', 'Uva', 'Melón y sandía', 'Piña', 'Mango', 'Aguacate', 'Papaya', 'Maracuyá', 'Granada', 'Caqui', 'Chirimoya', 'Higos y brevas', 'Cereza y picota', 'Melocotón y nectarina', 'Albaricoque', 'Ciruela', 'Fresón', 'Frambuesa, arándano y mora', 'Frutos del bosque', 'Pomelo'] },
   { id: 'verduras', nombre: 'Verduras y hortalizas', ruta: '/productos/verduras-y-hortalizas/', foto: '/fotos/tomate-la-campechana.jpg',
-    lema: 'Elegidas cada mañana en Mercamadrid.',
+    lema: 'Elegidas cada mañana.',
     lista: ['Tomate (varias clases)', 'Lechuga y cogollos', 'Escarola y endivias', 'Canónigos, rúcula y kale', 'Espinaca y acelga', 'Brócoli y coliflor', 'Repollo, lombarda y berza', 'Calabacín y calabaza', 'Berenjena', 'Pimiento', 'Pepino', 'Judía verde', 'Alcachofa', 'Espárrago', 'Puerro y apio', 'Zanahoria', 'Remolacha, nabo y chirivía', 'Rabanitos', 'Cardo, borraja y grelos', 'Maíz', 'Brotes y germinados'] },
   { id: 'patatas', nombre: 'Patatas', ruta: '/productos/patatas-2/', foto: '/fotos/catalogo/01-patata-en-saco.jpg',
     lema: 'Nuestra especialidad desde el primer día.',
@@ -137,7 +137,7 @@ const SECTORES = [
   { nombre: 'Colectividades y catering', ruta: '/mayorista-de-frutas-y-verduras-para-colectividades-madrid/', foto: '/fotos/catalogo/51-patata-pelada-y-cortada-por-cajas.jpg',
     texto: 'Grandes volúmenes para comedores de empresa y cocinas centrales, con reparto planificado.' },
   { nombre: 'Fruterías y tiendas', ruta: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/tomate-rosa.jpg',
-    texto: 'Género de primera para el mostrador, con la variedad de Mercamadrid y precio de mayorista.' },
+    texto: 'Género de primera para el mostrador, con la variedad y el precio de un mayorista.' },
 ];
 // Enlaces a los sectores en las páginas de producto y servicio (enlazado interno para Google).
 const enlacesSectores = (ruta = '') => `<section class="bloque bloque-sectores"><div class="envoltura">
@@ -182,7 +182,7 @@ const PREGUNTAS = [
   ['¿Cómo se paga?', 'Al contado en la entrega o con factura, según lo que acordemos. Cada albarán lleva el peso real, el precio y el IVA: paga lo que recibe.'],
   ['¿Qué huevos tienen?', 'Huevos de gallina y de codorniz, por tamaños y categorías, para cocina, desayunos y repostería.'],
   ['¿Tienen patata pelada y producto cortado?', 'Sí: patata pelada en bastón, en dados, panadera, para ensaladilla o envasada al vacío, y cebolla y ajo pelados.'],
-  ['¿De dónde viene el género?', 'Trabajamos con agricultores y productores que conocemos desde hace años; el resto lo elegimos cada mañana en Mercamadrid.'],
+  ['¿De dónde viene el género?', 'Trabajamos con agricultores y productores que conocemos desde hace años; el resto lo elegimos cada mañana entre proveedores de confianza.'],
   ['¿Cuál es su horario?', HORARIO + '.'],
 ];
 
@@ -272,7 +272,7 @@ const NEGOCIO = {
   contactPoint: WHATSAPP.map(w => ({ '@type': 'ContactPoint', telephone: '+' + w.num, contactType: 'sales', availableLanguage: 'es' })),
 };
 
-// Fotos propias del puesto (web/public/fotos/, 13/11/2026) y en qué páginas salen.
+// Fotos propias (web/public/fotos/, 13/11/2026) y en qué páginas salen.
 const FOTO = {
   'tomate-asurcado': 'Tomate asurcado', 'tomate-la-campechana': 'Tomate de La Campechana', 'tomate-de-temporada': 'Tomate de temporada en caja de madera',
   'tomate-rosa': 'Tomate rosa', 'niscalos': 'Níscalos de temporada', 'setas-de-ostra': 'Setas de ostra (Cuenca)',
@@ -300,8 +300,8 @@ const GALERIAS = {
 };
 // Sin las fotos que ya salen en la misma página (diseño, 27/11/2026: la granada salía dos veces).
 const galeria = (ruta, ya = '') => (GALERIAS[ruta] || []).filter(n => !ya.includes(n)).length ? `<section class="bloque bloque-crema"><div class="envoltura">
-  <div class="bloque-cabeza"><div><p class="antetitulo">Fotos reales</p><h2>Hoy en nuestro puesto de Mercamadrid</h2></div><a class="enlace" href="/novedades/">Más fotos ${I.flecha}</a></div>
-  <div class="novedades">${GALERIAS[ruta].filter(n => !ya.includes(n)).map(n => `<figure class="novedad"><img src="/fotos/${n}.jpg" alt="${esc(FOTO[n])} en el puesto de Ferjusanz en Mercamadrid" loading="lazy" width="600" height="600"><figcaption><strong>${esc(FOTO[n])}</strong></figcaption></figure>`).join('')}</div>
+  <div class="bloque-cabeza"><div><p class="antetitulo">Fotos reales</p><h2>Hoy en Ferjusanz</h2></div><a class="enlace" href="/novedades/">Más fotos ${I.flecha}</a></div>
+  <div class="novedades">${GALERIAS[ruta].filter(n => !ya.includes(n)).map(n => `<figure class="novedad"><img src="/fotos/${n}.jpg" alt="${esc(FOTO[n])} en el almacén de Ferjusanz" loading="lazy" width="600" height="600"><figcaption><strong>${esc(FOTO[n])}</strong></figcaption></figure>`).join('')}</div>
 </div></section>` : '';
 
 // ───────── Plantilla ─────────
@@ -459,7 +459,7 @@ function inicio(p) {
   const cuerpo = `
 <section class="heroe" style="--foto:url(/fotos/verduras-gourmet-hosteleria.jpg)">
   <div class="envoltura heroe-in">
-    <p class="antetitulo">Mayorista hortofrutícola · Mercamadrid</p>
+    <p class="antetitulo">Mayorista hortofrutícola · Madrid</p>
     <h1><span class="h1-pre">Proveedor mayorista de</span> <span class="h1-main">patatas, frutas y verduras</span> <span class="h1-post">para hostelería y colectividades en Madrid y Segovia</span></h1>
     <p class="heroe-tambien">Y también <strong>huevos, setas, champiñones y legumbres</strong></p>
     <p class="entradilla">Abastecemos a restaurantes, hoteles, colegios, residencias y empresas de restauración colectiva con producto fresco seleccionado cada mañana. Tercera generación y ${ANIOS} de oficio.</p>
@@ -493,7 +493,7 @@ ${(a => `<section class="guia-portada" aria-label="Última guía">
   <div class="envoltura">
     <div class="bloque-cabeza"><div><p class="antetitulo">Confianza asegurada</p><h2>Un proveedor en el que su cocina puede confiar</h2></div><a class="enlace" href="${TARIFA}">Calcule su tarifa ${I.flecha}</a></div>
     <ul class="ventajas">
-      <li>${I.hoja}<strong>Calidad homogénea, pedido tras pedido</strong><span>Trabajamos con agricultores de confianza y seleccionamos caja a caja a primera hora en Mercamadrid.</span></li>
+      <li>${I.hoja}<strong>Calidad homogénea, pedido tras pedido</strong><span>Trabajamos con agricultores de confianza y seleccionamos caja a caja a primera hora.</span></li>
       <li>${I.camion}<strong>Reparto puntual con cadena de frío</strong><span>Flota propia de camiones y furgonetas refrigerados. Entregamos a la hora que marca su servicio.</span></li>
       <li>${I.reloj}<strong>Precio de mercado, cada día</strong><span>Tarifa según la lonja del día y el volumen de su consumo.</span></li>
       <li>${I.familia}<strong>Un interlocutor directo</strong><span>Pedidos, cambios e incidencias se resuelven con la familia, por WhatsApp o teléfono.</span></li>
@@ -510,8 +510,8 @@ ${(a => `<section class="guia-portada" aria-label="Última guía">
 
 <section class="bloque">
   <div class="envoltura">
-    <div class="bloque-cabeza"><div><p class="antetitulo">Producto real</p><h2>Género de esta semana en nuestro puesto de Mercamadrid</h2></div><a class="enlace" href="/novedades/">Ver más fotos ${I.flecha}</a></div>
-    <div class="mosaico">${mosaico.map((n, i) => `<a href="/novedades/" class="mosaico-${i}"><img src="${Array.isArray(n) ? n[0] : `/fotos/${n}.jpg`}" alt="${esc(Array.isArray(n) ? n[1] : FOTO[n])} en el puesto de Ferjusanz" loading="lazy" width="600" height="600"></a>`).join('')}</div>
+    <div class="bloque-cabeza"><div><p class="antetitulo">Producto real</p><h2>Género de esta semana en Ferjusanz</h2></div><a class="enlace" href="/novedades/">Ver más fotos ${I.flecha}</a></div>
+    <div class="mosaico">${mosaico.map((n, i) => `<a href="/novedades/" class="mosaico-${i}"><img src="${Array.isArray(n) ? n[0] : `/fotos/${n}.jpg`}" alt="${esc(Array.isArray(n) ? n[1] : FOTO[n])} en el almacén de Ferjusanz" loading="lazy" width="600" height="600"></a>`).join('')}</div>
   </div>
 </section>
 
@@ -526,13 +526,13 @@ ${(a => `<section class="guia-portada" aria-label="Última guía">
   <div class="envoltura historia-in">
     <div class="historia-fotos">
       <img src="${F}2019/10/proveedores-distribucion_crs2.jpg" alt="Camión de reparto de Ferjusanz" loading="lazy" width="621" height="465">
-      <img src="/fotos/tomate-de-temporada.jpg" alt="Caja de tomate de temporada en el puesto de Ferjusanz" loading="lazy" width="619" height="1100">
+      <img src="/fotos/tomate-de-temporada.jpg" alt="Caja de tomate de temporada en el almacén de Ferjusanz" loading="lazy" width="619" height="1100">
     </div>
     <div>
       <p class="antetitulo">Nuestra historia</p>
       <h2>Tres generaciones alegrando la mesa de Madrid</h2>
       <p>Empezamos con las patatas y las cebollas hace ${ANIOS}. El abuelo, luego el padre y hoy el hijo: la misma familia, el mismo trato y la misma manera de elegir el género.</p>
-      <p>Trabajamos con agricultores de confianza y escogemos el género a primera hora en Mercamadrid; de ahí sale en nuestros camiones refrigerados hacia su cocina.</p>
+      <p>Trabajamos con agricultores de confianza y escogemos el género a primera hora; de ahí sale en nuestros camiones refrigerados hacia su cocina.</p>
       <blockquote class="firma">«Elegimos cada caja como si fuéramos a sentarnos a la mesa de su restaurante.»</blockquote>
       <a class="enlace" href="/empresa-de-venta-y-distribucion-de-fruta-y-verdura/">Quiénes somos ${I.flecha}</a>
     </div>
@@ -548,10 +548,10 @@ ${(a => `<section class="guia-portada" aria-label="Última guía">
 
 <section class="bloque bloque-granate">
   <div class="envoltura">
-    <div class="bloque-cabeza centrada"><div><p class="antetitulo">Cómo trabajamos</p><h2>De Mercamadrid a su cocina en una mañana</h2></div></div>
+    <div class="bloque-cabeza centrada"><div><p class="antetitulo">Cómo trabajamos</p><h2>De nuestro almacén a su cocina en una mañana</h2></div></div>
     <ol class="pasos pasos-4">
       <li><span>1</span><strong>Hace su pedido</strong><p>Por WhatsApp o teléfono, hasta la tarde anterior. También pedidos fijos por días de la semana.</p></li>
-      <li><span>2</span><strong>Compramos de madrugada</strong><p>Elegimos el género en Mercamadrid cada día, con el ojo de tres generaciones.</p></li>
+      <li><span>2</span><strong>Compramos de madrugada</strong><p>Elegimos el género cada día, con el ojo de tres generaciones.</p></li>
       <li><span>3</span><strong>Peso real</strong><p>Pesamos cada producto y lo anotamos en su albarán. Paga lo que recibe.</p></li>
       <li><span>4</span><strong>Se lo llevamos</strong><p>En nuestros camiones y furgonetas refrigerados, siempre el mismo repartidor en su ruta.</p></li>
     </ol>
@@ -668,7 +668,7 @@ function paginaFamilia(p, f, textoHtml) {
     <h2 class="pequeno">Lo que solemos tener</h2>
     <ul class="chips">${f.lista.map(x => `<li>${x}</li>`).join('')}</ul>
     ${botonesWA(`Hola, quería precio de ${f.nombre.toLowerCase()} para mi negocio.`, 'apiladas')}
-    <ul class="garantias"><li>${I.camion} Reparto en camión refrigerado</li><li>${I.hoja} Agricultores de confianza y Mercamadrid</li><li>${I.reloj} ${HORARIO}</li></ul>
+    <ul class="garantias"><li>${I.camion} Reparto en camión refrigerado</li><li>${I.hoja} Proveedores y agricultores de confianza</li><li>${I.reloj} ${HORARIO}</li></ul>
   </div>
 </div></section>
 ${f.id === 'patatas' ? bloquePeladas() : ''}
@@ -726,7 +726,7 @@ ${relacionados(p.path)}`;
 
 function blog(p) {
   const m = miga('/blog/', 'Guías');
-  const cuerpo = `${cabeceraPagina(m, 'Guías de fruta y verdura para cocinas profesionales', 'Para restaurantes, hoteles, colegios y residencias: normas de menús, temporada, cuánto pedir y cómo conservar el género. Escrito desde nuestro puesto de Mercamadrid.')}
+  const cuerpo = `${cabeceraPagina(m, 'Guías de fruta y verdura para cocinas profesionales', 'Para restaurantes, hoteles, colegios y residencias: normas de menús, temporada, cuánto pedir y cómo conservar el género. Escrito desde dentro del oficio.')}
 <section class="bloque"><div class="envoltura">
   <ul class="temas">${TEMAS.map(t => `<li><a href="#${t.id}">${t.nombre}</a></li>`).join('')}</ul>
   <div class="bloque-cabeza"><div><h2>Lo último</h2></div></div>
@@ -803,7 +803,7 @@ function empresa(p) {
 <h2>De padres a hijos</h2>
 <p>Lo que empezó con patatas y cebollas es hoy un catálogo de más de 200 productos frescos. Ha cambiado el tamaño, pero no la forma de trabajar: elegir el género uno mismo, cumplir con la hora de entrega y coger el teléfono cuando un cliente llama.</p>
 <h2>Del campo a su cocina</h2>
-<p>Trabajamos con agricultores y productores con los que llevamos años, y el resto lo elegimos nosotros mismos en Mercamadrid. Así sabemos de dónde viene cada caja.</p>
+<p>Trabajamos con agricultores y productores con los que llevamos años, y el resto lo elegimos nosotros mismos entre proveedores de confianza. Así sabemos de dónde viene cada caja.</p>
 <h2>Como si nos sentáramos a su mesa</h2>
 <p>Seleccionamos nuestros productos con mucho cuidado, pieza a pieza. Cuando elegimos el género pensamos en que somos nosotros los que nos vamos a sentar a la mesa de su restaurante a disfrutar del menú. Por eso vamos de la mano con nuestros clientes.</p>`;
   return paginaTexto(p, { antes, entradilla: 'Tercera generación de mayoristas. Más de seis décadas alegrando la mesa de Madrid.', miga: 'Quiénes somos', foto: F + '2019/10/proveedores-distribucion_crs2.jpg' });
@@ -875,7 +875,7 @@ const formTarifa = volver => `<form id="primer-pedido" class="formulario primer-
   </fieldset>
   <label>Otros productos o cantidades<textarea name="otros" maxlength="800" rows="3" placeholder="Por ejemplo: 2 cajas de limones, patata pelada para freír…"></textarea></label>
   <fieldset class="pp-dias"><legend>¿Qué días le viene bien recibirlo?</legend>${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map(d => `<label><input type="checkbox" name="dia" value="${d}"> ${d}</label>`).join('')}</fieldset>
-  <label>¿Quedamos para conocernos?<select name="reunion"><option value="Sí, en su local">Sí, que vengan a mi local</option><option value="Sí, por teléfono">Sí, mejor por teléfono</option><option value="Sí, en Mercamadrid">Sí, voy yo a Mercamadrid</option><option value="Ahora no, solo la tarifa">Ahora no, solo quiero la tarifa</option></select></label>
+  <label>¿Quedamos para conocernos?<select name="reunion"><option value="Sí, en su local">Sí, que vengan a mi local</option><option value="Sí, por teléfono">Sí, mejor por teléfono</option><option value="Sí, voy yo">Sí, prefiero ir yo</option><option value="Ahora no, solo la tarifa">Ahora no, solo quiero la tarifa</option></select></label>
   <label>Mejor día y hora para hablar<input name="cuando" maxlength="100" placeholder="Por ejemplo: martes por la mañana"></label>
   <label class="trampa" aria-hidden="true">No rellenar<input name="web" tabindex="-1" autocomplete="off"></label>
   <label class="pp-acepto"><input type="checkbox" name="acepto" value="1" required> Quiero recibir mi tarifa por WhatsApp o correo *</label>
@@ -1002,7 +1002,7 @@ if(g&&window.MediaRecorder&&navigator.mediaDevices&&window.DataTransfer){g.hidde
   <a class="btn btn-borde" href="data:text/vcard;charset=utf-8,${encodeURIComponent(vcf)}" download="Ferjusanz.vcf"><span>📇 Guardar el contacto en el móvil</span></a></div>
   <div class="texto">
   <h2>¿De dónde sale el género?</h2>
-  <p>Trabajamos con <strong>agricultores de confianza</strong> con los que llevamos años; el resto lo elegimos nosotros mismos cada mañana en <strong>Mercamadrid</strong>. Preparamos los pedidos de madrugada y los llevamos en camiones y furgonetas refrigerados.</p>
+  <p>Trabajamos con <strong>agricultores de confianza</strong> con los que llevamos años; el resto lo elegimos nosotros mismos cada mañana entre <strong>proveedores de confianza</strong>. Preparamos los pedidos de madrugada y los llevamos en camiones y furgonetas refrigerados.</p>
   <h2>¿Qué servimos?</h2>
   <p>Más de 200 productos frescos: ${FAMILIAS.map(f => f.ruta ? `<a href="${f.ruta}">${f.nombre.toLowerCase()}</a>` : f.nombre.toLowerCase()).join(', ')}. También patata, cebolla y ajo pelados. Si no ve un producto, se lo buscamos.</p>
   <h2>¿Cuándo y cómo se hace el pedido?</h2>
@@ -1042,7 +1042,7 @@ function super9() {
   <p class="nota">Lista de precios de Super 9: muy pronto. Mientras tanto, pídasela a Carlos por WhatsApp.</p>
   <div style="display:flex;gap:14px;align-items:center;margin-top:32px"><img src="/marca/logo.png" alt="Ferjusanz" style="width:170px;height:auto"></div>
   <h2>Ferjusanz · patatas, frutas, verduras, huevos, setas, champiñones y legumbres</h2>
-  <p>Empresa familiar, tercera generación, ${ANIOS} sirviendo a hostelería y colectividades de Madrid y Segovia. Agricultores de confianza y Mercamadrid, reparto de lunes a sábado y sin pedido mínimo.</p>
+  <p>Empresa familiar, tercera generación, ${ANIOS} sirviendo a hostelería y colectividades de Madrid y Segovia. Proveedores y agricultores de confianza, reparto de lunes a sábado y sin pedido mínimo.</p>
   <div class="acciones apiladas"><a class="btn btn-wa" href="${wa(fer.num, 'Hola Fernando, vengo de parte de Super 9 y quería información de: ')}" rel="nofollow">${I.wa}<span>WhatsApp de Fernando <small>(${fer.ver})</small></span></a></div>
   ${qr('Imagine su primer pedido y le calculamos su tarifa', TARIFA + '#primer-pedido')}
   ${qr('Ver las ofertas de la semana', '/')}
@@ -1064,14 +1064,14 @@ const NUEVAS = [
   { path: '/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/', foto: '/fotos/catalogo/14-genero-gourmet-para-hosteleria.jpg', title: 'Proveedor de frutas y verduras para hostelería en Madrid | Ferjusanz',
     description: 'Fruta, verdura, patatas, huevos y setas al por mayor para restaurantes, bares y hoteles de Madrid y Segovia. Reparto refrigerado y sin pedido mínimo.',
     html: `<h1>Proveedor de frutas y verduras para hostelería en Madrid</h1>
-<p>Un restaurante vive de su género. Por eso llevamos ${ANIOS} sirviendo a <strong>restaurantes, bares, hoteles y empresas de catering</strong> de Madrid con patatas, frutas, verduras, huevos, setas, champiñones y legumbres de agricultores de confianza, seleccionados cada mañana en Mercamadrid.</p>
+<p>Un restaurante vive de su género. Por eso llevamos ${ANIOS} sirviendo a <strong>restaurantes, bares, hoteles y empresas de catering</strong> de Madrid con patatas, frutas, verduras, huevos, setas, champiñones y legumbres de agricultores de confianza, seleccionados cada mañana en el almacén.</p>
 <h2>Todo lo que necesita una cocina, en un solo pedido</h2>
 <p>Verdura y hortaliza de temporada para guarniciones, ensaladas y el menú del día. Patata para freír, cocer o asar, y <a href="/productos/patata-pelada-para-hosteleria/">patata pelada</a> en bastón, dados o panadera, lista para la freidora. La cebolla y el ajo también van pelados si lo prefiere, que en una cocina con prisas son horas ahorradas.</p>
 <p>Para postres, zumos y desayunos, fruta de temporada y también tropical y exótica. Y si su carta lo pide, gama gourmet: tomates de variedad, setas de temporada, brotes y hierbas frescas. Completan el pedido los <a href="/productos/huevos/">huevos</a> de gallina y de codorniz.</p>
 <h2>Cómo trabajamos con la hostelería</h2>
 <p>Nos envía el pedido por WhatsApp o por teléfono, le confirmamos el precio del día y se lo llevamos en nuestros camiones y furgonetas refrigerados antes de su servicio. Si algo no le convence, nos lo dice a nosotros directamente, sin centralitas.</p>
 <h2>Por qué Ferjusanz</h2>
-<p>Somos la tercera generación de una familia de mayoristas, con agricultores de confianza y puesto en Mercamadrid. Conocemos el producto. Y conocemos las prisas de una cocina.</p>` },
+<p>Somos la tercera generación de una familia de mayoristas, con proveedores y agricultores de confianza. Conocemos el producto. Y conocemos las prisas de una cocina.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-hoteles-madrid/', foto: '/fotos/mango-y-papaya.jpg', title: 'Proveedor de frutas y verduras para hoteles en Madrid | Ferjusanz',
     description: 'Proveedor de frutas y verduras para hoteles y cafeterías de Madrid: desayunos, bufé, cocina y eventos. Reparto refrigerado y sin pedido mínimo.',
     html: `<h1>Proveedor de frutas y verduras para hoteles en Madrid</h1>
@@ -1086,7 +1086,7 @@ const NUEVAS = [
 <p>El aguacate es lo que más se tira en una barra de desayunos si llega todo igual de hecho. Conviene pedirlo con madurez escalonada, una parte para usar ya y otra más firme para el final de la semana; lo explicamos en la guía de <a href="/blog/aguacate-para-restaurantes-madrid/">aguacate para restaurantes</a>. Para montar la carta de la mañana, en la guía de <a href="/blog/desayuno-saludable-cafeteria-hosteleria-madrid/">desayuno saludable en cafetería</a> repasamos qué fruta y verdura funciona en cada época.</p>
 <p>Como no hay pedido mínimo, una cafetería pequeña puede pedir solo naranja y tomate un día y completar con fruta otro. Los pedidos se hacen hasta la tarde anterior.</p>
 <h2>Distribuidor de verduras para hoteles: bufé, carta y eventos a la vez</h2>
-<p>En un hotel la misma cocina sirve el desayuno, la carta y a veces un banquete el mismo día, y cada uno pide una verdura distinta. Al bufé le conviene producto que aguante expuesto, como pepino, tomate cherry o pimiento. La carta quiere verdura de temporada. El evento necesita cantidad y calibre igualado, y eso se avisa con días para tenerlo apartado en el puesto.</p>
+<p>En un hotel la misma cocina sirve el desayuno, la carta y a veces un banquete el mismo día, y cada uno pide una verdura distinta. Al bufé le conviene producto que aguante expuesto, como pepino, tomate cherry o pimiento. La carta quiere verdura de temporada. El evento necesita cantidad y calibre igualado, y eso se avisa con días para tenerlo apartado en el almacén.</p>
 <p>Un consejo que ahorra mermas: separe en el pedido lo del bufé y lo de cocina. Así lo que va a la sala llega en su punto para ese día y lo de cocina se puede pedir algo más firme para que dure.</p>
 <h3>¿Servís a cafeterías pequeñas?</h3>
 <p>Sí. No hay pedido mínimo y el pedido se hace hasta la tarde anterior, por WhatsApp o por teléfono.</p>
@@ -1146,13 +1146,13 @@ const NUEVAS = [
 <h2>Tarifa sin compromiso</h2>
 <p>No publicamos precios porque cambian con el mercado. Díganos cuántas plazas tiene y cuánto consume, más o menos, y le enviamos precio. Por WhatsApp al 609 100 690 o en <a href="/calcular-tarifa/">calcule su tarifa</a>.</p>` },
   { path: '/proveedor-de-frutas-y-verduras-para-fruterias-madrid/', foto: '/fotos/catalogo/45-tomate-asurcado.jpg', title: 'Proveedor de fruta y verdura para fruterías en Madrid | Ferjusanz',
-    description: 'Suministro de frutas y verduras para fruterías y tiendas de Madrid: género de Mercamadrid para el mostrador, por cajas y sin pedido mínimo.',
+    description: 'Suministro de frutas y verduras para fruterías y tiendas de Madrid: género elegido cada mañana para el mostrador, por cajas y sin pedido mínimo.',
     html: `<h1>Proveedor de fruta y verdura para fruterías en Madrid</h1>
-<p>Una frutería vende con los ojos. El cliente mira el mostrador antes de mirar el precio, y una caja con piezas tocadas hace que no se lleve las buenas que hay al lado. Ferjusanz hace el suministro de frutas y verduras para fruterías, tiendas de barrio y puestos de mercado de Madrid con género elegido cada mañana en Mercamadrid, pensado para que se venda en el mostrador y no se quede en la trastienda.</p>
+<p>Una frutería vende con los ojos. El cliente mira el mostrador antes de mirar el precio, y una caja con piezas tocadas hace que no se lleve las buenas que hay al lado. Ferjusanz hace el suministro de frutas y verduras para fruterías, tiendas de barrio y puestos de mercado de Madrid con género elegido cada mañana, pensado para que se venda en el mostrador y no se quede en la trastienda.</p>
 <h2>Suministro de frutas y verduras para fruterías: qué cambia frente a una cocina</h2>
 <p>A un restaurante le servimos la fruta para el día que la va a cocinar. A una frutería, para los días que va a estar expuesta. Eso cambia cómo se escoge: la pera y el plátano, con margen para que maduren en el mostrador y no en la cámara; el tomate, con distintos puntos según lo rápido que rote en su tienda; y la verdura de hoja, la justa para venderla fresca.</p>
 <p>La presentación también cuenta. La fruta llega en su caja de origen, con el calibre parejo dentro de cada caja, para que la pueda poner tal cual o pasarla a su exposición sin tener que separar piezas.</p>
-<h2>Variedad de Mercamadrid para el mostrador</h2>
+<h2>Variedad de mayorista para el mostrador</h2>
 <p>Más de 200 productos: fruta de temporada y de todo el año, verdura, hortaliza, patatas, cebollas y ajos, setas, <a href="/productos/huevos/">huevos</a> y <a href="/distribucion-y-venta-de-legumbres-madrid/">legumbres</a>. También la fruta que da color al mostrador y que el cliente no encuentra en el supermercado, como la granada mollar, el mango o la pitahaya cuando están en temporada. Puede ver todo en el <a href="/productos/">catálogo de frutas y verduras al por mayor</a>.</p>
 <p>La familia empezó con patatas, cebollas y ajos, y siguen siendo lo nuestro: patata para freír, para cocer y nueva, cebolla de varias clases y ajo. Lo tiene en <a href="/distribucion-y-venta-de-patatas-en-madrid/">venta de patatas al por mayor</a>.</p>
 <h2>Distribuidor para mercados y fruterías: cómo se trabaja</h2>
@@ -1315,7 +1315,7 @@ ${articulos.slice(0, 10).map(a => `<item><title>${esc(tituloCorto(a.h1 || a.titl
 const enlace = p => `- [${(p.h1 || p.title || '').replace(/ [|-] Ferjusanz.*$/, '')}](${DOMINIO}${p.path})`;
 fs.writeFileSync(path.join(OUT, 'llms.txt'), `# Ferjusanz
 
-> ${EMPRESA}: mayorista de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Mercamadrid. Suministra a hostelería (restaurantes, bares, hoteles, cafeterías), colectividades (colegios, residencias, comedores, catering) y fruterías de Madrid y Segovia. Empresa familiar, tercera generación, más de 60 años en el sector.
+> ${EMPRESA}: mayorista de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Madrid. Suministra a hostelería (restaurantes, bares, hoteles, cafeterías), colectividades (colegios, residencias, comedores, catering) y fruterías de Madrid y Segovia. Empresa familiar, tercera generación, más de 60 años en el sector.
 
 - Más de 200 productos, también patata pelada y cortada y cuarta gama. Sin pedido mínimo; pedidos hasta la tarde anterior; reparto propio con camiones y furgonetas refrigerados.
 - Zona de reparto: Madrid capital, zona norte (Alcobendas, San Sebastián de los Reyes, Tres Cantos), noroeste (Aravaca, Pozuelo, Majadahonda, Las Rozas) y Segovia.
