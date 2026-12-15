@@ -1,0 +1,15 @@
+Restaurante Duarte|Duarte
+Babilonia Café|Babilonia
+Dale Candela|Dale-Candela
+Grupo Kaboser|Kaboser
+Purakai|Purakai
+La Caña de Gonzalo|La-Cana-de-Gonzalo
+Burguer Delirio|Burguer-Delirio
+Cervecería Los Picos|Los-Picos
+Mesón Asturias|Meson-Asturias
+Beermut Bar|Beermut
+Bar Don Gil|Don-Gil
+Comic Planet|Comic-Planet
+Restaurante Club de Tenis|Club-de-Tenis
+Pizza Jardín Catena|Jardin-Catena
+Miranda's Café|Mirandas-Cafe
