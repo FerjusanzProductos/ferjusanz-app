@@ -12510,7 +12510,44 @@ function barraCuenta(c, FAC, caja, irFact) {
       b('🖼 JPG', async () => { const t = await tok(); await pdfAJpg(await pdfCuentaCliente(t, nom), nombrePdf('Facturas', nom)); }),
       b('📊 Excel', async () => { if (!FAC) { const r = await sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }); if (r.error) throw r.error; FAC = r.data && r.data.ok ? r.data : null; } if (!FAC) throw new Error('No hay facturas suyas en Golden.'); await xlsxCuentaCliente(await tok(), nom, FAC); }),
       b('📤 Mandárselo', async () => { if (irFact) { barraCuenta.mandar = true; irFact(); return; } abrirMandar(caja); })),
-    act); }
+    act, c.codigo ? buscadorProdCli(c) : null); }
+/* 🔍 ¿Cuándo se le llevó…? (Tito, 16/12/2026: «buscar cuándo se le deja la lechuga mezclum a X cliente… que esté sin fallo»).
+   Busca en todo lo entregado a ese cliente en Golden (facturas y albaranes sin facturar) y perdona faltas: «mezclum» encuentra «Micromezclun». */
+function distTrozo(p, t) { let prev = Array.from({ length: p.length + 1 }, (_, i) => i), best = p.length;   /* menor nº de cambios para que p aparezca dentro de t */
+  for (const ch of t) { const cur = [0]; for (let i = 1; i <= p.length; i++) cur[i] = Math.min(prev[i] + 1, cur[i - 1] + 1, prev[i - 1] + (p[i - 1] === ch ? 0 : 1)); best = Math.min(best, cur[p.length]); prev = cur; } return best; }
+/* Productos parecidos a lo buscado. Cada palabra perdona 1 falta (4-6 letras) o 2 (7 o más), pero si sale exacta en algún producto, solo valen las exactas (así «pera» no trae «Perejil»). */
+function parecidos(busca, descs) { const ws = sinTilde(busca).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3);
+  const D = descs.map(d => { const t = sinTilde(d).replace(/[^a-z0-9]+/g, ' '); return ws.map(w => distTrozo(w, t)); }), min = ws.map((w, i) => Math.min(w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0, ...D.map(x => x[i])));
+  const r = descs.map((d, k) => { let pts = 0, dist = 0; ws.forEach((w, i) => { if (D[k][i] <= min[i]) { pts += w.length; dist += D[k][i]; } }); return { desc: d, pts, dist }; }).filter(x => x.pts > 0), max = Math.max(0, ...r.map(x => x.pts));
+  return r.filter(x => x.pts === max).sort((a, b) => a.dist - b.dist); }
+function buscadorProdCli(c) {
+  let filas = null; const res = h('div', {});
+  async function cargar() { if (filas) return filas;
+    const fr = await sb.from('golden_facturas').select('*').ilike('cliente_codigo', c.codigo).eq('borrador', false).order('fecha', { ascending: false }).limit(1000); if (fr.error) throw fr.error;
+    const F = {}; (fr.data || []).forEach(f => { F[f.numero] = f; }); const nums = Object.keys(F), out = [];
+    for (let i = 0; i < nums.length; i += 40) for (let d = 0; ; d += 1000) { const r = await sb.from('golden_lineas').select('factura_numero,albaran,descripcion,cantidad,precio,repetida').in('factura_numero', nums.slice(i, i + 40)).order('id').range(d, d + 999); if (r.error) throw r.error;
+      (r.data || []).filter(l => !l.repetida && Number(l.cantidad) > 0).forEach(l => { const m = /^Alb\. *([^\/]*)\/(\S+) de (\d\d)\/(\d\d)\/(\d{4})/.exec(l.albaran || ''), f = F[l.factura_numero];
+        out.push({ desc: l.descripcion || '', cant: l.cantidad, precio: l.precio, fecha: m ? m[5] + '-' + m[4] + '-' + m[3] : f.fecha, doc: m ? 'Alb. ' + m[1] + '/' + m[2] + ' · Fra. ' + f.numero : 'Fra. ' + f.numero, abrir: () => abrirFacturaGolden(f) }); });
+      if ((r.data || []).length < 1000) break; }
+    const als = await albaranesSueltos(c.codigo).catch(() => []);   /* lo entregado que aún no está en ninguna factura */
+    if (als.length) { const A = {}; als.forEach(a => { A[a.serie + '/' + a.numero] = a; });
+      const r = await sb.from('golden_albaran_lineas').select('serie,numero,descripcion,cantidad,precio').in('numero', [...new Set(als.map(a => String(a.numero)))]).limit(5000);
+      if (!r.error) (r.data || []).forEach(l => { const a = A[l.serie + '/' + l.numero]; if (a && Number(l.cantidad) > 0) out.push({ desc: l.descripcion || '', cant: l.cantidad, precio: l.precio, fecha: a.fecha, doc: 'Alb. ' + a.serie + '/' + a.numero + ' · sin facturar', abrir: () => abrirAlbaranGolden({ serieAlb: a.serie, soloAlb: true }, a.numero) }); }); }
+    return filas = out; }
+  const pinta = async () => { const t = limpiaBusqueda(inp.value); if (t.replace(/\s/g, '').length < 3) { res.replaceChildren(); return; }
+    res.replaceChildren(h('p', { class: 'sub' }, 'Buscando…'));
+    try { const L = await cargar(); if (limpiaBusqueda(inp.value) !== t) return; const G = {};
+      L.forEach(l => { (G[l.desc] = G[l.desc] || []).push(l); });
+      const ok = parecidos(t, Object.keys(G)).map(x => ({ desc: x.desc, ls: G[x.desc].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))) }));
+      if (!ok.length) { res.replaceChildren(h('p', { class: 'sub', style: 'margin-top:6px' }, 'No se le ha llevado nada parecido a «' + t + '» (Golden, desde enero de 2026). Prueba con otra palabra.')); return; }
+      res.replaceChildren(...ok.slice(0, 8).map(g => { let n = 10; const lista = h('div', {});
+        const pon = () => lista.replaceChildren(...g.ls.slice(0, n).map(l => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);gap:8px', onclick: l.abrir },
+          h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, fechaES(l.fecha)), h('div', { class: 'sub' }, l.doc)), h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', {}, num(l.cant)), h('div', { class: 'sub' }, eur(l.precio) + '\u00a0€')))),
+          g.ls.length > n ? h('button', { class: 'ghost small', style: 'width:100%;margin-top:4px', onclick: () => { n += 20; pon(); } }, 'Ver más (' + (g.ls.length - n) + ')') : null);
+        pon(); return h('div', { class: 'card', style: 'margin:6px 0 0' }, h('div', { class: 'nombre' }, g.desc), h('div', { class: 'sub' }, g.ls.length + (g.ls.length === 1 ? ' vez' : ' veces') + ' · la última el ' + fechaES(g.ls[0].fecha) + ' · toca una para verla'), lista); }));
+    } catch (e) { res.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } };
+  const inp = h('input', { type: 'search', placeholder: 'Producto (ej. mezclum, tomate pera)…', oninput: debounce(pinta, 400), onclick: e => e.stopPropagation() });
+  return h('div', { style: 'margin-top:8px', onclick: e => e.stopPropagation() }, h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:16px' }, '🔍 ¿Cuándo se le llevó…?'), inp, res); }
 function estadoCuenta(FAC, abierto, codigo) { const fs = FAC.facturas || [];
   /* [arriba, lista]: los botones de Carmen van entre las dos */
   return [h('div', {}, h('div', { class: 'letra' }, '📒 Estado de cuenta'), resumenPend(FAC) || h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '✔ Al día: sin facturas pendientes')),
