@@ -59,4 +59,6 @@ select count(*) filter (where nuevo) vencimientos_nuevos, count(*) filter (where
     partes.append(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'supabase', 'migrations', '20261226a_tesoreria_anuladas_rectificativa.sql'), encoding='utf-8').read())
     # Ya cobradas aunque Golden diga PEN (Tito, 30/11/2026): lista en golden_cobros_confirmados.
     partes.append(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'supabase', 'migrations', '20261234b_aplicar_cobros_confirmados.sql'), encoding='utf-8').read())
+    # Albaranes cobrados antes de facturar (Tito, 16/12/2026): se restan de su factura (20261256a).
+    partes.append('select public.aplicar_albaranes_cobrados();')
 print('\n'.join(partes))

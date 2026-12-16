@@ -34,5 +34,6 @@ on conflict (contador) do update set serie = excluded.serie, numero = excluded.n
   forma_pago = excluded.forma_pago, facturado = excluded.facturado, factura = excluded.factura, a_cuenta = excluded.a_cuenta,
   observaciones = excluded.observaciones, actualizado = now();
 delete from golden_albaranes where serie <> 'W' and fecha >= '{desde.isoformat()}' and contador <> all (array[{','.join(map(str, alb))}]);
+select public.aplicar_albaranes_cobrados();  -- albaranes cobrados antes de facturar (20261256a)
 commit;""")
 print(f"-- {len(alb)} albaranes desde {desde}; sin facturar: {sum(1 for a in alb.values() if not a[10])}", file=sys.stderr)
