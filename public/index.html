@@ -12504,13 +12504,14 @@ function barraCuenta(c, FAC, caja, irFact) {
   return h('div', { style: 'border:2px solid #1d4ed8;border-radius:12px;padding:8px 10px;margin:8px 0;background:rgba(29,78,216,.06)' },
     h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:17px' }, '📒 Su estado de cuenta'),
     h('div', { class: 'sub' }, 'Lo mismo que ve el cliente: sus facturas (pagadas y pendientes), lo que debe y sus albaranes.'),
+    c.codigo ? buscadorProdCli(c) : null,
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px' },
       b('👀 Su página', async () => { const t = await tok(); verComoCliente(urlPortal(t)); }),
       b('📄 PDF', async () => { const t = await tok(), by = await pdfCuentaCliente(t, nom), u = URL.createObjectURL(new Blob([by], { type: 'application/pdf' })), a = h('a', { href: u, download: nombrePdf('Facturas', nom) }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas', 'ok'); }),
       b('🖼 JPG', async () => { const t = await tok(); await pdfAJpg(await pdfCuentaCliente(t, nom), nombrePdf('Facturas', nom)); }),
       b('📊 Excel', async () => { if (!FAC) { const r = await sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }); if (r.error) throw r.error; FAC = r.data && r.data.ok ? r.data : null; } if (!FAC) throw new Error('No hay facturas suyas en Golden.'); await xlsxCuentaCliente(await tok(), nom, FAC); }),
       b('📤 Mandárselo', async () => { if (irFact) { barraCuenta.mandar = true; irFact(); return; } abrirMandar(caja); })),
-    act, c.codigo ? buscadorProdCli(c) : null); }
+    act); }
 /* 🔍 ¿Cuándo se le llevó…? (Tito, 16/12/2026: «buscar cuándo se le deja la lechuga mezclum a X cliente… que esté sin fallo»).
    Busca en todo lo entregado a ese cliente en Golden (facturas y albaranes sin facturar) y perdona faltas: «mezclum» encuentra «Micromezclun». */
 function distTrozo(p, t) { let prev = Array.from({ length: p.length + 1 }, (_, i) => i), best = p.length;   /* menor nº de cambios para que p aparezca dentro de t */
@@ -12542,12 +12543,12 @@ function buscadorProdCli(c) {
       if (!ok.length) { res.replaceChildren(h('p', { class: 'sub', style: 'margin-top:6px' }, 'No se le ha llevado nada parecido a «' + t + '» (Golden, desde enero de 2026). Prueba con otra palabra.')); return; }
       res.replaceChildren(...ok.slice(0, 8).map(g => { let n = 10; const lista = h('div', {});
         const pon = () => lista.replaceChildren(...g.ls.slice(0, n).map(l => h('div', { class: 'fila tap', style: 'min-height:44px;border-top:1px solid var(--borde);gap:8px', onclick: l.abrir },
-          h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, fechaES(l.fecha)), h('div', { class: 'sub' }, l.doc)), h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', {}, num(l.cant)), h('div', { class: 'sub' }, eur(l.precio) + '\u00a0€')))),
+          h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:700' }, fechaES(l.fecha)), h('div', { class: 'sub' }, l.doc)), h('div', { style: 'text-align:right;white-space:nowrap' }, h('b', { style: 'font-size:17px' }, eur(l.precio) + '\u00a0€'), h('div', { class: 'sub' }, 'cant. ' + num(l.cant))))),
           g.ls.length > n ? h('button', { class: 'ghost small', style: 'width:100%;margin-top:4px', onclick: () => { n += 20; pon(); } }, 'Ver más (' + (g.ls.length - n) + ')') : null);
-        pon(); return h('div', { class: 'card', style: 'margin:6px 0 0' }, h('div', { class: 'nombre' }, g.desc), h('div', { class: 'sub' }, g.ls.length + (g.ls.length === 1 ? ' vez' : ' veces') + ' · la última el ' + fechaES(g.ls[0].fecha) + ' · toca una para verla'), lista); }));
+        pon(); return h('div', { class: 'card', style: 'margin:6px 0 0' }, h('div', { class: 'nombre' }, g.desc), h('div', { style: 'font-size:18px;font-weight:800;color:var(--verde-osc);margin:2px 0' }, 'Último precio: ' + eur(g.ls[0].precio) + '\u00a0€ · el ' + fechaES(g.ls[0].fecha)), h('div', { class: 'sub' }, 'Se le ha llevado ' + g.ls.length + (g.ls.length === 1 ? ' vez' : ' veces') + ' · abajo, el precio de cada vez (toca una para verla)'), lista); }));
     } catch (e) { res.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } };
-  const inp = h('input', { type: 'search', placeholder: 'Producto (ej. mezclum, tomate pera)…', oninput: debounce(pinta, 400), onclick: e => e.stopPropagation() });
-  return h('div', { style: 'margin-top:8px', onclick: e => e.stopPropagation() }, h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:16px' }, '🔍 ¿Cuándo se le llevó…?'), inp, res); }
+  const inp = h('input', { type: 'search', placeholder: 'Producto (ej. patata, setas)…', oninput: debounce(pinta, 400), onclick: e => e.stopPropagation() });
+  return h('div', { style: 'margin-top:8px', onclick: e => e.stopPropagation() }, h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:16px' }, '💶 ¿A cuánto se le cobra…?'), h('div', { class: 'sub' }, 'Escribe un producto y ves el último precio que se le puso y el de cada vez.'), inp, res); }
 function estadoCuenta(FAC, abierto, codigo) { const fs = FAC.facturas || [];
   /* [arriba, lista]: los botones de Carmen van entre las dos */
   return [h('div', {}, h('div', { class: 'letra' }, '📒 Estado de cuenta'), resumenPend(FAC) || h('div', { class: 'sub', style: 'color:var(--verde-osc);font-weight:700' }, '✔ Al día: sin facturas pendientes')),
