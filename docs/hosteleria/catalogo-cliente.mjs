@@ -69,9 +69,9 @@ tr{break-inside:avoid}.p{text-align:right;font-weight:bold;white-space:nowrap}.u
 .f{margin-top:10px;font-size:10.5px;color:#333;border-top:2px solid #e8742b;padding-top:6px;line-height:1.5}`;
 const pie = `<div class=f>Fernando Sanz · Ferjusanz · móvil 609 567 354 · WhatsApp pedidos 609 100 690<br>Ferjusanz Productos Hortofrutícolas S.L. · NIF B87446670 · Cuenta para pagos: ES63 2100 2441 8802 0016 4501<br>Catálogo completo con fotos en nuestra web: <a href="https://www.ferjusanz-frutas-verduras.es/productos/" style="color:#7a1f1f;font-size:12px">www.ferjusanz-frutas-verduras.es/productos/</a></div>`;
 const html = `<!doctype html><meta charset=utf-8><style>${css}</style>
-<h1>FERJUSANZ · Catálogo para ${cliente}</h1><div class=s>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Mayorista en Mercamadrid</div>
+<h1>FERJUSANZ · Catálogo para ${cliente}</h1><div class=s>Patatas, frutas, verduras, huevos, setas, champiñones y legumbres · Empresa familiar de Madrid, tercera generación</div>
 <h2>Nuestro género</h2><div class=g>${fichas}</div>
-<div class=b>Elegido cada mañana en Mercamadrid · Reparto en furgoneta refrigerada · <b>Sin pedido mínimo</b><br>
+<div class=b>Elegido cada mañana · Reparto en furgoneta refrigerada · <b>Sin pedido mínimo</b><br>
 Pedidos por WhatsApp (609 100 690) o por llamada (609 567 354) el día anterior a cuando lo necesiten.<br>
 Ofertas de la semana en nuestra web, pulse aquí: <a href="https://www.ferjusanz-frutas-verduras.es/lista-de-ofertas/" style="color:#7a1f1f">www.ferjusanz-frutas-verduras.es/lista-de-ofertas/</a></div></div>${pie}
 <div class=pg><h1>Setas, champiñones y huevos</h1><div class=s>Setas y champiñón se venden por caja; en la lista va también lo que sale el kilo. Huevos morenos en cartones de 30.</div><div class=g>${ficha(S)}</div>
@@ -89,7 +89,7 @@ const of = L.filter(i => buenos.has(i.nombre)).sort((a, b) => (fotoOf[b.nombre] 
 const tarjeta = i => `<div class=t>${fotoOf[i.nombre] ? `<img src="${img(fotoOf[i.nombre])}">` : ''}<div class=tn>${i.nombre.replace(' (tamaño L)', '')}</div><div class=tp>${e(i.precio)} <small>${porUnidad(i.unidad)}</small></div>${(x => x ? `<div class=tx>${x}</div>` : '')(formato(i) || (k => k ? `Sale a ${e(i.precio / k[1])} el kilo` : '')(kgCaja.find(([re]) => re.test(i.nombre))))}</div>`;
 const htmlOf = `<!doctype html><meta charset=utf-8><style>${css}.o2{display:grid;grid-template-columns:repeat(${of.length > 12 ? 4 : 3},1fr);gap:9px}.t{border:2px solid #e8742b;border-radius:8px;padding:6px;background:#fff8d6;text-align:center}
 .t img{height:${of.length > 12 ? 88 : 120}px}.tn{font-weight:bold;font-size:13px;margin-top:4px}.tp{font-size:20px;color:#7a1f1f;font-weight:bold}.tp small{font-size:11px;color:#666}.tx{font-size:11px;color:#7a1f1f;font-weight:bold}</style>
-<h1>FERJUSANZ · Ofertas de esta semana</h1><div class=s>Para ${cliente} · del 15 al 19/12/2026 · Lo que mejor está de precio en Mercamadrid esta semana</div>
+<h1>FERJUSANZ · Ofertas de esta semana</h1><div class=s>Para ${cliente} · del 15 al 19/12/2026 · Lo que mejor está de precio esta semana</div>
 ${notaTomate ? `<div class=b style="margin:0 0 8px">${notaTomate}</div>` : ''}<div class=o2>${of.map(tarjeta).join('')}</div>
 <div class=b>Pedidos por WhatsApp (609 100 690) o por llamada (609 567 354) el día anterior a cuando lo necesiten · <b>Sin pedido mínimo</b><br>
 El resto del género, en el catálogo y en nuestra web: <a href="https://www.ferjusanz-frutas-verduras.es/lista-de-ofertas/" style="color:#7a1f1f">www.ferjusanz-frutas-verduras.es/lista-de-ofertas/</a></div>${pie}`;

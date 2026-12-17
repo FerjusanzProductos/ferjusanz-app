@@ -123,6 +123,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Igual que la de colectividades (mismo cálculo automático), con **+ 0,40 €** y **las cajas + 0,40 € por kilo** (Tito, 23/11/2026: «Si. Cambia») con su peso en el nombre.
 - Fijos: patata agria **0,66**, patata nueva esp. freír **0,60**, perejil **0**, lechuga iceberg **por pieza 1,00**.
 - Fuera lo que no se compra (ciruela, mix de frutos del bosque, aguacate repetido, canónigos, brote de lechuga, cebolla pequeña, naranjas de mesa, tomate bola).
+- **Restaurantes Río (Río 1 y Río 2, mismos dueños): patata pelada a 1,45 €/kg en todos los cortes** (Tito, 17/12/2026: «Al río en general, porque es de los mismos jefes. Es a 1,45»). El 15/12 se les mandó por error a 2,45. Lo que se les mande a uno vale para el otro.
 
 ## Pedidos
 - Los pedidos fijos generan **previstos** (2 semanas por delante, cada madrugada). Se confirman el día antes (✅) o se quitan (❌).
