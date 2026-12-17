@@ -18,6 +18,8 @@ cent = lambda x: int(round(float(x) * 100))
 TOL = int(os.environ.get('TOL', '10'))  # céntimos de margen por si se teclea mal en el datáfono (p. ej. TOL=10)
 VENT = int(os.environ.get('VENT', '1'))  # días de holgura: Golden a veces pone el albarán un día antes o después del cobro (Tito, 6/12/2026)
 GRUPO = 4 if VENT == 0 else 3  # tamaño máximo de los grupos de albaranes que se prueban (con 3 días juntos, 4 tarda demasiado)
+# Clientes que NUNCA pagan con datáfono (Tito, 17/12/2026: la Figal «nunca pagan datáfono»; salió una casualidad de sumas)
+NUNCA_DATAFONO = {'FIGAL'}
 cerca = lambda a, bs: any(abs(a - b) <= TOL for b in bs)
 
 def cargar():
@@ -74,7 +76,7 @@ def buscar(liqs, por_dia, items, desplaza=0):
         dia_albs = [a for k in range(-VENT, VENT + 1) for a in por_dia.get(dd + dt.timedelta(k), [])]
         if dd not in cache: cache[dd] = sumas([cent(a['total']) for a in dia_albs], GRUPO)
         for it in items:
-            if it['imp'] <= 0: continue
+            if it['imp'] <= 0 or it['cli'] in NUNCA_DATAFONO: continue
             propios = [b for b in dia_albs if b['cliente_codigo'] == it['cli']]
             p = sum(cent(b['total']) for b in propios)
             deuda_dia = [a for a in it['albs'] if abs((D(a['fecha']) + dt.timedelta(desplaza) - dd).days) <= VENT]
