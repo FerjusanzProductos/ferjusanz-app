@@ -125,6 +125,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Fuera lo que no se compra (ciruela, mix de frutos del bosque, aguacate repetido, canónigos, brote de lechuga, cebolla pequeña, naranjas de mesa, tomate bola).
 - **Restaurantes Río (Río 1 y Río 2, mismos dueños): patata pelada a 1,45 €/kg en todos los cortes** (Tito, 17/12/2026: «Al río en general, porque es de los mismos jefes. Es a 1,45»). El 15/12 se les mandó por error a 2,45. Lo que se les mande a uno vale para el otro.
 - **Restaurantes Río: lechuga iceberg a 1,00 € la pieza** (caja de 10 piezas, 10,00 €) (Tito, 17/12/2026: «Vamos a ponérsela a 1 euro la pieza»).
+- **Restaurantes Río: aguacate Hass por caja (unos 4 kg): normal 18,00 € y maduro extra 21,00 €** (Tito, 17/12/2026: «El aguacate ponlo a 21€ caja el extra y pon a 18€ caja aguacate a secas»).
 
 ## Pedidos
 - Los pedidos fijos generan **previstos** (2 semanas por delante, cada madrugada). Se confirman el día antes (✅) o se quitan (❌).
