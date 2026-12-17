@@ -6,8 +6,8 @@
 #   EXACTO  la liquidación de un aparato ese día = la deuda (sola, o + los albaranes de ese cliente de ese día), al céntimo.
 #   SOBRA   la liquidación = albaranes de ese día + la deuda, y SIN la deuda no cuadra con ningún grupo de albaranes del día.
 # Cada tipo se calibra con un «placebo» (los mismos cobros contra los albaranes de otra semana): si el placebo da casi tantos
-# aciertos como lo real, son casualidades. Solo LEE, salvo --guardar: apunta los SEGUROS en la lista naranja de Carmen
-# (golden_cobros_confirmados; sale el aviso 🏦 en el chat). Uso: python3 -I scripts/banco/datafono-cruce.py [--guardar] [--json salida.json]
+# aciertos como lo real, son casualidades. Solo LEE, salvo --guardar: deja los SEGUROS para que Carmen los compruebe con el ticket
+# (datafono_comprobar; NO los da por cobrados: Tito, 17/12/2026, «que sea tarea de Carmen»). Uso: python3 -I scripts/banco/datafono-cruce.py [--guardar] [--json salida.json]
 import json, re, sys, os, itertools, collections, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'esquema'))
 from api import q
@@ -26,7 +26,7 @@ def cargar():
     tpv = q("select fecha, importe, concepto from banco_movimientos where importe > 0 and concepto ~ 'ON [0-9]{9} [0-9]{4}'")
     alb = q("select serie, numero, fecha, cliente_codigo, total, forma_pago, facturado, factura from golden_albaranes where fecha >= '2025-11-01'")
     tes = q("select serie, numero, codigo, nombre, total, estado, fecha_factura, fecha_cobro_pago, forma_pago from golden_tesoreria where tipo = 'C'")
-    conf = q("select serie, numero from golden_cobros_confirmados")
+    conf = q("select serie, numero from golden_cobros_confirmados union select serie, numero from datafono_comprobar")  # ya propuestos (sí o no): no repetir
     return tpv, alb, tes, conf
 
 def liquidaciones(tpv):
@@ -117,10 +117,10 @@ def main():
             L, it = h['L'], h['it']; serie, num = it['id'].split('/')
             nota = (f"Datáfono {L['aparato']} del {L['dia']:%d/%m/%Y}: cobró {L['imp']/100:.2f} € ({h['prueba']}); "
                     f"{it['tipo']} {it['id']} de {it['imp']/100:.2f} € que Golden tenía sin cobrar (datafono-cruce)").replace("'", "''")
-            r = q(f"insert into golden_cobros_confirmados (serie, numero, codigo, fecha_cobro, nota, importe) select '{serie}', '{num}', "
-                  f"'{it['cli']}', '{L['dia']}', '{nota}', {it['imp']/100} where not exists (select 1 from golden_cobros_confirmados "
-                  f"where serie = '{serie}' and numero = '{num}') returning numero")
-            print('apuntado para Carmen:' if r else 'ya estaba apuntado:', it['cli'], it['id'])
+            r = q(f"insert into datafono_comprobar (serie, numero, codigo, fecha, aparato, liquidacion, importe, nota) select '{serie}', '{num}', "
+                  f"'{it['cli']}', '{L['dia']}', '{L['aparato']}', {L['imp']/100}, {it['imp']/100}, '{nota}' where not exists (select 1 from "
+                  f"golden_cobros_confirmados where serie = '{serie}' and numero = '{num}') on conflict do nothing returning numero")
+            print('para que Carmen lo compruebe:' if r else 'ya estaba propuesto:', it['cli'], it['id'])
     if '--json' in sys.argv:
         json.dump([dict(clase=h['clase'], cli=h['it']['cli'], id=h['it']['id'], tipo=h['it']['tipo'], imp=h['it']['imp'] / 100,
                         prueba=h['prueba'], aparato=h['L']['aparato'], dia=str(h['L']['dia']), liq=h['L']['imp'] / 100)
