@@ -100,6 +100,11 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Las consultas van **ordenadas por fecha, lo más nuevo primero** (Supabase devuelve como mucho 1.000 filas: sin orden se quedaba con unas cualquiera y salían precios de hace semanas).
 - Las listas automáticas se recalculan solas también al apuntar una compra registrada (disparador en `lotes`, migración `20261254a`).
 
+## Nombres de proveedor y variedades: el precio de compra va con su producto (Tito, 17/12/2026)
+- Tito: «que automáticamente productos así se sepan cuando yo pregunto por precio de compra. Cualquier producto, como nos lo ponen en la factura o como lo ponemos nosotros».
+- Al preguntar el precio de compra de algo, buscarlo por **los tres nombres**: el nuestro (`productos.nombre` y `productos.alias`), el de la factura del proveedor (`alias_compra.texto`, `lineas_factura_leida.texto`) y el de Golden (`golden_compras_lineas.descripcion` / `producto_codigo`). Dar el precio más nuevo de cualquiera de ellos (regla de arriba) y decir con qué nombre venía.
+- Una variedad que nosotros apuntamos como otro producto se guarda como **alias** de ese producto (así la lectura de facturas y la app lo reconocen solas). Ejemplo: **tomate asurcado = Tomate raf (91-C)**; en Golden se apunta como Tomate raf. «Asurcado azul» sigue siendo Tomate Azul y «asurcado maduro», Tomate maduro (salsa).
+
 ## Aviso de margen (Fernando, 11/11/2026)
 - **No hay un margen mínimo fijo.** Se compara cada producto con **su propia media de compra de los últimos días** (14 días) y se avisa **cuando sube**, con lo que se pierde de margen frente al precio de venta de Golden. Pantalla «📈 Suben» en Precios de compra.
 
