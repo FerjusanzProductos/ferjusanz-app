@@ -84,6 +84,7 @@ button.p{background:var(--ver);color:#fff}
 <li>Cada entrega lleva su albarán con el detalle de lo servido.</li>
 <li><b>Facturación semanal</b>: cada semana se emite una factura con todos los albaranes servidos y se envía por correo electrónico, junto con el certificado de titularidad de la cuenta.</li>
 <li><b>Pago</b>: transferencia bancaria semanal, el viernes o el sábado de la misma semana de la factura, indicando en el concepto el número de factura.</li>
+<li><b>Importe variable</b>: cada semana se paga solo lo entregado esa semana, según sus albaranes. No es una cantidad fija: cambia de una semana a otra según el género pedido. Este documento vale para todas las semanas; no hace falta firmar uno nuevo cada vez.</li>
 <li>Cualquier incidencia con el género se comunica en el momento de la entrega o el mismo día, para resolverla cuanto antes.</li>
 </ul>
 <label>Otras condiciones habladas hoy <small>(si las hay)</small><textarea id="otras"></textarea></label>
@@ -96,8 +97,8 @@ button.p{background:var(--ver);color:#fff}
 <div><b>BIC / SWIFT</b><span>CAIXESBBXXX</span></div>
 </div>
 
-<h2>5. Pago de esta semana</h2>
-<p style="margin:4px 0 8px">Factura P/20695, de 18/12/2026:</p>
+<h2>5. Primera semana (solo como referencia)</h2>
+<p style="margin:4px 0 8px">Factura P/20695, de 18/12/2026. Las semanas siguientes el importe será el de los albaranes de cada semana.</p>
 <table>
 <thead><tr><th>Albarán</th><th>Fecha</th><th class="n">Base</th><th class="n">Con IVA</th></tr></thead>
 <tbody>
@@ -107,7 +108,7 @@ button.p{background:var(--ver);color:#fff}
 <tr><td>F/6664</td><td>18/12</td><td class="n">49,48 €</td><td class="n">51,46 €</td></tr>
 <tr class="t"><td>Total</td><td></td><td class="n">807,87 €</td><td class="n">840,26 €</td></tr>
 </tbody></table>
-<p class="total">A transferir: 840,26 € · viernes 18 o sábado 19 de diciembre</p>
+<p class="total">Esta semana: 840,26 € · viernes 18 o sábado 19 de diciembre</p>
 
 <h2>6. Conformidad y firmas</h2>
 <p style="margin:4px 0">Ambas partes están de acuerdo con estos datos y condiciones.</p>
@@ -158,7 +159,7 @@ let db=null,doc=null;
   try{db=await window.claude?.use?.('db')}catch(e){}
   if(!db){estado('Sin conexión para guardar: puede rellenar y descargar el PDF igualmente.');return}
   doc=db.doc('altas/nunez');
-  try{const s=await doc.get();if(s.exists){const d=s.data();campos.forEach(k=>{if(d[k]&&!$(k).value)$(k).value=d[k]});if(d.firma_cliente){firmas.c1=d.firma_cliente;pinta('c1',d.firma_cliente)}if(d.firma_ferjusanz){firmas.c2=d.firma_ferjusanz;pinta('c2',d.firma_ferjusanz)}estado('Recuperado lo guardado el '+d.guardado+'.')}}catch(e){}
+  try{const s=await doc.get();if(s.exists){const d=s.data();campos.forEach(k=>{if(d[k]&&!$(k).value)$(k).value=d[k]});if(d.firma_cliente){firmas.c1=d.firma_cliente.replace(/\s/g,'');pinta('c1',firmas.c1)}if(d.firma_ferjusanz){firmas.c2=d.firma_ferjusanz.replace(/\s/g,'');pinta('c2',firmas.c2)}estado('Recuperado lo guardado el '+d.guardado+'.')}}catch(e){}
 })();
 $('guardar').addEventListener('click',async()=>{
   if(!doc){estado('No se puede guardar desde aquí; descargue el PDF.');return}
@@ -189,9 +190,9 @@ $('pdf').addEventListener('click',async()=>{
   if(d.otras)t('• Otras: '+d.otras,{x:17,w:176,e:1});
   sec('4. Datos bancarios');
   par('Titular','FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.');par('Entidad','CaixaBank, S.A.');par('IBAN','ES63 2100 2441 8802 0016 4501');par('BIC','CAIXESBBXXX');
-  sec('5. Pago de esta semana');
+  sec('5. Primera semana (solo como referencia)');
   t('Factura P/20695 de 18/12/2026: albaranes F/6576 (431,24 €) y F/6597 (11,96 €) del 16/12; F/6598 (345,60 €) y F/6664 (51,46 €) del 18/12. Base 807,87 €; IVA 32,39 €.',{e:1});
-  t('Importe a transferir: 840,26 € (viernes 18 o sábado 19 de diciembre de 2026).',{b:1,c:1});
+  t('Importe de esta primera semana: 840,26 € (viernes 18 o sábado 19 de diciembre de 2026). Las semanas siguientes el importe será el de los albaranes entregados en cada semana.',{b:1,c:1});
   if(y>235){P.addPage();y=16}
   sec('6. Conformidad');
   t('Ambas partes están de acuerdo con estos datos y condiciones.',{e:4});
