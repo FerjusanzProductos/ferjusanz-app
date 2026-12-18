@@ -12505,6 +12505,7 @@ function barraCuenta(c, FAC, caja, irFact) {
     h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:17px' }, '📒 Su estado de cuenta'),
     h('div', { class: 'sub' }, 'Lo mismo que ve el cliente: sus facturas (pagadas y pendientes), lo que debe y sus albaranes.'),
     c.codigo ? buscadorProdCli(c) : null,
+    docsCliente(c),
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px' },
       b('👀 Su página', async () => { const t = await tok(); verComoCliente(urlPortal(t)); }),
       b('📄 PDF', async () => { const t = await tok(), by = await pdfCuentaCliente(t, nom), u = URL.createObjectURL(new Blob([by], { type: 'application/pdf' })), a = h('a', { href: u, download: nombrePdf('Facturas', nom) }); document.body.append(a); a.click(); a.remove(); toast('PDF guardado en Descargas', 'ok'); }),
@@ -12512,6 +12513,33 @@ function barraCuenta(c, FAC, caja, irFact) {
       b('📊 Excel', async () => { if (!FAC) { const r = await sb.rpc('estado_cuenta_cliente', { p_cliente: c.id }); if (r.error) throw r.error; FAC = r.data && r.data.ok ? r.data : null; } if (!FAC) throw new Error('No hay facturas suyas en Golden.'); await xlsxCuentaCliente(await tok(), nom, FAC); }),
       b('📤 Mandárselo', async () => { if (irFact) { barraCuenta.mandar = true; irFact(); return; } abrirMandar(caja); })),
     act); }
+/* 📄 Sus documentos (Tito, 18/12/2026: «lo quiero en pdf y jpg listo para enviar y que quede eso dentro de la app cuando busco su cliente»).
+   Ficha firmada, condiciones… en el almacén privado «clientes-docs», carpeta = id del cliente (solo oficina y admin). Cada uno se baja en PDF o JPG o se comparte (WhatsApp). */
+function docsCliente(c) {
+  const lista = h('div', {}), B = () => sb.storage.from('clientes-docs'), tipo = n => /\.pdf$/i.test(n) ? 'application/pdf' : /\.png$/i.test(n) ? 'image/png' : 'image/jpeg';
+  const bajar = async n => { const r = await B().download(c.id + '/' + n); if (r.error) throw r.error; return new Uint8Array(await r.data.arrayBuffer()); };
+  const guarda = (by, n) => { const u = URL.createObjectURL(new Blob([by], { type: tipo(n) })), a = h('a', { href: u, download: n }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast('Guardado en Descargas', 'ok'); };
+  const bt = (t, f) => h('button', { class: 'ghost small', style: 'min-height:44px', onclick: async e => { e.stopPropagation(); const b = e.currentTarget; b.disabled = true; try { await f(); } catch (er) { if (!er || er.name !== 'AbortError') toast(isNetErr(er) ? 'Necesitas conexión.' : msgErr(er), 'err'); } finally { b.disabled = false; } } }, t);
+  const pinta = async () => { try { const r = await B().list(c.id, { sortBy: { column: 'created_at', order: 'desc' } }); if (r.error) throw r.error;
+      const fs = (r.data || []).filter(x => x.name && x.id && !x.name.startsWith('.'));
+      lista.replaceChildren(...(fs.length ? fs.map(x => { const pdf = tipo(x.name) === 'application/pdf';
+        return h('div', { style: 'border-top:1px solid var(--borde);padding:6px 0' }, h('div', { style: 'font-weight:700;overflow-wrap:anywhere' }, x.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ')),
+          h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:4px' },
+            bt(pdf ? '📄 PDF' : '🖼 Imagen', async () => guarda(await bajar(x.name), x.name)),
+            pdf ? bt('🖼 JPG', async () => pdfAJpg(await bajar(x.name), x.name)) : null,
+            bt('📤 Compartir', async () => { const f = new File([await bajar(x.name)], x.name, { type: tipo(x.name) });
+              if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (er) { if (er && er.name === 'AbortError') return; } } guarda(new Uint8Array(await f.arrayBuffer()), x.name); }))); })
+        : [h('div', { class: 'sub' }, 'Aún no hay documentos suyos.')]));
+    } catch (e) { lista.replaceChildren(h('div', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión.' : msgErr(e))); } };
+  const inp = h('input', { type: 'file', accept: 'application/pdf,image/jpeg,image/png', style: 'display:none', onclick: e => e.stopPropagation(), onchange: async () => { const f = inp.files[0]; inp.value = ''; if (!f) return;
+    let n = sinTilde(f.name).replace(/[^A-Za-z0-9._-]+/g, '_'), r = await B().upload(c.id + '/' + n, f, { upsert: false, contentType: f.type || tipo(n) });
+    if (r.error && /exist|duplicate/i.test(r.error.message || '')) { n = n.replace(/(\.[^.]+)?$/, '_' + hoy() + '$1'); r = await B().upload(c.id + '/' + n, f, { upsert: false, contentType: f.type || tipo(n) }); }   /* nunca machaca uno que ya está (la ficha firmada) */
+    if (r.error) toast(isNetErr(r.error) ? 'Necesitas conexión.' : msgErr(r.error), 'err'); else { toast('Documento guardado en su ficha', 'ok'); pinta(); } } });
+  pinta();
+  return h('div', { style: 'margin-top:8px', onclick: e => e.stopPropagation() }, h('div', { style: 'font-weight:800;color:#1d4ed8;font-size:16px' }, '📄 Sus documentos'),
+    h('div', { class: 'sub' }, 'Ficha firmada, condiciones… En PDF o JPG, listo para mandar por WhatsApp.'), lista, inp,
+    h('button', { class: 'ghost small', style: 'min-height:44px;margin-top:4px', onclick: e => { e.stopPropagation(); inp.click(); } }, '➕ Añadir documento'));
+}
 /* 🔍 ¿Cuándo se le llevó…? (Tito, 16/12/2026: «buscar cuándo se le deja la lechuga mezclum a X cliente… que esté sin fallo»).
    Busca en todo lo entregado a ese cliente en Golden (facturas y albaranes sin facturar) y perdona faltas: «mezclum» encuentra «Micromezclun». */
 function distTrozo(p, t) { let prev = Array.from({ length: p.length + 1 }, (_, i) => i), best = p.length;   /* menor nº de cambios para que p aparezca dentro de t */

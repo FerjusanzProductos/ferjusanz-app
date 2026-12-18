@@ -4,6 +4,7 @@ _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
 - 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
+- 🔴 **Carmen, 18/12: corregir en Golden el nombre del cliente NUÑEZ** a «SUPERMERCADO NÚÑEZ ÁLVAREZ SL» (ahora pone «SUPERMECADOS NUÑEZ ALVAREZ SL»). La factura P/20695 se mandó con el nombre ya corregido; preguntar a Jorge si hace falta rectificativa para que cuadre con Golden.
 - 🔴 **Carmen, 9/12: activar los avisos de pagos** en el ordenador y en su móvil (botón «🔔 Activar avisos de pagos» arriba de «📋 Tu plan de hoy», luego «Permitir»). Comprobar después que sale en `push_suscripciones`.
 - 🔴 **Carmen, 9/12: empezar la caja «📅 Por días»**: apuntar desde el 3/12 lo que tenga en el Excel, cada apunte con su explicación, y al final de cada día «🧮 He contado». Tito: mirar si cuadra.
 - 🔴 **Carmen, 9/12: seguir «📋 Tu plan de hoy»** (sale al abrir la app, debajo de fichar, y arriba de su guía): leer «📖 Guías con fotos», meter en Golden lo del viernes 4 y sábado 5, completar correos/teléfonos/NIF/direcciones de clientes, comprobar cobros y apuntar la caja (además del Excel).
