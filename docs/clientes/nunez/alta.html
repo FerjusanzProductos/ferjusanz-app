@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alta Supermercado Núñez Álvarez</title>
+<title>Alta Supermercado Núñez Álvarez SL</title>
 <meta name="claude:search" content="Ficha de alta de cliente y condiciones de suministro para rellenar en el móvil durante la visita a la tienda. Se completan los datos del cliente, se firma con el dedo en pantalla y se descarga el documento firmado en PDF. Formulario verde y blanco tipo contrato sencillo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@ main{padding:8px 16px 60px}
 h2{font-size:20px;margin:26px 0 8px;color:var(--ver)}
 :root[data-theme=dark] h2{color:#7fc283}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#7fc283}}
-.fija{background:var(--suave);border-radius:10px;padding:10px 14px}
-.fija div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--lin)}
+.fija{background:var(--suave);border-radius:10px;padding:10px 12px;font-size:15px}
+.fija div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--lin)}
 .fija div:last-child{border:0}.fija b{font-weight:600;color:var(--mut)}
 label{display:block;margin:12px 0 0;font-weight:600;font-size:15px}
 label small{font-weight:400;color:var(--mut)}
@@ -48,7 +48,7 @@ button.p{background:var(--ver);color:#fff}
 <header><div>
 <p>Ferjusanz Productos Hortofrutícolas S.L.</p>
 <h1>Ficha de cliente y condiciones de suministro</h1>
-<p>Supermercado Núñez Álvarez S.L. · Madrid, <span id="hoy">18/12/2026</span></p>
+<p>Supermercado Núñez Álvarez SL · Madrid, <span id="hoy">18/12/2026</span></p>
 </div></header>
 <main>
 <form id="f" autocomplete="off">
@@ -56,7 +56,7 @@ button.p{background:var(--ver);color:#fff}
 <h2>1. Las partes</h2>
 <div class="fija">
 <div><b>Proveedor</b><span>FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · NIF B87446670 · C/ Carare, 2, 3.º D, 28033 Madrid · 917 632 186 / 609 100 690</span></div>
-<div><b>Cliente</b><span>SUPERMERCADO NÚÑEZ ÁLVAREZ S.L. · NIF B22838106</span></div>
+<div><b>Cliente</b><span>Supermercado Núñez Álvarez SL<br>NIF B22838106</span></div>
 <div><b>Dirección de entrega</b><span>C/ Santa Virgilia, 3 · 28033 Madrid</span></div>
 <div><b>Código de cliente</b><span>NUÑEZ</span></div>
 </div>
@@ -112,7 +112,7 @@ button.p{background:var(--ver);color:#fff}
 <h2>6. Conformidad y firmas</h2>
 <p style="margin:4px 0">Ambas partes están de acuerdo con estos datos y condiciones.</p>
 <div class="firma">
-<label>Firma por Supermercado Núñez Álvarez S.L. — nombre<input id="firmante"></label>
+<label>Firma por Supermercado Núñez Álvarez SL — nombre<input id="firmante"></label>
 <label>DNI de quien firma<input id="dni_firmante"></label>
 <p style="margin:10px 0 4px;font-weight:600">Firme con el dedo:</p>
 <canvas id="c1" tabindex="0" aria-label="Firma del cliente"></canvas>
@@ -180,7 +180,7 @@ $('pdf').addEventListener('click',async()=>{
   const par=(a,b)=>{const ya=y;t(a,{b:1,w:55});const y1=y;y=ya;t(b||'—',{x:72,w:123});y=Math.max(y,y1)};
   sec('1. Las partes');
   par('Proveedor','FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · NIF B87446670');
-  par('Cliente','SUPERMERCADO NÚÑEZ ÁLVAREZ S.L. · NIF B22838106');
+  par('Cliente','Supermercado Núñez Álvarez SL · NIF B22838106');
   par('Dirección de entrega','C/ Santa Virgilia, 3 · 28033 Madrid');
   sec('2. Datos del cliente');
   [['Nombre comercial',d.comercial],['Teléfono tienda',d.tel_tienda],['Responsable',d.responsable],['DNI responsable',d.dni_responsable],['Móvil responsable',d.movil_responsable],['Socio que paga',d.socio],['Móvil socio',d.movil_socio],['Móvil frutero (Gustavo)',d.movil_gustavo],['Correo facturas',d.correo],['Otro correo',d.correo2],['Observaciones',d.obs]].forEach(([a,b])=>par(a,b));
@@ -196,7 +196,7 @@ $('pdf').addEventListener('click',async()=>{
   sec('6. Conformidad');
   t('Ambas partes están de acuerdo con estos datos y condiciones.',{e:4});
   const yf=y;
-  P.setFontSize(9);P.setFont('helvetica','bold');P.text('Por SUPERMERCADO NÚÑEZ ÁLVAREZ S.L.',15,yf);P.text('Por FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.',110,yf);
+  P.setFontSize(9);P.setFont('helvetica','bold');P.text('Por Supermercado Núñez Álvarez SL',15,yf);P.text('Por FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.',110,yf);
   P.setFont('helvetica','normal');P.text('Nombre: '+(d.firmante||'—')+'   DNI: '+(d.dni_firmante||'—'),15,yf+5);P.text('Nombre: Fernando Sanz',110,yf+5);
   if(d.firma_cliente)P.addImage(d.firma_cliente,'PNG',15,yf+8,80,26);
   if(d.firma_ferjusanz)P.addImage(d.firma_ferjusanz,'PNG',110,yf+8,80,26);
