@@ -9,7 +9,7 @@
    "tema": "producción, comercialización y distribución hortofrutícola",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-17",
+   "proximo": "2026-12-28",
    "pide": "",
    "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias.",
    "enviados": [
@@ -30,6 +30,11 @@
      "archivo": "medios/2026-12-10-interempresas-horticultura.md",
      "publicado": "2026-12-10",
      "enlace": "https://www.horticulturamarket.com/Articulos/672190-clementina-de-diciembre-como-llega-campana-de-citricos-pequenos-del-campo-a-cocinas.html"
+    },
+    {
+     "fecha": "2026-12-21",
+     "titulo": "Del pedido de la tarde a la cocina de la mañana: cómo se reparte la fruta y la verdura fresca a la hostelería",
+     "archivo": "2026-12-17-interempresas-horticultura.md"
     }
    ]
   },
@@ -41,8 +46,8 @@
    "tema": "distribución alimentaria y supermercados",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-17",
-   "pide": "Siguiente posible (lo propuso ella): qué frutas y verduras ganan protagonismo cada temporada.",
+   "proximo": "2026-12-28",
+   "pide": "",
    "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
    "enviados": [
     {
@@ -60,6 +65,11 @@
      "fecha": "2026-12-10",
      "titulo": "Cómo elegir el surtido de frutas y verduras de un supermercado de barrio",
      "archivo": "medios/2026-12-10-financial-food.md"
+    },
+    {
+     "fecha": "2026-12-21",
+     "titulo": "Las frutas y verduras que ganan protagonismo en el lineal en invierno",
+     "archivo": "2026-12-17-financial-food.md"
     }
    ]
   },
@@ -70,8 +80,8 @@
    "persona": "",
    "tema": "hortofrutícola (entrevistas a empresas del sector)",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-18",
+   "seguimientos": 2,
+   "proximo": "2027-01-04",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -87,6 +97,11 @@
      "fecha": "2026-12-04",
      "titulo": "De las patatas, cebollas y ajos a más de 200 productos: tres generaciones vendiendo fruta y verdura",
      "archivo": "medios/2026-12-04-revista-mercados.md"
+    },
+    {
+     "fecha": "2026-12-21",
+     "titulo": "La legumbre seca en invierno: alubia, garbanzo y lenteja, del almacén a la cocina",
+     "archivo": "2026-12-18-revista-mercados.md"
     }
    ]
   },
@@ -124,8 +139,8 @@
    "persona": "",
    "tema": "semanario hortofrutícola",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-18",
+   "seguimientos": 2,
+   "proximo": "2027-01-04",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -141,6 +156,11 @@
      "fecha": "2026-12-04",
      "titulo": "Naranja de zumo y naranja de mesa: qué pide la hostelería de Madrid a los cítricos",
      "archivo": "medios/2026-12-04-valencia-fruits.md"
+    },
+    {
+     "fecha": "2026-12-21",
+     "titulo": "Fruta para colegios y residencias: por qué se piden calibres pequeños",
+     "archivo": "2026-12-18-valencia-fruits.md"
     }
    ]
   },
@@ -151,8 +171,8 @@
    "persona": "",
    "tema": "hortalizas y frutas: producción, precios y empresas",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-18",
+   "seguimientos": 2,
+   "proximo": "2027-01-04",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -168,6 +188,11 @@
      "fecha": "2026-12-04",
      "titulo": "Tomate en invierno: qué piden las cocinas de Madrid entre el raf, el asurcado y el rosa",
      "archivo": "medios/2026-12-04-hortoinfo.md"
+    },
+    {
+     "fecha": "2026-12-21",
+     "titulo": "La berenjena en invierno: qué mira la cocina profesional y cómo la aprovecha",
+     "archivo": "2026-12-18-hortoinfo.md"
     }
    ]
   },
@@ -178,8 +203,8 @@
    "persona": "",
    "tema": "diario agroalimentario",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-18",
+   "seguimientos": 2,
+   "proximo": "2027-01-04",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -195,6 +220,11 @@
      "fecha": "2026-12-04",
      "titulo": "Las coles del invierno: repollo, berza, coliflor y brócoli, del mercado a la cazuela",
      "archivo": "medios/2026-12-04-agroinformacion.md"
+    },
+    {
+     "fecha": "2026-12-21",
+     "titulo": "Patata pelada y cortada: cuándo le compensa a una cocina profesional",
+     "archivo": "2026-12-18-agroinformacion.md"
     }
    ]
   },
