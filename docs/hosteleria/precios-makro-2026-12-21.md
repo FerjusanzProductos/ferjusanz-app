@@ -102,8 +102,8 @@ Uso interno, para comparar. IVA de fruta, verdura y huevos: 4 %. Lo que está *e
 |---|---|---|---|---|
 | Pepino español | | 2,57 €/kg | | |
 | Pepino español | | 2,65 €/kg | | otro más |
-| Calabacín | | 1,95 €/kg | | Tito: «lo podemos pillar» |
-| Berenjena | | 1,48 €/kg | | Tito: «está bien» |
+| Calabacín | | 1,95 €/kg | | |
+| Berenjena | | 1,48 €/kg | | |
 | Berenjena (otra distinta) | | «unos 70 €/kg» ? | | ¿1,70? |
 | Berenjena negra | | 2,06 €/kg | | |
 | Berenjena negra MC | | 1,91 €/kg | | |
