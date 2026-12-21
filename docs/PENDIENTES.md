@@ -3,6 +3,7 @@ _Solo lo que **falta**. Regla de Fernando (14/11/2026): «Cada vez que hagamos a
 _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
+- 🟡 **Claude: comprobar el 22/12 que la copia nocturna de las 3:48 terminó** (carpeta nueva en Drive «Copias Ferjusanz» con RESUMEN.txt y sin correo «Summary of failures»). Si vuelve a fallar: hacer el script de Google por tandas (seguir al día siguiente donde lo dejó).
 - 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
 - 🔴 **Carmen, 18/12: corregir en Golden el nombre del cliente NUÑEZ** a «SUPERMERCADO NÚÑEZ ÁLVAREZ SL» (ahora pone «SUPERMECADOS NUÑEZ ALVAREZ SL»). La factura P/20695 se mandó con el nombre ya corregido; preguntar a Jorge si hace falta rectificativa para que cuadre con Golden.
 - 🔴 **Carmen, 9/12: activar los avisos de pagos** en el ordenador y en su móvil (botón «🔔 Activar avisos de pagos» arriba de «📋 Tu plan de hoy», luego «Permitir»). Comprobar después que sale en `push_suscripciones`.
