@@ -87,6 +87,49 @@ Uso interno, para comparar. IVA de fruta, verdura y huevos: 4 %. Lo que está *e
 | Pimiento italiano segunda | | 2,04 €/kg | | |
 | Pimiento California amarillo | | 4,10 €/kg | | |
 | Pimiento California mix | | 5,10 €/kg | | |
-| … | | | | **el audio se cortó en «Pimiento…»** |
+| Pimiento italiano | | 3,66 €/kg | | otro más |
+| Pimiento italiano | | 2,25 €/kg | | otro más |
+| Pimiento italiano bio | | 10,17 €/kg | | |
+| Pimiento lamuyo | | 4,64 €/kg | | otro más |
+| Pimiento lamuyo rojo | | 2,55 €/kg | | |
+| Pimiento lamuyo rojo | | 2,38 €/kg | | otro más |
+| Pimiento lamuyo verde | | 2,45 €/kg | | |
+| Pimiento lamuyo verde maduro | | 3,90 €/kg | | |
+| Pimiento lamuyo mixto | | 6,26 €/kg | | |
+
+## Más verdura
+| Producto | Formato | Sin IVA | Con IVA | Nota |
+|---|---|---|---|---|
+| Pepino español | | 2,57 €/kg | | |
+| Pepino español | | 2,65 €/kg | | otro más |
+| Calabacín | | 1,95 €/kg | | Tito: «lo podemos pillar» |
+| Berenjena | | 1,48 €/kg | | Tito: «está bien» |
+| Berenjena (otra distinta) | | «unos 70 €/kg» ? | | ¿1,70? |
+| Berenjena negra | | 2,06 €/kg | | |
+| Berenjena negra MC | | 1,91 €/kg | | |
+| Col china | | 3,75 €/kg | | |
+| Coliflor | | 3,03 €/kg | | |
+| Apio blanco | | 3,63 €/kg | | |
+| Apio nabo | | 2,45 €/kg | | |
+| Alcachofa | bandejita envasada | 5,85 €/kg | | |
+| Rabanitos | unidad | 7,95 €/kg | | 1,59 €/ud |
+| Cebolleta | manojo de unas 3 | 3,98 €/kg | | 1,59 €/manojo |
+| Cebolleta china | | 7,00 €/kg | | |
+| Ajo tierno | | 3,58 €/kg | | |
+| Nabo | | 6,17 €/kg | | |
+
+## Más fruta
+| Producto | Formato | Sin IVA | Con IVA | Nota |
+|---|---|---|---|---|
+| Limón | | 1,99 €/kg | | |
+| Uva blanca y roja sin pepitas | | 4,59 €/kg | | |
+| Melón piel de sapo | | 2,95 €/kg | | |
+| Melón cantalupo | | 2,29 €/kg | | |
+| Melón galia | | 2,19 €/kg | | |
+| Granada | | 3,00 €/kg | | |
+| Pera conferencia | | 2,99 €/kg | | |
+| Pera blanquilla | | 2,89 €/kg | | |
+
+Nota: los precios «€/kg» van tal cual los dijo Tito; no dijo si eran con o sin IVA.
 
 Para comparar: el 15/12/2026 en Makro Barajas el huevo L estaba a 2,78 €/docena sin IVA (ver HISTORIAL).
