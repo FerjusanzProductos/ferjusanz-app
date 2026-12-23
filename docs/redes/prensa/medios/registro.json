@@ -11,7 +11,7 @@
    "seguimientos": 0,
    "proximo": "2026-12-28",
    "pide": "",
-   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias.",
+   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias. 21/12: «Perfecto, lo publicamos en estos días» (reparto a hostelería).",
    "enviados": [
     {
      "fecha": "2026-11-28",
@@ -235,8 +235,8 @@
    "persona": "",
    "tema": "patata",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-18",
+   "seguimientos": 2,
+   "proximo": "2027-01-05",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -252,6 +252,11 @@
      "fecha": "2026-12-04",
      "titulo": "Partir la patata antes de comprarla: cómo se comprueba una partida en invierno",
      "archivo": "medios/2026-12-04-potatopro.md"
+    },
+    {
+     "fecha": "2026-12-22",
+     "titulo": "La patata para freír: qué busca una cocina profesional en la agria y en otras variedades",
+     "archivo": "2026-12-22-potatopro.md"
     }
    ]
   },
