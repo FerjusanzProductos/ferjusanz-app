@@ -1243,3 +1243,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - 21/12/2026 · Captación automática (colegios): 6 seguimientos finales (2.º) a CEIP La Latina, Arenales Carabanchel, Santa Gema Galgani, Tajamar, Virgen de Atocha y Salesianos Carabanchel; próximo contacto 02/01/2027. Sin colegios nuevos (empiezan vacaciones de Navidad). Un reinicio retrasó 5 envíos a las 10:41.
 
 - 22/12/2026 · Captación automática: por reinicios solo salió 1 seguimiento (Casablanca El Plantío, 20:48, fuera de hora). Pendientes para mañana: Albertia Moratalaz, Salus Ríos Rosas, Muchos Peques, Mi Pequeña Granja y Aloha. Sin nuevos. Revisión de respuestas: nada.
+
+- 23/12/2026 · Captación automática: por reinicios la tanda de la mañana no salió; a las 16:45 se mandaron los 5 seguimientos pendientes de ayer (Albertia Moratalaz, Salus Ríos Rosas, Muchos Peques, Mi Pequeña Granja, Aloha). Sin nuevos. Revisión de respuestas: nada.
