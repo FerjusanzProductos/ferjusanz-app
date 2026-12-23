@@ -1,15 +1,15 @@
 // Cola de artículos para Jarvis (Tito, 29/11/2026: «Quiero saber en Jarvis cuáles serán los próximos artículos que se subirán a la web»).
 // Lee el orden de la tarea de la web (web/cola/*.json, tanda S, tanda P y tabla del punto 3 de docs/PLAN_MARKETING.md),
 // quita lo hecho (✅, «Saltar», la lista de «Ya publicados» y las búsquedas que ya salen en web/DIARIO.md),
-// le pone a cada uno su hora (11:43 y 18:43, hora de Madrid) y lo guarda en la tabla web_cola de las dos bases.
+// le pone a cada uno su hora (11:43, hora de Madrid) y lo guarda en la tabla web_cola de las dos bases.
 // Uso (desde la raíz del repositorio): NODE_USE_ENV_PROXY=1 node web/cola-jarvis.cjs   ·   node web/cola-jarvis.cjs --probar
 const fs = require('fs');
 const path = require('path');
 const RAIZ = path.join(__dirname, '..');
-const HORAS = ['11:43', '18:43'];  // las de la tarea trig_01AXKhyzZyg7sMDufq37Ahuw (web/TAREA_AUTOMATICA.md)
+const HORAS = ['11:43'];  // las de la tarea trig_01AXKhyzZyg7sMDufq37Ahuw (web/TAREA_AUTOMATICA.md)
 
 const filas = txt => txt.split('\n').filter(l => /^\|\s*[SP]?\d+\s*\|/.test(l)).map(l => l.split('|').slice(1, -1).map(c => c.trim()));
-const hecho = fila => fila.some(c => /✅|^⚠️ Saltar|Saltar\./.test(c));
+const hecho = fila => fila.some(c => /✅|⏭️|⏸️|^⚠️ Salta|Saltar\.|Mercamadrid/.test(c));
 
 function cola(plan, diario, colaJson = []) {
   const trozo = (desde, hasta) => plan.slice(plan.indexOf(desde), hasta ? plan.indexOf(hasta) : undefined);
@@ -39,13 +39,13 @@ function horas(n, ahora = new Date()) {
 
 if (process.argv.includes('--probar')) {
   const assert = require('assert');
-  const plan = '## 3. x\n| 1 | 17/11 | 🏫 | Uno | busca uno |\n| 2 | 19/11 | 🍽️ | Dos ⚠️ | busca dos |\n| 3 | 21/11 | 🍽️ | Tres | busca tres |\n**Ya publicados o en la cola (23/11/2026), saltarlos**: 1 y 3.\n### Tanda S\n| S1 | ✅ Hecho. Saltar. | a (1 · 2) |\n| S2 | Mejorar algo | patata roja (31 · 23) |\n### Tanda P\n| P1 | 🍽️ | ⚠️ Saltar (ya está) | x |\n| P2 | 🍽️ | ✅ Hecho | y |\n| P3 | 🏢 | ¿Pedido mínimo? | pedido mínimo |\n| P4 | 🏢 | ¿Hora? | hora pedido |\n## 4. fin\n';
+  const plan = '## 3. x\n| 1 | 17/11 | 🏫 | Uno | busca uno |\n| 2 | 19/11 | 🍽️ | Dos ⚠️ | busca dos |\n| 3 | 21/11 | 🍽️ | Tres | busca tres |\n**Ya publicados o en la cola (23/11/2026), saltarlos**: 1 y 3.\n### Tanda S\n| S1 | ✅ Hecho. Saltar. | a (1 · 2) |\n| S2 | Mejorar algo | patata roja (31 · 23) |\n### Tanda P\n| P1 | 🍽️ | ⚠️ Saltar (ya está) | x |\n| P2 | 🍽️ | ✅ Hecho | y |\n| P3 | 🏢 | ¿Pedido mínimo? | pedido mínimo |\n| P4 | 🏢 | ¿Hora? | hora pedido |\n| P5 | 🏢 | ⚠️ Saltado el 30/11: ya está | z |\n| P6 | 🏢 | ⏭️ Saltada | w |\n| P7 | 🏪 | Mercamadrid por dentro | v |\n## 4. fin\n';
   const c = cola(plan, '- vuelta · P4 (búsqueda «hora pedido»)', [{ titulo: 'De la cola' }]);
   assert.deepStrictEqual(c.map(a => a.codigo), ['cola', 'S2', 'P3', '2']);
   assert.strictEqual(c[1].busqueda, 'patata roja');
   assert.strictEqual(c[3].titulo, 'Dos');
   const hs = horas(3, new Date('2026-11-29T11:00:00Z'));  // 12:00 en Madrid (invierno, UTC+1)
-  assert.deepStrictEqual(hs.map(h => h.toISOString().slice(0, 16)), ['2026-11-29T17:43', '2026-11-30T10:43', '2026-11-30T17:43']);
+  assert.deepStrictEqual(hs.map(h => h.toISOString().slice(0, 16)), ['2026-11-30T10:43', '2026-12-01T10:43', '2026-12-02T10:43']);
   assert.strictEqual(horas(1, new Date('2026-07-01T08:00:00Z'))[0].toISOString().slice(0, 16), '2026-07-01T09:43');  // verano, UTC+2
   console.log('Todo bien');
   process.exit(0);
