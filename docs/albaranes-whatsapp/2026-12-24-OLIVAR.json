@@ -1,4 +1,5 @@
 {
+  "numero": "W/2",
   "cliente": "OLIVAR",
   "razon_social": "Maldav Hosteliers S.L.",
   "domicilio_fiscal": "Calle Ignacio Ellacuria 3, 5B · 28017",
@@ -54,5 +55,6 @@
       "importe": 0
     }
   ],
-  "total": 52.78
+  "total": 52.78,
+  "pago": "tarjeta, 24/12/2026"
 }
