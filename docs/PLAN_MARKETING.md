@@ -62,9 +62,9 @@ Públicos: 🏫 colegios · 👵 residencias · 🍽️ restaurantes y hoteles �
 | Nº | Día aprox. | Para | Título (idea) | Búsqueda que queremos ganar |
 |---|---|---|---|---|
 | 1 | 17/11 | 🏫 | Fruta para comedor escolar: por qué en calibre 24-26 y cómo pedirla | fruta para comedor escolar Madrid |
-| 2 | 19/11 | 🍽️ | Una patata que valga para todo, y cuándo compensa la patata pelada | patata pelada para hostelería Madrid |
+| 2 | 19/11 | 🍽️ | ⚠️ Saltada el 24/12/2026: ya la cubren las guías de tipos de patatas y de cuarta gama. Una patata que valga para todo, y cuándo compensa la patata pelada | patata pelada para hostelería Madrid |
 | 3 | 21/11 | 👵 | Verdura para cremas y purés en residencias: qué pedir y cómo guardarla | verdura para purés residencia |
-| 4 | 23/11 | 🏢 | Cómo planificar la compra semanal de fruta y verdura de un comedor | compra semanal comedor colectivo |
+| 4 | 23/11 | 🏢 | ✅ Hecho el 24/12/2026: `/blog/compra-semanal-comedor-colectivo-fruta-verdura/` (menú ordenado por lo que aguanta la verdura, qué entra lunes, miércoles y viernes, fruta en dos puntos, recuento, vuelta de vacaciones; FAQ; enlazado desde la guía de preguntas). Saltar. Cómo planificar la compra semanal de fruta y verdura de un comedor | compra semanal comedor colectivo |
 | 5 | 25/11 | 🍽️ | Qué no meter en la cámara del restaurante (el plátano, el primero) | conservar fruta cámara frigorífica restaurante |
 | 6 | 27/11 | 🏪 | Cómo elige un mayorista la fruta en Mercamadrid: la calidad manda | mayorista fruta Mercamadrid |
 | 7 | 29/11 | 🗓️ | Fruta y verdura de diciembre para menús de colegio y residencia | fruta de temporada diciembre comedor |
