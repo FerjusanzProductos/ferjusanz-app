@@ -17,9 +17,11 @@ const fich = path.resolve(process.argv[2] || ''); const A = JSON.parse(fs.readFi
 const ayer = new Date(Date.parse(A.fecha) - 864e5).toISOString().slice(0, 10);
 const [cli] = await q(`select codigo,nombre,nombre_comercial,direccion,localidad,nif,recargo_equivalencia from clientes where codigo=${s(A.cliente)}`);
 if (!cli) throw new Error('No existe el cliente ' + A.cliente);
+if (A.razon_social) cli.nombre = A.razon_social; // si la ficha de la app no la tiene
 for (const l of A.lineas) {
   const [p] = await q(`select codigo,coalesce(nombre_albaran,nombre) nombre,iva from productos where codigo=${s(l.codigo)}`);
-  if (!p) throw new Error('No existe el producto ' + l.codigo);
+  // Hay códigos que solo están en Golden (p. ej. 10-CA): valen si el JSON trae nombre e IVA.
+  if (!p && (l.nombre == null || l.iva == null)) throw new Error('No existe el producto ' + l.codigo);
   l.nombre ??= p.nombre; l.iva ??= Number(p.iva);
   if (l.lote === undefined) {
     const [lt] = await q(`select l.codigo_lote,l.precio_compra,c.fecha,pr.nombre prov from lotes l join productos p on p.id=l.producto_id join compras c on c.id=l.compra_id left join proveedores pr on pr.id=c.proveedor_id
@@ -58,7 +60,7 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ccc;pad
 .cond{margin-top:12px;font-size:11px;color:#444}</style><body>
 <div class="cab"><div class="emp"><img src="${logo}" alt="Ferjusanz"><b>FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.</b><div>Mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres</div><div>Tels: 91 763 21 86 · Móviles: 609 100 690 – 616 439 157</div><div>Carare, 2 – 28033 Madrid · ferjusanz@hotmail.com</div></div>
 <div class="num">ALBARÁN<b>${esc(A.numero || '')}</b>Fecha: ${fecha}</div></div>
-<div class="cli"><b>${esc(cli.nombre_comercial || cli.nombre)}</b>${cli.nombre_comercial ? '<br>' + esc(cli.nombre) : ''}<br>${esc([cli.direccion, cli.localidad].filter(Boolean).join(' · '))}${cli.nif ? '<br>NIF: ' + esc(cli.nif) : ''}</div>
+<div class="cli"><b>${esc(cli.nombre_comercial || cli.nombre)}</b>${cli.nombre_comercial ? '<br>' + esc(cli.nombre) : ''}<br>${esc([cli.direccion, cli.localidad].filter(Boolean).join(' · '))}${A.domicilio_fiscal ? '<br>Domicilio fiscal: ' + esc(A.domicilio_fiscal) : ''}${cli.nif ? '<br>NIF: ' + esc(cli.nif) : ''}</div>
 <table><thead><tr><th>Artículo</th><th class="d">Pedido</th><th class="d">Cantidad</th><th class="d">Precio</th><th class="d">Importe</th></tr></thead><tbody>
 ${A.lineas.map(l => `<tr><td>${esc(l.nombre)}${l.lote ? '<div class="tz">Lote: ' + esc(l.lote) + '</div>' : ''}</td><td class="d">${esc(l.pedido)}</td><td class="d"><b>${eur(l.cantidad).replace(/,00$/, '')} ${esc(l.unidad + (l.cantidad > 1 && !/^kg$|s$/.test(l.unidad) ? 's' : ''))}</b></td><td class="d">${eur(l.precio)} €</td><td class="d">${eur(l.importe)} €</td></tr>`).join('')}
 </tbody></table><table class="tot"><tbody>${iva.map(f => `<tr><td>Base imponible ${f.t} %</td><td class="d">${eur(f.base)} €</td><td>IVA ${f.t} %</td><td class="d">${eur(f.cuota)} €</td></tr>` + (f.re ? `<tr><td></td><td></td><td>Rec. equiv.</td><td class="d">${eur(f.re)} €</td></tr>` : '')).join('')}</tbody></table>

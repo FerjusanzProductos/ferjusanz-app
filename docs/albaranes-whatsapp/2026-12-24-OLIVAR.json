@@ -1,0 +1,58 @@
+{
+  "cliente": "OLIVAR",
+  "razon_social": "Maldav Hosteliers S.L.",
+  "domicilio_fiscal": "Calle Ignacio Ellacuria 3, 5B · 28017",
+  "fecha": "2026-12-24",
+  "nota": "Todo a 1,45 (Tito). Panadera: van 10 kg y se cobran 5; la otra bolsa de 5 kg repone la que llegó en mal estado el martes 22/12 (albarán F/6717 de Golden). Datos fiscales de la imagen que mandó Tito el 24/12.",
+  "lineas": [
+    {
+      "codigo": "10-CA",
+      "nombre": "Patata pelada corte casero",
+      "iva": 4,
+      "pedido": "20 kg",
+      "cantidad": 20,
+      "unidad": "kg",
+      "precio": 1.45,
+      "precio_origen": "Tito",
+      "lote": null,
+      "importe": 29
+    },
+    {
+      "codigo": "10-BR",
+      "nombre": "Patata pelada corte brava",
+      "pedido": "10 kg",
+      "cantidad": 10,
+      "unidad": "kg",
+      "precio": 1.45,
+      "precio_origen": "Tito",
+      "iva": 4,
+      "lote": null,
+      "importe": 14.5
+    },
+    {
+      "codigo": "10-P",
+      "nombre": "Patata pelada corte panadera",
+      "pedido": "10 kg",
+      "cantidad": 5,
+      "unidad": "kg",
+      "precio": 1.45,
+      "precio_origen": "Tito",
+      "iva": 4,
+      "lote": null,
+      "importe": 7.25
+    },
+    {
+      "codigo": "10-P",
+      "nombre": "Patata pelada corte panadera · 1 bolsa de 5 kg SIN CARGO, en reposición de la que llegó en mal estado el martes 22/12",
+      "pedido": "",
+      "cantidad": 5,
+      "unidad": "kg",
+      "precio": 0,
+      "precio_origen": "Tito: sin cargo",
+      "iva": 4,
+      "lote": null,
+      "importe": 0
+    }
+  ],
+  "total": 52.78
+}
