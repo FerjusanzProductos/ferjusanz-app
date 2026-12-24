@@ -1245,3 +1245,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - 22/12/2026 · Captación automática: por reinicios solo salió 1 seguimiento (Casablanca El Plantío, 20:48, fuera de hora). Pendientes para mañana: Albertia Moratalaz, Salus Ríos Rosas, Muchos Peques, Mi Pequeña Granja y Aloha. Sin nuevos. Revisión de respuestas: nada.
 
 - 23/12/2026 · Captación automática: por reinicios la tanda de la mañana no salió; a las 16:45 se mandaron los 5 seguimientos pendientes de ayer (Albertia Moratalaz, Salus Ríos Rosas, Muchos Peques, Mi Pequeña Granja, Aloha). Sin nuevos. Revisión de respuestas: nada.
+
+- 24/12/2026 · Captación automática: no salió nada (reinicio por la mañana). No se manda por la tarde de Nochebuena; los 6 seguimientos (DOMO, Alba, El Sitio de Tu Recreo, Cangurito, Chamberines, Urrechu) pasan al próximo día laborable. Revisión de respuestas: nada.
