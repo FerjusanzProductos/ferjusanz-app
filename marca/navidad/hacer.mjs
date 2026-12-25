@@ -93,15 +93,17 @@ const texto = (t, a) => `<h1 style="font-size:${t}px">Feliz <span>Navidad</span>
   <p class="ano" style="font-size:${t * .43}px;margin-top:${t * .1}px">y un buen 2027</p>
   <p style="margin-top:${a}px">Gracias por contar con nosotros un año más.<br>De parte de toda la familia Ferjusanz.</p>`;
 const estado = html(1080, 1920, `<img src="${logo}" style="width:470px;margin-top:190px">${arbol(158)}<div style="margin-top:112px">${texto(180, 36)}</div>`);
+// Instagram tapa unos 250 px arriba (nombre) y 340 abajo (responder): todo va entre medias y sin marco.
+const historia = html(1080, 1920, `<img src="${logo}" style="width:440px;margin-top:254px">${arbol(136)}<div style="margin-top:58px">${texto(156, 20)}</div>`, false);
 const chat = html(1080, 1350, `<img src="${logo}" style="width:380px;margin-top:72px">${arbol(116)}<div style="margin-top:84px">${texto(158, 22)}</div>`);
 const web = html(1600, 900, `<div style="margin-top:60px">${arbol(132)}</div>`, false);
 
 const nav = await chromium.launch();
-const sacar = async (doc, w, h, nombre, pdf) => {
+const sacar = async (doc, w, h, nombre, pdf, arriba = 40, abajo = 40) => {
   const p = await nav.newPage({ viewport: { width: w, height: h } });
   await p.setContent(doc, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
-  const fuera = await p.evaluate(() => [...document.querySelectorAll('.col :not(svg *)')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 40 || r.right > innerWidth - 40 || r.top < 40 || r.bottom > innerHeight - 40; }).length);
+  const fuera = await p.evaluate(([arriba, abajo]) => [...document.querySelectorAll('.col :not(svg *)')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 40 || r.right > innerWidth - 40 || r.top < arriba || r.bottom > innerHeight - abajo; }).length, [arriba, abajo]);
   if (fuera) throw new Error(`${nombre}: ${fuera} elementos se salen o rozan el borde`);
   await p.screenshot({ path: aqui + nombre + '.jpg', type: 'jpeg', quality: 92 });
   if (pdf) { // el PDF lleva la imagen al doble de tamaño: con el texto degradado, algunos visores pintan un recuadro
@@ -116,6 +118,7 @@ const sacar = async (doc, w, h, nombre, pdf) => {
 };
 await Promise.all([
   sacar(estado, 1080, 1920, 'Ferjusanz-Feliz-Navidad-estado-WhatsApp'),
+  sacar(historia, 1080, 1920, 'Ferjusanz-Feliz-Navidad-historia-Instagram', null, 250, 340),
   sacar(chat, 1080, 1350, 'Ferjusanz-Feliz-Navidad', 'Ferjusanz-Feliz-Navidad'),
   sacar(web, 1600, 900, 'navidad-2026-web'),
 ]);
