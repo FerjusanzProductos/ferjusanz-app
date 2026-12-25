@@ -25,7 +25,7 @@ const FILAS = [
   [['manzana', 308, 773, 100, 0], 'cebolla', 'aguacate'],
   ['huevo', ['naranja', 282, 785, 101, 0], 'ajo', 'mango'],
   ['tomate', 'alcachofa', 'champi', 'limon', 'coliflor'],
-  ['seta', 'clementina', 'patata', ['cebolla', 214, 810, 186, 0], 'platano', 'boletus'],
+  ['clementina', 'seta', 'patata', ['cebolla', 214, 810, 186, 0], 'boletus', 'platano'],
 ];
 const azar = s => () => (s = s * 16807 % 2147483647) / 2147483647;
 
@@ -71,22 +71,16 @@ const arbol = d => {
     ${svg(`${defs}<circle cx="${sx}" cy="${alto * .55}" r="${alto * .72}" fill="url(#halo)" opacity=".34"/><g stroke-width="${d * .02}">${ramas}</g>`)}
     ${bolas}${svg(luces + `<circle cx="${sx}" cy="${sy}" r="${d * 1.5}" fill="url(#halo)" opacity=".8"/>${rayo(d * 1.5, d * .035, 0)}${rayo(d * .72, d * .035, 90)}${rayo(d * .8, d * .025, 45)}${rayo(d * .8, d * .025, -45)}<polygon points="${puntas}" fill="url(#o)"/>${facetas}`)}</div>`;
 };
-// Regalo: caja con ventana por la que se ve el género. Medidas en px; [foto, x, y, escala] dice qué trozo asoma.
-const vista = Object.fromEntries(Object.entries({ baston: 'fotos/catalogo/48-patata-pelada-en-baston-al-vacio', rodajas: 'fotos/2026/12/novedad-2026-12-11-patata-pelada-en-rodajas-y-en-baston', legumbres: 'public/wp-content/uploads/2019/10/venta-de-legumbres-en-madrid' }).map(([k, v]) => [k, b64('web/' + v + '.jpg', 'image/jpeg')]));
-const regalo = (x, base, w, h, [foto, fx, fy, e], [c1, c2], lazo, cartel) => {
-  const g = w * .1, t = h * .24;
-  const bucle = l => `<path d="M0 0C${l * w * .1} ${-h * .5} ${l * w * .42} ${-h * .42} ${l * w * .34} ${-h * .12}C${l * w * .3} ${h * .04} ${l * w * .1} ${h * .02} 0 0Z" fill="url(#l${lazo.slice(1)})" stroke="rgb(0 0 0/.25)"/><path d="M0 0L${l * w * .25} ${h * .2}L${l * w * .15} ${h * .22}Z" fill="${lazo}"/>`;
-  return `<div style="position:absolute;z-index:3;left:${x}px;top:${base - h}px;width:${w}px;height:${h}px;filter:drop-shadow(0 ${h * .05}px ${h * .09}px rgb(2 4 12/.8))">
-    <div style="position:absolute;inset:0;border-radius:${w * .02}px;background:linear-gradient(90deg,${c2},${c1} 30%,${c2})"></div>
-    <div style="position:absolute;left:${w * .06}px;right:${w * .06}px;top:${t}px;bottom:${w * .06}px;border-radius:${w * .03}px;background:linear-gradient(115deg,rgb(255 255 255/.16),transparent 30%),linear-gradient(rgb(255 176 40/.22),rgb(255 150 20/.3)),url(${vista[foto]}) ${-fx * e * w}px ${-fy * e * w}px/${e * w * 1000}px;box-shadow:inset 0 0 ${w * .05}px rgb(40 15 0/.7)"></div>
-    <div style="position:absolute;left:${w / 2 - g / 2}px;width:${g}px;top:0;bottom:0;background:linear-gradient(90deg,#0003,${lazo} 25%,#fff8 50%,${lazo} 75%,#0003)"></div>
-    <div style="position:absolute;left:${-w * .035}px;right:${-w * .035}px;top:0;height:${t}px;border-radius:${w * .02}px;background:linear-gradient(90deg,#0003,${lazo},#0003) 50% 0/${g}px 100% no-repeat,linear-gradient(#fff3,transparent 40%,#0004),linear-gradient(90deg,${c2},${c1} 35%,${c2})"></div>
-    <svg style="position:absolute;left:50%;top:0;overflow:visible" width="1" height="1"><defs><linearGradient id="l${lazo.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="${lazo}"/><stop offset="1" stop-color="${lazo}"/></linearGradient></defs>${bucle(-1)}${bucle(1)}<ellipse rx="${w * .055}" ry="${h * .08}" fill="${lazo}" stroke="rgb(0 0 0/.3)"/></svg>
-    ${cartel ? `<b style="position:absolute;left:50%;bottom:${h * .07}px;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;font:700 ${cartel[1]}px/1 BC;color:#2a1408;background:#fff3d6;padding:.22em .5em;border-radius:.2em;box-shadow:0 2px 6px #0007">${cartel[0]}</b>` : ''}</div>`;
-};
-// Escena entera: colina nevada con los vehículos detrás, árbol y regalos delante. m = medio ancho libre a cada lado; v = ancho de los vehículos.
-const escena = (d, m, v) => {
-  const n = FILAS.length, W = n * d, alto = d * 1.05 + d * .87 * (n - 1) + d, base = alto + d * 1.42, suelo = d * 3.75, c = W / 2;
+// Género del suelo (genero.py). [archivo, x del borde izquierdo, base, ancho] en unidades u; el orden es de atrás a delante.
+const SUELO = [['caja-patata', -3.72, -.52, 1.95], ['saco-garbanzos', 2.46, -.12, 1.28], ['saco-alubias', 1.2, .02, 1.3], ['carton-huevos', -3.5, .08, 2.35], ['bolsa-patata', -1.14, .1, 2.3]];
+const ALTO = { 'caja-patata': 673 / 760, 'bolsa-patata': 677 / 760 * .86, 'carton-huevos': 558 / 900 * .82, 'saco-alubias': 663 / 560, 'saco-garbanzos': 661 / 560 };
+// Lazo de raso: brillo a lo largo de cada vuelta.
+const lazo = (x, y, t) => { const v = l => `<path d="M0 0C${l * t * .12} ${-t * .5} ${l * t * .72} ${-t * .56} ${l * t * .66} ${-t * .1}C${l * t * .6} ${t * .16} ${l * t * .16} ${t * .08} 0 0Z" fill="url(#raso)"/><path d="M0 0C${l * t * .16} ${-t * .26} ${l * t * .46} ${-t * .34} ${l * t * .5} ${-t * .1}C${l * t * .4} ${-t * .02} ${l * t * .16} ${t * .02} 0 0Z" fill="#5d0a12" opacity=".55"/><path d="M0 0C${l * t * .1} ${t * .2} ${l * t * .3} ${t * .28} ${l * t * .36} ${t * .55}L${l * t * .22} ${t * .47}L${l * t * .1} ${t * .58}C${l * t * .1} ${t * .3} ${l * t * .02} ${t * .2} 0 0Z" fill="url(#raso)"/>`;
+  return `<svg style="position:absolute;z-index:3;left:${x}px;top:${y}px;overflow:visible;filter:drop-shadow(0 ${t * .04}px ${t * .05}px rgb(20 0 0/.6))" width="1" height="1"><defs><linearGradient id="raso" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8d101b"/><stop offset=".3" stop-color="#e6303b"/><stop offset=".42" stop-color="#ff8d8a"/><stop offset=".55" stop-color="#d41f2c"/><stop offset="1" stop-color="#7a0c16"/></linearGradient></defs>${v(-1)}${v(1)}<ellipse rx="${t * .1}" ry="${t * .11}" fill="#c41a27"/><ellipse cx="${-t * .02}" cy="${-t * .03}" rx="${t * .04}" ry="${t * .05}" fill="#ff8d8a" opacity=".7"/></svg>`; };
+const genero = (c, base, u) => SUELO.map(([n, x, y, w]) => `<i style="position:absolute;z-index:3;left:${c + (x + w * .02) * u}px;top:${base + (y - .16) * u}px;width:${w * .98 * u}px;height:${.3 * u}px;border-radius:50%;background:radial-gradient(closest-side,rgb(4 8 26/.85),transparent)"></i><img src="${pieza(n, 'webp')}" style="position:absolute;z-index:3;left:${c + x * u}px;top:${base + (y - w * ALTO[n]) * u}px;width:${w * u}px;height:${w * ALTO[n] * u}px;filter:drop-shadow(0 ${u * .02}px ${u * .05}px rgb(3 6 20/.7))">`).join('') + lazo(c - 3.1 * u, base - 2.2 * u, u * .62);
+// Escena entera: colina nevada con los vehículos detrás, árbol y regalos delante. m = medio ancho libre a cada lado; v = ancho de los vehículos, u = medida del género del suelo.
+const escena = (d, m, v, u = m / 3.8) => {
+  const n = FILAS.length, W = n * d, alto = d * 1.05 + d * .87 * (n - 1) + d, base = alto + u * 1.5, suelo = d * 3.75, c = W / 2;
   const coche = (x, ancho, archivo, pie, luz, faros) => `<img src="${pieza(archivo, 'webp')}" style="position:absolute;left:${x}px;bottom:${base - pie}px;width:${ancho}px;filter:${luz} drop-shadow(0 ${ancho * .02}px ${ancho * .03}px rgb(3 8 25/.9))">` +
     `<svg style="position:absolute;left:${x}px;top:${pie}px;overflow:visible" width="1" height="1">${faros.map(([fx, fy, r]) => `<circle cx="${fx * ancho}" cy="${-fy * ancho}" r="${r * ancho}" fill="url(#halo)"/><circle cx="${fx * ancho}" cy="${-fy * ancho}" r="${r * ancho * .12}" fill="#fffbe6"/>`).join('')}</svg>`;
   const L = 1600, colina = (y, a, col, id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col[0]}"/><stop offset=".12" stop-color="${col[0]}" stop-opacity=".82"/><stop offset=".45" stop-color="${col[1]}" stop-opacity=".85"/><stop offset=".7" stop-color="${col[1]}" stop-opacity=".4"/><stop offset="1" stop-color="${col[1]}" stop-opacity="0"/></linearGradient><path d="M${c - L} ${y + a}C${c - L * .5} ${y - a * 1.4} ${c - L * .2} ${y - a} ${c} ${y}S${c + L * .5} ${y - a * 1.6} ${c + L} ${y + a}V${base + d * .5}H${c - L}Z" fill="url(#${id})"/>`;
@@ -97,14 +91,12 @@ const escena = (d, m, v) => {
     ${coche(c - m, v * 1.12, 'camion', suelo, 'brightness(1.3) contrast(1.05)', [[.835, .125, .13], [.985, .14, .07]])}
     ${coche(c + m - v * .88, v * .88, 'furgoneta', suelo + d * .42, 'brightness(1.05)', [[.07, .4, .13], [.62, .34, .17]])}
     ${arbol(d)}
-    ${regalo(c - d * 3.2, base, d * 1.62, d * .98, ['rodajas', 30, 640, .0024], ['#c8202b', '#7c0f1c'], '#ffd36b')}
-    ${regalo(c + d * 1.12, base - d * .06, d * 1, d * .8, ['legumbres', 330, 60, .0021], ['#1f8a4c', '#0d4a2a'], '#ffd36b')}
-    <img src="${pieza('huevera', 'webp')}" style="position:absolute;z-index:3;left:${c + d * 1.72}px;top:${base - d * 1.02}px;width:${d * 1.75}px;filter:drop-shadow(0 ${d * .05}px ${d * .08}px rgb(2 4 12/.8))">
-    ${regalo(c - d * 1.32, base + d * .1, d * 2.3, d * 1.28, ['baston', 330, 130, .0013], ['#ff8a3d', '#c2411a'], '#e0242f', ['Patatas peladas', d * .22])}</div>`;
+<svg style="position:absolute;inset:0;overflow:visible;z-index:2" width="${W}" height="${base}"><radialGradient id="manto"><stop stop-color="#dfe8ff" stop-opacity=".95"/><stop offset=".55" stop-color="#a9b9e6" stop-opacity=".7"/><stop offset="1" stop-color="#5a70b0" stop-opacity="0"/></radialGradient><ellipse cx="${c}" cy="${base - u * .12}" rx="${u * 5}" ry="${u * .62}" fill="url(#manto)"/></svg>
+    ${genero(c, base, u)}</div>`;
 };
 // Copos por delante, pocos y suaves.
 const nieve = (w, h) => { const az = azar(41);
-  return `<svg class="cubre" style="z-index:5" viewBox="0 0 ${w} ${h}">${Array.from({ length: 60 }, () => `<circle cx="${(az() * w).toFixed(0)}" cy="${(az() * h * .52).toFixed(0)}" r="${(1.5 + az() * 4).toFixed(1)}" fill="#fff" opacity="${(.25 + az() * .5).toFixed(2)}"/>`).join('')}</svg>`; };
+  return `<svg class="cubre" style="z-index:5" viewBox="0 0 ${w} ${h}">${Array.from({ length: 60 }, () => `<circle cx="${(az() * w).toFixed(0)}" cy="${(az() * h * .36).toFixed(0)}" r="${(1.5 + az() * 4).toFixed(1)}" fill="#fff" opacity="${(.25 + az() * .5).toFixed(2)}"/>`).join('')}</svg>`; };
 // Estrellas del cielo: siempre las mismas (azar con semilla), solo en la parte alta.
 const estrellas = (w, h) => { const az = azar(7);
   return `<svg class="cubre" viewBox="0 0 ${w} ${h}">${Array.from({ length: 90 }, () => `<circle cx="${(az() * w).toFixed(0)}" cy="${(az() * h * .72).toFixed(0)}" r="${(.8 + az() * 2).toFixed(1)}" fill="#fff" opacity="${(.2 + az() * .5).toFixed(2)}"/>`).join('')}</svg>`; };
@@ -130,11 +122,11 @@ h1{font:700 1em/.92 BC}h1 span{color:#ff8a3d;background:linear-gradient(90deg,#f
 const texto = (t, a) => `<h1 style="font-size:${t}px">Feliz <span>Navidad</span></h1>
   <p class="ano" style="font-size:${t * .43}px;margin-top:${t * .1}px">y un buen 2027</p>
   <p style="margin-top:${a}px">Gracias por contar con nosotros un año más.<br>De parte de toda la familia Ferjusanz.</p>`;
-const estado = html(1080, 1920, `<img src="${logo}" style="width:470px;margin-top:120px">${escena(130, 488, 400)}<div style="margin-top:62px">${texto(180, 30)}</div>`);
+const estado = html(1080, 1920, `<img src="${logo}" style="width:470px;margin-top:120px">${escena(124, 488, 400)}<div style="margin-top:62px">${texto(180, 30)}</div>`);
 // Instagram tapa unos 250 px arriba (nombre) y 340 abajo (responder): todo va entre medias y sin marco.
-const historia = html(1080, 1920, `<img src="${logo}" style="width:400px;margin-top:252px">${escena(99, 495, 400)}<div style="margin-top:44px">${texto(150, 18)}</div>`, false);
-const chat = html(1080, 1350, `<img src="${logo}" style="width:380px;margin-top:52px">${escena(92, 488, 400)}<div style="margin-top:40px">${texto(146, 16)}</div>`);
-const web = html(1600, 900, `<div style="margin-top:44px">${escena(100, 740, 440)}</div>`, false);
+const historia = html(1080, 1920, `<img src="${logo}" style="width:400px;margin-top:252px">${escena(94, 495, 400)}<div style="margin-top:44px">${texto(150, 18)}</div>`, false);
+const chat = html(1080, 1350, `<img src="${logo}" style="width:380px;margin-top:52px">${escena(86, 488, 400)}<div style="margin-top:40px">${texto(146, 16)}</div>`);
+const web = html(1600, 900, `<div style="margin-top:44px">${escena(94, 740, 440, 122)}</div>`, false);
 
 const nav = await chromium.launch();
 const sacar = async (doc, w, h, nombre, pdf, arriba = 40, abajo = 40) => {

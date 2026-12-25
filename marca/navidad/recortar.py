@@ -47,11 +47,11 @@ for n, (foto, s, ox, oy, pts, o) in P.items():
     a = np.zeros(im.shape[:2], np.uint8); q = (suave(pts) - [ox, oy]) * s
     cv2.fillPoly(a, [np.round(q*16).astype(int)], 255, cv2.LINE_AA, 4); pieza(im, cv2.GaussianBlur(a, (0, 0), .7), n, o.get('giro', 0))
 
-# Vehículos y huevera: el fondo lo quitó @imgly/background-removal-node (modelo «medium»); aquí se tapan matrículas y la dirección antigua de la C.B.
+# Vehículos: el fondo lo quitó @imgly/background-removal-node (modelo «medium»); aquí se tapan matrículas y la dirección antigua de la C.B.
 import os
-S = os.environ.get('SIN_FONDO')  # carpeta con v1..v4.png; sin ella se dejan los .webp ya hechos
+S = os.environ.get('SIN_FONDO')  # carpeta con v1..v3.png; sin ella se dejan los .webp ya hechos
 if S:
-    for i, n in enumerate(['furgoneta', 'camion', 'furgoneta-amarilla', 'huevera'], 1):
+    for i, n in enumerate(['furgoneta', 'camion', 'furgoneta-amarilla'], 1):
         im = cv2.imread(f'{S}/v{i}.png', cv2.IMREAD_UNCHANGED); c = im[..., :3].copy()
         if n == 'furgoneta-amarilla': c[280:328, 88:188] = cv2.GaussianBlur(c, (0, 0), 14)[280:328, 88:188]
         if n == 'camion':
