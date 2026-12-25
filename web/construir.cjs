@@ -458,7 +458,7 @@ const sitemap = [];
 const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' ? '' : `
 <section class="guia-portada" aria-label="Felicitación de Navidad">
   <a class="envoltura guia-portada-in" href="${NAVIDAD}">
-    <span class="guia-portada-foto"><img src="/fotos/2026/12/feliz-navidad-familia-ferjusanz.jpg" alt="Árbol de Navidad hecho con naranjas, tomates, manzanas, cebollas y un champiñón, con luces y una estrella dorada" width="1400" height="788"></span>
+    <span class="guia-portada-foto"><img src="/fotos/2026/12/feliz-navidad-familia-ferjusanz-v2.jpg" alt="Árbol de Navidad hecho con patata, cebollas, naranjas, tomates, manzanas y champiñón, con luces y una estrella dorada" width="1400" height="788"></span>
     <span class="guia-portada-info"><strong>Feliz Navidad y un buen 2027</strong><span>Gracias por contar con nosotros un año más. De parte de toda la familia Ferjusanz.</span><em>Leer la felicitación ${I.flecha}</em></span>
   </a>
 </section>

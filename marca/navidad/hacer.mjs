@@ -1,5 +1,5 @@
 // Felicitación de Navidad (25/12/2026). Uso, desde la raíz: node marca/navidad/hacer.mjs
-// Árbol hecho con piezas de las fotos reales de género (naranja, tomate, manzana, cebolla y champiñón). Mismo cielo, letras y logo que marca/disenos/.
+// Árbol hecho con piezas de las fotos reales de género (naranja, tomate, manzana, cebolla, champiñón y patata). Mismo cielo, letras y logo que marca/disenos/.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { readFileSync } from 'node:fs';
@@ -13,13 +13,15 @@ const logo = b64('marca/logo/logo-principal-fondo-oscuro.png', 'image/png');
 const fotos = Object.fromEntries(Object.entries({ naranja: '11/novedad-2026-11-17-naranja-zumo-v2', manzana: '11/novedad-2026-11-17-manzana-golden-v2', tomate: '12/novedad-2026-12-01-tomate-de-buey',
   cebolla: '11/novedad-2026-11-17-cebolla-morada-v2', champi: '11/novedad-2026-11-17-champinon-grande-v2' }).map(([k, v]) => [k, b64('web/fotos/2026/' + v + '.jpg', 'image/jpeg')]));
 
-// Piezas enteras de cada foto: [foto, centro x, centro y, radio, giro]. Una fila por piso del árbol.
+// Piezas enteras de cada foto: [foto, centro x, centro y, radio, giro]. Una fila por piso del árbol; un texto = pieza recortada con su forma.
+// [imagen, ancho, centro x, centro y] en diámetros. Patata: novedad-2026-12-03-patata-agata-cinta.jpg. Cebolla: distribucion-de-cebollas-en-madrid.jpg (web antigua).
+const RECORTES = { patata: [b64('marca/navidad/patata.png', 'image/png'), 1.38, .69, .47], cebolla: [b64('marca/navidad/cebolla.png', 'image/png'), 1.08, .54, .95] };
 const FILAS = [
   [['naranja', 282, 785, 101, 0]],
   [['tomate', 208, 433, 108, 0], ['manzana', 525, 498, 84, 0]],
-  [['naranja', 820, 331, 106, 0], ['cebolla', 541, 502, 196, 0], ['naranja', 508, 742, 101, 0]],
+  [['naranja', 820, 331, 106, 0], 'cebolla', ['naranja', 508, 742, 101, 0]],
   [['manzana', 308, 773, 100, 0], ['naranja', 172, 283, 96, 0], ['champi', 596, 562, 112, 0], ['tomate', 452, 469, 98, 0]],
-  [['naranja', 561, 396, 98, 0], ['tomate', 229, 694, 118, 0], ['manzana', 354, 392, 84, 0], ['cebolla', 214, 810, 186, 0], ['naranja', 852, 748, 110, 0]],
+  [['naranja', 561, 396, 98, 0], ['tomate', 229, 694, 118, 0], 'patata', ['cebolla', 214, 810, 186, 0], ['naranja', 852, 748, 110, 0]],
 ];
 const azar = s => () => (s = s * 16807 % 2147483647) / 2147483647;
 
@@ -36,7 +38,9 @@ const rama = (x, y, ang, l, az) => {
 const arbol = d => {
   const n = FILAS.length, paso = d * .87, y0 = d * 1.05, W = n * d, alto = y0 + paso * (n - 1) + d, az = azar(11);
   const cx = (i, j) => W / 2 + (j - (i + 1) / 2 + .5) * d, cy = i => y0 + i * paso + d / 2;
-  const bolas = FILAS.flatMap((fila, i) => fila.map(([k, x, y, r, giro], j) => {
+  const bolas = FILAS.flatMap((fila, i) => fila.map((pieza, j) => {
+    if (typeof pieza === 'string') { const [src, w, px, py] = RECORTES[pieza]; return `<img src="${src}" style="position:absolute;z-index:1;width:${d * w}px;left:${cx(i, j) - d * px}px;top:${cy(i) - d * py}px;filter:drop-shadow(0 ${d * .04}px ${d * .06}px rgb(4 6 15/.75))">`; }
+    const [k, x, y, r, giro] = pieza;
     const e = d / (2 * r);
     return `<i style="left:${cx(i, j) - d / 2}px;top:${cy(i) - d / 2}px;width:${d}px;height:${d}px;transform:rotate(${giro}deg) scale(.97);background:radial-gradient(circle at 50% 42%,transparent 58%,rgb(4 6 15/.5) 72%),url(${fotos[k]}) ${-(x - r) * e}px ${-(y - r) * e}px/${1000 * e}px"></i>`;
   })).join('');
