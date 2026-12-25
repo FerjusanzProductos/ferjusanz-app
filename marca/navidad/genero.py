@@ -1,77 +1,71 @@
-"""Género del suelo para hacer.mjs, de nuestras fotos: caja y bolsa de patata pelada (sin marca de otros), cartón de huevos y sacos de legumbre."""
-import cv2, io, numpy as np
-from PIL import Image, ImageDraw, ImageFont
-from fontTools.ttLib import TTFont
-R = '/home/user/ferjusanz-app/'; F = R + 'web/fotos/'; SAL = R + 'marca/navidad/piezas/'
-b = io.BytesIO(); t = TTFont(R + 'public/pres/barlow-condensed-latin-700-normal.woff2'); t.flavor = None; t.save(b)
-letra = lambda n: ImageFont.truetype(io.BytesIO(b.getvalue()), n)
-def zoom(foto, x, y, w, h): return cv2.resize(cv2.imread(foto)[y:y+h, x:x+w], (1040, round(1040*h/w)), interpolation=cv2.INTER_CUBIC)
-def rotulo(im, txt, quad, color, w=600, h=300, fondo=None, pt=140, alfa=1.):
-    """Escribe txt dentro del cuadrilátero de la foto, con su perspectiva."""
-    c = Image.new('RGBA', (w, h), fondo or (0, 0, 0, 0)); ImageDraw.Draw(c).multiline_text((w/2, h/2), txt, font=letra(pt), fill=color+(255,), anchor='mm', align='center', spacing=0)
-    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32(quad))
-    c = cv2.warpPerspective(cv2.cvtColor(np.array(c), cv2.COLOR_RGBA2BGRA), M, im.shape[1::-1], flags=cv2.INTER_AREA)
-    a = c[..., 3:]/255.*alfa; return (im*(1-a) + c[..., :3]*a).astype(np.uint8)
-def suave(p):
-    p = np.array(p, float)
-    q = np.roll(p, -1, 0); return np.stack([.8*p+.2*q, .2*p+.8*q], 1).reshape(-1, 2)
-def guarda(im, a, n, giro=0, ancho=760):
-    h, w = a.shape; D = int(np.hypot(h, w)); M = cv2.getRotationMatrix2D((w/2, h/2), giro, 1); M[:, 2] += [D/2-w/2, D/2-h/2]
-    im = cv2.warpAffine(im, M, (D, D), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); a = cv2.warpAffine(a, M, (D, D))
-    ys, xs = np.where(a > 8); o = np.dstack([im, a])[ys.min():ys.max()+1, xs.min():xs.max()+1]
-    o = cv2.resize(o, (ancho, round(ancho*o.shape[0]/o.shape[1])), interpolation=cv2.INTER_AREA); cv2.imwrite(SAL+n+'.webp', o, [cv2.IMWRITE_WEBP_QUALITY, 90]); print(n, o.shape)
-def masc(im, pts, k=1.039, liso=True):
-    a = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(a, [np.round((suave(pts) if liso else np.array(pts))*k*16).astype(int)], 255, cv2.LINE_AA, 4); return cv2.GaussianBlur(a, (0, 0), 1)
-luz = lambda im, g, s=1.: np.clip(((im-(m := im.mean(2, keepdims=True)))*s+m)*g, 0, 255).astype(np.uint8)
-q = lambda p: [(x*1.039, y*1.039) for x, y in p]
+"""Género del suelo para hacer.mjs: caja de madera con huevos, bolsa de patata pelada y sacos de legumbres, sin letreros.
+Huevos, madera y patata, de fotos nuestras. Los sacos, de Pexels (foto 4916235, licencia gratuita, uso comercial y retoque permitidos)."""
+import cv2, numpy as np
+R = '/home/user/ferjusanz-app/'; F = R+'marca/navidad/fuente/'; SAL = R+'marca/navidad/piezas/'
+az = np.random.default_rng(5)
+def suave(p): p = np.array(p, float); q = np.roll(p, -1, 0); return np.stack([.8*p+.2*q, .2*p+.8*q], 1).reshape(-1, 2)
+def masc(im, pts, borde=1.):
+    a = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(a, [np.round(suave(pts)*16).astype(int)], 255, cv2.LINE_AA, 4); return cv2.GaussianBlur(a, (0, 0), borde)
+def guarda(rgba, n, ancho=900):
+    ys, xs = np.where(rgba[..., 3] > 8); o = rgba[ys.min():ys.max()+1, xs.min():xs.max()+1]
+    o = cv2.resize(o, (ancho, round(ancho*o.shape[0]/o.shape[1])), interpolation=cv2.INTER_AREA); cv2.imwrite(SAL+n+'.webp', o, [cv2.IMWRITE_WEBP_QUALITY, 90]); print(n, o.shape[:2])
+def tapa(im, zona, dx, dy=0):
+    """Tapa una zona con lo que hay al lado (dx, dy), fundiendo el borde."""
+    a = np.zeros(im.shape[:2], np.float32); cv2.fillPoly(a, [np.int32(zona)], 1.); a = cv2.GaussianBlur(a, (0, 0), 2.5)[..., None]
+    return (im*(1-a) + np.roll(im, (-dy, -dx), (0, 1))*a).astype(np.uint8)
+def calido(im, g=1.): return np.clip(im*np.array([.86, .98, 1.06])*g, 0, 255).astype(np.uint8)
 
-# Caja blanca: se borra la marca del fabricante rellenando con el blanco de alrededor y se escribe qué lleva.
-im = zoom(F+'catalogo/51-patata-pelada-y-cortada-por-cajas.jpg', 420, 10, 520, 460)
-for zona, umbral in (([(362, 292), (900, 300), (890, 560), (840, 730), (360, 735)], 100), ([(88, 372), (150, 340), (330, 380), (290, 640), (240, 735), (62, 690)], 150)):
-    m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(q(zona))], 1)
-    osc = cv2.dilate(((im.max(2) < umbral) | (im.max(2)*1. < cv2.GaussianBlur(im.max(2).astype(float), (0, 0), 25)-6)).astype(np.uint8), np.ones((13, 13))) & m
-    ok = (1-osc).astype(np.float32)[..., None]
-    rell = cv2.GaussianBlur(im*ok, (0, 0), 22) / np.maximum(cv2.GaussianBlur(ok, (0, 0), 22), 1e-3)[..., None]
-    s = cv2.GaussianBlur(osc.astype(np.float32), (0, 0), 2)[..., None]; im = (im*(1-s) + rell*s).astype(np.uint8)
-cv2.fillPoly(im, [np.int32(q([(200, 62), (258, 58), (228, 216), (176, 206)]))], (48, 32, 186), cv2.LINE_AA)
-f = np.zeros(im.shape[:2], np.float32); cv2.fillPoly(f, [np.int32(q([(375, 45), (978, 212), (800, 778), (250, 820)]))], 1.); im = np.clip(im*(1.1+.32*cv2.GaussianBlur(f, (0, 0), 2)[..., None]), 0, 252).astype(np.uint8)
-im = rotulo(im, 'PATATA\nPELADA', q([(385, 185), (935, 290), (862, 590), (322, 540)]), (32, 32, 36), 600, 400, pt=205)
-guarda(im, masc(im, [(116, 46), (205, 40), (376, 46), (470, 74), (700, 137), (976, 212), (930, 400), (812, 760), (796, 776), (520, 800), (250, 818), (110, 744), (50, 694), (75, 400), (98, 200)], liso=False), 'caja-patata', 10)
+s = cv2.imread(F+'saco-1.jpg')
+s = tapa(s, [(558, 325), (612, 325), (594, 518), (556, 518)], -78, 6); s = tapa(s, [(566, 190), (612, 190), (612, 336), (562, 336)], -48)
+guarda(np.dstack([calido(s, 1.05), masc(s, [(46, 758), (120, 640), (205, 520), (212, 445), (235, 418), (300, 402), (340, 384), (385, 352), (440, 330), (500, 322), (520, 262), (590, 242), (660, 252), (712, 278), (736, 330), (746, 440), (780, 500), (830, 570), (856, 640), (826, 690), (762, 752), (690, 806), (590, 856), (470, 876), (330, 866), (200, 836), (90, 792)])]), 'saco-legumbres')
+# Bolsa de patata en bastón: donde iba la etiqueta (ya difuminada en la foto) se pone patata de la misma bolsa.
+b = cv2.imread(R+'web/fotos/2026/11/novedad-2026-11-28-patata-pelada-en-baston-v2.jpg')[290:930, 165:885]; b = cv2.resize(b, (1040, 924), interpolation=cv2.INTER_CUBIC)
+w, h = 420, 300; x, y = 385, 425; trozo = b[y:y+h, x:x+w][:, ::-1]
+m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.int32(suave([(8, 40), (60, 6), (380, 8), (412, 60), (408, 250), (350, 292), (60, 290), (10, 240)]))], 255)
+b = cv2.seamlessClone(trozo, b, m, (560, 272), cv2.NORMAL_CLONE)
+k = 1.039; c = [(72, 122), (110, 110), (150, 92), (260, 86), (330, 95), (440, 82), (560, 77), (640, 58), (750, 48), (818, 62), (850, 130), (890, 162), (914, 230), (932, 300), (937, 480), (937, 600), (932, 688), (850, 718), (700, 743), (600, 763), (450, 770), (300, 788), (200, 812), (147, 808), (140, 770), (110, 740), (86, 640), (72, 560), (76, 400), (66, 250)]
+guarda(np.dstack([np.clip(b*1.1, 0, 255).astype(np.uint8), masc(b, np.array(c)*k)]), 'bolsa-patata')
 
-# Bolsa de patata en bastón: la etiqueta va justo donde estaba la del fabricante (ya difuminada en la foto).
-im = luz(zoom(F+'2026/11/novedad-2026-11-28-patata-pelada-en-baston-v2.jpg', 165, 290, 720, 640), 1.1, 1.1)
-im = rotulo(im, 'PATATA\nPELADA', q([(352, 128), (712, 112), (722, 392), (362, 408)]), (42, 20, 8), 600, 460, (255, 246, 224, 255), 220)
-guarda(im, masc(im, [(72, 122), (110, 110), (150, 92), (260, 86), (330, 95), (440, 82), (560, 77), (640, 58), (750, 48), (818, 62), (850, 130), (890, 162), (914, 230), (932, 300), (937, 480), (937, 600), (932, 688), (850, 718), (700, 743), (600, 763), (450, 770), (300, 788), (200, 812), (147, 808), (140, 770), (110, 740), (86, 640), (72, 560), (76, 400), (66, 250)]), 'bolsa-patata', 4)
+# Caja de madera con paja y huevos a montones.
+W, H = 1300, 1100; L = np.zeros((H, W, 4), np.float32)
+def pon(im, a): L[..., :3] = L[..., :3]*(1-a[..., None]) + im*a[..., None]; L[..., 3] = L[..., 3]*(1-a) + 255*a
+def poli(p, col, g=1.):
+    a = np.zeros((H, W), np.uint8); cv2.fillPoly(a, [np.int32(np.array(p)*16)], 255, cv2.LINE_AA, 4); pon(np.full((H, W, 3), col, np.float32) if not isinstance(col, np.ndarray) else col, a/255.*g)
+def paja(n, x0, x1, y, ang, largo):
+    global L
+    U = np.ascontiguousarray(np.clip(L, 0, 255).astype(np.uint8))
+    for _ in range(n):
+        x, a, l = az.uniform(x0, x1), az.normal(ang, .6), az.uniform(.4, 1)*largo; y1 = y+az.normal(0, 14); t = np.linspace(0, 1, 14); cur = az.normal(0, .5)
+        p = np.stack([x+np.cos(a+cur*t)*l*t, y1+np.sin(a+cur*t)*l*t], 1); col = np.array([92, 184, 232])*az.uniform(.6, 1.08); g = int(az.integers(2, 5))
+        for d, cc in ((2.5, col*.4), (0, col)): cv2.polylines(U, [np.int32((p+[d, d])*16)], False, (*[float(min(255, v)) for v in cc], 255.), g, cv2.LINE_AA, 4)
+    L = U.astype(np.float32)
+def pon_pieza(img, cx, cy, an, giro, g, corte=None):
+    """Pieza suelta con su sombra y su brillo, para amontonar. corte = hasta dónde se ve (el borde de delante la tapa)."""
+    h, w = img.shape[:2]; e = an/w; M = cv2.getRotationMatrix2D((w/2, h/2), giro, e); M[:, 2] += [cx-w/2, cy-h/2]
+    o = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_AREA); a = o[..., 3]/255.; c = 1. if corte is None else corte
+    som = cv2.GaussianBlur(np.roll(a, (12, 6), (0, 1)), (0, 0), 13); pon(np.full((H, W, 3), (8, 14, 24), np.float32), som*.62*(L[..., 3]/255.)*c)
+    Y, X = np.mgrid[0:H, 0:W]; r = np.hypot((X-cx+an*.16)/an, (Y-cy+an*.26)/(an*1.2))
+    luz = np.clip(1.42-r*1.15, .42, 1.4)*g; br = np.exp(-(((X-cx+an*.17)/(an*.11))**2+((Y-cy+an*.3)/(an*.15))**2))*(70 if corte is None else 20)
+    pon(np.clip(o[..., :3]/np.maximum(a, .02)[..., None]*luz[..., None]+br[..., None], 0, 255), a*c)
+huevo = cv2.imread(SAL+'huevo.png', -1).astype(np.float32); mad = cv2.imread(F+'caja-madera.jpg'); q = np.float32([(201, 60), (586, 322), (556, 672), (201, 412)])
+frente = cv2.warpPerspective(mad, cv2.getPerspectiveTransform(q, np.float32([(150, 640), (1150, 640), (1150, 980), (150, 980)])), (W, H), flags=cv2.INTER_CUBIC).astype(np.float32)*np.array([.66, .92, 1.14])*1.1
+poli([(215, 470), (1085, 470), (1150, 660), (150, 660)], (22, 38, 56)); poli([(215, 446), (1085, 446), (1085, 500), (215, 500)], (92, 142, 178))
+paja(150, 210, 1050, 510, -.6, 130); paja(90, 250, 1090, 500, -2.4, 120)
+for fila in ([(400, 440), (560, 400), (735, 405), (895, 445)], [(290, 530), (450, 505), (640, 470), (815, 510), (985, 535)], [(245, 625), (385, 600), (540, 590), (715, 580), (870, 600), (1045, 620)]):
+    for x, y in fila: pon_pieza(huevo, x+az.normal(0, 5), y+az.normal(0, 5), az.uniform(158, 176), az.uniform(-62, 62), az.uniform(.86, 1.14))
+paja(260, 150, 1090, 668, -.5, 80); paja(260, 210, 1150, 668, -2.6, 80)
+luz = np.interp(np.arange(H), [640, 670, 980], [1.12, 1., .7])[:, None, None]; poli([(150, 652), (1150, 652), (1150, 980), (150, 980)], frente*luz)
+for x in (150, 1106): poli([(x, 640), (x+44, 640), (x+44, 980), (x, 980)], frente*luz*1.1)
+poli([(150, 652), (1150, 652), (1150, 664), (150, 664)], (190, 226, 246), .75)
+for x, a in ((330, .9), (700, 1.4), (930, 2.1)): paja(26, x-50, x+50, 648, a, 85)
+guarda(np.clip(L, 0, 255).astype(np.uint8), 'caja-huevos')
 
-im = zoom(F+'2026/11/huevos-ferjusanz.jpg', 0, 0, 900, 675)
-guarda(luz(im, 1.12), masc(im, [(232, 120), (290, 108), (400, 120), (620, 144), (860, 164), (914, 172), (924, 300), (924, 500), (920, 680), (918, 722), (800, 690), (700, 672), (560, 650), (400, 622), (200, 596), (46, 578), (52, 556), (80, 500), (118, 380), (148, 280), (188, 180)]), 'carton-huevos', 6, 900)
+# Saco de arpillera con patatas nuestras: se amontonan dentro de la boca y el borde de delante las tapa.
+s = cv2.imread(F+'saco-2.jpg')
+s = tapa(s, [(330, 150), (392, 150), (480, 380), (474, 408), (440, 404)], 66, 14)
+H, W = s.shape[:2]; L = np.dstack([calido(s, 1.05), masc(s, [(40, 842), (92, 810), (130, 730), (180, 640), (222, 580), (190, 540), (165, 460), (160, 390), (190, 300), (200, 250), (250, 228), (390, 212), (500, 196), (545, 168), (640, 176), (745, 182), (776, 220), (790, 275), (824, 300), (832, 400), (838, 500), (850, 580), (846, 690), (800, 750), (720, 800), (600, 842), (440, 862), (250, 866), (110, 862)])]).astype(np.float32)
 
-# Sacos de arpillera: tejido y pliegues hechos aquí; la legumbre es foto.
-def saco(granos, e, texto, nombre, semilla):
-    az = np.random.default_rng(semilla); W, H = 720, 860; Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
-    def ruido(sx, sy): z = cv2.GaussianBlur(az.normal(size=(H, W)).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=sy); return z/z.std()
-    onda = ruido(30, 70)*5; P = 8.
-    ux, uy = X+onda+ruido(3, 14)*.8, Y+ruido(70, 30)*5+ruido(14, 3)*.8
-    hx, hy = np.abs(np.sin(np.pi*ux/P)), np.abs(np.sin(np.pi*uy/P)); par = ((ux//P + uy//P) % 2)
-    tela = np.where(par > 0, hx*.75+hy*.25, hy*.75+hx*.25)*.55+.5 + ruido(2, 9)*.035+ruido(9, 2)*.035
-    r = lambda y: np.interp(y, [190, 260, 420, 600, 740, 800, 835], [232, 250, 292, 318, 312, 285, 215]) + 6*np.sin(y/37.+semilla)
-    d = (X-360)/r(Y); cuerpo = ((np.abs(d) < 1) & (Y > 205) & (Y < 835 - 26*(np.abs(d)**3) + 5*np.sin(X/40.))).astype(np.float32)
-    som = np.sqrt(np.clip(1-(d*.94)**2, 0, 1))*.75+.32 + .10*ruido(16, 110) + .06*ruido(60, 26)*(Y > 560)
-    som *= np.interp(Y, [230, 300, 700, 835], [.62, 1, .95, .55])*(1-.22*np.clip(d, -.2, 1))
-    base = np.array([96, 148, 190], np.float32); out = base*(tela*som)[..., None]
-    if texto:  # estarcido sobre la tela
-        c = Image.new('L', (W, H), 0); ImageDraw.Draw(c).text((352, 520), texto, font=letra(min(175, int(1230/len(texto)))), fill=255, anchor='mm'); c = np.array(c)/255.
-        c = cv2.remap(c.astype(np.float32), (X+onda).astype(np.float32), (Y-26*(d**2)+onda*.6).astype(np.float32), cv2.INTER_LINEAR)*np.clip(.95+.1*ruido(2, 2), 0, 1); out = out*(1-c[..., None]*.8) + np.array([20, 40, 24])*c[..., None]*.8*som[..., None]
-    elipse = lambda cy, rx, ry: ((X-360)/rx)**2 + ((Y-cy)/ry)**2
-    borde = elipse(205, 252, 82); boca = elipse(196, 208, 54)
-    rollo = np.clip(1-np.abs((np.sqrt(borde)+np.sqrt(boca)*.83)/2-.92)/.24, 0, 1); lz = np.sqrt(rollo)*.8+.35
-    a = np.maximum(cuerpo, (borde < 1)); m = (borde < 1)[..., None]
-    out = np.where(m, base*1.12*(tela*lz*(1-.2*(X-360)/252)*(1+.08*ruido(26, 10)))[..., None], out)
-    g = cv2.resize(granos, None, fx=e, fy=e, interpolation=cv2.INTER_CUBIC); g = np.hstack([g, g[:, ::-1], g]); g = np.vstack([g, g[::-1], g, g[::-1]])[:260, 40:500]
-    monte = np.where(Y < 200, ((X-360)/212)**2+((Y-200)/118)**2, ((X-360)/212)**2+((Y-200)/56)**2) + .05*ruido(9, 9)*(Y < 200)
-    capa = np.zeros((H, W, 3), np.float32); capa[70:70+g.shape[0], 130:590] = g
-    lm = np.sqrt(np.clip(1.06-monte, 0, 1))*.65+.5; mm = cv2.GaussianBlur((monte < 1).astype(np.float32), (0, 0), 1.2)[..., None]
-    out = out*(1-mm) + capa*1.12*lm[..., None]*mm; a = np.maximum(a, mm[..., 0])
-    guarda(np.clip(out, 0, 255).astype(np.uint8), (cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2)*255).astype(np.uint8), nombre, 0, 560)
-al = cv2.imread(F+'2026/11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg')[250:410, 290:480]; saco(luz(al*np.array([.86, .97, 1.04]), 1.35), 1.5, 'LEGUMBRES', 'saco-alubias', 3)
-ga = cv2.imread(R+'web/public/wp-content/uploads/2019/10/venta-de-legumbres-en-madrid.jpg')[300:415, 540:712]; saco(ga, 1.35, 'GARBANZOS', 'saco-garbanzos', 8)
+boca = masc(s, [(230, 10), (250, 270), (318, 330), (350, 440), (400, 502), (480, 538), (590, 514), (660, 455), (696, 368), (790, 270), (810, 10)], 2)/255.
+patata = cv2.imread(SAL+'patata.png', -1).astype(np.float32)
+for x, y, g, l in ((430, 262, 20, .9), (620, 262, -25, .95), (525, 200, 8, 1.), (400, 370, -40, 1.), (530, 310, 25, 1.1), (655, 365, 50, .95), (455, 455, 12, 1.1), (590, 450, -18, 1.04)): pon_pieza(patata, x, y, 232, g, l, boca)
+guarda(np.clip(L, 0, 255).astype(np.uint8), 'saco-patatas')
