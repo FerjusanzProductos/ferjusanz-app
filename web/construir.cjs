@@ -427,6 +427,9 @@ const cabeceraPagina = (m, h1, entradilla, foto, alt) => `<section class="titula
 
 // ───────── Páginas ─────────
 const articulos = paginas.filter(p => p.isPost).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+// La felicitación sale en la portada y en /blog/, pero no entre las guías relacionadas ni en el carrusel.
+const NAVIDAD = '/blog/feliz-navidad-familia-ferjusanz/';
+const guias = articulos.filter(a => a.path !== NAVIDAD);
 // Temas del blog (grupos para Google y para el lector). Va al primero que encaje, por la dirección del artículo.
 const TEMAS = [
   { id: 'colectividades', nombre: 'Colegios y residencias', re: /colegio|escolar|comedor|residenc|mayores|ninos/, paginas: /colegio|residenc|colectividad/ },
@@ -439,7 +442,7 @@ const temaDe = a => TEMAS.find(t => t.re.test(a.path.replace('/blog/', '')));
 // Artículos que encajan con una página de producto o de sector (enlazado interno).
 function articulosPara(ruta) {
   const t = TEMAS.find(t => t.paginas.test(ruta));
-  const delTema = t ? articulos.filter(a => temaDe(a) === t) : [];
+  const delTema = t ? guias.filter(a => temaDe(a) === t) : [];
   const giro = [...ruta].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % Math.max(1, delTema.length); // cada página, otros 3
   const lista = [...delTema.slice(giro), ...delTema.slice(0, giro)].slice(0, 3);
   return lista.length ? `<section class="bloque"><div class="envoltura">
@@ -450,6 +453,16 @@ function articulosPara(ruta) {
 const ultimasNovedades = [...novedades].sort((a, b) => b.fecha.localeCompare(a.fecha));
 const familiaDeRuta = r => FAMILIAS.find(f => f.ruta === r);
 const sitemap = [];
+
+// Felicitación de Navidad en la portada: se quita sola en la primera publicación después de Reyes. Imagen: marca/navidad/hacer.mjs (en el KV).
+const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' ? '' : `
+<section class="guia-portada" aria-label="Felicitación de Navidad">
+  <a class="envoltura guia-portada-in" href="${NAVIDAD}">
+    <span class="guia-portada-foto"><img src="/fotos/2026/12/feliz-navidad-familia-ferjusanz.jpg" alt="Árbol de Navidad hecho con naranjas, tomates, manzanas, cebollas y un champiñón, con luces y una estrella dorada" width="1400" height="788"></span>
+    <span class="guia-portada-info"><strong>Feliz Navidad y un buen 2027</strong><span>Gracias por contar con nosotros un año más. De parte de toda la familia Ferjusanz.</span><em>Leer la felicitación ${I.flecha}</em></span>
+  </a>
+</section>
+`;
 
 function inicio(p) {
   const textoWA = 'Hola, quería el precio de hoy para mi negocio.';
@@ -470,7 +483,7 @@ function inicio(p) {
     <ul class="heroe-sellos"><li>Reparto refrigerado diario</li><li>Todo en un solo pedido</li><li>Trato directo con la familia</li></ul>
   </div>
 </section>
-
+${felicitacion()}
 <section class="cifras" aria-label="Ferjusanz en cifras">
   <div class="envoltura cifras-in">
     <div><strong>+60</strong><span>años en el sector</span></div>
@@ -487,7 +500,7 @@ ${(a => `<section class="guia-portada" aria-label="Última guía">
     <span class="guia-portada-foto">${a.ogImage ? `<img src="${a.ogImage}" alt="" width="600" height="375" fetchpriority="low">` : ''}</span>
     <span class="guia-portada-info"><span class="meta">Guía nueva · <time datetime="${a.date}">${fecha(a.date)}</time></span><strong>${esc(tituloCorto(a.h1 || a.title))}</strong>${a.description ? `<span>${esc(a.description)}</span>` : ''}<em>Leer la guía ${I.flecha}</em></span>
   </a>
-</section>`)(articulos[0])}
+</section>`)(guias[0])}
 
 <section class="bloque">
   <div class="envoltura">
@@ -563,7 +576,7 @@ ${(a => `<section class="guia-portada" aria-label="Última guía">
   <div class="envoltura">
     <div class="bloque-cabeza"><div><h2>Guías para cocinas profesionales</h2></div><a class="enlace" href="/blog/">Ver todas las guías ${I.flecha}</a></div>
     <div class="carrusel" aria-roledescription="carrusel" aria-label="Últimos artículos">
-      <ul class="carrusel-pista">${articulos.slice(1, 9).map(a => `<li><a class="ventana" href="${a.path}"><span class="ventana-foto">${a.ogImage ? `<img src="${a.ogImage}" alt="" loading="lazy" width="600" height="375">` : ''}</span><span class="ventana-info"><em>${esc(temaDe(a).nombre)}</em><strong>${esc(tituloCorto(a.h1 || a.title))}</strong></span></a></li>`).join('')}</ul>
+      <ul class="carrusel-pista">${guias.slice(1, 9).map(a => `<li><a class="ventana" href="${a.path}"><span class="ventana-foto">${a.ogImage ? `<img src="${a.ogImage}" alt="" loading="lazy" width="600" height="375">` : ''}</span><span class="ventana-info"><em>${esc(temaDe(a).nombre)}</em><strong>${esc(tituloCorto(a.h1 || a.title))}</strong></span></a></li>`).join('')}</ul>
       <div class="carrusel-flechas"><button type="button" data-dir="-1" aria-label="Artículo anterior" class="atras">${I.flecha}</button><button type="button" data-dir="1" aria-label="Artículo siguiente">${I.flecha}</button></div>
     </div>
     <ul class="temas">${TEMAS.map(t => `<li><a href="/blog/#${t.id}">${t.nombre}</a></li>`).join('')}</ul>
@@ -742,9 +755,9 @@ ${TEMAS.map(t => { const l = articulos.filter(a => temaDe(a) === t && !articulos
 function articulo(p) {
   const titulo = tituloCorto(p.h1 || p.title);
   const m = miga(p.path, titulo, ['/blog/', 'Guías']);
-  const mismos = articulos.filter(a => a.path !== p.path && temaDe(a) === temaDe(p));
+  const mismos = guias.filter(a => a.path !== p.path && temaDe(a) === temaDe(p));
   const giro = [...p.path].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % Math.max(1, mismos.length);
-  const otros = [...mismos.slice(giro), ...mismos.slice(0, giro), ...articulos.filter(a => temaDe(a) !== temaDe(p))].slice(0, 3);
+  const otros = [...mismos.slice(giro), ...mismos.slice(0, giro), ...guias.filter(a => temaDe(a) !== temaDe(p) && a.path !== p.path)].slice(0, 3);
   const cuerpo = `<article class="bloque"><div class="envoltura lectura">
   ${m.html}
   <h1>${esc(titulo)}</h1>
