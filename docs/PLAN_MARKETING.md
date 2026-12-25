@@ -69,7 +69,7 @@ Públicos: 🏫 colegios · 👵 residencias · 🍽️ restaurantes y hoteles �
 | 6 | 27/11 | 🏪 | Cómo elige un mayorista la fruta en Mercamadrid: la calidad manda | mayorista fruta Mercamadrid |
 | 7 | 29/11 | 🗓️ | Fruta y verdura de diciembre para menús de colegio y residencia | fruta de temporada diciembre comedor |
 | 8 | 01/12 | 🍽️ | Guarniciones y fruta para los menús de Navidad de restaurante | menú de Navidad restaurante guarniciones |
-| 9 | 03/12 | 🏫 | Programa escolar de fruta: qué es y cómo encaja con el menú ⚠️ | programa escolar consumo de fruta Madrid |
+| 9 | 03/12 | 🏫 | ✅ Hecho el 25/12/2026: `/blog/programa-escolar-fruta-comedor-colegio-madrid/` (Orden 3181/2026 y RD 511/2017 leídos; la fruta del programa no puede ir al comedor; FAQ; enlazado desde la guía de preguntas). Saltar. Programa escolar de fruta: qué es y cómo encaja con el menú | programa escolar consumo de fruta Madrid |
 | 10 | 05/12 | 👵 | Fruta fácil de comer para mayores: madurez, textura y cómo pedirla | fruta para residencias de mayores |
 | 11 | 07/12 | 🏢 | Cómo elegir proveedor de fruta para un colegio o una residencia | proveedor de fruta para colegios Madrid |
 | 12 | 09/12 | 🍽️ | Cuarta gama: cuándo le compensa a una cocina comprar la verdura cortada | cuarta gama hostelería Madrid |

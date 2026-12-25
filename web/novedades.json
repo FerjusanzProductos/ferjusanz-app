@@ -677,7 +677,7 @@
   "fecha": "2026-12-11",
   "foto": "/fotos/2026/12/novedad-2026-12-11-setas-shiitake.jpg",
   "titulo": "Setas shiitake",
-  "texto": "En caja, recién llegadas al puesto.",
+  "texto": "En caja, recién llegadas al almacén.",
   "alt": "Setas shiitake",
   "driveId": "1iaJUghPxPHfYyt3qA599SzMZzQqLBN7g"
  },
@@ -738,5 +738,12 @@
   "titulo": "Manzana reineta para asar en invierno",
   "texto": "Reineta entera, con su piel moteada, colocada en alveolo. Asada al horno es un postre de invierno fácil de sacar en restaurante, colegio o residencia.",
   "alt": "Manzana reineta para asar en invierno"
+ },
+ {
+  "fecha": "2026-12-25",
+  "foto": "/fotos/2026/11/novedad-2026-11-17-tomate-raf-v2.jpg",
+  "titulo": "Tomate RAF, el de los meses fríos",
+  "texto": "Tomate RAF entero, con sus gajos marcados, en su caja. Está en su mejor momento en invierno: cortado grueso, con aceite y sal, ya es un entrante.",
+  "alt": "Tomate RAF, el de los meses fríos"
  }
 ]
