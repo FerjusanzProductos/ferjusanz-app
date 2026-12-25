@@ -454,13 +454,14 @@ const ultimasNovedades = [...novedades].sort((a, b) => b.fecha.localeCompare(a.f
 const familiaDeRuta = r => FAMILIAS.find(f => f.ruta === r);
 const sitemap = [];
 
-// Felicitación de Navidad en la portada: se quita sola en la primera publicación después de Reyes. Imagen: marca/navidad/hacer.mjs (en el KV).
+// Felicitación de Navidad en la portada: se quita sola en la primera publicación después de Reyes. Vídeo: marca/navidad/hacer.mjs --video (en el KV); arranca sin sonido al llegar a él, una sola vez.
 const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' ? '' : `
 <section class="guia-portada" aria-label="Felicitación de Navidad">
-  <a class="envoltura guia-portada-in" href="${NAVIDAD}">
-    <span class="guia-portada-foto"><img src="/fotos/2026/12/feliz-navidad-familia-ferjusanz-v5.jpg" alt="Árbol de Navidad hecho con fruta, verdura y setas, con patatas, huevos y legumbres al pie, y los vehículos de Ferjusanz ante un colegio, un restaurante, un catering y una residencia" width="1400" height="788"></span>
-    <span class="guia-portada-info"><strong>Feliz Navidad y un buen 2027</strong><span>Gracias por contar con nosotros un año más. De parte de toda la familia Ferjusanz.</span><em>Leer la felicitación ${I.flecha}</em></span>
-  </a>
+  <div class="envoltura guia-portada-in navidad-in">
+    <video class="navidad-video" src="/fotos/2026/12/navidad-2026-video.mp4" poster="/fotos/2026/12/navidad-2026-video.jpg" controls muted playsinline preload="none" width="720" height="900" aria-label="Vídeo: un árbol de Navidad se monta solo con fruta, verdura y setas, con patatas, huevos y legumbres al pie"></video>
+    <div class="guia-portada-info"><strong>Feliz Navidad y un buen 2027</strong><span>Gracias por contar con nosotros un año más. De parte de toda la familia Ferjusanz.</span><a class="enlace" href="${NAVIDAD}">Leer la felicitación ${I.flecha}</a></div>
+  </div>
+  <script>(function(){var v=document.querySelector('.navidad-video');if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();v.play().catch(function(){})}},{threshold:.5});o.observe(v)})()</script>
 </section>
 `;
 

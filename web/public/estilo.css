@@ -477,6 +477,8 @@ a:active, button:active, summary:active { opacity: .75; }
 .guia-portada-in { display: grid; gap: 16px; padding-top: 28px; padding-bottom: 28px; text-decoration: none; color: var(--tinta); }
 .guia-portada-foto { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--papel-2); }
 .guia-portada-foto img { width: 100%; height: 100%; object-fit: cover; }
+.navidad-video { display: block; width: 100%; max-width: 440px; height: auto; aspect-ratio: 4 / 5; margin-inline: auto; background: #8d1524; border-radius: calc(var(--radio) - 6px); }
+p + .navidad-video { margin-bottom: 24px; }
 .guia-portada-info { display: flex; flex-direction: column; gap: 8px; }
 .guia-portada-info .meta { color: var(--granate); }
 .guia-portada-info strong { font: 700 clamp(1.6rem, 3.4vw, 2.4rem)/1.02 var(--titular); text-wrap: balance; }
