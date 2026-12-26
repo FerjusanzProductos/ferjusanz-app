@@ -5,12 +5,14 @@
 //   Si ya hay un contacto con ese correo o teléfono, solo le añade la nota (sin borrar las anteriores). Si falla, el correo se manda igual.
 // - Campo trampa «web»: si viene relleno es un robot; se contesta «ok» y no se manda nada.
 // - Base de PRUEBAS: no manda correo, solo contesta (para probarlo sin llenar el buzón).
-// - Filtro de spam (esSpam): teléfono no español o mensaje que no parece español → «ok» y no se manda nada.
+// - Filtro de spam (esSpam): mensaje que no parece español → «ok» y no se manda nada. El teléfono ya NO cuenta (26/12/2026:
+//   se perdió la petición de JC Madrid, 13 colegios; un fijo con extensión o un número extranjero lo tiraba en silencio).
+// - El correo llega a ferjusanz@hotmail.com y también a ferjusanzfacturas@gmail.com, para que salga en el resumen de correo de Tito.
 // - Límites por contacto y por día (ver apuntarContacto). shortcut: sin límite por IP; si llega spam variando teléfonos, guardar la IP y limitar.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const DESTINO = "ferjusanz@hotmail.com";
+const DESTINO = ["ferjusanz@hotmail.com", "ferjusanzfacturas@gmail.com"];
 const EMPRESA = "FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.";
 const PRUEBAS = /pbeuxbwbpmlanbhhnpgy/.test(Deno.env.get("SUPABASE_URL") || "");
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
@@ -29,7 +31,7 @@ export const tipoDe = (t: string) => (TIPOS.find(([, r]) => r.test(t.toLowerCase
 // si el teléfono escrito no es español o si el mensaje no parece español (ni tildes/ñ/¿¡ ni ninguna palabra corriente).
 const ES = /[áéíóúñ¿¡]|\b(hola|buen[oa]s?|de|del|la|las|el|los|que|en|y|para|por|con|un[ao]?|me|mi|nos|os|se|es|son|sois|soy|tengo|tenemos|quiero|queremos|quisiera|necesito|necesitamos|precios?|tarifas?|pedidos?|presupuesto|informaci[oó]n|gracias|llam[ae]\w*|contact\w*|restaurante|bar|colegio|fruta\w*|verdura\w*|patatas?|huevos?|saludos|favor|sí|si|no)\b/i;
 export const telEspanol = (t: string) => { const d = t.replace(/\D/g, "").replace(/^(0034|34)(?=\d{9}$)/, ""); return /^[6789]\d{8}$/.test(d); };
-export const esSpam = (telefono: string, mensaje: string) => (!!telefono && !telEspanol(telefono)) || !ES.test(mensaje);
+export const esSpam = (_telefono: string, mensaje: string) => !ES.test(mensaje);
 
 // Límites (auditoría 16/11/2026): las notas que ya tenía el contacto NUNCA se recortan; como mucho 3 mensajes de la web
 // por contacto y día, y 30 contactos nuevos de la web al día. Pasado el límite no se apunta ni se manda correo (devuelve false).
