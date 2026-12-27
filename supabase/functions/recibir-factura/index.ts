@@ -15,6 +15,10 @@ const TIPOS = {
   'image/jpeg': 'jpg',
   'image/png': 'png'
 };
+// Clientes que piden por correo con un PDF: asunto → código de Golden.
+const PEDIDOS_CORREO = [
+  { asunto: /pedido\s+nueva\s+geriatr/i, codigo: 'ARAVA' }
+];
 Deno.serve(async (req)=>{
   if (req.method !== 'POST') return json({
     error: 'Método no permitido'
@@ -39,6 +43,19 @@ Deno.serve(async (req)=>{
     if (!base64 || typeof base64 !== 'string' || base64.length > 14_000_000) return json({
       error: 'Archivo vacío o demasiado grande'
     }, 413);
+    // Pedidos que llegan por correo en PDF (Tito, 27/12/2026): no son facturas; van a «📥 Pedidos entrantes».
+    // Antes que el filtro de abajo: el PDF del Pardo se llama «Ferjusanz 28-12-26.pdf» y se tiraba por «propio».
+    const pedido = ext === 'pdf' && PEDIDOS_CORREO.find((p)=>p.asunto.test(String(asunto ?? '')));
+    if (pedido) {
+      const dig = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(base64.replace(/\s/g, ''))));
+      const r = await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-ferjusanz-secreto': Deno.env.get('WHATSAPP_WEBHOOK_SECRET') ?? '' },
+        body: JSON.stringify({ correo: { codigo: pedido.codigo, id: Array.from(dig).map((b)=>b.toString(16).padStart(2, '0')).join(''), asunto: String(asunto).slice(0, 300), base64: base64.replace(/\s/g, '') } })
+      });
+      const t = await r.text();
+      return r.ok ? json({ ok: true, pedido: t }) : json({ error: 'pedido por correo: ' + t.slice(0, 200) }, 500);
+    }
     // Lo que manda la propia empresa (correos comerciales, folletos, precios) no es factura de proveedor (Tito, 26/11/2026).
     const remitente0 = String(remitente ?? '').toLowerCase().trim();
     if (remitente0 === 'ferjusanzfacturas@gmail.com' || /^ferjusanz[-_ ]/i.test(String(nombre ?? ''))) return json({

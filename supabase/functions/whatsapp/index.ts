@@ -172,7 +172,7 @@ async function conClaude(partes: Parte[]) {
   const r = await fetch("https://api.anthropic.com/v1/messages", { signal: AbortSignal.timeout(90000),
     method: "POST", headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
     body: JSON.stringify({ model: env("WHATSAPP_MODEL") || "claude-haiku-5-5", max_tokens: 4000, output_config: { effort: "low" },
-      messages: [{ role: "user", content: partes.map((p) => p.medio ? { type: "image", source: { type: "base64", media_type: p.medio.mime, data: p.medio.data } } : { type: "text", text: p.texto }) }] }),
+      messages: [{ role: "user", content: partes.map((p) => p.medio ? { type: p.medio.mime === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: p.medio.mime, data: p.medio.data } } : { type: "text", text: p.texto }) }] }),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error("Claude: " + String(d?.error?.message || r.status).slice(0, 200));
@@ -184,7 +184,7 @@ async function interpretar(sb: SB, contexto: string, texto: string | null, medio
   const hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Europe/Madrid" });
   const partes: Parte[] = [{ texto: `${INSTRUCCIONES}\n\nHoy es ${hoy}.\nProductos (id|nombre|unidad):\n${lista}\n\n${contexto}\nMensaje: ${texto || "(sin texto)"}` }];
   if (medio) partes.push({ medio });
-  const audio = medio && !medio.mime.startsWith("image/");
+  const audio = medio && !medio.mime.startsWith("image/") && medio.mime !== "application/pdf";
   // Si la primera IA falla o devuelve el JSON roto (29/11/2026, foto de La Figal), prueba la otra antes de dejarlo «sin leer».
   return await conIA(partes, !!audio);
 }
@@ -409,7 +409,8 @@ async function procesar(sb: SB, m: any, nombre: string) {
   const previo = cli ? await abierto(cli.id) : null;
 
   let medio = null, error: string | null = null;
-  if (tipo !== "text") { try { medio = await bajarMedio(m[m.type]?.id); } catch (e) { error = String((e as Error).message || e); } if (!medio && !error) error = "Falta la clave de 360dialog para bajar " + (tipo === "audio" ? "el audio" : "la foto"); }
+  if (m.adjunto) medio = m.adjunto; // PDF de un pedido por correo (ver «Pedidos por correo»)
+  else if (tipo !== "text") { try { medio = await bajarMedio(m[m.type]?.id); } catch (e) { error = String((e as Error).message || e); } if (!medio && !error) error = "Falta la clave de 360dialog para bajar " + (tipo === "audio" ? "el audio" : "la foto"); }
   const contexto = (escritoCasa ? "Este mensaje lo ha ESCRITO alguien de la casa (Tito o su padre) para apuntar el pedido de un cliente; el nombre del cliente viene en el texto. Aunque traiga también los datos del cliente (NIF, cuenta del banco, direcciones, forma de pago), si trae una lista de productos con cantidades ES un pedido: los datos van a la nota. Si pone precios (p. ej. «a 0,70»), ponlos en la nota. Si no es un pedido de un cliente, es_pedido = false."
     : casa ? "Este mensaje lo ha REENVIADO alguien de la casa: es el pedido de un cliente. El nombre del cliente puede venir en el texto."
     : cli ? `Lo manda el cliente ${cli.nombre_comercial || cli.nombre} (código ${cli.codigo}).` : `Lo manda un número que no está en nuestra lista de clientes (nombre en WhatsApp: ${nombre || "sin nombre"}).`)
@@ -420,7 +421,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   try { ia = await interpretar(sb, contexto, texto, medio); } catch (e) { error = [error, String((e as Error).message || e)].filter(Boolean).join(" · "); }
   if (!ia && !error && !env("ANTHROPIC_API_KEY") && !env("GEMINI_API_KEY")) error = "Falta la clave de la IA";
   // Tito 2/12/2026: el de Sueños Mágicos (datos del cliente + lista larga) se perdía. Si lo escribe la casa con varias líneas de productos, se guarda para revisar.
-  const listaCasa = escritoCasa && !!texto && texto.split("\n").filter((x) => /\d/.test(x)).length >= 3 && await pareceProducto(sb, texto);
+  const listaCasa = !!m.adjunto || escritoCasa && !!texto && texto.split("\n").filter((x) => /\d/.test(x)).length >= 3 && await pareceProducto(sb, texto);
   if (ia && !ia.es_pedido && listaCasa) ia.nota = ["⚠️ La IA dudaba de que fuera un pedido: revísalo.", ia.nota].filter(Boolean).join("\n");
   if (ia && !ia.es_pedido && !(casa && reenviado) && !listaCasa) {
     if (escritoCasa) return "casa";
@@ -475,7 +476,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
   const { error: e2 } = await sb.from("whatsapp_pedidos").insert({
     wa_id: m.id, medio_id: tipo !== "text" ? m[m.type]?.id || null : null, telefono: tel, nombre_contacto: nombre || null, reenviado: casa, cliente_id: cliente?.id || null, cliente_texto: cliTexto,
     fecha_entrega: fecha || (ia?.es_pedido || listaCasa ? siguienteReparto() : null), lineas, tipo, texto_original: texto ? texto.slice(0, 4000) : null, transcripcion: ia?.transcripcion ? String(ia.transcripcion).slice(0, 4000) : null,
-    nota: nota ? String(nota).slice(0, 2000) : (ia ? null : "Sin leer: mira el mensaje original."), error: error ? error.slice(0, 500) : null,
+    nota: nota ? String(nota).slice(0, 2000) : (ia ? null : m.adjunto ? "Sin leer: abre el PDF en el Gmail de facturas y apúntalo a mano." : "Sin leer: mira el mensaje original."), error: error ? error.slice(0, 500) : null,
   });
   if (e2 && !/duplicate/i.test(e2.message)) throw e2;
   if (!e2) await avisarPedido(sb, cliente?.nombre_comercial || cliente?.nombre || cliTexto || nombre || tel, "📥 Pedido nuevo", lineas.length);
@@ -546,6 +547,17 @@ Deno.serve(async (req) => {
   let datos: any;
   try { datos = await req.json(); } catch { return new Response("ok"); }
   const sb = admin();
+  // ---------- Pedidos por correo ----------
+  // Tito 27/12/2026: el Pardo de Aravaca pide siempre por correo con un PDF. Lo pasa «recibir-factura» (Gmail de facturas)
+  // y entra como si lo mandara el cliente desde su móvil: misma lectura, su historial de Golden y sin repetirse.
+  if (datos?.correo) {
+    const { codigo, id, asunto, base64 } = datos.correo;
+    const c = (await clientes(sb)).find((x) => x.codigo === codigo);
+    const tel = c && (await Promise.all(String(c.telefono || "").split(/[\/,;]| y /).map(async (t) => ultimos9(t).length === 9 && (await clientePorTelefono(sb, t))?.id === c.id ? ultimos9(t) : ""))).find(Boolean);
+    if (!tel) return new Response("cliente sin teléfono", { status: 422 });
+    const r = await procesar(sb, { id: "correo-" + id, from: "34" + tel, type: "image", image: { caption: "📧 " + asunto }, adjunto: { mime: "application/pdf", data: base64 } }, "por correo");
+    return new Response(JSON.stringify([r]), { headers: { "Content-Type": "application/json" } });
+  }
   const resultados: string[] = [];
   const tarea = (async () => {
     // Registro corto para saber qué llega y qué se decide (sin texto ni teléfono completo).
