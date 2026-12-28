@@ -1,6 +1,6 @@
 # Qué busca la gente del sector en Google
 
-Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos» suma lo arriba que sale). Se rehace cada lunes (`scripts/seo/sector.cjs`). «❌ falta»: la web no tiene una página que hable de eso. Última vez: 2026-12-21.
+Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos» suma lo arriba que sale). Se rehace cada lunes (`scripts/seo/sector.cjs`). «❌ falta»: la web no tiene una página que hable de eso. Última vez: 2026-12-28.
 
 ## Preguntas que más se hacen (para artículos)
 
@@ -32,7 +32,6 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | cual huevos es mejor | 10 | ✅ |
 | cuanto huevos se pueden comer al dia | 10 | ✅ |
 | cual prefieres setas o murcielagos stardew valley | 10 | ❌ falta |
-| que champiñones son comestibles | 10 | ✅ |
 | como champiñones cocinar | 10 | ✅ |
 | cual es champiñones | 10 | ✅ |
 | cuando introducir legumbres bebe | 10 | ❌ falta |
@@ -46,6 +45,7 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | cuál fruta tiene más vitamina c | 9 | ✅ |
 | cuanto tiempo verduras al horno | 9 | ✅ |
 | cuál verdura tiene más fibra | 9 | ✅ |
+| dónde verdura la exploradora | 9 | ❌ falta |
 
 ## Lo más buscado en general
 
@@ -62,15 +62,15 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | patatas al por mayor murcia | 27 | ❌ falta |
 | patata para freir nueva o vieja | 27 | ✅ |
 | mayorista de fruta en santander | 27 | ❌ falta |
+| patatas a la importancia | 26 | ✅ |
 | la patata para freir se puede cocer | 26 | ✅ |
 | como pelar una patata para freir | 26 | ✅ |
 | fruta de temporada ahora | 26 | ✅ |
-| patatas al horno | 25 | ✅ |
 | cuarta gama en ingles | 25 | ❌ falta |
+| patatas a lo pobre | 23 | ✅ |
 | patatas al por mayor madrid | 23 | ✅ |
 | qué fruta de temporada hay ahora | 22 | ✅ |
 | patata para freir cual es mejor | 21 | ✅ |
-| patatas a la importancia | 20 | ✅ |
 | patatas cuando se siembran | 20 | ✅ |
 | patatas al por mayor malaga | 20 | ❌ falta |
 | patata para freir cual es | 20 | ✅ |
@@ -78,6 +78,8 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | verdura de temporada octubre | 20 | ✅ |
 | frutas y verduras nito | 20 | ❌ falta |
 | mercamadrid donde esta | 20 | ❌ falta |
+| setas de sevilla | 20 | ❌ falta |
+| patatas al horno | 19 | ✅ |
 | patatas como conservar | 19 | ✅ |
 | patatas donde se dice | 19 | ✅ |
 | cual patata es mejor para freir | 19 | ✅ |
@@ -87,7 +89,6 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | proveedor de pulpas de fruta | 19 | ✅ |
 | frutas y verduras de temporada | 19 | ✅ |
 | champiñones al ajillo | 19 | ✅ |
-| legumbres en ingles | 19 | ❌ falta |
 | cuarta gama de alimentos | 19 | ✅ |
 | patatas cuanto tiempo de coccion | 18 | ✅ |
 | por qué las patatas se ponen verdes | 18 | ✅ |
@@ -95,15 +96,13 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | proveedor de patatas congeladas | 18 | ✅ |
 | patata roja para freir o cocer | 18 | ✅ |
 | ruedas de patata para freír mercadona | 18 | ❌ falta |
-| proveedor de fruta congelada | 18 | ✅ |
-| huevos rellenos navidad | 18 | ✅ |
-| setas de sevilla | 18 | ❌ falta |
-| setas de cardo | 18 | ✅ |
+| huevos rellenos navidad | 18 | ❌ falta |
+| legumbres en ingles | 18 | ❌ falta |
 | fruta de temporada octubre | 18 | ✅ |
 | cual es la verdura de temporada ahora | 18 | ✅ |
 | cuarta gama hosteleria | 18 | ✅ |
-| patatas a lo pobre | 17 | ✅ |
 | patatas fritas en freidora de aire | 17 | ✅ |
+| qué patatas son buenas para freír | 17 | ✅ |
 | patatas donde guardar | 17 | ✅ |
 | tipos de patatas fritas | 17 | ✅ |
 | tipos de patatas en españa | 17 | ✅ |
@@ -111,3 +110,4 @@ Sale de las sugerencias de Google al escribir (orden = lo más buscado; «puntos
 | tortillas de patatas al por mayor | 17 | ✅ |
 | patata para freir consum | 17 | ❌ falta |
 | fruta de la pasion | 17 | ❌ falta |
+| proveedor de fruta deshidratada | 17 | ❌ falta |
