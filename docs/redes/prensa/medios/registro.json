@@ -670,14 +670,19 @@
    "persona": "",
    "tema": "agro de Castilla y León (patata y hortaliza)",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-18",
+   "seguimientos": 1,
+   "proximo": "2027-01-11",
    "pide": "",
    "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
    "enviados": [
     {
      "fecha": "2026-12-04",
      "titulo": "Oferta de artículos (patata y hortaliza, del campo a las cocinas de Madrid y Segovia)"
+    },
+    {
+     "fecha": "2026-12-28",
+     "titulo": "Fruta y verdura fresca en las cocinas de Segovia en pleno invierno: frío, carretera y producto",
+     "archivo": "2026-12-22-agronews.md"
     }
    ]
   },
