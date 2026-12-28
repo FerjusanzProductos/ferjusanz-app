@@ -338,7 +338,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 ## Clientes que no se contactan (Fernando, 18/11/2026)
 - Las tareas comerciales (Comercial del día, Plan de la semana, Leads) **solo proponen clientes con `activo = true`**. Los inactivos no salen en «a quién llamo», «clientes a recuperar» ni «clientes que se enfrían».
-- **LA DEFINITIVA** (Nadamalu SLU, Alcobendas, código `DEFINITIVA`): **no contactar nunca**. Ya no se llama así y el nuevo dueño es **mal pagador**: dejó deuda, devolvió 2 recibos y hubo que cobrarle con datáfono. No volver a proponerla.
+- **LA DEFINITIVA** (Nadamalu SLU, Alcobendas, código `DEFINITIVA`): **no contactar nunca** para vender (para cobrar la deuda sí, cuando lo diga Tito, 28/12/2026: solo a mdiaz@masquepintxos.com). Ya no se llama así y el nuevo dueño es **mal pagador**: dejó deuda, devolvió 2 recibos y hubo que cobrarle con datáfono. No volver a proponerla.
 
 ## Gastos del reparto (Fernando, 18/11/2026)
 - Al **terminar el reparto**, el repartidor apunta si ha **repostado** (gasolina o gasóleo, cuántos euros y, si lo sabe, litros) o «No he repostado».
