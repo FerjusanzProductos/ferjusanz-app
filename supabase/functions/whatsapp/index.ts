@@ -78,9 +78,14 @@ async function clientePorTelefono(sb: SB, tel: string) {
   if (t.length < 9) return null;
   return (await clientes(sb)).find((c) => String(c.telefono || "").split(/[\/,;]| y /).some((p) => ultimos9(p) === t)) || null;
 }
+const nomCli = (c: { nombre_comercial?: string; nombre: string; codigo: string }) => `${c.nombre_comercial || c.nombre} (${c.codigo})`;
+// Tito 28/12/2026: «Frutería» encabezando la lista de Handyman salía como Frutería El Duende. Una palabra que solo dice qué es
+// el pedido («frutería», «pedido fruta», «bar») o charla («vale», «pues eso») no es el nombre de nadie.
+const GENERICAS = new Set(["pedido", "pedidos", "fruteria", "frutero", "frutas", "fruta", "verduras", "verdura", "para", "manana", "hoy", "gracias", "vale", "ok", "okey", "si", "no", "ya", "bien", "bueno", "pues", "eso", "venga", "perfecto", "hecho", "claro", "es", "son", "esto", "este", "ese", "pasado", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"]);
+const nombraAlguien = (t: string) => tokens(t).some((w) => !GENERICAS.has(w));
 // Devuelve el cliente si la coincidencia es clara; si no, null y las posibles para la nota.
 async function clientePorNombre(sb: SB, texto: string, pedidos: string[] = []) {
-  if (!norm(texto)) return { cliente: null, posibles: [] as string[] };
+  if (!nombraAlguien(texto) && !(await clientes(sb)).some((c) => puntuar(texto, c) >= 0.98)) return { cliente: null, posibles: [] as string[] };
   const res = (await clientes(sb)).map((c) => ({ c, p: puntuar(texto, c) * (c.activo === false ? 0.85 : 1) })).filter((x) => x.p >= 0.55).sort((x, y) => y.p - x.p).slice(0, 4);
   // Tito 3/12/2026 («¿quién suele pedir champiñón o seta?»): ante nombres parecidos, desempata Golden:
   // sube el que compra de verdad el último año y, más aún, el que suele llevar lo que pide.
@@ -90,10 +95,9 @@ async function clientePorNombre(sb: SB, texto: string, pedidos: string[] = []) {
   }
   res.sort((x, y) => y.p - x.p);
   const clara = res.length > 0 && res[0].p >= 0.9 && (res.length === 1 || res[0].p - res[1].p >= 0.12);
-  const nom = (c: typeof res[0]["c"]) => `${c.nombre_comercial || c.nombre} (${c.codigo})`;
   // Tito 2/12/2026: «ante la duda… que ponga que está en duda y ya se confirma después». Sin uno claro, se pone el más parecido marcado EN DUDA.
-  const duda = !clara && res.length ? `⚠️ CLIENTE EN DUDA: he puesto ${nom(res[0].c)}${res.length > 1 ? "; podría ser " + res.slice(1).map((x) => nom(x.c)).join(" o ") : ""}. Confírmalo.` : null;
-  return { cliente: clara ? res[0].c : res[0]?.c ?? null, duda, posibles: res.map((x) => nom(x.c)) };
+  const duda = !clara && res.length ? `⚠️ CLIENTE EN DUDA: he puesto ${nomCli(res[0].c)}${res.length > 1 ? "; podría ser " + res.slice(1).map((x) => nomCli(x.c)).join(" o ") : ""}. Confírmalo.` : null;
+  return { cliente: clara ? res[0].c : res[0]?.c ?? null, duda, posibles: res.map((x) => nomCli(x.c)) };
 }
 
 // ---------- Productos (para que la IA devuelva el producto_id) ----------
@@ -355,6 +359,75 @@ async function releer(sb: SB) {
   }
 }
 
+// ---------- «Es de Handyman» debajo del pedido ----------
+// Hora a la que se mandó el mensaje (no a la que se terminó de leer): así la nota va al pedido que tiene justo encima.
+const horaDe = (m: { timestamp?: string }) => new Date(Number(m.timestamp) > 0 ? Number(m.timestamp) * 1000 : Date.now()).toISOString();
+const COLS = "id,created_at,cliente_id,nota,lineas,texto_original,transcripcion,fecha_entrega,error";
+// deno-lint-ignore no-explicit-any
+async function ultimaTarjeta(sb: SB, tel: string, hasta: string, minutos: number): Promise<any> {
+  return (await sb.from("whatsapp_pedidos").select(COLS).eq("telefono", tel).eq("estado", "nuevo")
+    .gte("created_at", new Date(Date.parse(hasta) - minutos * 60000).toISOString()).lte("created_at", hasta).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle()).data;
+}
+// El pedido de justo encima puede estar aún leyéndose: si no hay ninguno, se espera hasta 60 s (Tito 8/12/2026, «Vicens»);
+// si ya hay uno, 20 s, por si el bueno es otro más nuevo (Tito 28/12/2026).
+// shortcut: si la IA tarda más de 20 s y hay otro pedido reciente, la nota va a ese; entonces, marcar los que se están leyendo.
+async function tarjetaDeEncima(sb: SB, tel: string, hasta: string, minutos: number) {
+  const espera = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
+  const primera = await ultimaTarjeta(sb, tel, hasta, minutos);
+  if (!primera) { for (let i = 0; i < 12; i++) { await espera(5); const t = await ultimaTarjeta(sb, tel, hasta, minutos); if (t) return t; } return null; }
+  await espera(20);
+  const t = await ultimaTarjeta(sb, tel, hasta, minutos);
+  return t && t.created_at >= primera.created_at ? t : null; // si la oficina ya la revisó, no saltar a otra más vieja
+}
+// El cliente que dice una nota: tal cual o quitando lo que sobra («Es de Handyman», «Para Handyman mañana»).
+// «exacto»: dice el nombre, alias o código enteros; solo así cambia a un cliente puesto en duda («Dani» no es O'Refugio de Daniel).
+async function clientePorNota(sb: SB, texto: string) {
+  const limpio = norm(texto).split(" ").filter((w) => !GENERICAS.has(w)).join(" ").replace(/^((de|del|el|la|los|las) )+/, "");
+  for (const t of [texto, limpio]) { const r = await clientePorNombre(sb, t); if (r.cliente && !r.duda && puntuar(t, r.cliente) >= 0.95) return { ...r, exacto: true }; }
+  const r = await clientePorNombre(sb, texto);
+  return { ...(r.cliente ? r : await clientePorNombre(sb, limpio)), exacto: false };
+}
+// Guarda los cambios solo si nadie ha tocado la tarjeta mientras la IA leía; si la han tocado, se calculan otra vez con lo nuevo.
+// deno-lint-ignore no-explicit-any
+async function cambiarTarjeta(sb: SB, id: number, calcular: (p: any) => Promise<Record<string, unknown>>) {
+  const leer = async () => (await sb.from("whatsapp_pedidos").select(COLS).eq("id", id).eq("estado", "nuevo").maybeSingle()).data;
+  let p = await leer();
+  for (let i = 0; i < 3 && p; i++) {
+    const cambios = await calcular(p), ahora = await leer();
+    if (JSON.stringify(ahora) !== JSON.stringify(p)) { p = ahora; continue; }
+    const { error } = await sb.from("whatsapp_pedidos").update(cambios).eq("id", id).eq("estado", "nuevo");
+    if (error) throw error;
+    return;
+  }
+  console.error("tarjeta sin cambiar: ya revisada o cambiando", id);
+}
+// ¿El cliente que tiene la tarjeta lo puso la app dudando? Si alguien lo cambió a mano, ya no coincide con el de la duda.
+// deno-lint-ignore no-explicit-any
+async function sigueEnDuda(sb: SB, p: any) {
+  const c = p?.cliente_id && (await clientes(sb)).find((x) => x.id === p.cliente_id);
+  return !!c && String(p.nota || "").includes(`CLIENTE EN DUDA: he puesto ${nomCli(c)}`);
+}
+// Cambios para poner en la tarjeta «p» el cliente que se ha dicho después: fuera la duda y lo adivinado con el Golden del otro
+// (lo corregido a mano en la app se queda).
+// deno-lint-ignore no-explicit-any
+async function ponerCliente(sb: SB, p: any, cliente: any, dicho: string, duda?: string | null) {
+  const sobra = ["⚠️ CLIENTE EN DUDA", "Puede ser de (por", "¿Qué cliente es?", "No encuentro el cliente «"];
+  const otro = p.cliente_id !== cliente.id, vieja = String(p.nota || "");
+  if (otro) sobra.push("🧠 Según lo que compra en Golden");
+  const nota = vieja.split("\n").filter((l) => !sobra.some((x) => l.startsWith(x))).join("\n");
+  let lineas: Linea[] = Array.isArray(p.lineas) ? p.lineas : [], extra: string | null = null;
+  if (otro) {
+    if (p.cliente_id) {
+      const quedan = lineas.filter((l) => l.dijo !== "lo de siempre");
+      if (quedan.length < lineas.length) extra = "⚠️ Pidió «lo de siempre»: quitado lo del cliente que estaba en duda, revisa las líneas.";
+      lineas = quedan.map((l) => l.dijo && vieja.includes(`${l.dijo} → ${l.producto}`) ? { ...l, producto: l.dijo, producto_id: null, dijo: undefined } : l);
+    }
+    try { const af = await afinar(sb, cliente, lineas, p.texto_original || p.transcripcion, new Set((await productos(sb)).map((x) => x.id)));
+      if (af) { lineas = af.lineas; extra = [extra, af.nota].filter(Boolean).join("\n"); } } catch (e) { console.error("afinar", e); }
+  }
+  return { cliente_id: cliente.id, cliente_texto: dicho.slice(0, 200), lineas, nota: [duda, nota, extra].filter(Boolean).join("\n").slice(0, 2000) };
+}
+
 // ---------- Un mensaje ----------
 // deno-lint-ignore no-explicit-any
 async function procesar(sb: SB, m: any, nombre: string) {
@@ -372,21 +445,18 @@ async function procesar(sb: SB, m: any, nombre: string) {
     if (!texto) return "casa";
     // Corto y sin saltos de línea = nota para el último pedido; si no, es un pedido escrito a mano (abajo).
     const corto = texto.length <= 60 && !texto.includes("\n");
-    const ultimo = async () => (await sb.from("whatsapp_pedidos").select("id,cliente_id,nota,lineas,texto_original,transcripcion").eq("telefono", tel).eq("estado", "nuevo").gte("created_at", new Date(Date.now() - 15 * 60000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle()).data;
-    let ult = await ultimo();
-    // Tito 8/12/2026: reenvió una lista a las 18:11 y escribió «Vicens» a las 18:12; la IA aún leía la lista (tarjeta a las 18:12:21)
-    // y la nota se perdió. Si acaba de reenviar algo que aún se está leyendo, se espera hasta un minuto a su tarjeta.
-    // shortcut: no se sabe si hay algo leyéndose, así que toda nota corta sin tarjeta espera hasta 60 s (se contesta a 360dialog antes).
-    if (!ult && corto) for (let i = 0; i < 12 && !ult; i++) { await new Promise((r) => setTimeout(r, 5000)); ult = await ultimo(); }
+    // Tito 8/12/2026: reenvió una lista y escribió «Vicens» debajo; la IA aún la leía y la nota se perdió: se espera a su tarjeta.
+    let ult = corto ? await tarjetaDeEncima(sb, tel, horaDe(m), 15) : null;
+    if (!ult && corto) ult = await ultimaTarjeta(sb, tel, new Date().toISOString(), 2); // escribió el nombre antes de reenviar la lista
     // Tito 2/12/2026: «Para mañana Bar Salónica: 2 s agria…» escrito a mano no entraba. Sin pedido reciente o si es largo, sigue como pedido de la casa.
-    if (ult && corto) {
-    const cambios: Record<string, unknown> = { nota: [ult.nota, "Nota de la casa: " + texto].filter(Boolean).join("\n").slice(0, 2000) };
-    if (!ult.cliente_id) { const r = await clientePorNombre(sb, texto); if (r.cliente) { cambios.cliente_id = r.cliente.id; cambios.cliente_texto = texto.slice(0, 200);
-      if (r.duda) cambios.nota = [r.duda, cambios.nota].join("\n").slice(0, 2000);
-      try { const af = await afinar(sb, r.cliente, Array.isArray(ult.lineas) ? ult.lineas : [], ult.texto_original || ult.transcripcion, new Set((await productos(sb)).map((p) => p.id)));
-        if (af) { cambios.lineas = af.lineas; cambios.nota = [cambios.nota, af.nota].join("\n").slice(0, 2000); } } catch (e) { console.error("afinar", e); } } }
-    await sb.from("whatsapp_pedidos").update(cambios).eq("id", ult.id);
-    return "nota";
+    if (ult) {
+      const r = await clientePorNota(sb, texto);
+      await cambiarTarjeta(sb, ult.id, async (p) => {
+        const nota = [p.nota, "Nota de la casa: " + texto].filter(Boolean).join("\n");
+        // Sin cliente: vale el más parecido (marcado en duda). Con uno puesto en duda: solo lo cambia un nombre claro. Con uno seguro: no se toca.
+        return r.cliente && (p.cliente_id ? r.exacto && await sigueEnDuda(sb, p) : true) ? await ponerCliente(sb, { ...p, nota }, r.cliente, texto, r.duda) : { nota: nota.slice(0, 2000) };
+      });
+      return "nota";
     }
   }
   const escritoCasa = casa && !reenviado; // pedido de un cliente escrito a mano por la casa
@@ -432,7 +502,10 @@ async function procesar(sb: SB, m: any, nombre: string) {
   }
 
   let cliente = cli, nota = ia?.nota || null, enDuda = false;
-  const cliTexto = ia?.cliente ? String(ia.cliente).slice(0, 200) : null;
+  // «Las Tejas y se le deben 5 kilos…»: el nombre va delante, aunque la IA no lo vea.
+  const delante = casa && reenviado && texto && !texto.includes("\n") ? texto.match(/^(.+?)\s+(?:y\s+)?se l[ea]s? deben?\b/i)?.[1] : null;
+  const seLeDebe = delante && (await clientePorNota(sb, delante)).exacto ? delante : null; // «también se le deben…» no nombra a nadie
+  const cliTexto = ia?.cliente || seLeDebe ? String(ia?.cliente || seLeDebe).slice(0, 200) : null;
   if (!cliente && cliTexto) {
     const r = await clientePorNombre(sb, cliTexto, (Array.isArray(ia?.lineas) ? ia.lineas : []).map((l: { producto_id?: string }) => l?.producto_id).filter(Boolean));
     cliente = r.cliente;
@@ -441,6 +514,21 @@ async function procesar(sb: SB, m: any, nombre: string) {
   }
   const ids = new Set((await productos(sb)).map((p) => p.id));
   let lineas = aLineas(ia, ids);
+  // Lo mismo, pero reenviado: «Las Tejas» o «Las Tejas y se le deben 5 kilos…» justo debajo de una lista sin nombre es de esa lista.
+  if (casa && reenviado && tipo === "text" && texto && !texto.includes("\n") && cliente && !enDuda && (seLeDebe || !lineas.length && tokens(texto).length <= 4)) {
+    const encima = await tarjetaDeEncima(sb, tel, horaDe(m), 10);
+    if (encima && (!encima.cliente_id || await sigueEnDuda(sb, encima))) {
+      await cambiarTarjeta(sb, encima.id, async (p) => {
+        const nota = [p.nota, "Nota de la casa: " + texto].filter(Boolean).join("\n");
+        if (p.cliente_id && !(await sigueEnDuda(sb, p))) return { nota: nota.slice(0, 2000) };
+        // Con «error» está sin leer: no se le suman líneas, que si no releer() ya no la coge (lo que se debe queda en la nota).
+        const c = await ponerCliente(sb, { ...p, nota, lineas: p.error ? p.lineas : [...(p.lineas || []), ...lineas], texto_original: [p.texto_original || p.transcripcion, texto].filter(Boolean).join("\n") }, cliente, cliTexto || texto);
+        return /^\d{4}-\d{2}-\d{2}$/.test(String(ia?.fecha_entrega || "")) ? { ...c, fecha_entrega: ia.fecha_entrega } : c;
+      });
+      await sb.from("whatsapp_mensajes").insert({ telefono: tel, nombre_contacto: nombre || null, cliente_id: cliente.id, direccion: "entra", texto: texto.slice(0, 4000), tipo, wa_id: m.id });
+      return "nota";
+    }
+  }
   if (cliente?.codigo && (lineas.length || ia?.es_pedido)) {
     try { const af = await afinar(sb, cliente, lineas, texto || ia?.transcripcion || null, ids); if (af) { lineas = af.lineas; nota = [nota, af.nota].filter(Boolean).join("\n"); if (ia) ia.nota = [ia.nota, af.nota].filter(Boolean).join("\n"); } }
     catch (e) { console.error("afinar", e); }
@@ -474,7 +562,7 @@ async function procesar(sb: SB, m: any, nombre: string) {
     return "añadido";
   }
   const { error: e2 } = await sb.from("whatsapp_pedidos").insert({
-    wa_id: m.id, medio_id: tipo !== "text" ? m[m.type]?.id || null : null, telefono: tel, nombre_contacto: nombre || null, reenviado: casa, cliente_id: cliente?.id || null, cliente_texto: cliTexto,
+    created_at: horaDe(m), wa_id: m.id, medio_id: tipo !== "text" ? m[m.type]?.id || null : null, telefono: tel, nombre_contacto: nombre || null, reenviado: casa, cliente_id: cliente?.id || null, cliente_texto: cliTexto,
     fecha_entrega: fecha || (ia?.es_pedido || listaCasa ? siguienteReparto() : null), lineas, tipo, texto_original: texto ? texto.slice(0, 4000) : null, transcripcion: ia?.transcripcion ? String(ia.transcripcion).slice(0, 4000) : null,
     nota: nota ? String(nota).slice(0, 2000) : (ia ? null : m.adjunto ? "Sin leer: abre el PDF en el Gmail de facturas y apúntalo a mano." : "Sin leer: mira el mensaje original."), error: error ? error.slice(0, 500) : null,
   });
