@@ -693,14 +693,19 @@
    "persona": "",
    "tema": "agricultura técnica",
    "estado": "sin_respuesta",
-   "seguimientos": 0,
-   "proximo": "2026-12-18",
+   "seguimientos": 1,
+   "proximo": "2027-01-11",
    "pide": "",
    "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
    "enviados": [
     {
      "fecha": "2026-12-04",
      "titulo": "Oferta de artículos técnicos (calibres, comprobar la patata, productos de cada campaña)"
+    },
+    {
+     "fecha": "2026-12-28",
+     "titulo": "Cómo leer la etiqueta de una caja de fruta y verdura: origen, categoría, calibre y variedad",
+     "archivo": "2026-12-22-infoagro.md"
     }
    ]
   }
