@@ -322,8 +322,8 @@
    "persona": "",
    "tema": "alimentación e industria",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-21",
+   "seguimientos": 2,
+   "proximo": "2027-01-11",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -335,6 +335,11 @@
      "fecha": "2026-12-07",
      "titulo": "Setas y champiñón en invierno: cómo cuidar el producto más delicado entre el mercado y la cocina",
      "archivo": "medios/2026-12-07-revista-alimentaria.md"
+    },
+    {
+     "fecha": "2026-12-28",
+     "titulo": "La recepción de fruta y verdura en la cocina: qué revisar cuando llega el pedido",
+     "archivo": "2026-12-22-revista-alimentaria.md"
     }
    ]
   },
