@@ -10,6 +10,8 @@ Solo toca la web (`web/`). **Nunca**: la app, la base de datos (solo leer), prec
 - `git fetch https://gitlab.com/ferjusanz-productos/ferjusanz-app.git main && git checkout -B main FETCH_HEAD` (GitLab es el maestro).
 - Leer `web/LEEME.md` (datos de la empresa que se pueden decir) y `web/DIARIO.md` (lo publicado antes, para no repetir).
 
+- **Ofertas de la semana**: `NODE_USE_ENV_PROXY=1 node web/ofertas-de-la-app.cjs` (copia a `web/ofertas.json` las vigentes de la app, que se renuevan solas cada semana; Tito, 28/12/2026). Siempre antes de `node web/construir.cjs`, y guardar el cambio con lo demás. Si falla, seguir y decirlo en el resumen.
+
 ## 1. Fotos nuevas de Fernando (carpeta de Drive)
 - Carpeta **«Fotos web Ferjusanz»**, id `1Tw_KfgeWrbSAZjgQ9BE6jVfq-AkW7V27` (conector Google Drive):
   `search_files` con `parentId = '1Tw_KfgeWrbSAZjgQ9BE6jVfq-AkW7V27' and mimeType contains 'image/'`.

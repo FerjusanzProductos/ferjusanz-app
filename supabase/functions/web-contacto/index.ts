@@ -29,9 +29,11 @@ export const tipoDe = (t: string) => (TIPOS.find(([, r]) => r.test(t.toLowerCase
 
 // Filtro de spam (Tito, 02/12/2026, tras «Robertves (AliExpress)» en galés con teléfono falso): se descarta en silencio
 // si el teléfono escrito no es español o si el mensaje no parece español (ni tildes/ñ/¿¡ ni ninguna palabra corriente).
-const ES = /[áéíóúñ¿¡]|\b(hola|buen[oa]s?|de|del|la|las|el|los|que|en|y|para|por|con|un[ao]?|me|mi|nos|os|se|es|son|sois|soy|tengo|tenemos|quiero|queremos|quisiera|necesito|necesitamos|precios?|tarifas?|pedidos?|presupuesto|informaci[oó]n|gracias|llam[ae]\w*|contact\w*|restaurante|bar|colegio|fruta\w*|verdura\w*|patatas?|huevos?|saludos|favor|sí|si|no)\b/i;
+const ES = /[áéíóúñ¿¡]|\b(hola|buen[oa]s?|de|del|la|las|el|los|que|en|y|para|por|con|un[ao]?|mi|nos|os|se|es|son|sois|soy|tengo|tenemos|quiero|queremos|quisiera|necesito|necesitamos|precios?|tarifas?|pedidos?|presupuesto|informaci[oó]n|gracias|llam[ae]\w*|contact[aeo]\w*|restaurante|bar|colegio|fruta\w*|verdura\w*|patatas?|huevos?|tomates?|cebollas?|naranjas?|limon\w*|kilos?|kg|cajas?|sacos?|interesa\w*|comedor|residencia|saludos|favor|sí|si)\b/i;
 export const telEspanol = (t: string) => { const d = t.replace(/\D/g, "").replace(/^(0034|34)(?=\d{9}$)/, ""); return /^[6789]\d{8}$/.test(d); };
-export const esSpam = (_telefono: string, mensaje: string) => !ES.test(mensaje);
+// Las direcciones de internet no cuentan (28/12/2026): «ferjusanz-frutas-verduras.es» colaba los correos en inglés de Vantovo por «frutas», «verduras» y «es».
+const DIRECCION = /https?:\/\/\S+|\b(?:[\w-]+\.)+(?:es|com|net|org|ph|io)\b\S*/gi;
+export const esSpam = (_telefono: string, mensaje: string) => !ES.test(mensaje.replace(DIRECCION, " "));
 
 // Límites (auditoría 16/11/2026): las notas que ya tenía el contacto NUNCA se recortan; como mucho 3 mensajes de la web
 // por contacto y día, y 30 contactos nuevos de la web al día. Pasado el límite no se apunta ni se manda correo (devuelve false).
