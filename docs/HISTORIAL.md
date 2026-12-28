@@ -1255,3 +1255,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - 23/12/2026 · Captación automática: por reinicios la tanda de la mañana no salió; a las 16:45 se mandaron los 5 seguimientos pendientes de ayer (Albertia Moratalaz, Salus Ríos Rosas, Muchos Peques, Mi Pequeña Granja, Aloha). Sin nuevos. Revisión de respuestas: nada.
 
 - 24/12/2026 · Captación automática: no salió nada (reinicio por la mañana). No se manda por la tarde de Nochebuena; los 6 seguimientos (DOMO, Alba, El Sitio de Tu Recreo, Cangurito, Chamberines, Urrechu) pasan al próximo día laborable. Revisión de respuestas: nada.
+
+- 28/12/2026 · Captación automática: 6 seguimientos finales (DOMO, Escuela Infantil Alba, El Sitio de Tu Recreo, Cangurito, Chamberines, Urrechu), entre 09:40 y 11:03 por reinicios. Sin nuevos (vacaciones de Navidad).
