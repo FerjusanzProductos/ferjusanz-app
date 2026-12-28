@@ -730,3 +730,7 @@ body {
 #lista-ofertas { scroll-margin-top: 170px; }
 #lista-ofertas [hidden] { display: none !important; }
 .lo-ok { display: grid; gap: 14px; justify-items: start; }
+
+/* Tablas dentro de las guías */
+main table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+main th, main td { padding: 10px 8px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
