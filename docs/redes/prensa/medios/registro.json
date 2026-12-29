@@ -51,7 +51,7 @@
    "tema": "distribución alimentaria y supermercados",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-28",
+   "proximo": "2027-01-05",
    "pide": "",
    "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
    "enviados": [
@@ -75,6 +75,11 @@
      "fecha": "2026-12-21",
      "titulo": "Las frutas y verduras que ganan protagonismo en el lineal en invierno",
      "archivo": "2026-12-17-financial-food.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "La mandarina en el lineal de invierno: cómo exponerla para que se venda y no se convierta en merma",
+     "archivo": "2026-12-29-financial-food.md"
     }
    ]
   },
