@@ -11,6 +11,9 @@ assert (p_ahora, p_nos) == (529.10, 461.32), (p_ahora, p_nos)
 esc = {'Cada semana': SEMANAS, 'Cada dos semanas': SEMANAS // 2}
 c = {'pedido_ahora': p_ahora, 'pedido_nos': p_nos, 'ahorro_pedido': round(p_ahora - p_nos, 2), 'semanas': SEMANAS,
      'escenarios': {k: {'pedidos': n, 'ahora': round(p_ahora * n, 2), 'nos': round(p_nos * n, 2), 'ahorro': round((p_ahora - p_nos) * n, 2)} for k, n in esc.items()}}
+extra = round(COLEGIOS * kg['Mandarina'] * (nos['Mandarina'] - 1.60), 2)  # mandarina desde 1,60
+c['ahorro_pedido_160'] = round(c['ahorro_pedido'] + extra, 2)
+for k, v in c['escenarios'].items(): v['ahorro_160'] = round(c['ahorro_pedido_160'] * v['pedidos'], 2)
 json.dump(c, open(D + 'cifras-frecuencia.json', 'w'), ensure_ascii=False, indent=1)
 def eur(x): return f"{x:,.0f} €".replace(',', '.')
 fig, ax = plt.subplots(figsize=(8, 4.2), dpi=200)

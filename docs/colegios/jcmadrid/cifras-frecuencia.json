@@ -8,13 +8,16 @@
    "pedidos": 22,
    "ahora": 11640.2,
    "nos": 10149.04,
-   "ahorro": 1491.16
+   "ahorro": 1491.16,
+   "ahorro_160": 1926.32
   },
   "Cada dos semanas": {
    "pedidos": 11,
    "ahora": 5820.1,
    "nos": 5074.52,
-   "ahorro": 745.58
+   "ahorro": 745.58,
+   "ahorro_160": 963.16
   }
- }
+ },
+ "ahorro_pedido_160": 87.56
 }
