@@ -182,6 +182,8 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 
 ## Qué debe un cliente (Tito, 09/12/2026)
 - A muchos clientes se les factura **una vez al mes, a final de mes**. Lo que **debe** es lo de las **facturas pendientes** (p. ej. Las Tejas: 275,17 € de noviembre). Los albaranes del mes en curso aún sin facturar son normales: se enseñan aparte y **no se suman** a lo que debe.
+- **Albaranes sin facturar y sin cobrar** (Tito, 29/12/2026, por La Barrica): los que en Golden van «pendiente» (11) y no tienen ningún cobro anotado salen en un recuadro amarillo del estado de cuenta (su página, ficha, PDF y Excel), aparte de las facturas. El total sumado con las facturas sale **solo en la ficha** (oficina). Los «contado» (00) no se cuentan como deuda; los azules, solo si consta «lo debe».
+- **La Barrica (BARR)** (Tito, 29/12/2026): no tiene fecha fija de pago; deja acumular y paga de golpe (p. ej. 1.000 €), **siempre con tarjeta, en el datáfono** al llevarle el pedido.
 - Si paga un albarán al entregar otro, se apunta en el albarán (Golden «a cuenta» u observación) y la app lo descuenta de su factura.
 
 ## Envío del albarán al cliente (desde 10/11/2026)
