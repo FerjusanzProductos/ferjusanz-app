@@ -734,3 +734,6 @@ body {
 /* Tablas dentro de las guías */
 main table { width: 100%; border-collapse: collapse; margin: 16px 0; }
 main th, main td { padding: 10px 8px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
+.video-vertical { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; margin: 0 auto 20px; background: var(--tinta); border-radius: calc(var(--radio) - 6px); }
+.video-en-texto { margin: 28px 0; text-align: center; }
+.video-en-texto .video-vertical { max-width: 300px; margin-bottom: 10px; }

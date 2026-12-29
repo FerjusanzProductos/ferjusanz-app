@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/patatas-variedades-y-usos-en-la-cocina/</loc><lastmod>2025-06-18</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/la-sostenibilidad-en-la-distribucion-de-frutas-y-hortalizas/</loc><lastmod>2025-05-14</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/frutas-tropicales-propiedades-y-beneficios-para-la-salud/</loc><lastmod>2025-04-11</lastmod></url>
@@ -47,7 +47,7 @@
 <url><loc>https://www.ferjusanz-frutas-verduras.es/mayorista-de-frutas-y-verduras-para-colectividades-madrid/</loc><lastmod>2019-10-10</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-verduras-madrid/</loc><lastmod>2019-10-10</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/</loc><lastmod>2019-10-10</lastmod></url>
-<url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-patatas-en-madrid/</loc><lastmod>2019-10-10</lastmod></url>
+<url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-patatas-en-madrid/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-legumbres-madrid/</loc><lastmod>2019-10-10</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-hortalizas-madrid/</loc><lastmod>2019-10-10</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/distribucion-y-venta-de-frutas-madrid/</loc><lastmod>2019-10-10</lastmod></url>
@@ -75,7 +75,7 @@
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/</loc><lastmod>2026-11-26</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/proveedor-fruta-colegios-residencias-madrid/</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/patatas-rojas-para-que-sirven-variedades/</loc><lastmod>2026-11-28</lastmod></url>
-<url><loc>https://www.ferjusanz-frutas-verduras.es/blog/patata-agria-usos-freir/</loc><lastmod>2026-11-28</lastmod></url>
+<url><loc>https://www.ferjusanz-frutas-verduras.es/blog/patata-agria-usos-freir/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/fruta-comedor-escolar-calibre-24-26/</loc><lastmod>2026-11-28</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/que-no-meter-en-la-camara-restaurante/</loc><lastmod>2026-11-28</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/blog/aguacate-para-restaurantes-madrid/</loc><lastmod>2026-11-28</lastmod></url>
@@ -143,6 +143,7 @@
 <url><loc>https://www.ferjusanz-frutas-verduras.es/zonas-de-reparto/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/lista-de-ofertas/</loc><lastmod>2026-12-02</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/calcular-tarifa/</loc><lastmod>2026-11-26</lastmod></url>
+<url><loc>https://www.ferjusanz-frutas-verduras.es/videos/patata-agria-para-freir/</loc><lastmod>2026-12-29</lastmod><video:video><video:thumbnail_loc>https://www.ferjusanz-frutas-verduras.es/fotos/2026/12/novedad-2026-12-29-video-patata-agria-para-freir.jpg</video:thumbnail_loc><video:title>Patata agria para freír: cómo es por dentro</video:title><video:description>Vídeo de 15 segundos: pelamos y abrimos una patata agria para ver la carne, amarilla y sin manchas. Patata para freír, para hostelería en Madrid.</video:description><video:content_loc>https://www.ferjusanz-frutas-verduras.es/fotos/2026/12/novedad-2026-12-29-video-patata-agria-para-freir.mp4</video:content_loc><video:duration>15</video:duration><video:publication_date>2026-12-29T14:45:00+01:00</video:publication_date></video:video></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/novedades/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/aviso-legal/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://www.ferjusanz-frutas-verduras.es/politica-de-privacidad/</loc><lastmod>2026-12-29</lastmod></url>

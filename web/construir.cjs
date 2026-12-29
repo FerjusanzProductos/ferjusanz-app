@@ -246,7 +246,7 @@ const tarjetaArticulo = a => `<a class="articulo" href="${a.path}">
 
 const tarjetaNovedad = n => `<figure class="novedad">
   ${n.video ? `<video src="${n.video}" poster="${n.foto}" controls playsinline preload="none" width="720" height="1280" aria-label="${esc(n.alt || n.titulo)}"></video>` : `<img src="${n.foto}" alt="${esc(n.alt || n.titulo)}" loading="lazy" width="600" height="600">`}
-  <figcaption><time datetime="${n.fecha}">${fecha(n.fecha)}</time><strong>${esc(n.titulo)}</strong>${n.texto ? `<span>${esc(n.texto)}</span>` : ''}</figcaption>
+  <figcaption><time datetime="${n.fecha}">${fecha(n.fecha)}</time><strong>${n.enlace ? `<a href="${n.enlace}">${esc(n.titulo)}</a>` : esc(n.titulo)}</strong>${n.texto ? `<span>${esc(n.texto)}</span>` : ''}</figcaption>
 </figure>`;
 
 const miga = (ruta, nombre, padre) => {
@@ -866,6 +866,44 @@ function paginaNovedades() {
   return plantilla({ ruta: '/novedades/', titulo: 'Novedades del almacén | Ferjusanz', descripcion: 'Fotos y novedades de fruta, verdura y patatas de temporada desde el almacén de Ferjusanz en Madrid.', cuerpo, datos: [m.datos] });
 }
 
+// Vídeos con página propia (29/12/2026): Google solo enseña un vídeo en sus resultados si tiene una página dedicada, con sus datos (VideoObject) y en el mapa del sitio.
+// «en»: páginas donde también sale, delante del <h2> indicado.
+const VIDEOS = [{
+  ruta: '/videos/patata-agria-para-freir/', archivo: '/fotos/2026/12/novedad-2026-12-29-video-patata-agria-para-freir', fecha: '2026-12-29T14:45:00+01:00', segundos: 15,
+  titulo: 'Patata agria para freír: cómo es por dentro',
+  descripcion: 'Vídeo de 15 segundos: pelamos y abrimos una patata agria para ver la carne, amarilla y sin manchas. Patata para freír, para hostelería en Madrid.',
+  html: `<h2>Qué se ve en el vídeo</h2>
+<ol><li>Miramos la patata por fuera.</li><li>La pelamos un poco y la cortamos por la mitad.</li><li>Enseñamos las dos mitades: carne amarilla y sin manchas.</li></ol>
+<p>Comprobamos el género a diario.</p>
+<h2>Por qué la agria es buena para freír</h2>
+<p>Tiene mucho almidón y poca agua: se dora por fuera y queda seca por dentro. Sirve para bastón, gajo, bravas, paja y chips. Lo contamos con más detalle en la guía de <a href="/blog/patata-agria-usos-freir/">usos de la patata agria</a>.</p>
+<h2>Patata agria para su negocio</h2>
+<p>La servimos por sacos a bares, restaurantes y colectividades de Madrid y Segovia. Vea la página de <a href="/distribucion-y-venta-de-patatas-en-madrid/">mayorista de patatas</a> o, si no quiere pelar, la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada y cortada</a>.</p>`,
+  en: { '/blog/patata-agria-usos-freir/': '<h2>Cómo es la patata Agria</h2>', '/distribucion-y-venta-de-patatas-en-madrid/': '<h2>Patata pelada y cortada para hostelería</h2>' },
+}];
+const reproductor = (v, carga) => `<video class="video-vertical" src="${v.archivo}.mp4" poster="${v.archivo}.jpg" controls playsinline preload="${carga}" width="720" height="1280" aria-label="Vídeo: ${esc(v.titulo)}"></video>`;
+function conVideo(ruta, html) {
+  for (const v of VIDEOS) {
+    const h2 = v.en[ruta];
+    if (!h2) continue;
+    if (!html.includes(h2)) throw new Error(`Vídeo: no encuentro «${h2}» en ${ruta}`);
+    html = html.replace(h2, () => `<figure class="video-en-texto">${reproductor(v, 'none')}<figcaption><a href="${v.ruta}">${esc(v.titulo)}</a></figcaption></figure>\n${h2}`);
+  }
+  return html;
+}
+function paginaVideo(v) {
+  const m = miga(v.ruta, v.titulo, ['/novedades/', 'Novedades']);
+  const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}<h1>${esc(v.titulo)}</h1>
+  ${reproductor(v, 'metadata')}
+  <p class="meta"><time datetime="${v.fecha.slice(0, 10)}">${fecha(v.fecha)}</time> · Ferjusanz</p>
+  <div class="texto"><p>${esc(v.descripcion)}</p>${v.html}</div>
+  <aside class="nota"><strong>¿Quiere precio de la patata agria?</strong>${botonesWA('Hola, he visto el vídeo de la patata agria y quería precio.')}</aside></div></section>`;
+  return plantilla({ ruta: v.ruta, titulo: `${v.titulo} | Ferjusanz`, descripcion: v.descripcion, imagen: v.archivo + '.jpg', cuerpo, datos: [m.datos, {
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: v.titulo, description: v.descripcion, thumbnailUrl: [`${DOMINIO}${v.archivo}.jpg`],
+    uploadDate: v.fecha, duration: `PT${v.segundos}S`, contentUrl: `${DOMINIO}${v.archivo}.mp4`, inLanguage: 'es', publisher: { '@id': DOMINIO + '/#empresa' } }] });
+}
+const videoMapa = ruta => VIDEOS.filter(v => v.ruta === ruta).map(v => `<video:video><video:thumbnail_loc>${DOMINIO}${v.archivo}.jpg</video:thumbnail_loc><video:title>${esc(v.titulo)}</video:title><video:description>${esc(v.descripcion)}</video:description><video:content_loc>${DOMINIO}${v.archivo}.mp4</video:content_loc><video:duration>${v.segundos}</video:duration><video:publication_date>${v.fecha}</video:publication_date></video:video>`).join('');
+
 function paginaLegal(ruta, titulo, html) {
   const m = miga(ruta, titulo);
   const cuerpo = `<section class="bloque"><div class="envoltura lectura">${m.html}<h1>${titulo}</h1><div class="texto">${html}</div></div></section>`;
@@ -1302,8 +1340,8 @@ for (const p of [...paginas, ...NUEVAS]) {
   else if (fam && p.path.startsWith('/productos/')) html = paginaFamilia(p, fam, p.html);
   else html = paginaTexto(p, { ...(fam ? { foto: fam.foto, padre: ['/productos/', 'Productos'] } : { foto: p.foto }),
     despues: p.path === PELADA || fam?.id === 'cuarta' ? bloquePeladas() : '' });
-  escribir(p.path, html);
-  sitemap.push([p.path, (p.modified || p.date || '').slice(0, 10)]);
+  escribir(p.path, conVideo(p.path, html));
+  sitemap.push([p.path, [p.modified || p.date || '', ...VIDEOS.filter(v => v.en[p.path]).map(v => v.fecha)].sort().pop().slice(0, 10)]);
 }
 escribir('/buscar/', paginaBuscar());
 escribir('/tarjeta/', tarjeta());
@@ -1314,6 +1352,7 @@ sitemap.push([TARIFA, '2026-11-26']);
 escribir('/super9/', super9()); // tarjeta de socios, fuera del mapa del sitio
 fs.writeFileSync(path.join(DIR, 'ofertas-privada.generado.html'), ofertasPrivada()); // fuera de public/: solo con la clave
 escribir('/novedades/', paginaNovedades());
+for (const v of VIDEOS) { escribir(v.ruta, paginaVideo(v)); sitemap.push([v.ruta, v.fecha.slice(0, 10)]); }
 sitemap.push(['/novedades/', (ultimasNovedades[0]?.fecha || '').slice(0, 10)]);
 for (const [ruta, titulo, html] of LEGALES) { escribir(ruta, paginaLegal(ruta, titulo, html)); sitemap.push([ruta, '']); }
 
@@ -1323,8 +1362,8 @@ fs.writeFileSync(path.join(OUT, '404.html'), plantilla({ ruta: '/404', titulo: '
 // Mapa del sitio para Google, con la fecha de cada página.
 const hoy = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemap.map(([r, d]) => `<url><loc>${DOMINIO}${r}</loc><lastmod>${r === '/' ? hoy : d || hoy}</lastmod></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${sitemap.map(([r, d]) => `<url><loc>${DOMINIO}${r}</loc><lastmod>${r === '/' ? hoy : d || hoy}</lastmod>${videoMapa(r)}</url>`).join('\n')}
 </urlset>
 `);
 
