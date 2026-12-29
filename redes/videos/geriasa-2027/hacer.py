@@ -70,8 +70,8 @@ def sube(id, i, y, t_, d=1.6): JS.append(f'tl.to("#{id}-{i}",{{y:{-y * k:.0f},du
 def entra_movil(id, a): JS.append(f'tl.from("#{id}",{{y:{H},duration:.8,ease:"power3.out"}},{a + .1:.2f});'); entra(f'#{id}-ej', a + .8, 'y:14')
 
 # 1 · saludo
-escena('01', f'<img class="fondo" id="cam" src="img/camion.jpg" alt=""><div class="velo"></div><div class="portada"><img id="l1" src="img/logo-oscuro.png" alt="Ferjusanz"><h1 id="h1">Para el equipo<br>de Geriasa</h1><p id="p1">Cómo queremos trabajar con vosotros en 2027</p></div>', 'oscura')
-JS.append(f'tl.fromTo("#cam",{{scale:1.12}},{{scale:1,duration:{E["01"][1]},ease:"none"}},0);')
+escena('01', f'<div class="camion"><img id="cam" src="img/camion.jpg" alt=""></div><div class="portada"><img id="l1" src="img/logo-oscuro.png" alt="Ferjusanz"><h1 id="h1">Para el equipo<br>de Geriasa</h1><p id="p1">Cómo queremos trabajar con vosotros en 2027</p></div>', 'oscura')
+JS.append(f'tl.fromTo("#cam",{{scale:1}},{{scale:1.05,duration:{E["01"][1]},ease:"none"}},0);')
 entra('#l1', .2, 'y:-30'); entra('#h1', .5); entra('#p1', T['01b'][0])
 # 2 · pedir
 escena('02', texto(2, 'Pedís como os venga mejor', 'Hasta la tarde anterior.') + '<div class="chat" id="chat"><div class="chat-cab">Ferjusanz</div><div class="globo" id="g1">Os paso el pedido:<table class="xls"><tr><th>Producto</th><th>Kg</th></tr><tr><td>Patata agria</td><td>50</td></tr><tr><td>Cebolla</td><td>25</td></tr><tr><td>Zanahoria</td><td>10</td></tr><tr><td>Calabacín</td><td>8</td></tr><tr><td>Manzana golden</td><td>18</td></tr><tr><td>Clementina</td><td>20</td></tr></table></div><div class="globo mio" id="g2">¡Recibido, gracias!</div></div><ul class="vias"><li id="v1">Vuestro Excel</li><li id="v2">Correo</li><li id="v3">WhatsApp</li><li id="v4">Teléfono</li></ul>')
@@ -134,11 +134,12 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#f5f2ec}}
 .clip{{position:absolute;inset:0;overflow:hidden}}
 h1,h2{{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:.98;text-wrap:balance}}
 .oscura,.noche{{background:#0c2417;color:#fbfaf7}}
+.camion{{position:absolute;top:0;{"left:0" if V else "right:0"};width:1080px;height:1080px;overflow:hidden}} .camion img{{width:100%;height:100%;display:block}}
 .fondo{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
 .velo{{position:absolute;inset:0;background:{"linear-gradient(180deg,rgba(8,26,16,.72),rgba(8,26,16,.88))" if V else "linear-gradient(90deg,rgba(8,26,16,.93) 25%,rgba(8,26,16,.62))"}}}
-.portada{{position:absolute;left:{80 if V else 120}px;right:80px;top:{480 if V else 230}px}}
-.portada img{{width:{560 if V else 460}px;margin-bottom:60px}}
-.portada h1{{font-size:{150 if V else 156}px}} .portada p{{font-size:{52 if V else 50}px;margin-top:34px}}
+.portada{{position:absolute;left:{80 if V else 70}px;{"right:80px" if V else "width:730px"};top:{1120 if V else 200}px}}
+.portada img{{width:{560 if V else 460}px;margin-bottom:{30 if V else 60}px}}
+.portada h1{{font-size:124px}} .portada p{{font-size:{48 if V else 50}px;margin-top:{22 if V else 34}px}}
 .txt{{position:absolute;left:{70 if V else 120}px;top:{110 if V else 190}px;width:{940 if V else 980}px{";text-align:center" if V else ""}}}
 .txt h2{{font-size:{100 if V else 118}px;color:#0f5132}} .txt p{{font-size:{44 if V else 46}px;margin-top:{18 if V else 28}px}}
 .movil{{position:absolute;left:{PX}px;top:{PY}px;width:{PW}px;height:{PH}px;border:12px solid #14201a;border-radius:54px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(18,41,28,.28)}}
