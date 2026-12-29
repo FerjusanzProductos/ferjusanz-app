@@ -90,178 +90,179 @@ import f87 from "./public/blog/pedido-fruta-para-manana-hosteleria-madrid/index.
 import f88 from "./public/blog/pedido-minimo-mayorista-fruta-hosteleria-madrid/index.html";
 import f89 from "./public/blog/por-que-se-ponen-negras-las-patatas-hosteleria/index.html";
 import f90 from "./public/blog/postres-de-fruta-residencias-asada-compota-cocida/index.html";
-import f91 from "./public/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/index.html";
-import f92 from "./public/blog/programa-escolar-fruta-comedor-colegio-madrid/index.html";
-import f93 from "./public/blog/proveedor-fruta-colegios-residencias-madrid/index.html";
-import f94 from "./public/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/index.html";
-import f95 from "./public/blog/proveedor-fruta-verdura-residencia-nueva-madrid/index.html";
-import f96 from "./public/blog/que-es-el-plato-harvard/index.html";
-import f97 from "./public/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/index.html";
-import f98 from "./public/blog/que-no-meter-en-la-camara-restaurante/index.html";
-import f99 from "./public/blog/reclamar-proveedor-fruta-mal-estado-hosteleria/index.html";
-import f100 from "./public/blog/registro-sanitario-proveedor-fruta-hosteleria/index.html";
-import f101 from "./public/blog/revisar-albaran-fruta-recepcion-hosteleria/index.html";
-import f102 from "./public/blog/riesgos-beneficios-de-consumir-naranjas/index.html";
-import f103 from "./public/blog/setas-y-champinones-beneficios-salud/index.html";
-import f104 from "./public/blog/tipos-de-guarniciones-de-verduras/index.html";
-import f105 from "./public/blog/tipos-de-tomates/index.html";
-import f106 from "./public/blog/todo-sobre-los-frutos-rojos/index.html";
-import f107 from "./public/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/index.html";
-import f108 from "./public/blog/verduras-esenciales-para-una-dieta-equilibrada/index.html";
-import f109 from "./public/buscar/index.html";
-import f110 from "./public/calcular-tarifa/index.html";
-import f111 from "./public/contacto/index.html";
-import f112 from "./public/distribucion-y-venta-de-cebollas-madrid/index.html";
-import f113 from "./public/distribucion-y-venta-de-frutas-madrid/index.html";
-import f114 from "./public/distribucion-y-venta-de-hortalizas-madrid/index.html";
-import f115 from "./public/distribucion-y-venta-de-legumbres-madrid/index.html";
-import f116 from "./public/distribucion-y-venta-de-patatas-en-madrid/index.html";
-import f117 from "./public/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/index.html";
-import f118 from "./public/distribucion-y-venta-de-verduras-madrid/index.html";
-import f119 from "./public/empresa-de-venta-y-distribucion-de-fruta-y-verdura/index.html";
-import f120 from "./public/estilo.css";
-import f121 from "./public/feed.xml";
-import f122 from "./public/fotos/champinon-y-portobello.jpg";
-import f123 from "./public/fotos/granada-mollar-de-elche.jpg";
-import f124 from "./public/fotos/grosellas-rojas.jpg";
-import f125 from "./public/fotos/mango-y-papaya.jpg";
-import f126 from "./public/fotos/niscalos.jpg";
-import f127 from "./public/fotos/pitahaya-amarilla.jpg";
-import f128 from "./public/fotos/setas-de-ostra.jpg";
-import f129 from "./public/fotos/tomate-asurcado.jpg";
-import f130 from "./public/fotos/tomate-de-temporada.jpg";
-import f131 from "./public/fotos/tomate-la-campechana.jpg";
-import f132 from "./public/fotos/tomate-rosa.jpg";
-import f133 from "./public/fotos/verduras-gourmet-hosteleria.jpg";
-import f134 from "./public/fruta-y-verdura-al-por-mayor-alcobendas-la-moraleja-san-sebastian-de-los-reyes/index.html";
-import f135 from "./public/fruta-y-verdura-al-por-mayor-chamartin-ciudad-lineal-tetuan-san-blas/index.html";
-import f136 from "./public/fruta-y-verdura-al-por-mayor-hortaleza-sanchinarro-las-tablas-valdebebas/index.html";
-import f137 from "./public/fruta-y-verdura-al-por-mayor-moratalaz-vicalvaro-coslada-san-fernando/index.html";
-import f138 from "./public/fruta-y-verdura-al-por-mayor-pozuelo-boadilla-las-rozas/index.html";
-import f139 from "./public/fruta-y-verdura-al-por-mayor-segovia/index.html";
-import f140 from "./public/fuentes/barlow-condensed-latin-600-normal.woff2";
-import f141 from "./public/fuentes/barlow-condensed-latin-700-normal.woff2";
-import f142 from "./public/fuentes/barlow-latin-400-normal.woff2";
-import f143 from "./public/fuentes/barlow-latin-500-normal.woff2";
-import f144 from "./public/fuentes/barlow-latin-600-normal.woff2";
-import f145 from "./public/fuentes/inter-latin-400-normal.woff2";
-import f146 from "./public/fuentes/inter-latin-500-normal.woff2";
-import f147 from "./public/fuentes/inter-latin-600-normal.woff2";
-import f148 from "./public/fuentes/inter-latin-700-normal.woff2";
-import f149 from "./public/index.html";
-import f150 from "./public/lista-de-ofertas/index.html";
-import f151 from "./public/llms.txt";
-import f152 from "./public/marca/compartir.png";
-import f153 from "./public/marca/etiqueta.png";
-import f154 from "./public/marca/icono-180.png";
-import f155 from "./public/marca/icono-32.png";
-import f156 from "./public/marca/icono-512.png";
-import f157 from "./public/marca/logo-oscuro.png";
-import f158 from "./public/marca/logo.png";
-import f159 from "./public/marca/super9.png";
-import f160 from "./public/mayorista-de-frutas-y-verduras-madrid/index.html";
-import f161 from "./public/mayorista-de-frutas-y-verduras-para-colectividades-madrid/index.html";
-import f162 from "./public/novedades/index.html";
-import f163 from "./public/politica-de-cookies/index.html";
-import f164 from "./public/politica-de-privacidad/index.html";
-import f165 from "./public/productos/frutas-2/index.html";
-import f166 from "./public/productos/huevos/index.html";
-import f167 from "./public/productos/index.html";
-import f168 from "./public/productos/patata-pelada-para-hosteleria/index.html";
-import f169 from "./public/productos/patatas-2/index.html";
-import f170 from "./public/productos/setas-y-champinones-2/index.html";
-import f171 from "./public/productos/verduras-y-hortalizas/index.html";
-import f172 from "./public/proveedor-de-frutas-y-verduras-para-colegios-madrid/index.html";
-import f173 from "./public/proveedor-de-frutas-y-verduras-para-fruterias-madrid/index.html";
-import f174 from "./public/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/index.html";
-import f175 from "./public/proveedor-de-frutas-y-verduras-para-hoteles-madrid/index.html";
-import f176 from "./public/proveedor-de-frutas-y-verduras-para-residencias-madrid/index.html";
-import f177 from "./public/robots.txt";
-import f178 from "./public/servicios-de-distribucion-y-exportacion/exportacion-de-frutas-y-verduras/index.html";
-import f179 from "./public/servicios-de-distribucion-y-exportacion/index.html";
-import f180 from "./public/sitemap.xml";
-import f181 from "./public/super9/index.html";
-import f182 from "./public/tarjeta/index.html";
-import f183 from "./public/wp-content/uploads/2019/10/bg.jpg";
-import f184 from "./public/wp-content/uploads/2019/10/calendario-de-frutas-y-verduras.jpeg";
-import f185 from "./public/wp-content/uploads/2019/10/cropped-logo-144px-180x180.jpg";
-import f186 from "./public/wp-content/uploads/2019/10/cropped-logo-144px-192x192.jpg";
-import f187 from "./public/wp-content/uploads/2019/10/cropped-logo-144px-32x32.jpg";
-import f188 from "./public/wp-content/uploads/2019/10/distribucion-de-cebollas-en-madrid.jpg";
-import f189 from "./public/wp-content/uploads/2019/10/distribucion-de-frutas-y-verduras-en-madrid.jpg";
-import f190 from "./public/wp-content/uploads/2019/10/distribuidor-de-fruta-y-verdura-para-colectividades-en-madrid.jpg";
-import f191 from "./public/wp-content/uploads/2019/10/distribuidor-de-patatas.jpg";
-import f192 from "./public/wp-content/uploads/2019/10/ferjusanz.jpg";
-import f193 from "./public/wp-content/uploads/2019/10/frutas-de-invierno-300x150.jpg";
-import f194 from "./public/wp-content/uploads/2019/10/frutas-ferjusanz.jpg";
-import f195 from "./public/wp-content/uploads/2019/10/frutas.jpg";
-import f196 from "./public/wp-content/uploads/2019/10/logotipo.png";
-import f197 from "./public/wp-content/uploads/2019/10/patatas.png";
-import f198 from "./public/wp-content/uploads/2019/10/productos-HORTALIZA.jpg";
-import f199 from "./public/wp-content/uploads/2019/10/proveedores-distribucion_crs2.jpg";
-import f200 from "./public/wp-content/uploads/2019/10/setas-y-champis.jpeg";
-import f201 from "./public/wp-content/uploads/2019/10/slide01.jpg";
-import f202 from "./public/wp-content/uploads/2019/10/slider02.jpg";
-import f203 from "./public/wp-content/uploads/2019/10/venta-de-legumbres-en-madrid.jpg";
-import f204 from "./public/wp-content/uploads/2020/09/ajos-cebollas-propiedades-beneficios.jpg";
-import f205 from "./public/wp-content/uploads/2020/09/beneficios-patatas-distribuidor.jpg";
-import f206 from "./public/wp-content/uploads/2020/09/beneficios-riesgos-naranjas.jpg";
-import f207 from "./public/wp-content/uploads/2020/09/cultivar-recolectar-cosechar-patatas-.jpg";
-import f208 from "./public/wp-content/uploads/2020/09/cultivar-sembrar-cebollas-preparacion-terreno.jpg";
-import f209 from "./public/wp-content/uploads/2020/09/cultivar-sembrar-recolectar-cebollas.jpg";
-import f210 from "./public/wp-content/uploads/2020/09/cultivo-siembra-recolecion-patatas.jpg";
-import f211 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-colegio.jpg";
-import f212 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-residencias-ancianos.jpg";
-import f213 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-verduras-colegio.jpg";
-import f214 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-verduras-residencias-ancianos.jpg";
-import f215 from "./public/wp-content/uploads/2020/09/distribuidor-hortalizas-beneficios.jpg";
-import f216 from "./public/wp-content/uploads/2020/09/distribuidor-patatas-beneficios.jpg";
-import f217 from "./public/wp-content/uploads/2020/09/fruta-temporada-otono.jpg";
-import f218 from "./public/wp-content/uploads/2020/09/frutas-de-otono-temporada.jpg";
-import f219 from "./public/wp-content/uploads/2020/09/frutas-de-temportada-otono.jpg";
-import f220 from "./public/wp-content/uploads/2020/09/frutas-temporada-verano-beneficios.jpg";
-import f221 from "./public/wp-content/uploads/2020/09/frutas-temporada-verano-primavera.jpg";
-import f222 from "./public/wp-content/uploads/2020/09/frutas-temporada-verano.jpg";
-import f223 from "./public/wp-content/uploads/2020/09/frutas-verduras-comedor-colegio.jpg";
-import f224 from "./public/wp-content/uploads/2020/09/mejores-verduras-de-verano-distribuidor.jpg";
-import f225 from "./public/wp-content/uploads/2020/09/recoleccion-de-las-patatas.jpg";
-import f226 from "./public/wp-content/uploads/2020/09/riesgos-beneficios-consumo-naranjas.jpg";
-import f227 from "./public/wp-content/uploads/2020/09/riesgos-beneficios-naranjas.jpg";
-import f228 from "./public/wp-content/uploads/2020/09/terreno-sembrar-cultivar-cebollas.jpg";
-import f229 from "./public/wp-content/uploads/2020/09/verdura-invierno-beneficios.jpg";
-import f230 from "./public/wp-content/uploads/2020/09/verdura-temporada-invierno-beneficios.jpg";
-import f231 from "./public/wp-content/uploads/2020/09/verduras-de-temporada-de-invierno.jpg";
-import f232 from "./public/wp-content/uploads/2020/09/verduras-de-temporada-de-verano.jpg";
-import f233 from "./public/wp-content/uploads/2020/09/verduras-residencias-ancianos.jpg";
-import f234 from "./public/wp-content/uploads/2020/09/verduras-temporada-verano-distribuidor.jpg";
-import f235 from "./public/wp-content/uploads/2021/03/champinones-beneficios-salud.jpg";
-import f236 from "./public/wp-content/uploads/2021/03/setas-beneficios-salud.jpg";
-import f237 from "./public/wp-content/uploads/2021/03/setas-champinones-beneficios-salud.jpg";
-import f238 from "./public/wp-content/uploads/2021/04/Blog-24.jpg";
-import f239 from "./public/wp-content/uploads/2021/05/Conservacion_Frutas_Verdruas.jpg";
-import f240 from "./public/wp-content/uploads/2021/06/Frutas-y-verduras-de-temporada-en-verano.jpg";
-import f241 from "./public/wp-content/uploads/2021/07/Beneficios-de-comer-la-fruta-con-piel.jpg";
-import f242 from "./public/wp-content/uploads/2021/08/beneficios-de-las-frutas-y-verduras-en-verano.jpg";
-import f243 from "./public/wp-content/uploads/2021/09/Frutas-y-verduras-de-temporada-en-otono.jpg";
-import f244 from "./public/wp-content/uploads/2021/10/como-conservar-las-frutas-exoticas.jpg";
-import f245 from "./public/wp-content/uploads/2021/12/Tipos-de-frutas-de-invierno-y-sus-beneficios.jpg";
-import f246 from "./public/wp-content/uploads/2022/01/Todo-sobre-los-frutos-rojos.jpg";
-import f247 from "./public/wp-content/uploads/2022/02/Como-hacer-para-que-los-mas-pequenos-coman-frutas-y-verduras-1.jpg";
-import f248 from "./public/wp-content/uploads/2022/03/Que-es-el-plato-Harvard.jpg";
-import f249 from "./public/wp-content/uploads/2022/04/El-ajo-mucho-mas-que-un-alimento.jpg";
-import f250 from "./public/wp-content/uploads/2022/05/Cuida-tu-corazon-con-estas-frutas-y-verduras.jpg";
-import f251 from "./public/wp-content/uploads/2022/06/Frutas-y-verduras-en-una-barbacoa-por-que-no.jpg";
-import f252 from "./public/wp-content/uploads/2022/08/Gazpacho-aprende-la-verdadera-receta.jpg";
-import f253 from "./public/wp-content/uploads/2022/09/Que-hacer-con-la-piel-de-algunas-frutas-y-verduras.jpg";
-import f254 from "./public/wp-content/uploads/2022/10/Guiso-de-calabaza-con-garbanzos.jpg";
-import f255 from "./public/wp-content/uploads/2022/12/Frutas-y-verduras-en-el-embarazo.jpg";
-import f256 from "./public/wp-content/uploads/2022/12/Las-frutas-tambien-son-para-el-invierno.png";
-import f257 from "./public/wp-content/uploads/2023/01/Conoce-todos-los-tipos-de-pimientos.jpg";
-import f258 from "./public/wp-content/uploads/2023/03/Frutas-perfectas-para-el-invierno.jpg";
-import f259 from "./public/wp-content/uploads/2023/03/Tipos-de-guarniciones-de-verduras.jpg";
-import f260 from "./public/wp-content/uploads/2023/05/tipos-de-tomates.jpg";
-import f261 from "./public/wp-content/uploads/2023/06/5-formas-de-comer-sandia.jpg";
-import f262 from "./public/zonas-de-reparto/index.html";
+import f91 from "./public/blog/precio-patatas-al-por-mayor-hosteleria/index.html";
+import f92 from "./public/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/index.html";
+import f93 from "./public/blog/programa-escolar-fruta-comedor-colegio-madrid/index.html";
+import f94 from "./public/blog/proveedor-fruta-colegios-residencias-madrid/index.html";
+import f95 from "./public/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/index.html";
+import f96 from "./public/blog/proveedor-fruta-verdura-residencia-nueva-madrid/index.html";
+import f97 from "./public/blog/que-es-el-plato-harvard/index.html";
+import f98 from "./public/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/index.html";
+import f99 from "./public/blog/que-no-meter-en-la-camara-restaurante/index.html";
+import f100 from "./public/blog/reclamar-proveedor-fruta-mal-estado-hosteleria/index.html";
+import f101 from "./public/blog/registro-sanitario-proveedor-fruta-hosteleria/index.html";
+import f102 from "./public/blog/revisar-albaran-fruta-recepcion-hosteleria/index.html";
+import f103 from "./public/blog/riesgos-beneficios-de-consumir-naranjas/index.html";
+import f104 from "./public/blog/setas-y-champinones-beneficios-salud/index.html";
+import f105 from "./public/blog/tipos-de-guarniciones-de-verduras/index.html";
+import f106 from "./public/blog/tipos-de-tomates/index.html";
+import f107 from "./public/blog/todo-sobre-los-frutos-rojos/index.html";
+import f108 from "./public/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/index.html";
+import f109 from "./public/blog/verduras-esenciales-para-una-dieta-equilibrada/index.html";
+import f110 from "./public/buscar/index.html";
+import f111 from "./public/calcular-tarifa/index.html";
+import f112 from "./public/contacto/index.html";
+import f113 from "./public/distribucion-y-venta-de-cebollas-madrid/index.html";
+import f114 from "./public/distribucion-y-venta-de-frutas-madrid/index.html";
+import f115 from "./public/distribucion-y-venta-de-hortalizas-madrid/index.html";
+import f116 from "./public/distribucion-y-venta-de-legumbres-madrid/index.html";
+import f117 from "./public/distribucion-y-venta-de-patatas-en-madrid/index.html";
+import f118 from "./public/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/index.html";
+import f119 from "./public/distribucion-y-venta-de-verduras-madrid/index.html";
+import f120 from "./public/empresa-de-venta-y-distribucion-de-fruta-y-verdura/index.html";
+import f121 from "./public/estilo.css";
+import f122 from "./public/feed.xml";
+import f123 from "./public/fotos/champinon-y-portobello.jpg";
+import f124 from "./public/fotos/granada-mollar-de-elche.jpg";
+import f125 from "./public/fotos/grosellas-rojas.jpg";
+import f126 from "./public/fotos/mango-y-papaya.jpg";
+import f127 from "./public/fotos/niscalos.jpg";
+import f128 from "./public/fotos/pitahaya-amarilla.jpg";
+import f129 from "./public/fotos/setas-de-ostra.jpg";
+import f130 from "./public/fotos/tomate-asurcado.jpg";
+import f131 from "./public/fotos/tomate-de-temporada.jpg";
+import f132 from "./public/fotos/tomate-la-campechana.jpg";
+import f133 from "./public/fotos/tomate-rosa.jpg";
+import f134 from "./public/fotos/verduras-gourmet-hosteleria.jpg";
+import f135 from "./public/fruta-y-verdura-al-por-mayor-alcobendas-la-moraleja-san-sebastian-de-los-reyes/index.html";
+import f136 from "./public/fruta-y-verdura-al-por-mayor-chamartin-ciudad-lineal-tetuan-san-blas/index.html";
+import f137 from "./public/fruta-y-verdura-al-por-mayor-hortaleza-sanchinarro-las-tablas-valdebebas/index.html";
+import f138 from "./public/fruta-y-verdura-al-por-mayor-moratalaz-vicalvaro-coslada-san-fernando/index.html";
+import f139 from "./public/fruta-y-verdura-al-por-mayor-pozuelo-boadilla-las-rozas/index.html";
+import f140 from "./public/fruta-y-verdura-al-por-mayor-segovia/index.html";
+import f141 from "./public/fuentes/barlow-condensed-latin-600-normal.woff2";
+import f142 from "./public/fuentes/barlow-condensed-latin-700-normal.woff2";
+import f143 from "./public/fuentes/barlow-latin-400-normal.woff2";
+import f144 from "./public/fuentes/barlow-latin-500-normal.woff2";
+import f145 from "./public/fuentes/barlow-latin-600-normal.woff2";
+import f146 from "./public/fuentes/inter-latin-400-normal.woff2";
+import f147 from "./public/fuentes/inter-latin-500-normal.woff2";
+import f148 from "./public/fuentes/inter-latin-600-normal.woff2";
+import f149 from "./public/fuentes/inter-latin-700-normal.woff2";
+import f150 from "./public/index.html";
+import f151 from "./public/lista-de-ofertas/index.html";
+import f152 from "./public/llms.txt";
+import f153 from "./public/marca/compartir.png";
+import f154 from "./public/marca/etiqueta.png";
+import f155 from "./public/marca/icono-180.png";
+import f156 from "./public/marca/icono-32.png";
+import f157 from "./public/marca/icono-512.png";
+import f158 from "./public/marca/logo-oscuro.png";
+import f159 from "./public/marca/logo.png";
+import f160 from "./public/marca/super9.png";
+import f161 from "./public/mayorista-de-frutas-y-verduras-madrid/index.html";
+import f162 from "./public/mayorista-de-frutas-y-verduras-para-colectividades-madrid/index.html";
+import f163 from "./public/novedades/index.html";
+import f164 from "./public/politica-de-cookies/index.html";
+import f165 from "./public/politica-de-privacidad/index.html";
+import f166 from "./public/productos/frutas-2/index.html";
+import f167 from "./public/productos/huevos/index.html";
+import f168 from "./public/productos/index.html";
+import f169 from "./public/productos/patata-pelada-para-hosteleria/index.html";
+import f170 from "./public/productos/patatas-2/index.html";
+import f171 from "./public/productos/setas-y-champinones-2/index.html";
+import f172 from "./public/productos/verduras-y-hortalizas/index.html";
+import f173 from "./public/proveedor-de-frutas-y-verduras-para-colegios-madrid/index.html";
+import f174 from "./public/proveedor-de-frutas-y-verduras-para-fruterias-madrid/index.html";
+import f175 from "./public/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/index.html";
+import f176 from "./public/proveedor-de-frutas-y-verduras-para-hoteles-madrid/index.html";
+import f177 from "./public/proveedor-de-frutas-y-verduras-para-residencias-madrid/index.html";
+import f178 from "./public/robots.txt";
+import f179 from "./public/servicios-de-distribucion-y-exportacion/exportacion-de-frutas-y-verduras/index.html";
+import f180 from "./public/servicios-de-distribucion-y-exportacion/index.html";
+import f181 from "./public/sitemap.xml";
+import f182 from "./public/super9/index.html";
+import f183 from "./public/tarjeta/index.html";
+import f184 from "./public/wp-content/uploads/2019/10/bg.jpg";
+import f185 from "./public/wp-content/uploads/2019/10/calendario-de-frutas-y-verduras.jpeg";
+import f186 from "./public/wp-content/uploads/2019/10/cropped-logo-144px-180x180.jpg";
+import f187 from "./public/wp-content/uploads/2019/10/cropped-logo-144px-192x192.jpg";
+import f188 from "./public/wp-content/uploads/2019/10/cropped-logo-144px-32x32.jpg";
+import f189 from "./public/wp-content/uploads/2019/10/distribucion-de-cebollas-en-madrid.jpg";
+import f190 from "./public/wp-content/uploads/2019/10/distribucion-de-frutas-y-verduras-en-madrid.jpg";
+import f191 from "./public/wp-content/uploads/2019/10/distribuidor-de-fruta-y-verdura-para-colectividades-en-madrid.jpg";
+import f192 from "./public/wp-content/uploads/2019/10/distribuidor-de-patatas.jpg";
+import f193 from "./public/wp-content/uploads/2019/10/ferjusanz.jpg";
+import f194 from "./public/wp-content/uploads/2019/10/frutas-de-invierno-300x150.jpg";
+import f195 from "./public/wp-content/uploads/2019/10/frutas-ferjusanz.jpg";
+import f196 from "./public/wp-content/uploads/2019/10/frutas.jpg";
+import f197 from "./public/wp-content/uploads/2019/10/logotipo.png";
+import f198 from "./public/wp-content/uploads/2019/10/patatas.png";
+import f199 from "./public/wp-content/uploads/2019/10/productos-HORTALIZA.jpg";
+import f200 from "./public/wp-content/uploads/2019/10/proveedores-distribucion_crs2.jpg";
+import f201 from "./public/wp-content/uploads/2019/10/setas-y-champis.jpeg";
+import f202 from "./public/wp-content/uploads/2019/10/slide01.jpg";
+import f203 from "./public/wp-content/uploads/2019/10/slider02.jpg";
+import f204 from "./public/wp-content/uploads/2019/10/venta-de-legumbres-en-madrid.jpg";
+import f205 from "./public/wp-content/uploads/2020/09/ajos-cebollas-propiedades-beneficios.jpg";
+import f206 from "./public/wp-content/uploads/2020/09/beneficios-patatas-distribuidor.jpg";
+import f207 from "./public/wp-content/uploads/2020/09/beneficios-riesgos-naranjas.jpg";
+import f208 from "./public/wp-content/uploads/2020/09/cultivar-recolectar-cosechar-patatas-.jpg";
+import f209 from "./public/wp-content/uploads/2020/09/cultivar-sembrar-cebollas-preparacion-terreno.jpg";
+import f210 from "./public/wp-content/uploads/2020/09/cultivar-sembrar-recolectar-cebollas.jpg";
+import f211 from "./public/wp-content/uploads/2020/09/cultivo-siembra-recolecion-patatas.jpg";
+import f212 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-colegio.jpg";
+import f213 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-residencias-ancianos.jpg";
+import f214 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-verduras-colegio.jpg";
+import f215 from "./public/wp-content/uploads/2020/09/distribuidor-frutas-verduras-residencias-ancianos.jpg";
+import f216 from "./public/wp-content/uploads/2020/09/distribuidor-hortalizas-beneficios.jpg";
+import f217 from "./public/wp-content/uploads/2020/09/distribuidor-patatas-beneficios.jpg";
+import f218 from "./public/wp-content/uploads/2020/09/fruta-temporada-otono.jpg";
+import f219 from "./public/wp-content/uploads/2020/09/frutas-de-otono-temporada.jpg";
+import f220 from "./public/wp-content/uploads/2020/09/frutas-de-temportada-otono.jpg";
+import f221 from "./public/wp-content/uploads/2020/09/frutas-temporada-verano-beneficios.jpg";
+import f222 from "./public/wp-content/uploads/2020/09/frutas-temporada-verano-primavera.jpg";
+import f223 from "./public/wp-content/uploads/2020/09/frutas-temporada-verano.jpg";
+import f224 from "./public/wp-content/uploads/2020/09/frutas-verduras-comedor-colegio.jpg";
+import f225 from "./public/wp-content/uploads/2020/09/mejores-verduras-de-verano-distribuidor.jpg";
+import f226 from "./public/wp-content/uploads/2020/09/recoleccion-de-las-patatas.jpg";
+import f227 from "./public/wp-content/uploads/2020/09/riesgos-beneficios-consumo-naranjas.jpg";
+import f228 from "./public/wp-content/uploads/2020/09/riesgos-beneficios-naranjas.jpg";
+import f229 from "./public/wp-content/uploads/2020/09/terreno-sembrar-cultivar-cebollas.jpg";
+import f230 from "./public/wp-content/uploads/2020/09/verdura-invierno-beneficios.jpg";
+import f231 from "./public/wp-content/uploads/2020/09/verdura-temporada-invierno-beneficios.jpg";
+import f232 from "./public/wp-content/uploads/2020/09/verduras-de-temporada-de-invierno.jpg";
+import f233 from "./public/wp-content/uploads/2020/09/verduras-de-temporada-de-verano.jpg";
+import f234 from "./public/wp-content/uploads/2020/09/verduras-residencias-ancianos.jpg";
+import f235 from "./public/wp-content/uploads/2020/09/verduras-temporada-verano-distribuidor.jpg";
+import f236 from "./public/wp-content/uploads/2021/03/champinones-beneficios-salud.jpg";
+import f237 from "./public/wp-content/uploads/2021/03/setas-beneficios-salud.jpg";
+import f238 from "./public/wp-content/uploads/2021/03/setas-champinones-beneficios-salud.jpg";
+import f239 from "./public/wp-content/uploads/2021/04/Blog-24.jpg";
+import f240 from "./public/wp-content/uploads/2021/05/Conservacion_Frutas_Verdruas.jpg";
+import f241 from "./public/wp-content/uploads/2021/06/Frutas-y-verduras-de-temporada-en-verano.jpg";
+import f242 from "./public/wp-content/uploads/2021/07/Beneficios-de-comer-la-fruta-con-piel.jpg";
+import f243 from "./public/wp-content/uploads/2021/08/beneficios-de-las-frutas-y-verduras-en-verano.jpg";
+import f244 from "./public/wp-content/uploads/2021/09/Frutas-y-verduras-de-temporada-en-otono.jpg";
+import f245 from "./public/wp-content/uploads/2021/10/como-conservar-las-frutas-exoticas.jpg";
+import f246 from "./public/wp-content/uploads/2021/12/Tipos-de-frutas-de-invierno-y-sus-beneficios.jpg";
+import f247 from "./public/wp-content/uploads/2022/01/Todo-sobre-los-frutos-rojos.jpg";
+import f248 from "./public/wp-content/uploads/2022/02/Como-hacer-para-que-los-mas-pequenos-coman-frutas-y-verduras-1.jpg";
+import f249 from "./public/wp-content/uploads/2022/03/Que-es-el-plato-Harvard.jpg";
+import f250 from "./public/wp-content/uploads/2022/04/El-ajo-mucho-mas-que-un-alimento.jpg";
+import f251 from "./public/wp-content/uploads/2022/05/Cuida-tu-corazon-con-estas-frutas-y-verduras.jpg";
+import f252 from "./public/wp-content/uploads/2022/06/Frutas-y-verduras-en-una-barbacoa-por-que-no.jpg";
+import f253 from "./public/wp-content/uploads/2022/08/Gazpacho-aprende-la-verdadera-receta.jpg";
+import f254 from "./public/wp-content/uploads/2022/09/Que-hacer-con-la-piel-de-algunas-frutas-y-verduras.jpg";
+import f255 from "./public/wp-content/uploads/2022/10/Guiso-de-calabaza-con-garbanzos.jpg";
+import f256 from "./public/wp-content/uploads/2022/12/Frutas-y-verduras-en-el-embarazo.jpg";
+import f257 from "./public/wp-content/uploads/2022/12/Las-frutas-tambien-son-para-el-invierno.png";
+import f258 from "./public/wp-content/uploads/2023/01/Conoce-todos-los-tipos-de-pimientos.jpg";
+import f259 from "./public/wp-content/uploads/2023/03/Frutas-perfectas-para-el-invierno.jpg";
+import f260 from "./public/wp-content/uploads/2023/03/Tipos-de-guarniciones-de-verduras.jpg";
+import f261 from "./public/wp-content/uploads/2023/05/tipos-de-tomates.jpg";
+import f262 from "./public/wp-content/uploads/2023/06/5-formas-de-comer-sandia.jpg";
+import f263 from "./public/zonas-de-reparto/index.html";
 export default {
   "/404.html": [f0, "text/html; charset=utf-8"],
   "/aviso-legal/": [f1, "text/html; charset=utf-8"],
@@ -354,176 +355,177 @@ export default {
   "/blog/pedido-minimo-mayorista-fruta-hosteleria-madrid/": [f88, "text/html; charset=utf-8"],
   "/blog/por-que-se-ponen-negras-las-patatas-hosteleria/": [f89, "text/html; charset=utf-8"],
   "/blog/postres-de-fruta-residencias-asada-compota-cocida/": [f90, "text/html; charset=utf-8"],
-  "/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/": [f91, "text/html; charset=utf-8"],
-  "/blog/programa-escolar-fruta-comedor-colegio-madrid/": [f92, "text/html; charset=utf-8"],
-  "/blog/proveedor-fruta-colegios-residencias-madrid/": [f93, "text/html; charset=utf-8"],
-  "/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/": [f94, "text/html; charset=utf-8"],
-  "/blog/proveedor-fruta-verdura-residencia-nueva-madrid/": [f95, "text/html; charset=utf-8"],
-  "/blog/que-es-el-plato-harvard/": [f96, "text/html; charset=utf-8"],
-  "/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/": [f97, "text/html; charset=utf-8"],
-  "/blog/que-no-meter-en-la-camara-restaurante/": [f98, "text/html; charset=utf-8"],
-  "/blog/reclamar-proveedor-fruta-mal-estado-hosteleria/": [f99, "text/html; charset=utf-8"],
-  "/blog/registro-sanitario-proveedor-fruta-hosteleria/": [f100, "text/html; charset=utf-8"],
-  "/blog/revisar-albaran-fruta-recepcion-hosteleria/": [f101, "text/html; charset=utf-8"],
-  "/blog/riesgos-beneficios-de-consumir-naranjas/": [f102, "text/html; charset=utf-8"],
-  "/blog/setas-y-champinones-beneficios-salud/": [f103, "text/html; charset=utf-8"],
-  "/blog/tipos-de-guarniciones-de-verduras/": [f104, "text/html; charset=utf-8"],
-  "/blog/tipos-de-tomates/": [f105, "text/html; charset=utf-8"],
-  "/blog/todo-sobre-los-frutos-rojos/": [f106, "text/html; charset=utf-8"],
-  "/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/": [f107, "text/html; charset=utf-8"],
-  "/blog/verduras-esenciales-para-una-dieta-equilibrada/": [f108, "text/html; charset=utf-8"],
-  "/buscar/": [f109, "text/html; charset=utf-8"],
-  "/calcular-tarifa/": [f110, "text/html; charset=utf-8"],
-  "/contacto/": [f111, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-cebollas-madrid/": [f112, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-frutas-madrid/": [f113, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-hortalizas-madrid/": [f114, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-legumbres-madrid/": [f115, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-patatas-en-madrid/": [f116, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/": [f117, "text/html; charset=utf-8"],
-  "/distribucion-y-venta-de-verduras-madrid/": [f118, "text/html; charset=utf-8"],
-  "/empresa-de-venta-y-distribucion-de-fruta-y-verdura/": [f119, "text/html; charset=utf-8"],
-  "/estilo.css": [f120, "text/css; charset=utf-8"],
-  "/feed.xml": [f121, "application/xml; charset=utf-8"],
-  "/fotos/champinon-y-portobello.jpg": [f122, "image/jpeg"],
-  "/fotos/granada-mollar-de-elche.jpg": [f123, "image/jpeg"],
-  "/fotos/grosellas-rojas.jpg": [f124, "image/jpeg"],
-  "/fotos/mango-y-papaya.jpg": [f125, "image/jpeg"],
-  "/fotos/niscalos.jpg": [f126, "image/jpeg"],
-  "/fotos/pitahaya-amarilla.jpg": [f127, "image/jpeg"],
-  "/fotos/setas-de-ostra.jpg": [f128, "image/jpeg"],
-  "/fotos/tomate-asurcado.jpg": [f129, "image/jpeg"],
-  "/fotos/tomate-de-temporada.jpg": [f130, "image/jpeg"],
-  "/fotos/tomate-la-campechana.jpg": [f131, "image/jpeg"],
-  "/fotos/tomate-rosa.jpg": [f132, "image/jpeg"],
-  "/fotos/verduras-gourmet-hosteleria.jpg": [f133, "image/jpeg"],
-  "/fruta-y-verdura-al-por-mayor-alcobendas-la-moraleja-san-sebastian-de-los-reyes/": [f134, "text/html; charset=utf-8"],
-  "/fruta-y-verdura-al-por-mayor-chamartin-ciudad-lineal-tetuan-san-blas/": [f135, "text/html; charset=utf-8"],
-  "/fruta-y-verdura-al-por-mayor-hortaleza-sanchinarro-las-tablas-valdebebas/": [f136, "text/html; charset=utf-8"],
-  "/fruta-y-verdura-al-por-mayor-moratalaz-vicalvaro-coslada-san-fernando/": [f137, "text/html; charset=utf-8"],
-  "/fruta-y-verdura-al-por-mayor-pozuelo-boadilla-las-rozas/": [f138, "text/html; charset=utf-8"],
-  "/fruta-y-verdura-al-por-mayor-segovia/": [f139, "text/html; charset=utf-8"],
-  "/fuentes/barlow-condensed-latin-600-normal.woff2": [f140, "font/woff2"],
-  "/fuentes/barlow-condensed-latin-700-normal.woff2": [f141, "font/woff2"],
-  "/fuentes/barlow-latin-400-normal.woff2": [f142, "font/woff2"],
-  "/fuentes/barlow-latin-500-normal.woff2": [f143, "font/woff2"],
-  "/fuentes/barlow-latin-600-normal.woff2": [f144, "font/woff2"],
-  "/fuentes/inter-latin-400-normal.woff2": [f145, "font/woff2"],
-  "/fuentes/inter-latin-500-normal.woff2": [f146, "font/woff2"],
-  "/fuentes/inter-latin-600-normal.woff2": [f147, "font/woff2"],
-  "/fuentes/inter-latin-700-normal.woff2": [f148, "font/woff2"],
-  "/": [f149, "text/html; charset=utf-8"],
-  "/lista-de-ofertas/": [f150, "text/html; charset=utf-8"],
-  "/llms.txt": [f151, "text/plain; charset=utf-8"],
-  "/marca/compartir.png": [f152, "image/png"],
-  "/marca/etiqueta.png": [f153, "image/png"],
-  "/marca/icono-180.png": [f154, "image/png"],
-  "/marca/icono-32.png": [f155, "image/png"],
-  "/marca/icono-512.png": [f156, "image/png"],
-  "/marca/logo-oscuro.png": [f157, "image/png"],
-  "/marca/logo.png": [f158, "image/png"],
-  "/marca/super9.png": [f159, "image/png"],
-  "/mayorista-de-frutas-y-verduras-madrid/": [f160, "text/html; charset=utf-8"],
-  "/mayorista-de-frutas-y-verduras-para-colectividades-madrid/": [f161, "text/html; charset=utf-8"],
-  "/novedades/": [f162, "text/html; charset=utf-8"],
-  "/politica-de-cookies/": [f163, "text/html; charset=utf-8"],
-  "/politica-de-privacidad/": [f164, "text/html; charset=utf-8"],
-  "/productos/frutas-2/": [f165, "text/html; charset=utf-8"],
-  "/productos/huevos/": [f166, "text/html; charset=utf-8"],
-  "/productos/": [f167, "text/html; charset=utf-8"],
-  "/productos/patata-pelada-para-hosteleria/": [f168, "text/html; charset=utf-8"],
-  "/productos/patatas-2/": [f169, "text/html; charset=utf-8"],
-  "/productos/setas-y-champinones-2/": [f170, "text/html; charset=utf-8"],
-  "/productos/verduras-y-hortalizas/": [f171, "text/html; charset=utf-8"],
-  "/proveedor-de-frutas-y-verduras-para-colegios-madrid/": [f172, "text/html; charset=utf-8"],
-  "/proveedor-de-frutas-y-verduras-para-fruterias-madrid/": [f173, "text/html; charset=utf-8"],
-  "/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/": [f174, "text/html; charset=utf-8"],
-  "/proveedor-de-frutas-y-verduras-para-hoteles-madrid/": [f175, "text/html; charset=utf-8"],
-  "/proveedor-de-frutas-y-verduras-para-residencias-madrid/": [f176, "text/html; charset=utf-8"],
-  "/robots.txt": [f177, "text/plain; charset=utf-8"],
-  "/servicios-de-distribucion-y-exportacion/exportacion-de-frutas-y-verduras/": [f178, "text/html; charset=utf-8"],
-  "/servicios-de-distribucion-y-exportacion/": [f179, "text/html; charset=utf-8"],
-  "/sitemap.xml": [f180, "application/xml; charset=utf-8"],
-  "/super9/": [f181, "text/html; charset=utf-8"],
-  "/tarjeta/": [f182, "text/html; charset=utf-8"],
-  "/wp-content/uploads/2019/10/bg.jpg": [f183, "image/jpeg"],
-  "/wp-content/uploads/2019/10/calendario-de-frutas-y-verduras.jpeg": [f184, "image/jpeg"],
-  "/wp-content/uploads/2019/10/cropped-logo-144px-180x180.jpg": [f185, "image/jpeg"],
-  "/wp-content/uploads/2019/10/cropped-logo-144px-192x192.jpg": [f186, "image/jpeg"],
-  "/wp-content/uploads/2019/10/cropped-logo-144px-32x32.jpg": [f187, "image/jpeg"],
-  "/wp-content/uploads/2019/10/distribucion-de-cebollas-en-madrid.jpg": [f188, "image/jpeg"],
-  "/wp-content/uploads/2019/10/distribucion-de-frutas-y-verduras-en-madrid.jpg": [f189, "image/jpeg"],
-  "/wp-content/uploads/2019/10/distribuidor-de-fruta-y-verdura-para-colectividades-en-madrid.jpg": [f190, "image/jpeg"],
-  "/wp-content/uploads/2019/10/distribuidor-de-patatas.jpg": [f191, "image/jpeg"],
-  "/wp-content/uploads/2019/10/ferjusanz.jpg": [f192, "image/jpeg"],
-  "/wp-content/uploads/2019/10/frutas-de-invierno-300x150.jpg": [f193, "image/jpeg"],
-  "/wp-content/uploads/2019/10/frutas-ferjusanz.jpg": [f194, "image/jpeg"],
-  "/wp-content/uploads/2019/10/frutas.jpg": [f195, "image/jpeg"],
-  "/wp-content/uploads/2019/10/logotipo.png": [f196, "image/png"],
-  "/wp-content/uploads/2019/10/patatas.png": [f197, "image/png"],
-  "/wp-content/uploads/2019/10/productos-HORTALIZA.jpg": [f198, "image/jpeg"],
-  "/wp-content/uploads/2019/10/proveedores-distribucion_crs2.jpg": [f199, "image/jpeg"],
-  "/wp-content/uploads/2019/10/setas-y-champis.jpeg": [f200, "image/jpeg"],
-  "/wp-content/uploads/2019/10/slide01.jpg": [f201, "image/jpeg"],
-  "/wp-content/uploads/2019/10/slider02.jpg": [f202, "image/jpeg"],
-  "/wp-content/uploads/2019/10/venta-de-legumbres-en-madrid.jpg": [f203, "image/jpeg"],
-  "/wp-content/uploads/2020/09/ajos-cebollas-propiedades-beneficios.jpg": [f204, "image/jpeg"],
-  "/wp-content/uploads/2020/09/beneficios-patatas-distribuidor.jpg": [f205, "image/jpeg"],
-  "/wp-content/uploads/2020/09/beneficios-riesgos-naranjas.jpg": [f206, "image/jpeg"],
-  "/wp-content/uploads/2020/09/cultivar-recolectar-cosechar-patatas-.jpg": [f207, "image/jpeg"],
-  "/wp-content/uploads/2020/09/cultivar-sembrar-cebollas-preparacion-terreno.jpg": [f208, "image/jpeg"],
-  "/wp-content/uploads/2020/09/cultivar-sembrar-recolectar-cebollas.jpg": [f209, "image/jpeg"],
-  "/wp-content/uploads/2020/09/cultivo-siembra-recolecion-patatas.jpg": [f210, "image/jpeg"],
-  "/wp-content/uploads/2020/09/distribuidor-frutas-colegio.jpg": [f211, "image/jpeg"],
-  "/wp-content/uploads/2020/09/distribuidor-frutas-residencias-ancianos.jpg": [f212, "image/jpeg"],
-  "/wp-content/uploads/2020/09/distribuidor-frutas-verduras-colegio.jpg": [f213, "image/jpeg"],
-  "/wp-content/uploads/2020/09/distribuidor-frutas-verduras-residencias-ancianos.jpg": [f214, "image/jpeg"],
-  "/wp-content/uploads/2020/09/distribuidor-hortalizas-beneficios.jpg": [f215, "image/jpeg"],
-  "/wp-content/uploads/2020/09/distribuidor-patatas-beneficios.jpg": [f216, "image/jpeg"],
-  "/wp-content/uploads/2020/09/fruta-temporada-otono.jpg": [f217, "image/jpeg"],
-  "/wp-content/uploads/2020/09/frutas-de-otono-temporada.jpg": [f218, "image/jpeg"],
-  "/wp-content/uploads/2020/09/frutas-de-temportada-otono.jpg": [f219, "image/jpeg"],
-  "/wp-content/uploads/2020/09/frutas-temporada-verano-beneficios.jpg": [f220, "image/jpeg"],
-  "/wp-content/uploads/2020/09/frutas-temporada-verano-primavera.jpg": [f221, "image/jpeg"],
-  "/wp-content/uploads/2020/09/frutas-temporada-verano.jpg": [f222, "image/jpeg"],
-  "/wp-content/uploads/2020/09/frutas-verduras-comedor-colegio.jpg": [f223, "image/jpeg"],
-  "/wp-content/uploads/2020/09/mejores-verduras-de-verano-distribuidor.jpg": [f224, "image/jpeg"],
-  "/wp-content/uploads/2020/09/recoleccion-de-las-patatas.jpg": [f225, "image/jpeg"],
-  "/wp-content/uploads/2020/09/riesgos-beneficios-consumo-naranjas.jpg": [f226, "image/jpeg"],
-  "/wp-content/uploads/2020/09/riesgos-beneficios-naranjas.jpg": [f227, "image/jpeg"],
-  "/wp-content/uploads/2020/09/terreno-sembrar-cultivar-cebollas.jpg": [f228, "image/jpeg"],
-  "/wp-content/uploads/2020/09/verdura-invierno-beneficios.jpg": [f229, "image/jpeg"],
-  "/wp-content/uploads/2020/09/verdura-temporada-invierno-beneficios.jpg": [f230, "image/jpeg"],
-  "/wp-content/uploads/2020/09/verduras-de-temporada-de-invierno.jpg": [f231, "image/jpeg"],
-  "/wp-content/uploads/2020/09/verduras-de-temporada-de-verano.jpg": [f232, "image/jpeg"],
-  "/wp-content/uploads/2020/09/verduras-residencias-ancianos.jpg": [f233, "image/jpeg"],
-  "/wp-content/uploads/2020/09/verduras-temporada-verano-distribuidor.jpg": [f234, "image/jpeg"],
-  "/wp-content/uploads/2021/03/champinones-beneficios-salud.jpg": [f235, "image/jpeg"],
-  "/wp-content/uploads/2021/03/setas-beneficios-salud.jpg": [f236, "image/jpeg"],
-  "/wp-content/uploads/2021/03/setas-champinones-beneficios-salud.jpg": [f237, "image/jpeg"],
-  "/wp-content/uploads/2021/04/Blog-24.jpg": [f238, "image/jpeg"],
-  "/wp-content/uploads/2021/05/Conservacion_Frutas_Verdruas.jpg": [f239, "image/jpeg"],
-  "/wp-content/uploads/2021/06/Frutas-y-verduras-de-temporada-en-verano.jpg": [f240, "image/jpeg"],
-  "/wp-content/uploads/2021/07/Beneficios-de-comer-la-fruta-con-piel.jpg": [f241, "image/jpeg"],
-  "/wp-content/uploads/2021/08/beneficios-de-las-frutas-y-verduras-en-verano.jpg": [f242, "image/jpeg"],
-  "/wp-content/uploads/2021/09/Frutas-y-verduras-de-temporada-en-otono.jpg": [f243, "image/jpeg"],
-  "/wp-content/uploads/2021/10/como-conservar-las-frutas-exoticas.jpg": [f244, "image/jpeg"],
-  "/wp-content/uploads/2021/12/Tipos-de-frutas-de-invierno-y-sus-beneficios.jpg": [f245, "image/jpeg"],
-  "/wp-content/uploads/2022/01/Todo-sobre-los-frutos-rojos.jpg": [f246, "image/jpeg"],
-  "/wp-content/uploads/2022/02/Como-hacer-para-que-los-mas-pequenos-coman-frutas-y-verduras-1.jpg": [f247, "image/jpeg"],
-  "/wp-content/uploads/2022/03/Que-es-el-plato-Harvard.jpg": [f248, "image/jpeg"],
-  "/wp-content/uploads/2022/04/El-ajo-mucho-mas-que-un-alimento.jpg": [f249, "image/jpeg"],
-  "/wp-content/uploads/2022/05/Cuida-tu-corazon-con-estas-frutas-y-verduras.jpg": [f250, "image/jpeg"],
-  "/wp-content/uploads/2022/06/Frutas-y-verduras-en-una-barbacoa-por-que-no.jpg": [f251, "image/jpeg"],
-  "/wp-content/uploads/2022/08/Gazpacho-aprende-la-verdadera-receta.jpg": [f252, "image/jpeg"],
-  "/wp-content/uploads/2022/09/Que-hacer-con-la-piel-de-algunas-frutas-y-verduras.jpg": [f253, "image/jpeg"],
-  "/wp-content/uploads/2022/10/Guiso-de-calabaza-con-garbanzos.jpg": [f254, "image/jpeg"],
-  "/wp-content/uploads/2022/12/Frutas-y-verduras-en-el-embarazo.jpg": [f255, "image/jpeg"],
-  "/wp-content/uploads/2022/12/Las-frutas-tambien-son-para-el-invierno.png": [f256, "image/png"],
-  "/wp-content/uploads/2023/01/Conoce-todos-los-tipos-de-pimientos.jpg": [f257, "image/jpeg"],
-  "/wp-content/uploads/2023/03/Frutas-perfectas-para-el-invierno.jpg": [f258, "image/jpeg"],
-  "/wp-content/uploads/2023/03/Tipos-de-guarniciones-de-verduras.jpg": [f259, "image/jpeg"],
-  "/wp-content/uploads/2023/05/tipos-de-tomates.jpg": [f260, "image/jpeg"],
-  "/wp-content/uploads/2023/06/5-formas-de-comer-sandia.jpg": [f261, "image/jpeg"],
-  "/zonas-de-reparto/": [f262, "text/html; charset=utf-8"],
+  "/blog/precio-patatas-al-por-mayor-hosteleria/": [f91, "text/html; charset=utf-8"],
+  "/blog/preguntas-proveedor-fruta-verdura-madrid-restaurantes-colegios/": [f92, "text/html; charset=utf-8"],
+  "/blog/programa-escolar-fruta-comedor-colegio-madrid/": [f93, "text/html; charset=utf-8"],
+  "/blog/proveedor-fruta-colegios-residencias-madrid/": [f94, "text/html; charset=utf-8"],
+  "/blog/proveedor-fruta-verdura-abrir-restaurante-madrid/": [f95, "text/html; charset=utf-8"],
+  "/blog/proveedor-fruta-verdura-residencia-nueva-madrid/": [f96, "text/html; charset=utf-8"],
+  "/blog/que-es-el-plato-harvard/": [f97, "text/html; charset=utf-8"],
+  "/blog/que-hacer-con-la-piel-de-algunas-frutas-y-verduras/": [f98, "text/html; charset=utf-8"],
+  "/blog/que-no-meter-en-la-camara-restaurante/": [f99, "text/html; charset=utf-8"],
+  "/blog/reclamar-proveedor-fruta-mal-estado-hosteleria/": [f100, "text/html; charset=utf-8"],
+  "/blog/registro-sanitario-proveedor-fruta-hosteleria/": [f101, "text/html; charset=utf-8"],
+  "/blog/revisar-albaran-fruta-recepcion-hosteleria/": [f102, "text/html; charset=utf-8"],
+  "/blog/riesgos-beneficios-de-consumir-naranjas/": [f103, "text/html; charset=utf-8"],
+  "/blog/setas-y-champinones-beneficios-salud/": [f104, "text/html; charset=utf-8"],
+  "/blog/tipos-de-guarniciones-de-verduras/": [f105, "text/html; charset=utf-8"],
+  "/blog/tipos-de-tomates/": [f106, "text/html; charset=utf-8"],
+  "/blog/todo-sobre-los-frutos-rojos/": [f107, "text/html; charset=utf-8"],
+  "/blog/verdura-para-cremas-y-pures-comedor-colegio-residencia/": [f108, "text/html; charset=utf-8"],
+  "/blog/verduras-esenciales-para-una-dieta-equilibrada/": [f109, "text/html; charset=utf-8"],
+  "/buscar/": [f110, "text/html; charset=utf-8"],
+  "/calcular-tarifa/": [f111, "text/html; charset=utf-8"],
+  "/contacto/": [f112, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-cebollas-madrid/": [f113, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-frutas-madrid/": [f114, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-hortalizas-madrid/": [f115, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-legumbres-madrid/": [f116, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-patatas-en-madrid/": [f117, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-productos-de-cuarta-gama-madrid/": [f118, "text/html; charset=utf-8"],
+  "/distribucion-y-venta-de-verduras-madrid/": [f119, "text/html; charset=utf-8"],
+  "/empresa-de-venta-y-distribucion-de-fruta-y-verdura/": [f120, "text/html; charset=utf-8"],
+  "/estilo.css": [f121, "text/css; charset=utf-8"],
+  "/feed.xml": [f122, "application/xml; charset=utf-8"],
+  "/fotos/champinon-y-portobello.jpg": [f123, "image/jpeg"],
+  "/fotos/granada-mollar-de-elche.jpg": [f124, "image/jpeg"],
+  "/fotos/grosellas-rojas.jpg": [f125, "image/jpeg"],
+  "/fotos/mango-y-papaya.jpg": [f126, "image/jpeg"],
+  "/fotos/niscalos.jpg": [f127, "image/jpeg"],
+  "/fotos/pitahaya-amarilla.jpg": [f128, "image/jpeg"],
+  "/fotos/setas-de-ostra.jpg": [f129, "image/jpeg"],
+  "/fotos/tomate-asurcado.jpg": [f130, "image/jpeg"],
+  "/fotos/tomate-de-temporada.jpg": [f131, "image/jpeg"],
+  "/fotos/tomate-la-campechana.jpg": [f132, "image/jpeg"],
+  "/fotos/tomate-rosa.jpg": [f133, "image/jpeg"],
+  "/fotos/verduras-gourmet-hosteleria.jpg": [f134, "image/jpeg"],
+  "/fruta-y-verdura-al-por-mayor-alcobendas-la-moraleja-san-sebastian-de-los-reyes/": [f135, "text/html; charset=utf-8"],
+  "/fruta-y-verdura-al-por-mayor-chamartin-ciudad-lineal-tetuan-san-blas/": [f136, "text/html; charset=utf-8"],
+  "/fruta-y-verdura-al-por-mayor-hortaleza-sanchinarro-las-tablas-valdebebas/": [f137, "text/html; charset=utf-8"],
+  "/fruta-y-verdura-al-por-mayor-moratalaz-vicalvaro-coslada-san-fernando/": [f138, "text/html; charset=utf-8"],
+  "/fruta-y-verdura-al-por-mayor-pozuelo-boadilla-las-rozas/": [f139, "text/html; charset=utf-8"],
+  "/fruta-y-verdura-al-por-mayor-segovia/": [f140, "text/html; charset=utf-8"],
+  "/fuentes/barlow-condensed-latin-600-normal.woff2": [f141, "font/woff2"],
+  "/fuentes/barlow-condensed-latin-700-normal.woff2": [f142, "font/woff2"],
+  "/fuentes/barlow-latin-400-normal.woff2": [f143, "font/woff2"],
+  "/fuentes/barlow-latin-500-normal.woff2": [f144, "font/woff2"],
+  "/fuentes/barlow-latin-600-normal.woff2": [f145, "font/woff2"],
+  "/fuentes/inter-latin-400-normal.woff2": [f146, "font/woff2"],
+  "/fuentes/inter-latin-500-normal.woff2": [f147, "font/woff2"],
+  "/fuentes/inter-latin-600-normal.woff2": [f148, "font/woff2"],
+  "/fuentes/inter-latin-700-normal.woff2": [f149, "font/woff2"],
+  "/": [f150, "text/html; charset=utf-8"],
+  "/lista-de-ofertas/": [f151, "text/html; charset=utf-8"],
+  "/llms.txt": [f152, "text/plain; charset=utf-8"],
+  "/marca/compartir.png": [f153, "image/png"],
+  "/marca/etiqueta.png": [f154, "image/png"],
+  "/marca/icono-180.png": [f155, "image/png"],
+  "/marca/icono-32.png": [f156, "image/png"],
+  "/marca/icono-512.png": [f157, "image/png"],
+  "/marca/logo-oscuro.png": [f158, "image/png"],
+  "/marca/logo.png": [f159, "image/png"],
+  "/marca/super9.png": [f160, "image/png"],
+  "/mayorista-de-frutas-y-verduras-madrid/": [f161, "text/html; charset=utf-8"],
+  "/mayorista-de-frutas-y-verduras-para-colectividades-madrid/": [f162, "text/html; charset=utf-8"],
+  "/novedades/": [f163, "text/html; charset=utf-8"],
+  "/politica-de-cookies/": [f164, "text/html; charset=utf-8"],
+  "/politica-de-privacidad/": [f165, "text/html; charset=utf-8"],
+  "/productos/frutas-2/": [f166, "text/html; charset=utf-8"],
+  "/productos/huevos/": [f167, "text/html; charset=utf-8"],
+  "/productos/": [f168, "text/html; charset=utf-8"],
+  "/productos/patata-pelada-para-hosteleria/": [f169, "text/html; charset=utf-8"],
+  "/productos/patatas-2/": [f170, "text/html; charset=utf-8"],
+  "/productos/setas-y-champinones-2/": [f171, "text/html; charset=utf-8"],
+  "/productos/verduras-y-hortalizas/": [f172, "text/html; charset=utf-8"],
+  "/proveedor-de-frutas-y-verduras-para-colegios-madrid/": [f173, "text/html; charset=utf-8"],
+  "/proveedor-de-frutas-y-verduras-para-fruterias-madrid/": [f174, "text/html; charset=utf-8"],
+  "/proveedor-de-frutas-y-verduras-para-hosteleria-madrid/": [f175, "text/html; charset=utf-8"],
+  "/proveedor-de-frutas-y-verduras-para-hoteles-madrid/": [f176, "text/html; charset=utf-8"],
+  "/proveedor-de-frutas-y-verduras-para-residencias-madrid/": [f177, "text/html; charset=utf-8"],
+  "/robots.txt": [f178, "text/plain; charset=utf-8"],
+  "/servicios-de-distribucion-y-exportacion/exportacion-de-frutas-y-verduras/": [f179, "text/html; charset=utf-8"],
+  "/servicios-de-distribucion-y-exportacion/": [f180, "text/html; charset=utf-8"],
+  "/sitemap.xml": [f181, "application/xml; charset=utf-8"],
+  "/super9/": [f182, "text/html; charset=utf-8"],
+  "/tarjeta/": [f183, "text/html; charset=utf-8"],
+  "/wp-content/uploads/2019/10/bg.jpg": [f184, "image/jpeg"],
+  "/wp-content/uploads/2019/10/calendario-de-frutas-y-verduras.jpeg": [f185, "image/jpeg"],
+  "/wp-content/uploads/2019/10/cropped-logo-144px-180x180.jpg": [f186, "image/jpeg"],
+  "/wp-content/uploads/2019/10/cropped-logo-144px-192x192.jpg": [f187, "image/jpeg"],
+  "/wp-content/uploads/2019/10/cropped-logo-144px-32x32.jpg": [f188, "image/jpeg"],
+  "/wp-content/uploads/2019/10/distribucion-de-cebollas-en-madrid.jpg": [f189, "image/jpeg"],
+  "/wp-content/uploads/2019/10/distribucion-de-frutas-y-verduras-en-madrid.jpg": [f190, "image/jpeg"],
+  "/wp-content/uploads/2019/10/distribuidor-de-fruta-y-verdura-para-colectividades-en-madrid.jpg": [f191, "image/jpeg"],
+  "/wp-content/uploads/2019/10/distribuidor-de-patatas.jpg": [f192, "image/jpeg"],
+  "/wp-content/uploads/2019/10/ferjusanz.jpg": [f193, "image/jpeg"],
+  "/wp-content/uploads/2019/10/frutas-de-invierno-300x150.jpg": [f194, "image/jpeg"],
+  "/wp-content/uploads/2019/10/frutas-ferjusanz.jpg": [f195, "image/jpeg"],
+  "/wp-content/uploads/2019/10/frutas.jpg": [f196, "image/jpeg"],
+  "/wp-content/uploads/2019/10/logotipo.png": [f197, "image/png"],
+  "/wp-content/uploads/2019/10/patatas.png": [f198, "image/png"],
+  "/wp-content/uploads/2019/10/productos-HORTALIZA.jpg": [f199, "image/jpeg"],
+  "/wp-content/uploads/2019/10/proveedores-distribucion_crs2.jpg": [f200, "image/jpeg"],
+  "/wp-content/uploads/2019/10/setas-y-champis.jpeg": [f201, "image/jpeg"],
+  "/wp-content/uploads/2019/10/slide01.jpg": [f202, "image/jpeg"],
+  "/wp-content/uploads/2019/10/slider02.jpg": [f203, "image/jpeg"],
+  "/wp-content/uploads/2019/10/venta-de-legumbres-en-madrid.jpg": [f204, "image/jpeg"],
+  "/wp-content/uploads/2020/09/ajos-cebollas-propiedades-beneficios.jpg": [f205, "image/jpeg"],
+  "/wp-content/uploads/2020/09/beneficios-patatas-distribuidor.jpg": [f206, "image/jpeg"],
+  "/wp-content/uploads/2020/09/beneficios-riesgos-naranjas.jpg": [f207, "image/jpeg"],
+  "/wp-content/uploads/2020/09/cultivar-recolectar-cosechar-patatas-.jpg": [f208, "image/jpeg"],
+  "/wp-content/uploads/2020/09/cultivar-sembrar-cebollas-preparacion-terreno.jpg": [f209, "image/jpeg"],
+  "/wp-content/uploads/2020/09/cultivar-sembrar-recolectar-cebollas.jpg": [f210, "image/jpeg"],
+  "/wp-content/uploads/2020/09/cultivo-siembra-recolecion-patatas.jpg": [f211, "image/jpeg"],
+  "/wp-content/uploads/2020/09/distribuidor-frutas-colegio.jpg": [f212, "image/jpeg"],
+  "/wp-content/uploads/2020/09/distribuidor-frutas-residencias-ancianos.jpg": [f213, "image/jpeg"],
+  "/wp-content/uploads/2020/09/distribuidor-frutas-verduras-colegio.jpg": [f214, "image/jpeg"],
+  "/wp-content/uploads/2020/09/distribuidor-frutas-verduras-residencias-ancianos.jpg": [f215, "image/jpeg"],
+  "/wp-content/uploads/2020/09/distribuidor-hortalizas-beneficios.jpg": [f216, "image/jpeg"],
+  "/wp-content/uploads/2020/09/distribuidor-patatas-beneficios.jpg": [f217, "image/jpeg"],
+  "/wp-content/uploads/2020/09/fruta-temporada-otono.jpg": [f218, "image/jpeg"],
+  "/wp-content/uploads/2020/09/frutas-de-otono-temporada.jpg": [f219, "image/jpeg"],
+  "/wp-content/uploads/2020/09/frutas-de-temportada-otono.jpg": [f220, "image/jpeg"],
+  "/wp-content/uploads/2020/09/frutas-temporada-verano-beneficios.jpg": [f221, "image/jpeg"],
+  "/wp-content/uploads/2020/09/frutas-temporada-verano-primavera.jpg": [f222, "image/jpeg"],
+  "/wp-content/uploads/2020/09/frutas-temporada-verano.jpg": [f223, "image/jpeg"],
+  "/wp-content/uploads/2020/09/frutas-verduras-comedor-colegio.jpg": [f224, "image/jpeg"],
+  "/wp-content/uploads/2020/09/mejores-verduras-de-verano-distribuidor.jpg": [f225, "image/jpeg"],
+  "/wp-content/uploads/2020/09/recoleccion-de-las-patatas.jpg": [f226, "image/jpeg"],
+  "/wp-content/uploads/2020/09/riesgos-beneficios-consumo-naranjas.jpg": [f227, "image/jpeg"],
+  "/wp-content/uploads/2020/09/riesgos-beneficios-naranjas.jpg": [f228, "image/jpeg"],
+  "/wp-content/uploads/2020/09/terreno-sembrar-cultivar-cebollas.jpg": [f229, "image/jpeg"],
+  "/wp-content/uploads/2020/09/verdura-invierno-beneficios.jpg": [f230, "image/jpeg"],
+  "/wp-content/uploads/2020/09/verdura-temporada-invierno-beneficios.jpg": [f231, "image/jpeg"],
+  "/wp-content/uploads/2020/09/verduras-de-temporada-de-invierno.jpg": [f232, "image/jpeg"],
+  "/wp-content/uploads/2020/09/verduras-de-temporada-de-verano.jpg": [f233, "image/jpeg"],
+  "/wp-content/uploads/2020/09/verduras-residencias-ancianos.jpg": [f234, "image/jpeg"],
+  "/wp-content/uploads/2020/09/verduras-temporada-verano-distribuidor.jpg": [f235, "image/jpeg"],
+  "/wp-content/uploads/2021/03/champinones-beneficios-salud.jpg": [f236, "image/jpeg"],
+  "/wp-content/uploads/2021/03/setas-beneficios-salud.jpg": [f237, "image/jpeg"],
+  "/wp-content/uploads/2021/03/setas-champinones-beneficios-salud.jpg": [f238, "image/jpeg"],
+  "/wp-content/uploads/2021/04/Blog-24.jpg": [f239, "image/jpeg"],
+  "/wp-content/uploads/2021/05/Conservacion_Frutas_Verdruas.jpg": [f240, "image/jpeg"],
+  "/wp-content/uploads/2021/06/Frutas-y-verduras-de-temporada-en-verano.jpg": [f241, "image/jpeg"],
+  "/wp-content/uploads/2021/07/Beneficios-de-comer-la-fruta-con-piel.jpg": [f242, "image/jpeg"],
+  "/wp-content/uploads/2021/08/beneficios-de-las-frutas-y-verduras-en-verano.jpg": [f243, "image/jpeg"],
+  "/wp-content/uploads/2021/09/Frutas-y-verduras-de-temporada-en-otono.jpg": [f244, "image/jpeg"],
+  "/wp-content/uploads/2021/10/como-conservar-las-frutas-exoticas.jpg": [f245, "image/jpeg"],
+  "/wp-content/uploads/2021/12/Tipos-de-frutas-de-invierno-y-sus-beneficios.jpg": [f246, "image/jpeg"],
+  "/wp-content/uploads/2022/01/Todo-sobre-los-frutos-rojos.jpg": [f247, "image/jpeg"],
+  "/wp-content/uploads/2022/02/Como-hacer-para-que-los-mas-pequenos-coman-frutas-y-verduras-1.jpg": [f248, "image/jpeg"],
+  "/wp-content/uploads/2022/03/Que-es-el-plato-Harvard.jpg": [f249, "image/jpeg"],
+  "/wp-content/uploads/2022/04/El-ajo-mucho-mas-que-un-alimento.jpg": [f250, "image/jpeg"],
+  "/wp-content/uploads/2022/05/Cuida-tu-corazon-con-estas-frutas-y-verduras.jpg": [f251, "image/jpeg"],
+  "/wp-content/uploads/2022/06/Frutas-y-verduras-en-una-barbacoa-por-que-no.jpg": [f252, "image/jpeg"],
+  "/wp-content/uploads/2022/08/Gazpacho-aprende-la-verdadera-receta.jpg": [f253, "image/jpeg"],
+  "/wp-content/uploads/2022/09/Que-hacer-con-la-piel-de-algunas-frutas-y-verduras.jpg": [f254, "image/jpeg"],
+  "/wp-content/uploads/2022/10/Guiso-de-calabaza-con-garbanzos.jpg": [f255, "image/jpeg"],
+  "/wp-content/uploads/2022/12/Frutas-y-verduras-en-el-embarazo.jpg": [f256, "image/jpeg"],
+  "/wp-content/uploads/2022/12/Las-frutas-tambien-son-para-el-invierno.png": [f257, "image/png"],
+  "/wp-content/uploads/2023/01/Conoce-todos-los-tipos-de-pimientos.jpg": [f258, "image/jpeg"],
+  "/wp-content/uploads/2023/03/Frutas-perfectas-para-el-invierno.jpg": [f259, "image/jpeg"],
+  "/wp-content/uploads/2023/03/Tipos-de-guarniciones-de-verduras.jpg": [f260, "image/jpeg"],
+  "/wp-content/uploads/2023/05/tipos-de-tomates.jpg": [f261, "image/jpeg"],
+  "/wp-content/uploads/2023/06/5-formas-de-comer-sandia.jpg": [f262, "image/jpeg"],
+  "/zonas-de-reparto/": [f263, "text/html; charset=utf-8"],
 };

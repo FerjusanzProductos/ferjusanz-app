@@ -147,7 +147,10 @@ props.forEach(({ m, p }) => { const fs = (p.facturas || []).filter(f => f.estado
 console.log(`🟠 Facturas pendientes en Golden que el banco da por pagadas: ${pagadas.length}`); pagadas.forEach(x => console.log(`   · ${x.cli}: ${x.serie}/${x.numero} ${x.importe.toFixed(2)} € (pagada el ${x.fecha_cobro})`));
 if (GUARDAR && pagadas.length) {
   await sql(`insert into golden_cobros_confirmados (serie, numero, codigo, fecha_cobro, nota, importe) select serie, numero, codigo, fecha_cobro, nota, importe from jsonb_to_recordset(${J(pagadas)}) as x(serie text, numero text, codigo text, fecha_cobro date, nota text, importe numeric) on conflict do nothing`);
-  await sql(fs.readFileSync(new URL('../../supabase/migrations/20261234b_aplicar_cobros_confirmados.sql', import.meta.url), 'utf8'));
+  // Sin su primer paso (recalcular «pendiente_golden»): solo vale recién cargado Golden; aquí la copia ya dice «CO» y vaciaría la lista naranja de Carmen
+  const aplicar = fs.readFileSync(new URL('../../supabase/migrations/20261234b_aplicar_cobros_confirmados.sql', import.meta.url), 'utf8'), desde = aplicar.indexOf('with dif as');
+  if (desde < 0) throw new Error('20261234b ha cambiado: revisar este paso');
+  await sql(aplicar.slice(desde));
   console.log('   ✔ apuntadas para Carmen (lista naranja de Deudas) y cobradas en la copia de la app');
 }
 const sinQuien = pend.filter(m => !props.some(x => x.m === m) && m.importe >= 100);
