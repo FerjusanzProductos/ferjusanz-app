@@ -2,9 +2,9 @@
 import fs from 'fs'; import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
 const D = '/home/user/ferjusanz-app/docs/colegios/jcmadrid/';
 const dias = [
-  ['Lunes', '7:30 – 11:00', ['Amós Acero', 'Francisco de Luis', 'Loyola de Palacio', 'Conde Romanones', 'Calderón de la Barca', 'Trilema El Pilar']],
-  ['Miércoles', '7:30 – 11:00', ['Tolosa Latour', 'San Roque', 'Jaime Vera', 'Reina Victoria', 'Emilia Pardo Bazán']],
-  ['Jueves', '7:45 – 11:00', ['Fray Junípero Serra', 'Winston Churchill', 'Valle-Inclán', 'República de Venezuela', 'Pinar de San José']]];
+  ['Lunes', '7:30 – 13:00', ['Amós Acero', 'Francisco de Luis', 'Loyola de Palacio', 'Conde Romanones', 'Calderón de la Barca', 'Trilema El Pilar']],
+  ['Miércoles', '7:30 – 13:00', ['Tolosa Latour', 'San Roque', 'Jaime Vera', 'Reina Victoria', 'Emilia Pardo Bazán']],
+  ['Jueves', '7:45 – 13:00', ['Fray Junípero Serra', 'Winston Churchill', 'Valle-Inclán', 'República de Venezuela', 'Pinar de San José']]];
 const otras = [['Amós Acero, Francisco de Luis, Conde Romanones', 'martes o viernes'], ['Fray Junípero Serra, Winston Churchill, Valle-Inclán', 'martes o viernes'],
   ['Trilema El Pilar', 'viernes'], ['Tolosa Latour', 'lunes'], ['San Roque, República de Venezuela, Pinar de San José', 'miércoles o jueves'], ['Jaime Vera', 'jueves']];
 console.assert(dias.reduce((s, d) => s + d[2].length, 0) === 16, '16 colegios');
