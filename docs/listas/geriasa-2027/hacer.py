@@ -5,7 +5,8 @@ import json,os,subprocess,sys,html
 D=os.path.dirname(os.path.abspath(__file__)); O=os.path.abspath(sys.argv[1]); os.makedirs(O,exist_ok=True)
 T=json.load(open(D+'/tarifa.json')); I=D+'/../../../redes/videos/geriasa-2027/img/'
 W='www.ferjusanz-frutas-verduras.es'; NOTA=f'{T["fecha"]}. Precios sin IVA (4 %).'
-hay=lambda f:os.path.exists(f'{D}/fotos/{f}.jpg')   # solo fotos nuestras: si no hay, la fila va sin foto
+CRED='Foto de la lechuga: Rasbak, Wikimedia Commons, CC BY-SA 3.0 (recortada).'   # obligatorio mientras se use esa foto
+hay=lambda f:os.path.exists(f'{D}/fotos/{f}.jpg')   # sin archivo, la fila va sin foto
 e=html.escape; eur=lambda p:f'{p:.2f}'.replace('.',',')
 def tabla(gs):
     s=''
@@ -22,7 +23,7 @@ sec=lambda c,x,cl='':f'<section class="{cl}">{x}{pie}</section>'
 con=T['condiciones']; yo=T['contacto']
 p1=f'<header><div><h1>Tarifa para Geriasa</h1><p>{NOTA}</p></div><img src="{I}logo-oscuro.png" alt="Ferjusanz"></header><div class=pro><b>{e(con[0][0])}</b><span>{e(con[0][1])}</span></div>'+tabla(G[:1]+G[4:])+f'<p class=n>{e(con[1][0])}. {e(con[1][1])}</p>'
 p4='<h2>Sugerencias que podéis probar</h2><p class=sub>Son cosas que ya funcionan bien en otros clientes nuestros.</p><div class=des>'+''.join(f'<div><img src="fotos/{f}.jpg" alt=""><h3>{e(t)}</h3><p>{e(x)}'+(f' Más información en la web: <a href="https://{l}">{l.split("/")[0]}, patata pelada</a>.' if l else '')+'</p></div>' for f,t,x,l in T['destacados'])+'</div>'
-p5='<h2>Cómo trabajamos</h2><div class=con><div class=ph>'+''.join(f'<img src="{x}.jpg" alt="">' for x in ('fotos/_bascula',I+'camion',I+'furgoneta'))+'</div><ul>'+''.join(f'<li><b>{e(a)}</b>{e(b)}' for a,b in con)+'</ul></div>'+f'<div class="pro yo"><b>{e(yo[0])}</b><p>{e(yo[1])}</p><p>{e(yo[2])}</p></div>'+'<p class=n>La fruta y la verdura cambian con el mercado. Si algún precio cambia, os lo decimos antes de servirlo.<br>FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · Madrid</p>'
+p5='<h2>Cómo trabajamos</h2><div class=con><div class=ph>'+''.join(f'<img src="{x}.jpg" alt="">' for x in ('fotos/_bascula',I+'camion',I+'furgoneta'))+'</div><ul>'+''.join(f'<li><b>{e(a)}</b>{e(b)}' for a,b in con)+'</ul></div>'+f'<div class="pro yo"><b>{e(yo[0])}</b><p>{e(yo[1])}</p><p>{e(yo[2])}</p></div>'+'<p class=n>La fruta y la verdura cambian con el mercado. Si algún precio cambia, os lo decimos antes de servirlo.<br>FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · Madrid<br><small>'+CRED+'</small></p>'
 H=f'''<!doctype html><html lang=es><meta charset=utf-8><title>Tarifa para Geriasa</title><style>
 @font-face{{font-family:BC;font-weight:700;src:url({I}barlow-condensed-latin-700-normal.woff2)}}@font-face{{font-family:B;src:url({I}barlow-latin-500-normal.woff2)}}
 @page{{size:210mm 297mm;margin:0}}*{{box-sizing:border-box;margin:0;padding:0}}body{{font:12.5pt/1.25 B;color:#12291c;-webkit-print-color-adjust:exact}}
@@ -63,7 +64,7 @@ for t,fs in G:
         if f and hay(f): im=Image(f'{D}/fotos/{f}.jpg'); im.width,im.height=90,67; w.add_image(im,f'A{r}')
 w.page_setup.orientation='portrait'; w.page_setup.paperSize=9; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True; w.print_title_rows='4:4'
 q=wb.create_sheet('Cómo trabajamos'); q.page_setup.orientation='landscape'; q.page_setup.paperSize=9; q.page_setup.fitToWidth=1; q.page_setup.fitToHeight=0; q.sheet_properties.pageSetUpPr.fitToPage=True; q.column_dimensions['A'].width=36; q.column_dimensions['B'].width=85
-for a,b in con+[[yo[0],yo[1]+' '+yo[2]]]+[['Sugerencias que podéis probar','Son cosas que ya funcionan bien en otros clientes nuestros.']]+[[t,x+(' Más información: https://'+l if l else '')] for _,t,x,l in T['destacados']]+[['Si cambia algún precio','La fruta y la verdura cambian con el mercado. Si algún precio cambia, os lo decimos antes de servirlo.']]:
+for a,b in con+[[yo[0],yo[1]+' '+yo[2]]]+[['Sugerencias que podéis probar','Son cosas que ya funcionan bien en otros clientes nuestros.']]+[[t,x+(' Más información: https://'+l if l else '')] for _,t,x,l in T['destacados']]+[['Si cambia algún precio','La fruta y la verdura cambian con el mercado. Si algún precio cambia, os lo decimos antes de servirlo.'],['Créditos',CRED]]:
     q.append([a,b]); r=q.max_row; q.row_dimensions[r].height=50 if len(b)<260 else 100
     for c in q[r]: c.alignment=cen; c.border=lin
     q.cell(r,1).font=Font(name='Calibri',bold=True,color='0F5132',size=12)
