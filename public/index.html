@@ -4760,24 +4760,14 @@ async function consultarDatos(d, elegir) {
     const toks = d.nombre.split(/\s+/).filter(Boolean); let encontrados = [], palabra = '';
     for (let i = toks.length; i >= 1 && !encontrados.length; i--) { const ps = buscarProdAsis(prods, toks.slice(0, i).join(' ')); if (ps.length) { encontrados = ps; palabra = toks.slice(0, i).join(' '); } }
     if (!encontrados.length) return { nodos: [h('div', { class: 'aviso-card' }, 'No encuentro ese producto' + (d.nombre ? ' («' + d.nombre + '»)' : '') + '. Prueba con el nombre como sale en la app.')], voz: 'No encuentro ese producto.' };
+    encontrados = soloFamiliaPrecio(encontrados, palabra);   // «mora» no es la cebolla morada
     const p = encontrados[0]; const lista = encontrados.slice(0, 8); const ids = lista.map(x => x.id); const nom = {}; lista.forEach(x => { nom[x.id] = x.nombre; });
     const varios = lista.length > 1;
-    const comp = [], vent = []; const voz = [];
-    /* COMPRAS: lotes de TODOS los productos con ese nombre (remolacha cocida, cruda…) y, si faltan, los precios de compra guardados */
-    try {
-      let lc = await sb.from('lotes').select('producto_id,precio_compra,cantidad_recibida,unidad,origen,created_at,compras(fecha,proveedores(nombre))').in('producto_id', ids).order('created_at', { ascending: false }).limit(12);
-      if (lc.error) { lc = await sb.from('lotes').select('producto_id,precio_compra,cantidad_recibida,unidad,origen,created_at,compra_id').in('producto_id', ids).order('created_at', { ascending: false }).limit(12); }
-      if (!lc.error) (lc.data || []).forEach(x => { const c = uno(x.compras) || {}; const pv = (uno(c.proveedores) || {}).nombre || ''; comp.push({ pid: x.producto_id, fecha: c.fecha || String(x.created_at || '').slice(0, 10), prov: pv, cant: x.cantidad_recibida, uni: x.unidad, precio: x.precio_compra != null ? Number(x.precio_compra) : null, origen: x.origen }); });
-      comp.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
-    } catch (e) { }
-    const tcs = []; try {
-      let r = await sb.from('tarifas_compra').select('producto_id,precio,fecha,unidad,proveedores(nombre)').in('producto_id', ids);
-      if (r.error) r = await sb.from('tarifas_compra').select('producto_id,precio,fecha,proveedores(nombre)').in('producto_id', ids);
-      (r.data || []).forEach(t => tcs.push({ pid: t.producto_id, precio: Number(t.precio), fecha: t.fecha, unidad: t.unidad || null, prov: (uno(t.proveedores) || {}).nombre || '' }));
-      tcs.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
-    } catch (e) { }
-    const tc = tcs[0] || null;
-    let sinRegistrar = 0; try { const fr = await sb.from('facturas_recibidas').select('id', { count: 'exact', head: true }).eq('estado', 'nueva'); sinRegistrar = fr.count || 0; } catch (e) { }
+    const vent = []; const voz = [];
+    /* COMPRAS: lo último de todas las fuentes, esté o no registrada la factura (Tito, 29/12/2026) */
+    let comp = [];
+    const leeCompras = async () => { const R = await ultimosPreciosVarios(lista, 6, palabra); comp = lista.flatMap(x => R.de[x.id].map(l => Object.assign({ pid: x.id }, l))).sort(ordenPrecio); };
+    await leeCompras();
     /* VENTAS: pedidos de la app y facturas de Golden 2026 */
     if (esOficina()) {
       try {
@@ -4799,15 +4789,13 @@ async function consultarDatos(d, elegir) {
       { const vistos = new Set(); for (let i = vent.length - 1; i >= 0; i--) { const x = vent[i]; const k = [x.fecha, x.cli, x.precio, x.cant, x.origen, x.desc].join('|'); if (vistos.has(k)) vent.splice(i, 1); else vistos.add(k); } }
     }
     const nP = x => varios && x.pid && nom[x.pid] ? nom[x.pid] + ' · ' : '';
-    const filasC = comp.slice(0, 5).map(x => filaCons(fechaES(x.fecha) + (x.prov ? ' · ' + x.prov : ''), nP(x) + num(x.cant) + ' ' + (x.uni || '') + (x.origen ? ' · ' + x.origen : ''), x.precio != null ? eur(x.precio) + '\u00a0€/' + (x.uni || 'kg') : 'sin precio', puedeCompras() ? () => { LS.set('fj_compras_modo', 'lotes'); go('compras'); } : null));
-    if (!filasC.length) tcs.slice(0, 5).forEach(t => filasC.push(filaCons(t.fecha ? fechaES(String(t.fecha).slice(0, 10)) + (t.prov ? ' · ' + t.prov : '') : (t.prov || 'Precio de compra'), nP(t) + 'Precio de compra guardado', eur(t.precio) + '\u00a0€' + (t.unidad ? '/' + t.unidad : ''), puedeCompras() ? () => { LS.set('fj_compras_modo', 'recib'); go('compras'); } : null)));
-    if (!comp.length && !tcs.length && sinRegistrar) filasC.push(h('div', { class: 'aviso-card' }, 'Hay ' + sinRegistrar + ' factura(s) de proveedor SIN REGISTRAR en «Facturas de proveedores». Mientras no pulses «Registrar compra con esta factura», sus productos y precios no cuentan.'));
+    const tarjetaC = () => tarjetaConsulta((varios ? palabra.charAt(0).toUpperCase() + palabra.slice(1) : p.nombre) + ' · compras', resC(), comp.slice(0, 6).map(x => filaCons(nom[x.pid], subPrecio(x), eur(x.precio) + '\u00a0€/' + x.unidad, () => hojaUltimosPrecios(x.pid))), { t: 'Abrir Compras ›', f: () => go('compras') });
     const filasV = vent.slice(0, 5).map(x => filaCons(fechaES(x.fecha) + (x.cli ? ' · ' + x.cli : ''), (x.desc ? x.desc + ' · ' : '') + (x.cant != null ? num(x.cant) + ' ' + (x.uni || '') + ' · ' : '') + x.origen, eur(x.precio) + '\u00a0€' + (x.uni ? '/' + x.uni : ''), x.ped ? () => go('pedido', { id: x.ped }) : x.gnum ? () => go('golden', { texto: x.gnum }) : null));
-    const uc = comp[0] && comp[0].precio != null ? comp[0] : null;
-    const resC = uc ? 'Última compra: ' + fechaES(uc.fecha) + (uc.prov ? ' a ' + uc.prov : '') + ', ' + eur(uc.precio) + '\u00a0€ por ' + (uc.uni || 'kg') + '.' : tc ? 'Último precio de compra: ' + eur(tc.precio) + '\u00a0€' + (tc.unidad ? ' por ' + tc.unidad : '') + (tc.fecha ? ' (' + fechaES(String(tc.fecha).slice(0, 10)) + ')' : '') + '.' : 'No hay compras registradas de este producto.';
+    const resC = () => { const uc = comp.find(x => !x.sinProv); if (!uc && !navigator.onLine) return 'Necesito conexión para ver las compras.'; return uc ? 'Última compra: ' + fechaES(uc.fecha) + (uc.prov ? ' a ' + uc.prov : '') + ', ' + eur(uc.precio) + '\u00a0€ por ' + uc.unidad + (Math.round(uc.pct || 0) ? (uc.pct > 0 ? ' (sube un ' : ' (baja un ') + Math.abs(Math.round(uc.pct)) + ' %)' : '') + '.' : 'No encuentro compras de este producto.'; };
     const resV = vent[0] ? 'Última venta: ' + fechaES(vent[0].fecha) + (vent[0].cli ? ' a ' + vent[0].cli : '') + ', ' + eur(vent[0].precio) + '\u00a0€' + (vent[0].uni ? ' por ' + vent[0].uni : '') + '.' : esOficina() ? 'No encuentro ventas de este producto.' : 'Las ventas las ve la oficina.';
-    voz.push(p.nombre + '. ' + resC + ' ' + resV);
-    const nodos = [tarjetaConsulta((varios ? palabra.charAt(0).toUpperCase() + palabra.slice(1) : p.nombre) + ' · compras', resC, filasC, puedeCompras() ? { t: 'Abrir Compras ›', f: () => go('compras') } : null)];
+    voz.push(p.nombre + '. ' + resC() + ' ' + resV);
+    const cajaC = h('div', {}, tarjetaC()), estadoC = h('div', { class: 'sub', style: 'margin:6px 0', role: 'status' }), nodos = [cajaC, estadoC];
+    leeYRepinta(estadoC, async () => { await leeCompras(); cajaC.replaceChildren(tarjetaC()); });
     if (esOficina()) nodos.push(tarjetaConsulta((varios ? palabra.charAt(0).toUpperCase() + palabra.slice(1) : p.nombre) + ' · ventas', resV + ' (pedidos de la app y facturas de Golden 2026)', filasV, null));
     if (varios) nodos.push(h('div', { class: 'sub' }, 'He mirado todos los productos con ese nombre: ' + lista.map(x => x.nombre).join(', ') + '.'));
     return { nodos, voz: voz.join(' ') };
@@ -4827,22 +4815,17 @@ async function consultarDatos(d, elegir) {
     const caja = h('div', {}), estado = h('div', { class: 'sub', style: 'margin:6px 0', role: 'status' }); let voz = '';
     const pintar = async () => {
       const R = await ultimosPreciosVarios(ps, 6, pal), con = ps.map(p => ({ p, l: R.de[p.id] })).filter(x => x.l.length).sort((a, b) => ordenPrecio(a.l[0], b.l[0])); const out = [];
-      const linea = x => x.p.nombre + ': ' + eur(x.l[0].precio) + ' euros el ' + x.l[0].unidad + (x.l[0].prov ? ', de ' + x.l[0].prov : '');
-      if (ps.length === 1 || con.length === 1) { const x = con[0] || { p: ps[0], l: [] }, a = x.l[0];
+      const linea = x => x.p.nombre + ': ' + eur(x.l[0].precio) + ' euros el ' + x.l[0].unidad + (Math.round(x.l[0].pct || 0) ? (x.l[0].pct > 0 ? ', sube un ' : ', baja un ') + Math.abs(Math.round(x.l[0].pct)) + ' por ciento' : '') + (x.l[0].prov ? ', de ' + x.l[0].prov : '');
+      if (ps.length === 1 || con.length === 1) { const x = con[0] || { p: ps[0], l: [] }, a = x.l.find(y => !y.sinProv);
         out.push(tarjetaConsulta(x.p.nombre + ' · últimos precios de compra', a ? 'El más nuevo: ' + eur(a.precio) + '\u00a0€/' + a.unidad + ' · ' + fechaES(a.fecha) + (a.prov ? ' · ' + a.prov : '') : 'Todavía no hay ningún precio de compra de este producto.', filasUltimos(x.l), null)); }
       else out.push(tarjetaConsulta('Último precio de compra · ' + pal, con.length ? 'Lo comprado más recientemente, arriba.' + (con.length > 12 ? ' Hay ' + (con.length - 12) + ' más: escribe también la variedad.' : '') : 'Todavía no hay ningún precio de compra.',
-        con.slice(0, 12).map(x => filaCons(x.p.nombre, [fechaES(x.l[0].fecha), x.l[0].prov, x.l[0].fuente].filter(Boolean).join(' · '), eur(x.l[0].precio) + '\u00a0€/' + x.l[0].unidad, () => hojaUltimosPrecios(x.p.id))), null));
+        con.slice(0, 12).map(x => filaCons(x.p.nombre, subPrecio(x.l[0]), eur(x.l[0].precio) + '\u00a0€/' + x.l[0].unidad, () => hojaUltimosPrecios(x.p.id))), null));
       if (R.sueltas.length) out.push(tarjetaConsulta('🧾 También en facturas, tal como lo escribe el proveedor', 'Todavía sin unir a un producto nuestro.', R.sueltas.slice(0, 6).map(l => filaCons(l.texto, [fechaES(l.fecha), l.prov].filter(Boolean).join(' · '), eur(l.precio) + '\u00a0€/' + l.unidad)), null));
       if (R.sinP54) out.push(h('div', { class: 'aviso-card' }, 'Falta ejecutar la Parte 54 en Supabase para que la app guarde los precios de todas las facturas leídas, también las que no reconoce.'));
-      caja.replaceChildren(...out); voz = con.slice(0, 2).map(linea).join('. ');
+      caja.replaceChildren(...out); voz = con.filter(x => !x.l[0].sinProv).slice(0, 2).map(linea).join('. ');
     };
     await pintar();
-    /* Tito, 29/12/2026: que salga aunque nadie haya abierto ni registrado la factura. Se contesta ya con lo que hay y se leen detrás las recién llegadas */
-    if (navigator.onLine && !PRACTICA) (async () => {
-      const r = await leerFacturasNuevas((i, t) => { estado.textContent = '🔄 Leyendo facturas recién llegadas: ' + i + ' de ' + t + '…'; });
-      if (r.leidas) await pintar();
-      estado.textContent = r.error ? '⚠ No he podido mirar si hay facturas nuevas.' : r.ocupado ? 'Se están leyendo facturas ahora mismo: vuelve a buscar en un momento.' : (r.leidas ? '✔ Facturas recién llegadas, ya miradas: ' + r.leidas + '.' : '') + (r.fallos + (r.fallidasAntes || 0) ? ' ⚠ ' + (r.fallos + (r.fallidasAntes || 0)) + ' no se han podido leer: míralas en Compras.' : '');
-    })().catch(() => { estado.textContent = '⚠ No he podido mirar si hay facturas nuevas.'; });
+    leeYRepinta(estado, pintar);
     return { nodos: [caja, estado], voz: voz || 'No hay precios de compra de ese producto.' };
   }
   if (d.tipo === 'preciocompra') {
@@ -4857,21 +4840,24 @@ async function consultarDatos(d, elegir) {
     try {
       const c = await sb.from('compras').select('id,proveedores(nombre)').eq('fecha', fecha);
       if (!c.error && (c.data || []).length) { const ls = await sb.from('lotes').select('producto_id,cantidad_recibida,unidad,precio_compra,compra_id').in('compra_id', c.data.map(x => x.id)); (ls.data || []).forEach(l => { if (l.precio_compra != null) add(l.producto_id, { prio: 2, precio: Number(l.precio_compra), unidad: l.unidad, txt: '🛒 Compra registrada' + (pn(c.data.find(x => x.id === l.compra_id) || {}) ? ' · ' + pn(c.data.find(x => x.id === l.compra_id)) : '') }); }); }
-      let tf = await sb.from('tarifas_compra').select('producto_id,precio,unidad,proveedores(nombre)').eq('fecha', fecha); if (tf.error) tf = await sb.from('tarifas_compra').select('producto_id,precio,proveedores(nombre)').eq('fecha', fecha);
-      (tf.data || []).forEach(t => add(t.producto_id, { prio: 3, precio: Number(t.precio), unidad: t.unidad || 'kg', txt: '🧾 Factura registrada' + (pn(t) ? ' · ' + pn(t) : '') }));
+      let tf = await sb.from('tarifas_compra').select('producto_id,precio,unidad,origen,proveedores(nombre)').eq('fecha', fecha); if (tf.error) tf = await sb.from('tarifas_compra').select('producto_id,precio,proveedores(nombre)').eq('fecha', fecha);
+      (tf.data || []).filter(t => t.origen !== 'factura (auto)').forEach(t => add(t.producto_id, { prio: 3, precio: Number(t.precio), unidad: t.unidad || 'kg', txt: '🧾 Factura registrada' + (pn(t) ? ' · ' + pn(t) : '') }));
       const mn = await sb.from('precios_compra_dia').select('producto_id,unidad,precio,nota').eq('fecha', fecha); (mn.data || []).forEach(m => add(m.producto_id, { prio: 1, precio: Number(m.precio), unidad: m.unidad, txt: '✍ Anotado a mano' + (m.nota ? ' · ' + m.nota : '') }));
     } catch (e) { return { nodos: [h('p', { class: 'err' }, isNetErr(e) ? 'Necesito conexión.' : msgErr(e))], voz: '' }; }
-    let sinLeer = 0, nFac = 0;
-    try {
-      const fr = await sb.from('facturas_recibidas').select('id,recibido_en,fecha_factura,proveedores(nombre)').eq('estado', 'nueva').order('recibido_en', { ascending: false }).limit(300);
-      const facs = (fr.data || []).filter(f => String(f.recibido_en || '').slice(0, 10) === fecha || String(f.fecha_factura || '').slice(0, 10) === fecha); nFac = facs.length; const cache = LS.get('fj_fact_leidas', {});
-      facs.forEach(f => { const cc = cache[f.id]; if (!cc) { sinLeer++; return; } cc.lineas.forEach(r => add(r.pid, { prio: 4, precio: r.precio, unidad: r.unidad, txt: '🧾 Factura llegada' + (pn(f) ? ' · ' + pn(f) : '') + (r.dudoso ? ' (por confirmar)' : '') })); });
+    let sinLeer = 0;
+    try {   /* facturas de ese día, registradas o no */
+      const lf = await sb.from('lineas_factura_leida').select('producto_id,precio,unidad,texto,dudoso,proveedores(nombre)').eq('fecha', fecha).not('producto_id', 'is', null).not('proveedor_id', 'is', null).limit(1000); const pd = {}; prods.forEach(p => { pd[p.id] = p; });
+      (lf.data || []).forEach(l => { if (Number(l.precio) > 0) add(l.producto_id, { prio: 4, precio: Number(l.precio), unidad: l.unidad || fcUnidadLibro(pd[l.producto_id], l.texto, ''), txt: '🧾 Factura llegada' + (pn(l) ? ' · ' + pn(l) : '') + (l.dudoso ? ' (por confirmar)' : '') + ': «' + l.texto + '»' }); });
+      const fr = await sb.from('facturas_recibidas').select('id,recibido_en,fecha_factura').eq('estado', 'nueva').order('recibido_en', { ascending: false }).limit(300), vac = LS.get('fj_fact_vacias', {});
+      const facs = (fr.data || []).filter(f => String(f.fecha_factura || f.recibido_en || '').slice(0, 10) === fecha && !vac[f.id]).map(f => f.id);
+      if (facs.length) { const ya = await sb.from('lineas_factura_leida').select('factura_id').in('factura_id', facs.slice(0, 40)).limit(1000), h2 = new Set((ya.data || []).map(x => x.factura_id)); sinLeer = facs.filter(i => !h2.has(i)).length; }
     } catch (e) { }
+    if (sinLeer && navigator.onLine && !PRACTICA) leerFacturasNuevas(() => { }).catch(() => { });
     const lista = Object.values(P).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     const filas = lista.map(x => { x.f.sort((a, b) => a.prio - b.prio); const m = x.f[0]; return filaCons(x.nombre, m.txt + (x.f.length > 1 ? ' · hay ' + (x.f.length - 1) + ' precio(s) más' : ''), eur(m.precio) + '\u00a0€/' + m.unidad, () => { LS.set('fj_precios_modo', 'hoy'); go('precios'); }); });
     const tit = 'Precios de compra' + (palabra ? ' · ' + palabra : '') + ' · ' + (fecha === hoy() ? 'hoy' : fechaES(fecha));
     let res = lista.length ? lista.length + ' producto(s) con precio de compra ese día, ordenados de la A a la Z.' : 'No hay precios de compra anotados para ese día' + (palabra ? ' de «' + palabra + '»' : '') + '.';
-    if (sinLeer) res += ' Hay ' + sinLeer + ' factura(s) llegadas que la app todavía no ha leído: ábrelas en «Precios de compra del día» y saldrán aquí.';
+    if (sinLeer) res += ' Hay ' + sinLeer + ' factura(s) llegadas que se están leyendo ahora: vuelve a buscar en un momento.';
     const nodos = [tarjetaConsulta(tit, res, filas, { t: 'Abrir Precios de compra del día ›', f: () => { LS.set('fj_precios_modo', 'hoy'); go('precios'); } })];
     const voz = lista.length ? (lista.length <= 3 ? lista.map(x => x.nombre + ' a ' + eur(x.f[0].precio) + ' euros el ' + x.f[0].unidad).join('. ') : lista.length + ' productos con precio de compra.') : 'No hay precios de compra para ese día.';
     return { nodos, voz };
@@ -8003,11 +7989,43 @@ function vistaCobros() {
   /* 💶 Lo real (Golden + banco): quién debe y cuánto, con su mensaje para recordarle (Tito, 6/12/2026: «Lo mismo en deudas. En la pantalla general de cobros») */
   const realG = esOficina() ? h('details', { class: 'card', style: 'border-left:5px solid var(--rojo)', ontoggle: e => { const d = e.currentTarget; if (d.open && !d.dataset.ok) { d.dataset.ok = 1; d.append(panelDeudores({ en: 'cobros' })); } } },
     h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '💶 Quién nos debe de verdad (Golden) y a quién toca recordar')) : null;
-  $app.replaceChildren(shell('Cobros', h('div', {}, realG, chipsModo, h('div', { id: 'barraCobros' }), cont))); renderBanner(); pintarChips();
+  /* Lo que quedó debiendo a la C.B., la empresa de antes (Tito, 29/12/2026). Solo administradores */
+  const cbG = state.perfil.rol === 'admin' ? h('details', { class: 'card', id: 'deudasCB', style: 'border-left:5px solid #ca8a04', ontoggle: e => { const d = e.currentTarget; if (d.open && !d.dataset.ok) { d.dataset.ok = 1; d.append(panelDeudasCB()); } } },
+    h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, '🏛️ Deudas con la C.B. (la empresa de antes) y cómo va cada una')) : null;
+  $app.replaceChildren(shell('Cobros', h('div', {}, realG, cbG, chipsModo, h('div', { id: 'barraCobros' }), cont))); renderBanner(); pintarChips();
   const barra = document.getElementById('barraCobros');
   const montar = () => barra.replaceChildren(...(modo === 'pend' ? [chipsFiltro, buscar2] : [inpFecha]));
   const _pc = pintarChips; pintarChips = () => { _pc(); montar(); };
   state.refrescarCobros = cargar; montar(); cargar(); cargarGente().then(() => { if (state.view === 'cobros' && filas && modo === 'caja') pintar(); });
+}
+
+const CB_GRUPOS = [['abogado', '⚖️ Con el abogado'], ['juzgado', '🏛️ En el juzgado'], ['pagando', '💶 Pagando poco a poco'], ['reclamar', '📞 Por reclamar'], ['dificil', '⚠️ Difícil de cobrar'], ['confirmar', '❓ Por confirmar con Carmen (no suma)'], ['perdido', '✖ Dado por perdido (no suma)']];
+const cbQueda = d => Math.round((Number(d.importe) - (d.pagos || []).reduce((a, p) => a + Number(p.importe), 0)) * 100) / 100;
+function cbResumen(filas) { const suma = filas.filter(d => !['confirmar', 'perdido'].includes(d.situacion) && cbQueda(d) > 0); return { total: Math.round(suma.reduce((a, d) => a + cbQueda(d), 0) * 100) / 100, n: suma.length }; }
+function panelDeudasCB() {
+  const caja = h('div', {}, h('p', { class: 'vacio' }, 'Cargando…'));
+  const guarda = async (args, ok) => { if (!navigator.onLine) { toast('Necesitas conexión.', 'err'); return; } const r = await sb.rpc('deuda_cb_apuntar', args); if (r.error) { toast(msgErr(r.error), 'err'); return; } toast(ok, 'ok'); cargar(); };
+  const pagar = d => { const im = h('input', { inputmode: 'decimal', placeholder: 'Por ejemplo 50' }), fe = h('input', { type: 'date', value: hoy(), max: hoy() }), no = h('input', { placeholder: 'Efectivo, transferencia…' });
+    const cerrar = hoja('Pago de ' + d.cliente, h('div', {}, h('div', { class: 'sub' }, 'Debe ' + eur(cbQueda(d)) + '\u00a0€. Para corregir un pago mal apuntado, ponlo en negativo.'), h('label', { class: 'campo' }, 'Cuánto ha pagado (€)', im), h('label', { class: 'campo' }, 'Qué día pagó', fe), h('label', { class: 'campo' }, 'Cómo pagó', no),
+      h('button', { class: 'guardar', style: 'width:100%', onclick: async () => { const n = parseNum(im.value.replace(/\.(?=\d{3}(\D|$))/g, '')); if (!n) { toast('Importe no válido', 'err'); return; } if (n > cbQueda(d)) { toast('Es más de lo que debe', 'err'); return; }
+        if (await confirmar('¿Apuntar ' + eur(n) + ' € de ' + d.cliente + ' el ' + fechaES(fe.value || hoy()) + '?')) { cerrar(); guarda({ p_id: d.id, p_importe: n, p_nota: no.value.trim() || null, p_fecha: fe.value || hoy() }, 'Pago apuntado'); } } }, 'Apuntar'))); };
+  const cambiar = d => { const es = h('textarea', { rows: 4, style: 'width:100%' }), px = h('input', { style: 'width:100%' }), si = h('select', {}, ...CB_GRUPOS.map(([k, n]) => h('option', { value: k }, n))); es.value = d.estado || ''; px.value = d.proximo || ''; si.value = d.situacion;
+    const cerrar = hoja(d.cliente, h('div', {}, h('label', { class: 'campo' }, 'Apartado', si), h('label', { class: 'campo' }, 'Cómo va', es), h('label', { class: 'campo' }, 'Lo siguiente que hay que hacer', px), h('button', { class: 'guardar', style: 'width:100%', onclick: () => { cerrar(); guarda({ p_id: d.id, p_estado: es.value.trim(), p_proximo: px.value.trim(), p_situacion: si.value }, 'Guardado'); } }, 'Guardar'))); };
+  const ficha = d => { const q = cbQueda(d), pag = d.pagos || [], corre = d.fecha_limite && d.fecha_limite <= hoy(new Date(Date.now() + 10 * 86400000));
+    return h('div', { style: 'padding:10px 0;border-top:1px solid var(--borde)' }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, d.cliente), d.empresa ? h('div', { class: 'sub' }, d.empresa) : null), h('b', { style: 'white-space:nowrap' }, q > 0 ? eur(q) + '\u00a0€' : '✔ Pagado')),
+      d.estado ? h('div', { style: 'margin-top:4px' }, d.estado) : null,
+      d.proximo ? h('div', { style: 'margin-top:4px;font-weight:700;color:' + (corre ? 'var(--rojo)' : '#166534') }, '👉 ' + d.proximo + (d.fecha_limite ? ' · antes del ' + fechaES(d.fecha_limite) : '')) : null,
+      d.detalle || pag.length ? h('details', {}, h('summary', { class: 'sub', style: 'min-height:32px;cursor:pointer' }, 'Facturas y pagos'), d.detalle ? h('div', { class: 'sub', style: 'white-space:pre-line' }, d.detalle) : null, ...pag.map(p => h('div', { class: 'sub' }, '✔ ' + fechaES(p.fecha) + ' · pagó ' + eur(p.importe) + '\u00a0€' + (p.nota ? ' · ' + p.nota : '')))) : null,
+      h('div', { style: 'display:flex;gap:8px;margin-top:6px' }, !['perdido', 'confirmar'].includes(d.situacion) ? h('button', { class: 'small', onclick: () => pagar(d) }, 'Apuntar pago') : null, h('button', { class: 'ghost small', onclick: () => cambiar(d) }, 'Cambiar cómo va'))); };
+  async function cargar() {
+    try { const r = await sb.from('deudas_cb').select('*').order('importe', { ascending: false }); if (r.error) throw r.error; const f = r.data || [], t = cbResumen(f);
+      caja.replaceChildren(h('div', { class: 'fila', style: 'margin:6px 0' }, h('div', { class: 'nombre' }, 'Deben a la C.B.'), h('div', { class: 'tot-num' }, eur(t.total) + '\u00a0€')),
+        h('div', { class: 'sub', style: 'margin-bottom:8px' }, t.n + ' clientes · facturas hasta el 28/02/2026. Va aparte de lo que se debe a la S.L.: no se suman.'),
+        ...CB_GRUPOS.map(([k, n]) => { const g = f.filter(d => d.situacion === k); if (!g.length) return null; const cuerpo = g.map(ficha), tit = n + ' · ' + eur(g.reduce((a, d) => a + cbQueda(d), 0)) + '\u00a0€';
+          return ['confirmar', 'perdido'].includes(k) ? h('details', { style: 'margin-top:12px' }, h('summary', { style: 'font-weight:700;min-height:44px;cursor:pointer' }, tit), ...cuerpo) : h('div', { style: 'margin-top:12px' }, h('div', { class: 'letra' }, tit), ...cuerpo); }).filter(Boolean), f.length ? '' : h('p', { class: 'vacio' }, 'No hay deudas de la C.B. apuntadas.'));
+    } catch (e) { caja.replaceChildren(h('p', { class: 'err' }, isNetErr(e) ? 'Necesitas conexión para ver las deudas de la C.B.' : msgErr(e))); }
+  }
+  cargar(); return caja;
 }
 
 /* =====================  COMPRAS Y LISTA DE LA COMPRA  ===================== */
@@ -10674,7 +10692,7 @@ function ultimosPreciosCalc(lineas, hasta) {
 function flechaPrecio(r) {
   if (r.precioAnt == null) return null;
   const p = Math.round(r.pct), col = p > 0 ? '#dc2626' : p < 0 ? '#16a34a' : '#6b7280';
-  return h('div', { class: 'sub', style: 'color:' + col + ';font-weight:700' }, (p > 0 ? '▲ +' + p + ' %' : p < 0 ? '▼ ' + p + ' %' : '= igual') + ' · antes ' + eur(r.precioAnt) + '\u00a0€' + (r.unidad ? '/' + r.unidad : '') + ' (' + fechaES(r.fechaAnt) + ')');
+  return h('div', { class: 'sub', style: 'color:' + col + ';font-weight:700' }, (p > 0 ? '▲ +' + p + ' %' : p < 0 ? '▼ ' + p + ' %' : '= igual') + ' · antes ' + eur(r.precioAnt) + '\u00a0€' + (r.unidad ? '/' + r.unidad : '') + ' (' + fechaES(r.fechaAnt) + (r.provAnt ? ', ' + r.provAnt : '') + ')');
 }
 function vistaPrecios() {
   state.view = 'precios'; if (!puedeCompras()) { go('inicio'); return; }
@@ -13207,7 +13225,14 @@ function vistaPanel() {
       const x = (r.data || [])[0]; if (!x) { box.replaceChildren(h('div', { class: 'card sub' }, 'Todavía no hay panel. Lo prepara Claude cada mañana.')); return; }
       // Sin scripts dentro: allow-same-origin solo sirve para medir la altura; los enlaces se abren fuera.
       const fr = h('iframe', { title: 'Panel de la empresa', sandbox: 'allow-same-origin allow-popups allow-popups-to-escape-sandbox', style: 'width:100%;border:0;min-height:70vh;display:block', srcdoc: '<base target="_blank">' + x.html });
-      fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 'px'; } catch (e) { } };
+      fr.onload = () => { try { const d = fr.contentDocument, alto = () => { fr.style.height = d.documentElement.offsetHeight + 'px'; };
+        alto(); d.addEventListener('toggle', alto, true);   // al abrir un cliente, el marco crece con él
+        // Los cuadros de arriba: «#…» baja a su apartado; los enlaces a la app abren esa pantalla aquí mismo.
+        d.addEventListener('click', e => { const a = e.target.closest('a'), q = a && a.getAttribute('href') || '';
+          if (q[0] === '#') { e.preventDefault(); const s = d.getElementById(q.slice(1)); if (s) { s.style.scrollMarginTop = '150px'; s.scrollIntoView({ behavior: 'smooth' }); } }
+          else if (q.endsWith('/?ir=recib')) { e.preventDefault(); LS.set('fj_compras_modo', 'recib'); go('compras'); }
+          else if (q.endsWith('/?ver=clientes')) { e.preventDefault(); go('clientes'); } });
+      } catch (e) { } };
       box.replaceChildren(fr);
     } catch (e) { box.replaceChildren(h('div', { class: 'card sub' }, isNetErr(e) ? 'Necesitas conexión para verlo.' : 'Todavía no está disponible.')); }
   })();
@@ -14581,7 +14606,7 @@ async function guardarLineasLeidas(f, rd, prods, indice, alias) {
   } catch (e) { return false; }
 }
 /* Lee las facturas llegadas en los últimos días que todavía no se han leído y guarda sus precios */
-/* Lee sin preguntar lo llegado en la última semana. Varias búsquedas seguidas comparten la misma lectura; lo que falla no se reintenta en cada búsqueda */
+/* Lee sin preguntar lo llegado en la última semana. Ojo: guardar lo leído recalcula las listas de precios automáticas (trg_listas_auto), por eso no se lee al abrir la app. Varias búsquedas seguidas comparten la misma lectura; lo que falla no se reintenta en cada búsqueda */
 const facFallidas = new Set(); let _facNuevasP = null, _facNuevasT = 0, _facNuevasAviso = null;
 function leerFacturasNuevas(progreso) {
   _facNuevasAviso = progreso;
@@ -14782,6 +14807,21 @@ function soloFamiliaPrecio(ps, texto) {
   const w = (sinTilde(texto).split(/\s+/)[0] || '').replace(/(es|s)$/, ''); const ex = ps.filter(p => [p.nombre].concat(Array.isArray(p.alias) ? p.alias : []).some(x => sinTilde(x).trim().startsWith(w)));
   return ex.length ? ex : ps;
 }
+/* La factura no dice la unidad: se pone la del producto, y si el precio no cuadra con los demás (kiwi a 30 € el «kg») no se afirma: «¿caja?» */
+function ajustaUnidades(l) {
+  l.forEach(x => { if (!x.supuesta || !(x.precio > 0)) return;
+    const ref = l.filter(y => !y.supuesta && !y.sinProv && y.unidad === x.unidad && y.precio > 0).map(y => y.precio).sort((a, b) => a - b), m = ref.length ? ref[Math.floor(ref.length / 2)] : null;
+    if (m ? x.precio > m * 2.5 : x.unidad === 'kg' && x.precio > 10) x.unidad = x.unidad === 'caja' ? '¿unidad?' : '¿caja?'; else if (m && x.precio < m * 0.4) x.unidad = '¿unidad?'; });
+  return l;
+}
+/* Sube o baja: contra la compra de un día anterior en la misma unidad; primero la del mismo proveedor (Golden lo escribe distinto: se comparan sus primeras letras) */
+const claveProv = p => sinTilde(p || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 10);
+function ponAnterior(l) {
+  const val = l.filter(x => !x.sinProv && x.precio > 0 && x.fecha && !x.unidad.includes('¿')).sort(ordenPrecio);
+  return l.map(x => { if (x.sinProv || x.unidad.includes('¿')) return x; const antes = val.filter(y => y.fecha < x.fecha && y.unidad === x.unidad), mio = antes.filter(y => claveProv(y.prov) && claveProv(y.prov) === claveProv(x.prov)), c = mio.length ? mio : antes,
+      a = c.filter(y => y.fecha === c[0].fecha).sort((y, z) => Math.abs(y.precio - x.precio) - Math.abs(z.precio - x.precio))[0];   // varios precios ese día (otra calidad): el más parecido
+    return a ? Object.assign({}, x, { precioAnt: a.precio, fechaAnt: a.fecha, provAnt: claveProv(a.prov) === claveProv(x.prov) ? '' : a.prov, pct: (x.precio / a.precio - 1) * 100 }) : x; });
+}
 const ordenPrecio = (a, b) => (a.sinProv ? 1 : 0) - (b.sinProv ? 1 : 0) || b.fecha.localeCompare(a.fecha) || (b.fuente.includes('«') ? 1 : 0) - (a.fuente.includes('«') ? 1 : 0);
 /* Quita repetidos (la misma compra en factura y en Golden) y ordena por fecha. Lo leído sin proveedor puede ser una venta nuestra: va al final y avisando */
 function limpiaPrecios(out, n) {
@@ -14791,32 +14831,45 @@ function limpiaPrecios(out, n) {
 }
 async function ultimosPreciosVarios(ps, n, texto) {
   const M = {}, deCod = {}, sueltas = []; let sinP54 = false; ps.forEach(p => { M[p.id] = []; if (p.codigo) deCod[p.codigo] = p; });
+  const uniDe = {}; ps.forEach(p => { uniDe[p.id] = t => fcUnidadLibro(p, t, ''); });
   const ids = ps.map(p => p.id), pv = r => (uno(r.proveedores) || {}).nombre || '', dia = f => String(f || '').slice(0, 10), hace = d => hoy(new Date(Date.now() - d * 86400000));
-  const pon = (pid, f, precio, unidad, prov, fuente, mas) => { if (M[pid]) M[pid].push(Object.assign({ fecha: dia(f), precio: Number(precio), unidad: unidad || 'kg', prov, fuente }, mas)); };
+  const pon = (pid, f, precio, unidad, prov, fuente, mas) => { if (M[pid]) M[pid].push(Object.assign({ fecha: dia(f), precio: Number(precio), unidad: unidad || 'kg', prov, fuente }, unidad ? null : { supuesta: true }, mas)); };
   const lee = async f => { try { await f(); } catch (e) { } };
   await Promise.all([
-    lee(async () => { let r = await sb.from('tarifas_compra').select('producto_id,precio,fecha,unidad,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000); if (r.error) r = await sb.from('tarifas_compra').select('producto_id,precio,fecha,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000);
-      (r.data || []).forEach(t => pon(t.producto_id, t.fecha, t.precio, t.unidad, pv(t), '🧾 Factura registrada')); }),
-    lee(async () => { const r = await sb.from('lotes').select('producto_id,precio_compra,unidad,compras(fecha,proveedores(nombre))').in('producto_id', ids).order('created_at', { ascending: false }).limit(1000);
-      (r.data || []).forEach(l => { const c = uno(l.compras) || {}; if (l.precio_compra != null) pon(l.producto_id, c.fecha, l.precio_compra, l.unidad, pv(c), '🛒 Compra registrada'); }); }),
+    lee(async () => { let r = await sb.from('tarifas_compra').select('producto_id,precio,fecha,unidad,origen,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000); if (r.error) r = await sb.from('tarifas_compra').select('producto_id,precio,fecha,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000);
+      /* las «factura (auto)» salen de las líneas leídas de abajo, y heredan una unidad que puede no ser la suya */
+      (r.data || []).filter(t => t.origen !== 'factura (auto)').forEach(t => pon(t.producto_id, t.fecha, t.precio, t.unidad, pv(t), '🧾 Factura registrada')); }),
+    lee(async () => { const r = await sb.from('lotes').select('producto_id,precio_compra,cantidad_recibida,unidad,compras(fecha,proveedores(nombre))').in('producto_id', ids).order('created_at', { ascending: false }).limit(1000);
+      (r.data || []).forEach(l => { const c = uno(l.compras) || {}; if (l.precio_compra != null) pon(l.producto_id, c.fecha, l.precio_compra, l.unidad, pv(c), '🛒 Compra registrada' + (l.cantidad_recibida ? ' · ' + num(l.cantidad_recibida) + ' ' + (l.unidad || '') : '')); }); }),
     lee(async () => { const r = await sb.from('precios_compra_dia').select('producto_id,precio,fecha,unidad,nota').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000);
       (r.data || []).forEach(m => pon(m.producto_id, m.fecha, m.precio, m.unidad, '', '✍ Anotado a mano' + (m.nota ? ' · ' + m.nota : ''))); }),
     /* Golden solo lo dejan leer a quien puede ver márgenes: a los demás les llega vacío */
     lee(async () => { const cods = Object.keys(deCod); if (!cods.length) return; const r = await sb.from('golden_compras_lineas').select('producto_codigo,descripcion,precio,golden_compras!inner(fecha,proveedor_nombre)').in('producto_codigo', cods).gte('golden_compras.fecha', hace(120)).order('golden_compras(fecha)', { ascending: false }).limit(1000);
-      (r.data || []).forEach(l => { const p = deCod[l.producto_codigo], c = uno(l.golden_compras) || {}; if (p) pon(p.id, c.fecha, l.precio, p.unidad_compra || p.unidad_precio, c.proveedor_nombre || '', '📗 Golden: «' + String(l.descripcion || '').split('\n')[0].trim() + '»', { golden: true }); }); }),
+      (r.data || []).forEach(l => { const p = deCod[l.producto_codigo], c = uno(l.golden_compras) || {}; if (p) pon(p.id, c.fecha, l.precio, uniDe[p.id](''), c.proveedor_nombre || '', '📗 Golden: «' + String(l.descripcion || '').split('\n')[0].trim() + '»', { golden: true }); }); }),
     lee(async () => { const r = await sb.from('lineas_factura_leida').select('producto_id,precio,fecha,unidad,texto,dudoso,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000); if (r.error) { sinP54 = true; return; }
-      (r.data || []).forEach(l => { const prov = pv(l); pon(l.producto_id, l.fecha, l.precio, l.unidad, prov, (prov ? '🧾 Factura leída' + (l.dudoso ? ' (por confirmar)' : '') : '⚠ Papel sin proveedor, compruébalo') + ': «' + l.texto + '»', { sinProv: !prov }); }); }),
+      (r.data || []).forEach(l => { const prov = pv(l); pon(l.producto_id, l.fecha, l.precio, l.unidad || uniDe[l.producto_id](l.texto), prov, (prov ? '🧾 Factura leída' + (l.dudoso ? ' (por confirmar)' : '') : '⚠ Papel sin proveedor, compruébalo') + ': «' + l.texto + '»', { sinProv: !prov, supuesta: !l.unidad }); }); }),
     lee(async () => { const r = await sb.from('lineas_factura_leida').select('precio,fecha,unidad,texto,proveedores(nombre)').is('producto_id', null).gte('fecha', hace(90)).order('fecha', { ascending: false }).limit(1000); if (r.error) { sinP54 = true; return; }
       const ind = waIndice(ps), ws = sinTilde(texto || '').split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/(es|s)$/, '') : w);
       (r.data || []).forEach(l => { if (fcEsBasura(l.texto)) return; const prov = pv(l), t = fcNormR(l.texto), c = fcCandidatos(t, ind, 1)[0];
-        if (c && (c.n === c.np || (c.n === c.nq && c.n >= 2) || (c.n >= 2 && c.n >= c.np - 1))) pon(c.p.id, l.fecha, l.precio, l.unidad, prov, (prov ? '🧾 Factura sin emparejar' : '⚠ Papel sin proveedor, compruébalo') + (c.n < c.np ? ' (parecida)' : '') + ': «' + l.texto + '»', { sinProv: !prov });
-        else if (ws.length && Number(l.precio) > 0) { const tk = t.split(' ').map(w => FC_ABR[w] || w); if (ws.every(w => tk.some(k => k.startsWith(w)))) sueltas.push({ texto: l.texto, fecha: dia(l.fecha), precio: Number(l.precio), unidad: l.unidad || 'kg', prov: prov || '⚠ sin proveedor, compruébalo' }); } }); }),
+        if (c && (c.n === c.np || (c.n === c.nq && c.n >= 2) || (c.n >= 2 && c.n >= c.np - 1))) pon(c.p.id, l.fecha, l.precio, l.unidad || uniDe[c.p.id](l.texto), prov, (prov ? '🧾 Factura sin emparejar' : '⚠ Papel sin proveedor, compruébalo') + (c.n < c.np ? ' (parecida)' : '') + ': «' + l.texto + '»', { sinProv: !prov, supuesta: !l.unidad });
+        else if (ws.length && Number(l.precio) > 0) { const tk = t.split(' ').map(w => FC_ABR[w] || w); if (ws.every(w => tk.some(k => k.startsWith(w)))) sueltas.push({ texto: l.texto, fecha: dia(l.fecha), precio: Number(l.precio), unidad: l.unidad || '¿unidad?', prov: prov || '⚠ sin proveedor, compruébalo' }); } }); }),
   ]);
-  const de = {}; ps.forEach(p => { de[p.id] = limpiaPrecios(M[p.id], n || 8); });
+  const de = {}; ps.forEach(p => { de[p.id] = limpiaPrecios(ponAnterior(ajustaUnidades(M[p.id])), n || 8); });
   return { de, sueltas, sinP54 };
 }
 async function ultimosPreciosCompra(prod, n) { const r = await ultimosPreciosVarios([prod], n); return { lista: r.de[prod.id], sinP54: r.sinP54 }; }
-const filasUltimos = lista => lista.map((x, i) => filaCons(eur(x.precio) + '\u00a0€/' + x.unidad + (i === 0 ? '  ← el más nuevo' : ''), [fechaES(x.fecha), x.prov, x.fuente].filter(Boolean).join(' · '), null));
+const filasUltimos = lista => lista.map((x, i) => filaCons(eur(x.precio) + '\u00a0€/' + x.unidad + (i === 0 && !x.sinProv ? '  ← el más nuevo' : ''), subPrecio(x), null));
+/* Debajo de cada precio: cuándo, de quién, de dónde sale y si sube o baja */
+function subPrecio(x) { return h('div', {}, [fechaES(x.fecha), x.prov, x.fuente].filter(Boolean).join(' · '), flechaPrecio(x)); }
+/* Se contesta ya con lo que hay y detrás se leen las facturas recién llegadas, estén registradas o no (Tito, 29/12/2026) */
+function leeYRepinta(estado, pintar) {
+  if (!navigator.onLine || PRACTICA) return;
+  (async () => {
+    const r = await leerFacturasNuevas((i, t) => { estado.textContent = '🔄 Leyendo facturas recién llegadas: ' + i + ' de ' + t + '…'; });
+    if (r.leidas) await pintar();
+    estado.textContent = r.error ? '⚠ No he podido mirar si hay facturas nuevas.' : r.ocupado ? 'Se están leyendo facturas ahora mismo: vuelve a buscar en un momento.' : (r.leidas ? '✔ Facturas recién llegadas, ya miradas: ' + r.leidas + '.' : '') + (r.fallos + (r.fallidasAntes || 0) ? ' ⚠ ' + (r.fallos + (r.fallidasAntes || 0)) + ' no se han podido leer: míralas en Compras.' : '');
+  })().catch(() => { estado.textContent = '⚠ No he podido mirar si hay facturas nuevas.'; });
+}
 function botonLeerRecientes(alTerminar) {
   const b = h('button', { class: 'ghost', style: 'width:100%;margin-top:8px', onclick: async () => {
     b.disabled = true; const r = await leerFacturasRecientes(15, (i, t) => { b.textContent = '🔄 Leyendo factura ' + i + ' de ' + t + '…'; });
@@ -14829,13 +14882,13 @@ function botonLeerRecientes(alTerminar) {
 }
 async function hojaUltimosPrecios(pid) {
   let prod = { id: pid, nombre: 'Producto' }; try { const r = await sb.from('productos').select('*').eq('id', pid).maybeSingle(); if (r.data) prod = r.data; } catch (e) { }
-  const nombre = prod.nombre, cuerpo = h('div', {}, h('p', { class: 'vacio' }, 'Buscando…')); hoja('Últimos precios de compra · ' + nombre, cuerpo);
+  const nombre = prod.nombre, cuerpo = h('div', {}, h('p', { class: 'vacio' }, 'Buscando…')), estado = h('div', { class: 'sub', role: 'status' }); hoja('Últimos precios de compra · ' + nombre, h('div', {}, estado, cuerpo));
   const pinta = async () => {
     const r = await ultimosPreciosCompra(prod, 8);
     cuerpo.replaceChildren(...(r.lista.length ? filasUltimos(r.lista) : [h('p', { class: 'vacio' }, 'Todavía no hay precios de compra de este producto.')]),
       ...(r.sinP54 ? [h('div', { class: 'aviso-card' }, 'Falta ejecutar la Parte 54 en Supabase para que la app guarde los precios de todas las facturas leídas.')] : [botonLeerRecientes(pinta)]));
   };
-  pinta();
+  await pinta(); leeYRepinta(estado, pinta);
 }
 async function fcAliasCargar(prov) {
   try { const r = await sb.from('alias_compra').select('texto,producto_id,proveedor_id').range(0, 4999); if (r.error || !r.data) return { map: {}, ok: false }; const m = {}, otros = {};
@@ -14900,6 +14953,8 @@ function fcReglaCebolla(texto, prods) {
 }
 /* Reglas de más familias (Fernando, 08/11/2026). Ver docs/REGLAS_INTERNAS.md. El primer patrón que encaja decide. */
 const REGLAS_FAM = [
+  /* Comprobado con lo que mete Carmen en Golden (29/12/2026): «ZM-» es zumo embotellado; la mora iba a la ñora. «VALENCIA LATE» iba a los patés: late es 42-C */
+  [/^ zm zumo/, '42-Z'], [/ moras? /, '257'], [/^ (\d+ )?valencia late /, '42-C'], [/remolacha (en|cruda) /, '32-C'],
   [/guarnic|tornear/, '06'],
   [/patatas? peladas?.*brava|patata[a-z]* brava/, '10-BR'], [/patatas? peladas?.*baston/, '10-BA'], [/patatas? peladas?.*dado/, '10-D'], [/patatas? peladas?.*panader/, '10-P'], [/patatas? peladas?/, '10'],
   [/clemenul[a-z]* (2a?|ii|segund[a-z]*) |clementina[a-z]* (2a?|ii) /, '45-B'], [/clementin|clemenul|primasole|oronul|mandarin|nadorcott|ortanique|tango/, '45'],
@@ -14961,7 +15016,7 @@ async function costesCompra(ids) {
     (mn.data || []).forEach(m => { if (!(Number(m.precio) > 0)) return; const o = out[m.producto_id]; if (!o || String(m.fecha || '') > String(o.fecha || '')) out[m.producto_id] = { precio: Number(m.precio), fecha: m.fecha, unidad: m.unidad || null, prov: 'anotado a mano' }; });
   } catch (e) { }
   try {
-    const lf = await sb.from('lineas_factura_leida').select('producto_id,precio,fecha,unidad,proveedores(nombre)').in('producto_id', ids).order('fecha', { ascending: false }).limit(1000);
+    const lf = await sb.from('lineas_factura_leida').select('producto_id,precio,fecha,unidad,proveedores(nombre)').in('producto_id', ids).not('proveedor_id', 'is', null).order('fecha', { ascending: false }).limit(1000);   // sin proveedor puede ser una venta nuestra
     if (!lf.error) (lf.data || []).forEach(m => { if (!(Number(m.precio) > 0)) return; const o = out[m.producto_id]; if (!o || String(m.fecha || '') > String(o.fecha || '')) out[m.producto_id] = { precio: Number(m.precio), fecha: m.fecha, unidad: m.unidad || null, prov: (uno(m.proveedores) || {}).nombre || '' }; });
   } catch (e) { }
   /* Las compras registradas también cuentan: manda siempre la fecha más nueva */
@@ -18465,7 +18520,7 @@ async function bgCargarBase() {
     if (!navigator.onLine) throw new TypeError('network');
     const [c, p, pr] = await Promise.all([
       sb.from('clientes').select('id,codigo,nombre,nombre_comercial,activo').range(0, 4999),
-      sb.from('productos').select('id,codigo,nombre,activo').range(0, 4999),
+      sb.from('productos').select('id,codigo,nombre,activo,unidad_venta,unidad_precio,unidad_compra').range(0, 4999),
       puedeCompras() ? sb.from('proveedores').select('id,codigo,nombre').range(0, 4999) : Promise.resolve(null)]);
     if (c.error) throw c.error; if (p.error) throw p.error;
     bgCache = { t: Date.now(), clientes: c.data, productos: p.data, proveedores: ok(pr) || [] };
@@ -18475,7 +18530,7 @@ async function bgCargarBase() {
 }
 
 /* =====================  COPIA DE SEGURIDAD (solo admin)  ===================== */
-const COPIA_TABLAS = ['perfiles', 'clientes', 'productos', 'tarifas', 'pedidos', 'lineas_pedido', 'albaranes', 'entregas', 'cobros', 'incidencias', 'sobrante', 'proveedores', 'compras', 'lotes', 'asignaciones_lote', 'documentos_compra', 'pedidos_habituales', 'lineas_habituales', 'avisos', 'fichajes', 'mensajes', 'historial',
+const COPIA_TABLAS = ['deudas_cb', 'perfiles', 'clientes', 'productos', 'tarifas', 'pedidos', 'lineas_pedido', 'albaranes', 'entregas', 'cobros', 'incidencias', 'sobrante', 'proveedores', 'compras', 'lotes', 'asignaciones_lote', 'documentos_compra', 'pedidos_habituales', 'lineas_habituales', 'avisos', 'fichajes', 'mensajes', 'historial',
   // Comercial, precios y compras (antes no entraban en la copia)
   'prospectos', 'recomendaciones', 'listas_precios', 'listas_precios_items', 'facturas', 'facturas_clientes', 'albaranes_facturados', 'albaran_portal', 'cliente_enlaces',
   'tarifas_compra', 'precios_compra_dia', 'compra_ajustes', 'facturas_recibidas', 'lineas_factura_leida', 'golden_facturas', 'golden_lineas', 'alias_compra', 'abreviaturas',
@@ -20202,7 +20257,9 @@ function vistaBuscar() {
       const incs = []; const vI = new Set(); [].concat(out.incC || [], out.incP || []).forEach(i => { if (!vI.has(i.id)) { vI.add(i.id); incs.push(i); } });
       kids.push(grupo('Incidencias', incs.slice(0, 8).map(i => fila((TIPOS_INC[i.tipo] || i.tipo) + (i.resuelta ? ' (resuelta)' : ''), [mapC[i.cliente_id] ? nc(mapC[i.cliente_id]) : '', mapP[i.producto_id] ? mapP[i.producto_id].nombre : '', i.nota].filter(Boolean).join(' · '), () => go('incidencias')))));
       if (compras) {
-        kids.push(grupo('Compras y precios de compra', (out.lotes || []).slice(0, 8).map(l => { const co = uno(l.compras) || {}; return fila((mapP[l.producto_id] ? mapP[l.producto_id].nombre : '') + ' · ' + num(l.cantidad_recibida) + ' ' + l.unidad + (l.precio_compra != null ? ' a ' + eur(l.precio_compra) + '\u00a0€' : ''), (uno(co.proveedores) || {}).nombre + ' · ' + fechaES(co.fecha) + ' · toca para ver la factura', () => verFacturaDeCompra(l.compra_id, (uno(co.proveedores) || {}).nombre, co.fecha)); })));
+        { const ps8 = pd.filter(p => p.activo).slice(0, 8), R = ps8.length ? await ultimosPreciosVarios(ps8, 1, tn) : null; if (mi !== seq) return;
+          if (R) kids.push(grupo('💶 Último precio de compra', ps8.map(p => ({ p, x: R.de[p.id][0] })).filter(z => z.x).sort((a, b) => ordenPrecio(a.x, b.x)).map(({ p, x }) => filaCons(p.nombre, subPrecio(x), eur(x.precio) + '\u00a0€/' + x.unidad, () => hojaUltimosPrecios(p.id))))); }
+        kids.push(grupo('Compras registradas', (out.lotes || []).slice(0, 8).map(l => { const co = uno(l.compras) || {}; return fila((mapP[l.producto_id] ? mapP[l.producto_id].nombre : '') + ' · ' + num(l.cantidad_recibida) + ' ' + l.unidad + (l.precio_compra != null ? ' a ' + eur(l.precio_compra) + '\u00a0€' : ''), (uno(co.proveedores) || {}).nombre + ' · ' + fechaES(co.fecha) + ' · toca para ver la factura', () => verFacturaDeCompra(l.compra_id, (uno(co.proveedores) || {}).nombre, co.fecha)); })));
         kids.push(grupo('Proveedores', pv.slice(0, 6).map(p => fila(p.nombre, p.codigo, () => go('compras')))));
         /* Facturas de proveedores: se abren AQUÍ MISMO (visor), sin salir de la búsqueda */
         const nomV = Object.fromEntries(base.proveedores.map(x => [x.id, x.nombre])), fv = [];

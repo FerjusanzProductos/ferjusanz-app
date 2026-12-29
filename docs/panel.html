@@ -23,40 +23,42 @@ th[scope=row]{text-align:left;font-weight:500}
 thead th{font-size:.8rem;color:var(--muted);font-weight:500}
 td.barra{width:100%;min-width:40px}
 th,td{font-size:.95rem}
+td.barra .ap{display:flex;gap:2px}td.barra .sf{background:#f5b800}.sft{color:var(--warn)}.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 td.barra span{display:block;height:12px;background:var(--bar);border-radius:3px}
 ul{padding-left:20px;margin:4px 0}li{margin:5px 0;overflow-wrap:anywhere}
 a{color:var(--acc)}
-button.tl{all:unset;display:block;cursor:pointer;text-align:left}button.tl:focus-visible{outline:2px solid var(--acc);border-radius:10px}button.tl .t{height:100%;box-sizing:border-box}
+a.tl{display:block;color:inherit;text-decoration:none}a.tl:focus-visible{outline:2px solid var(--acc);border-radius:10px}a.tl .t{height:100%;box-sizing:border-box}
 details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;min-height:24px;overflow-wrap:anywhere}.r{color:var(--warn)}.antigua{color:var(--warn)}
-html{scroll-behavior:smooth}#cobros{scroll-margin-top:12px}
+html{scroll-behavior:smooth}#cobros,#ventas{scroll-margin-top:12px}
 </style>
 <main>
 <h1>Panel Ferjusanz</h1>
-<p class="sub">Actualizado el 29/12, 12:50. Datos de Golden hasta el 24 dic. Solo datos reales: los pedidos y cobros de la app aún son de prueba.</p>
+<p class="sub">Actualizado el 29/12, 14:26. Datos de Golden hasta el 24 dic. Solo datos reales: los pedidos y cobros de la app aún son de prueba.</p>
 
 <div class="tarjetas">
-<button type="button" class="tl" onclick="document.getElementById('cobros').scrollIntoView({behavior:'smooth'})"><div class="t aviso"><b>19.888 €</b><span>deuda hasta noviembre (35 recibos) · ver quién ›</span></div></button>
-<div class="t"><b>73.215 €</b><span>ventas de nov 26 (sin IVA)</span></div>
-<div class="t aviso"><b>352</b><span>facturas de proveedor por revisar</span></div>
-<div class="t"><b>164</b><span>clientes activos</span></div>
+<a class="tl" href="#cobros"><div class="t aviso"><b>19.888 €</b><span>deuda hasta noviembre (35 recibos) · ver quién ›</span></div></a>
+<a class="tl" href="#ventas"><div class="t"><b>73.517 €</b><span>ventas de nov 26 (sin IVA) · ver meses ›</span></div></a>
+<a class="tl" href="https://ferjusanz-productos.fernandosanzalba.workers.dev/?ir=recib" target="_blank" rel="noopener"><div class="t aviso"><b>354</b><span>facturas de proveedor por revisar · ver cuáles ›</span></div></a>
+<a class="tl" href="https://ferjusanz-productos.fernandosanzalba.workers.dev/?ver=clientes" target="_blank" rel="noopener"><div class="t"><b>164</b><span>clientes activos · ver lista ›</span></div></a>
 </div>
 
-<section><h2>💶 Ventas por mes (Golden, sin IVA)</h2>
+<section id="ventas"><h2>💶 Ventas por mes (Golden, sin IVA)</h2>
+<p class="pie ley"><i style="background:var(--bar)"></i>Facturado &nbsp; <i style="background:#f5b800"></i>Servido, sin facturar todavía</p>
 <table><thead><tr><th></th><th></th><th>Ventas</th><th>Margen</th></tr></thead><tbody>
 <tr><th scope="row">jul 26</th>
-<td class="barra"><span style="width:81%"></span></td><td>72.676 €</td><td>37 %</td></tr>
+<td class="barra"><div class="ap"><span style="width:80.5%"></span><span class="sf" style="width:0.1%"></span></div></td><td>72.776 €<br><small class="sft">■ 99 €</small></td><td>37 %</td></tr>
 <tr><th scope="row">ago 26</th>
-<td class="barra"><span style="width:53%"></span></td><td>48.099 €</td><td>39 %</td></tr>
+<td class="barra"><div class="ap"><span style="width:53.3%"></span><span class="sf" style="width:0.2%"></span></div></td><td>48.283 €<br><small class="sft">■ 184 €</small></td><td>39 %</td></tr>
 <tr><th scope="row">sept 26</th>
-<td class="barra"><span style="width:100%"></span></td><td>90.268 €</td><td>41 %</td></tr>
+<td class="barra"><div class="ap"><span style="width:100.0%"></span></div></td><td>90.268 €</td><td>41 %</td></tr>
 <tr><th scope="row">oct 26</th>
-<td class="barra"><span style="width:96%"></span></td><td>86.957 €</td><td>39 %</td></tr>
+<td class="barra"><div class="ap"><span style="width:96.3%"></span><span class="sf" style="width:0.4%"></span></div></td><td>87.276 €<br><small class="sft">■ 319 €</small></td><td>39 %</td></tr>
 <tr><th scope="row">nov 26</th>
-<td class="barra"><span style="width:81%"></span></td><td>73.215 €</td><td>38 %</td></tr>
-<tr><th scope="row">dic 26*</th>
-<td class="barra"><span style="width:10%"></span></td><td>8600 €</td><td>37 %</td></tr>
+<td class="barra"><div class="ap"><span style="width:81.1%"></span><span class="sf" style="width:0.3%"></span></div></td><td>73.517 €<br><small class="sft">■ 302 €</small></td><td>38 %</td></tr>
+<tr><th scope="row">dic 26</th>
+<td class="barra"><div class="ap"><span style="width:9.5%"></span><span class="sf" style="width:75.2%"></span></div></td><td>76.464 €<br><small class="sft">■ 67.864 €</small></td><td>37 %</td></tr>
 </tbody></table>
-<p class="pie">* Mes en curso. Las facturas mensuales (serie P) salen a final de mes: el mes en curso parece bajo hasta entonces.</p></section>
+<p class="pie">Lo amarillo son albaranes de Golden que aún no tienen factura: las mensuales se hacen a final de mes y entonces pasa a verde. El margen se calcula solo con lo ya facturado.</p></section>
 
 <section><h2>📅 Avisos de cobro</h2>
 <p class="pie">Según cuándo paga cada cliente. 19 con la fecha apuntada en su ficha; el resto, supuesta (al mes = día 7 del mes siguiente).</p>
@@ -72,7 +74,7 @@ html{scroll-behavior:smooth}#cobros{scroll-margin-top:12px}
 
 <section><h2>📤 Pagos a proveedores (Golden)</h2>
 <p>Sin marcar como pagado en Golden: <b>98.809 €</b> (vence esta semana: 0 €). Si es mucho, puede que en Golden falte marcar pagos ya hechos.</p>
-<p>Facturas de proveedor llegadas en 7 días: <b>75</b> · por revisar en la app: <b>352</b>.</p></section>
+<p>Facturas de proveedor llegadas en 7 días: <b>77</b> · por revisar en la app: <b>354</b>.</p></section>
 
 <section><h2>🎯 Clientes</h2>
 <p>Clientes activos: <b>164</b>. Posibles clientes, a quién llamar y web: en <a href="https://claude.ai/artifact/WomsAtCVCe1cqaQCwqd9Wh">Comercial Ferjusanz</a>.</p></section>

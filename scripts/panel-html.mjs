@@ -19,10 +19,13 @@ const COBROS = `(select tipo, estado, vencimiento, serie, numero, fecha_factura,
   greatest(0, total - coalesce((select sum((p->>'importe')::numeric) from jsonb_array_elements(t.observacion_partes) p), 0)) total from golden_tesoreria t) c`;
 const [[g], ventas, deudores, recibos, [cob], [pag], [prov], [cli], tareas, perdidos] = await Promise.all([
   sql(`select max(fecha)::text hasta from golden_facturas where not borrador`),
-  sql(`select date_trunc('month', fecha)::date::text m, sum(base) base,
-         sum(base) filter (where coste > 0) base_c, sum(coste) filter (where coste > 0) coste
-       from golden_facturas where not borrador and fecha >= date_trunc('month', current_date) - interval '5 months'
-       group by 1 order by 1`),
+  // Lo servido sin facturar (serie F de Golden) también es venta del mes: diciembre no se factura hasta el final (Tito, 29/12/2026). La serie W es de la app: aún no está en Golden.
+  sql(`select m::text, coalesce(f.base, 0) + coalesce(a.sin, 0) total, coalesce(f.base, 0) base, coalesce(a.sin, 0) sin, base_c, coste from
+         (select date_trunc('month', fecha)::date m, sum(base) base, sum(base) filter (where coste > 0) base_c, sum(coste) filter (where coste > 0) coste
+          from golden_facturas where not borrador and fecha >= date_trunc('month', current_date) - interval '5 months' group by 1) f
+         full join (select date_trunc('month', fecha)::date m, sum(base) sin from golden_albaranes
+          where not facturado and serie <> 'W' and fecha >= date_trunc('month', current_date) - interval '5 months' group by 1) a using (m)
+       order by 1`),
   // Lo del mes en curso no es deuda: los de pago mensual pagan la 1.ª semana del mes siguiente (REGLAS_INTERNAS, Golden pendientes/pagadas).
   sql(`select nombre, sum(total) total, min(vencimiento)::text desde, count(*) n,
          sum(total) filter (where vencimiento < date_trunc('month', current_date) - interval '1 month') antigua
@@ -71,12 +74,12 @@ const AV = {}; pendAv.forEach(t => { const n = (t.nc || t.nombre || '').trim(), 
 const avL = Object.values(AV), tarde = avL.filter(a => a.p < hoyS).sort((a, b) => a.p.localeCompare(b.p)), proximos = avL.filter(a => a.p >= hoyS && a.p <= sumaD(hoyS, 7)).sort((a, b) => a.p.localeCompare(b.p));
 const liAv = a => `<li><b>${esc(a.n)}</b> · ${eur(a.t)} <small>(${a.p === hoyS ? 'HOY' : fecha(a.p)}${a.ap ? '' : ', fecha supuesta'}${a.nota ? ' · ' + esc(a.nota) : ''})</small></li>`;
 const nApuntados = avL.filter(a => a.ap).length;
-const maxBase = Math.max(...ventas.map(v => Number(v.base) || 0), 1);
-const filasVentas = ventas.map((v, i) => {
+const maxBase = Math.max(...ventas.map(v => Number(v.total) || 0), 1);
+const filasVentas = ventas.map(v => {
   const margen = v.base_c > 0 ? Math.round((v.base_c - v.coste) / v.base_c * 100) + ' %' : '—';
-  const ultimo = i === ventas.length - 1;
-  return `<tr><th scope="row">${mes(v.m)}${ultimo ? '*' : ''}</th>
-<td class="barra"><span style="width:${Math.round(Number(v.base) / maxBase * 100)}%"></span></td><td>${eur(v.base)}</td><td>${margen}</td></tr>`;
+  const ancho = x => Math.max(0, Number(x)) / maxBase * 100, pend = Number(v.sin) >= 1;
+  return `<tr><th scope="row">${mes(v.m)}</th>
+<td class="barra"><div class="ap"><span style="width:${ancho(v.base).toFixed(1)}%"></span>${pend ? `<span class="sf" style="width:${ancho(v.sin).toFixed(1)}%"></span>` : ''}</div></td><td>${eur(v.total)}${pend ? `<br><small class="sft">■ ${eur(v.sin)}</small>` : ''}</td><td>${margen}</td></tr>`;
 }).join('\n');
 const maxPerd = Math.max(...perdidos.map(p => Number(p.al_mes) || 0), 1);
 const filasPerdidos = perdidos.map(p => `<tr><th scope="row">${esc((p.nombre || '').trim())}<br><small>última: ${fecha(p.ultima)} (${p.dias} días)</small></th>
@@ -88,6 +91,8 @@ const filasDeuda = deudores.map(d => {
   return `<details><summary><b>${esc((d.nombre || '(sin nombre en Golden)').trim())}</b> · ${eur(d.total)}${Number(d.antigua) > 0 ? ` <span class="antigua">(${eur(d.antigua)} de antes de ${mesPasado})</span>` : ''}</summary><ul>${rs}</ul></details>`;
 }).join('');
 const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+// Los cuadros son enlaces, no botones con onclick: dentro de la app el panel va en un marco sin scripts (vistaPanel los atiende desde fuera).
+const APP = 'https://ferjusanz-productos.fernandosanzalba.workers.dev/';
 const tarjeta = (cifra, texto, aviso) => `<div class="t${aviso ? ' aviso' : ''}"><b>${cifra}</b><span>${texto}</span></div>`;
 
 // 🔎 Patatas en Google Maps (Tito, 08/12/2026: «en proveedores de patatas salimos muy atrás y es lo que más vendemos»). Última medida frente a la anterior.
@@ -123,29 +128,31 @@ th[scope=row]{text-align:left;font-weight:500}
 thead th{font-size:.8rem;color:var(--muted);font-weight:500}
 td.barra{width:100%;min-width:40px}
 th,td{font-size:.95rem}
+td.barra .ap{display:flex;gap:2px}td.barra .sf{background:#f5b800}.sft{color:var(--warn)}.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 td.barra span{display:block;height:12px;background:var(--bar);border-radius:3px}
 ul{padding-left:20px;margin:4px 0}li{margin:5px 0;overflow-wrap:anywhere}
 a{color:var(--acc)}
-button.tl{all:unset;display:block;cursor:pointer;text-align:left}button.tl:focus-visible{outline:2px solid var(--acc);border-radius:10px}button.tl .t{height:100%;box-sizing:border-box}
+a.tl{display:block;color:inherit;text-decoration:none}a.tl:focus-visible{outline:2px solid var(--acc);border-radius:10px}a.tl .t{height:100%;box-sizing:border-box}
 details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;min-height:24px;overflow-wrap:anywhere}.r{color:var(--warn)}.antigua{color:var(--warn)}
-html{scroll-behavior:smooth}#cobros{scroll-margin-top:12px}
+html{scroll-behavior:smooth}#cobros,#ventas{scroll-margin-top:12px}
 </style>
 <main>
 <h1>Panel Ferjusanz</h1>
 <p class="sub">Actualizado el ${ahora}. Datos de Golden hasta el ${fecha(g.hasta)}. Solo datos reales: los pedidos y cobros de la app aún son de prueba.</p>
 
 <div class="tarjetas">
-<button type="button" class="tl" onclick="document.getElementById('cobros').scrollIntoView({behavior:'smooth'})">${tarjeta(eur(cob.vencido), `deuda hasta ${mesPasado} (${cob.n_venc} recibos) · ver quién ›`, true)}</button>
-${tarjeta(eur(ventas.at(-2)?.base), `ventas de ${ventas.at(-2) ? mes(ventas.at(-2).m) : 'el mes pasado'} (sin IVA)`)}
-${tarjeta(prov.por_revisar, 'facturas de proveedor por revisar', prov.por_revisar > 0)}
-${tarjeta(cli.activos, 'clientes activos')}
+<a class="tl" href="#cobros">${tarjeta(eur(cob.vencido), `deuda hasta ${mesPasado} (${cob.n_venc} recibos) · ver quién ›`, true)}</a>
+<a class="tl" href="#ventas">${tarjeta(eur(ventas.at(-2)?.total), `ventas de ${ventas.at(-2) ? mes(ventas.at(-2).m) : 'el mes pasado'} (sin IVA) · ver meses ›`)}</a>
+<a class="tl" href="${APP}?ir=recib" target="_blank" rel="noopener">${tarjeta(prov.por_revisar, 'facturas de proveedor por revisar · ver cuáles ›', prov.por_revisar > 0)}</a>
+<a class="tl" href="${APP}?ver=clientes" target="_blank" rel="noopener">${tarjeta(cli.activos, 'clientes activos · ver lista ›')}</a>
 </div>
 
-<section><h2>💶 Ventas por mes (Golden, sin IVA)</h2>
+<section id="ventas"><h2>💶 Ventas por mes (Golden, sin IVA)</h2>
+<p class="pie ley"><i style="background:var(--bar)"></i>Facturado &nbsp; <i style="background:#f5b800"></i>Servido, sin facturar todavía</p>
 <table><thead><tr><th></th><th></th><th>Ventas</th><th>Margen</th></tr></thead><tbody>
 ${filasVentas}
 </tbody></table>
-<p class="pie">* Mes en curso. Las facturas mensuales (serie P) salen a final de mes: el mes en curso parece bajo hasta entonces.</p></section>
+<p class="pie">Lo amarillo son albaranes de Golden que aún no tienen factura: las mensuales se hacen a final de mes y entonces pasa a verde. El margen se calcula solo con lo ya facturado.</p></section>
 
 <section><h2>📅 Avisos de cobro</h2>
 <p class="pie">Según cuándo paga cada cliente. ${nApuntados ? nApuntados + ' con la fecha apuntada en su ficha; el resto, supuesta (al mes = día 7 del mes siguiente).' : 'Aún no hay ningún cliente con su fecha de pago apuntada en la ficha: las fechas son supuestas (al mes = día 7 del mes siguiente). Se apunta en la app › ficha del cliente › «📅 Cuándo paga».'}</p>
