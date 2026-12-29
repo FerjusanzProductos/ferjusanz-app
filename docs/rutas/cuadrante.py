@@ -20,6 +20,7 @@ COLEGIOS = [
 PADRE = set('FIGAL C.REGGIO PARADA CHATO TERTULIA VUVUZELA MESONCAN HOCAN MAGULLO LALI EXISTE BRASAS SIEMPRE HORNO COSAMA ARAVA KUBALA TRUCO HORMIGA SEMI LEON DEFI SUEÑOS LEROY CAJAZMIN JAZ'.split())  # el Jazmín lo suele hacer el padre (si no, Cristian)
 CRISTIAN = set('HANDYMAN CONDE TOPE PIPPO CLARA CAFETIN CARPANES CARAMBOLA REGGIO E.REGGIO BARR SANA NIL RIO VICENS SOL LUNA CHICO SUCRE PICARO ENCANTO RODRIGO'.split())
 DANI_CP = {'28043', '28033', '28049', '28029', '28034', '28035', '28037', '28022'}
+SOLO_DIA = {'SANA': 4, 'NIL': 4}  # El Sanabrés y Pizza Nil, los jueves (otro día solo si el jueves es festivo)
 FUERA = {'ANUJA'}  # ya no se visita (Tito, 29/12/2026)
 TEMPRANO = {'FIGAL', 'C.REGGIO', 'HANDYMAN', 'TOPE', 'CONDE'}  # antes de las 9:30 (Prada de 9:00 a 9:30)
 TARDE = {'ANUJA': 10, 'ARROZ': 11, 'L-EVROPE': 11, 'REMI': 9.5}
@@ -68,6 +69,7 @@ for d in DIAS:
     vans = {'Padre': [], 'Cristian': [], 'Dani': []}
     for r in todos:
         if r['d'] != d or r['cod'] in FUERA: continue
+        if SOLO_DIA.get(r['cod'], d) != d: continue
         xy = coords.get(r['cod']) or (cp_xy[r['cp']][0] if r['cp'] and cp_xy.get(r['cp']) else None)
         et, cl = chip(r['veces'], SEMANAS[d])
         vans[furgoneta(r, d)].append({'n': r['n'] or NOMBRES.get(r['cod'], r['cod']), 'zona': (r['loc'] or '').title() if (r['loc'] or '').upper() not in ('MADRID', '') else (r['cp'] or ''),
