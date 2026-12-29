@@ -1271,3 +1271,5 @@ _Lo más nuevo arriba. El detalle de cada cambio está en el historial de GitLab
 - 24/12/2026 · Captación automática: no salió nada (reinicio por la mañana). No se manda por la tarde de Nochebuena; los 6 seguimientos (DOMO, Alba, El Sitio de Tu Recreo, Cangurito, Chamberines, Urrechu) pasan al próximo día laborable. Revisión de respuestas: nada.
 
 - 28/12/2026 · Captación automática: 6 seguimientos finales (DOMO, Escuela Infantil Alba, El Sitio de Tu Recreo, Cangurito, Chamberines, Urrechu), entre 09:40 y 11:03 por reinicios. Sin nuevos (vacaciones de Navidad).
+
+- 29/12/2026 · Captación automática: 6 seguimientos hacia las 14:14 por reinicios (Píkaro Pozuelo, Asador Las Cañas y El Pradal, últimos; Artigot, Doña Col y Palacio del Negralejo, 1.º). Sin nuevos (Navidad).
