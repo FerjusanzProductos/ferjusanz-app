@@ -469,7 +469,7 @@ const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' 
 const uvas = () => new Date().toISOString().slice(0, 10) > '2026-12-31' ? '' : `
 <section class="guia-portada" aria-label="Uvas para Nochevieja">
   <div class="envoltura guia-portada-in">
-    <span class="guia-portada-foto"><img src="/fotos/2026/12/novedad-2026-12-29-uva-blanca-sin-pepitas-para-nochevieja.jpg" alt="Uva blanca sin pepitas en su caja" width="1000" height="1000"></span>
+    <span class="guia-portada-foto"><img src="/fotos/2026/12/novedad-2026-12-29-uva-blanca-sin-pepitas-para-nochevieja-v2.jpg" alt="Uva blanca sin pepitas en su caja" width="1200" height="1200" style="object-position:50% 85%"></span>
     <div class="guia-portada-info"><strong>Uvas para Nochevieja</strong><span>Uva blanca sin pepitas para las campanadas de su restaurante, hotel o residencia. Cuente doce por persona y algunas de más.</span><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las uvas para Nochevieja.')}" rel="nofollow">Pedir precio de las uvas ${I.flecha}</a></div>
   </div>
 </section>
