@@ -7,7 +7,7 @@
  ["", "Cebolla económica", "", "En saco", 0.53, "kg"],
  ["cebolla-caja", "Cebolla en caja", "", "Caja de 10 kg", 0.78, "kg"],
  ["ajo", "Ajo", "", "Caja de 6 kg", 3.15, "kg"],
- ["ajo-pelado", "Ajo pelado", "Se guarda en la cámara", "Bolsa de 1 kg", 3.45, "kg"]]],
+ ["ajo-pelado", "Ajo pelado", "Se guarda en la cámara", "Bolsa de 1 kg", 4.40, "kg"]]],
 ["Verdura",[
  ["acelga", "Acelga", "", "Caja de 6 a 9 kg", 1.1, "kg"],
  ["apio", "Apio verde", "", "Caja de unos 5 kg", 1.1, "kg"],
@@ -50,8 +50,8 @@
 "contacto":["Vuestro interlocutor directo soy yo", "Para cualquier cosa habláis conmigo: Fernando Sanz, 609 567 354. Estaré al tanto de las novedades y de los precios para recomendaros lo que más os convenga. En cada estación os diré qué productos de temporada os podemos ofrecer, pensando en lo que comen vuestros residentes. Así compráis mejor y estáis siempre informados.", "Somos una empresa familiar, vamos por la tercera generación y llevamos más de 60 años en el sector. Queremos seguir creciendo como hasta ahora: con clientes contentos."],
 "destacados":[
 ["s-patata", "Patata pelada, 1,45 €/kg", "Para nosotros, la mejor de España. Viene envasada al vacío y con un corte excelente. Todos los cortes salen al mismo precio: panadera, brava, bastón, dados, gajo, rodaja, ensaladilla o entera.", "www.ferjusanz-frutas-verduras.es/productos/patata-pelada-para-hosteleria/"],
-["s-ajo", "Ajo pelado, 3,45 €/kg", "Viene en bolsa de 1 kilo y aguanta bien en la cámara, entre 1 y 5 °C. Os quita el trabajo de pelarlo.", ""],
+["s-ajo", "Ajo pelado, 4,40 €/kg", "Viene en bolsa de 1 kilo y aguanta bien en la cámara, entre 1 y 5 °C. Os quita el trabajo de pelarlo.", ""],
 ["s-pimiento", "Pimiento rojo: ahora os conviene el de cortar", "El rojo extra está estos días muy caro, a 4,15 €/kg, cuando durante el año suele estar entre 2 y 3 €. Es un pimiento escogido, para asarlo entero. Para guisos, sofritos y ensaladas os va bien el de cortar, a 1,75 €/kg, y no pagáis de más por algo que no necesitáis.", ""],
 ["s-tomate", "Tomate, el que mejor esté", "Trabajamos con muchos en cada temporada y os mandamos uno u otro según lo fresco que venga: Rambo, Daniela, de buey, en rama, pera o maduro.", ""],
-["s-naranja", "Naranja de zumo, 0,70 €/kg", "La piden colegios y también otra residencia.", ""],
+["s-naranja", "Naranja de zumo, 0,85 €/kg", "La piden colegios y también otra residencia.", ""],
 ["s-pina", "Piña, 1,80 €/kg", "Para cambiar un poco el postre. También la sirven en otros centros.", ""]]}
