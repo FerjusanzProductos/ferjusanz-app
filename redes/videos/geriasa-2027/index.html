@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(img/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;src:url(img/barlow-latin-500-normal.woff2) format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f5f2ec}
+#root{position:relative;width:100%;height:100%;font-family:"Barlow",sans-serif;font-weight:500;color:#12291c;background:#f5f2ec}
+.clip{position:absolute;inset:0;overflow:hidden}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:.98;text-wrap:balance}
+.oscura,.noche{background:#0c2417;color:#fbfaf7}
+.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,16,.72),rgba(8,26,16,.88))}
+.portada{position:absolute;left:80px;right:80px;top:480px}
+.portada img{width:560px;margin-bottom:60px}
+.portada h1{font-size:150px} .portada p{font-size:52px;margin-top:34px}
+.txt{position:absolute;left:70px;top:110px;width:940px;text-align:center}
+.txt h2{font-size:100px;color:#0f5132} .txt p{font-size:44px;margin-top:18px}
+.movil{position:absolute;left:280px;top:450px;width:520px;height:1060px;border:12px solid #14201a;border-radius:54px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(18,41,28,.28)}
+.movil img{position:absolute;left:0;width:100%}
+.ejemplo{position:absolute;left:280px;width:520px;top:1524px;text-align:center;font-size:28px;color:#4c5a51}
+.bascula{position:absolute;top:450px;height:1060px;object-fit:cover;object-position:50% 30%;border-radius:34px;left:50px;width:450px;box-shadow:0 30px 70px rgba(18,41,28,.28)}
+#m4,#m4-ej{left:510px}
+#b5{opacity:0} #a5,#b5{position:absolute;inset:0}
+.fallo{position:absolute;left:70px;right:70px;text-align:center;top:560px;font-size:66px;line-height:1.25;text-wrap:balance}
+.si{top:900px;color:#ffb23e;font-size:80px}
+.xls{border-collapse:collapse;width:100%;margin-top:14px;font-size:32px} .xls th{background:#0f5132;color:#fff;text-align:left} .xls th,.xls td{border:2px solid #b9c7bd;padding:7px 14px} .xls td+td,.xls th+th{text-align:right}
+.furgo{position:absolute;object-fit:cover;object-position:50% 72%;left:60px;top:430px;width:960px;height:560px;border-radius:34px;box-shadow:0 30px 70px rgba(18,41,28,.28)}
+.fam{position:absolute;left:70px;right:70px;top:300px;font-size:48px;text-align:center}
+.lista.jun{left:60px;right:60px;top:1050px} .jun li{font-size:44px;padding:24px 34px;border-left:10px solid #f28a1e}
+#vp{position:absolute;left:210px;top:420px;width:660px;height:800px} #patata{width:100%;height:100%;object-fit:cover;object-position:50% 60%;border-radius:34px}
+.lista.jun.cal{top:1262px}
+.toque{position:absolute;left:492px;top:1106px;width:96px;height:96px;border-radius:50%;background:rgba(242,138,30,.35);border:6px solid #f28a1e;opacity:0}
+.chat{position:absolute;left:280px;top:450px;width:520px;height:1060px;border:12px solid #14201a;border-radius:54px;overflow:hidden;background:#e9e2d6;box-shadow:0 30px 70px rgba(18,41,28,.28)}
+.chat-cab{background:#0f5132;color:#fff;font-size:34px;padding:34px 34px 22px}
+.globo{background:#fff;color:#14201a;border-radius:6px 22px 22px 22px;margin:26px 36px 0 20px;padding:20px 24px;font-size:34px;line-height:1.38}
+.mio{background:#d6f5cf;border-radius:22px 6px 22px 22px;margin:22px 20px 0 120px}
+ul{list-style:none}
+.vias{position:absolute;left:70px;right:70px;top:1545px;justify-content:center;display:flex;gap:22px}
+.vias li{font-size:36px;background:#0f5132;color:#fff;border-radius:16px;padding:20px 22px;white-space:nowrap}
+.nota{position:absolute;left:60px;right:60px;top:1572px;text-align:center;background:#f28a1e;color:#1b120a;border-radius:18px;padding:18px 20px;font-size:42px;line-height:1.2}
+.lista{position:absolute;left:120px;right:120px;top:1255px}
+.lista li{background:#fff;border-radius:16px;padding:18px 32px;margin-bottom:14px;font-size:40px;box-shadow:0 8px 24px rgba(18,41,28,.14);color:#12291c}
+.lista .verde{background:#d9f2df;color:#0f5132} .lista .rojo{background:#fde3e1;color:#941b1b}
+.hojapdf{position:absolute;left:60px;top:960px;width:430px;z-index:3;border-radius:8px;box-shadow:0 20px 60px rgba(18,41,28,.34);transform:rotate(-3deg)}
+.grande{position:absolute;left:70px;right:70px;top:230px;font-size:128px;text-align:center}
+.arriba{top:150px;font-size:116px;color:#0f5132}
+.kilos{position:absolute;left:140px;right:140px;top:590px;display:flex;flex-direction:column;gap:28px}
+.kilo{flex:1;background:#fbfaf7;color:#12291c;border-radius:24px;padding:26px 40px}
+.kilo span{display:block;font-size:42px} .kilo b{font-family:"Barlow Condensed";font-size:140px;line-height:1;white-space:nowrap} .kilo i{font-style:normal}
+.pie,.fin p,.portada p{text-wrap:balance}
+.pie{position:absolute;left:90px;right:90px;top:1480px;font-size:40px;text-align:center}
+.sol{position:absolute;left:50%;top:820px;width:1500px;height:1500px;margin-left:-750px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffb23e,#f28a1e 45%,#d9571b 75%)}
+.fin{position:absolute;inset:0;text-align:center} .fin h1{position:absolute;left:0;right:0;top:330px;font-size:230px}
+#p10{position:absolute;left:90px;right:90px;top:590px;font-size:50px}
+.firma{position:absolute;left:0;right:0;top:1100px} .firma img{width:480px;background:#0c2417;border-radius:22px;padding:26px 32px} .firma p{font-size:44px;line-height:1.35;margin-top:22px;color:#1b120a} .firma b{font-weight:500}
+.sub{pointer-events:none} .sub span{position:absolute;left:60px;right:60px;top:1690px;text-align:center;font-size:46px;line-height:1.25}
+.sub span{text-wrap:balance;background:rgba(12,36,23,.92);color:#fff;border-radius:14px;padding:14px 26px}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="118.98" data-width="1080" data-height="1920">
+<section id="s1" class="clip oscura" data-start="0" data-duration="12.35" data-track-index="0"><img class="fondo" id="cam" src="img/camion.jpg" alt=""><div class="velo"></div><div class="portada"><img id="l1" src="img/logo-oscuro.png" alt="Ferjusanz"><h1 id="h1">Para el equipo<br>de Geriasa</h1><p id="p1">Cómo queremos trabajar con vosotros en 2027</p></div></section>
+<section id="s2" class="clip " data-start="12.35" data-duration="6.99" data-track-index="0"><div class="txt"><h2 id="h2">Pedís como os venga mejor</h2><p id="p2">Hasta la tarde anterior.</p></div><div class="chat" id="chat"><div class="chat-cab">Ferjusanz</div><div class="globo" id="g1">Os paso el pedido:<table class="xls"><tr><th>Producto</th><th>Kg</th></tr><tr><td>Patata agria</td><td>50</td></tr><tr><td>Cebolla</td><td>25</td></tr><tr><td>Zanahoria</td><td>10</td></tr><tr><td>Calabacín</td><td>8</td></tr><tr><td>Manzana golden</td><td>18</td></tr><tr><td>Clementina</td><td>20</td></tr></table></div><div class="globo mio" id="g2">¡Recibido, gracias!</div></div><ul class="vias"><li id="v1">Vuestro Excel</li><li id="v2">Correo</li><li id="v3">WhatsApp</li><li id="v4">Teléfono</li></ul></section>
+<section id="s3" class="clip " data-start="19.34" data-duration="10.85" data-track-index="0"><div class="txt"><h2 id="h3">Vuestro pedido, línea a línea</h2><p id="p3">Producto, cantidad y día de entrega.</p></div><div class="movil" id="m3"><img id="m3-0" src="img/entrante.jpg" alt="" style="top:0px"></div><div class="ejemplo" id="m3-ej">Datos y precios de ejemplo</div><i class="toque" id="toque"></i><div class="nota" id="n3">✔ Lo revisa una persona</div></section>
+<section id="s4" class="clip " data-start="30.19" data-duration="4.33" data-track-index="0"><div class="txt"><h2 id="h4">Todo pasa por la báscula</h2><p id="p4">Cada producto se pesa y se apunta.</p></div><img class="bascula" id="b4" src="img/bascula.jpg" alt=""><div class="movil" id="m4"><img id="m4-0" src="img/pesar0.jpg" alt="" style="top:0px"><img id="m4-1" src="img/pesar3.jpg" alt="" style="top:0px;opacity:0"><img id="m4-2" src="img/pesar6.jpg" alt="" style="top:0px;opacity:0"><img id="m4-3" src="img/pesar10.jpg" alt="" style="top:0px;opacity:0"></div><div class="ejemplo" id="m4-ej">Datos y precios de ejemplo</div></section>
+<section id="s5" class="clip oscura" data-start="34.52" data-duration="19.61" data-track-index="0"><img class="fondo" id="man" src="img/mandarinas.jpg" alt=""><div class="velo"></div><div id="a5"><h2 class="grande" id="h5">Lo que falló</h2><p class="fallo" id="f5a">Nos pedisteis unos kilos en vuestro Excel y os dejamos de más.</p><p class="fallo si" id="f5b">Eso no debe ser así.</p></div><div id="b5"><h2 class="grande">Solo facturamos<br>lo que pedís</h2><div class="kilos"><div class="kilo" id="k1"><span>Pedís</span><b>20 kg</b></div><div class="kilo" id="k2"><span>Si llegan</span><b><i id="cifra">20,0</i> kg</b></div><div class="kilo" id="k3"><span>Os facturamos</span><b>20 kg</b></div></div><p class="pie" id="p5">Es un ejemplo. Si va algo de más, corre de nuestra cuenta.</p></div></section>
+<section id="s11" class="clip " data-start="54.13" data-duration="12.97" data-track-index="0"><img class="furgo" id="fu" src="img/furgoneta.jpg" alt=""><h2 class="grande arriba" id="h11">Trabajamos juntos</h2><p class="fam" id="p11">Empresa familiar de Madrid</p><ul class="lista jun"><li id="j0">Comprometidos con nuestros clientes</li><li id="j1">Si vosotros crecéis, nosotros también</li><li id="j2">Interlocutor directo: 609 567 354</li><li id="j3">Ofertas y recomendaciones cada semana</li></ul></section>
+<section id="s6" class="clip " data-start="67.1" data-duration="10.7" data-track-index="0"><div class="txt"><h2 id="h6">El albarán, claro</h2><p id="p6">Kilos, precios e IVA.</p></div><div class="movil" id="m6"><img id="m6-0" src="img/albaran_papel.jpg" alt="" style="top:0px"></div><div class="ejemplo" id="m6-ej">Datos y precios de ejemplo</div><div class="nota" id="n6">Si lo queréis, os lo mandamos por adelantado</div></section>
+<section id="s7" class="clip " data-start="77.8" data-duration="12.05" data-track-index="0"><div class="txt"><h2 id="h7">Vuestra cuenta, siempre a mano</h2><p id="p7">Una página privada, solo para vosotros.</p></div><div class="movil" id="m7"><img id="m7-0" src="img/portal.jpg" alt="" style="top:0px"></div><div class="ejemplo" id="m7-ej">Datos y precios de ejemplo</div><ul class="lista"><li id="c1" class="verde">Lo que está pagado</li><li id="c2" class="rojo">Lo que está pendiente</li><li id="c3">Cada factura, con sus albaranes</li></ul></section>
+<section id="s8" class="clip " data-start="89.85" data-duration="5.51" data-track-index="0"><div class="txt"><h2 id="h8">La factura, también desde la aplicación</h2><p id="p8">La abrís y la descargáis en PDF.</p></div><img class="hojapdf" id="hp" src="img/factura-pdf.jpg" alt=""><div class="movil" id="m8"><img id="m8-0" src="img/factura.jpg" alt="" style="top:0px"></div><div class="ejemplo" id="m8-ej">Datos y precios de ejemplo</div></section>
+<section id="s9" class="clip " data-start="95.36" data-duration="8.86" data-track-index="0"><h2 class="grande arriba" id="h9">La misma calidad,<br>el mismo servicio</h2><ul class="lista jun cal"><li id="f0">Género elegido con cuidado</li><li id="f1">Camiones refrigerados</li><li id="f2">De lunes a sábado</li></ul></section>
+<section id="s10" class="clip noche" data-start="104.22" data-duration="14.76" data-track-index="0"><div class="sol" id="sol"></div><div class="fin"><h1 id="h10">Feliz 2027</h1><p id="p10">A todo el equipo de Geriasa y a vuestros residentes</p><div class="firma" id="fi"><img src="img/logo-oscuro.png" alt="Ferjusanz"><p>Fernando Sanz · 609 567 354<br>Pedidos y WhatsApp 609 100 690<br><b>www.ferjusanz-frutas-verduras.es</b></p></div></div></section>
+<div id="vp"><video id="patata" class="clip" muted playsinline src="img/patata-corte.mp4" data-start="95.36" data-duration="8.86" data-media-start="0.84" data-track-index="4"></video></div>
+<div class="clip sub" id="u0" data-start="0.9" data-duration="2.85" data-track-index="2"><span>Hola, soy Fernando Sanz, de Ferjusanz.</span></div><div class="clip sub" id="u1" data-start="3.75" data-duration="3.24" data-track-index="3"><span>Este vídeo es para el equipo de Geriasa.</span></div><div class="clip sub" id="u2" data-start="7.09" data-duration="2.71" data-track-index="2"><span>En 2027 nos gustaría trabajar con vosotros,</span></div><div class="clip sub" id="u3" data-start="9.8" data-duration="2.45" data-track-index="3"><span>y quiero enseñaros cómo lo hacemos.</span></div><div class="clip sub" id="u4" data-start="12.85" data-duration="1.48" data-track-index="2"><span>Pedís como os venga mejor:</span></div><div class="clip sub" id="u5" data-start="14.33" data-duration="1.7" data-track-index="3"><span>con vuestro Excel, por correo,</span></div><div class="clip sub" id="u6" data-start="16.03" data-duration="1.6" data-track-index="2"><span>por WhatsApp o por teléfono,</span></div><div class="clip sub" id="u7" data-start="17.63" data-duration="1.61" data-track-index="3"><span>hasta la tarde anterior.</span></div><div class="clip sub" id="u8" data-start="19.84" data-duration="1.77" data-track-index="2"><span>El pedido entra en nuestra</span></div><div class="clip sub" id="u9" data-start="21.61" data-duration="1.84" data-track-index="3"><span>aplicación y queda apuntado</span></div><div class="clip sub" id="u10" data-start="23.45" data-duration="3.72" data-track-index="2"><span>línea a línea: producto, cantidad y día de entrega.</span></div><div class="clip sub" id="u11" data-start="27.27" data-duration="2.82" data-track-index="3"><span>Y siempre lo revisa una persona antes de prepararlo.</span></div><div class="clip sub" id="u12" data-start="30.69" data-duration="3.73" data-track-index="2"><span>En el almacén se pesa cada producto antes de salir.</span></div><div class="clip sub" id="u13" data-start="35.02" data-duration="1.74" data-track-index="3"><span>Y ahora, algo importante.</span></div><div class="clip sub" id="u14" data-start="36.76" data-duration="3.12" data-track-index="2"><span>La otra vez pedisteis unos kilos en el Excel,</span></div><div class="clip sub" id="u15" data-start="39.88" data-duration="3.1" data-track-index="3"><span>y os dejamos de más. Eso no debe ser así.</span></div><div class="clip sub" id="u16" data-start="43.08" data-duration="1.95" data-track-index="2"><span>Por eso nos lo tomamos muy en serio.</span></div><div class="clip sub" id="u17" data-start="45.03" data-duration="1.82" data-track-index="3"><span>Solo facturamos lo que pedís.</span></div><div class="clip sub" id="u18" data-start="46.95" data-duration="1.81" data-track-index="2"><span>Y si alguna vez va algo de más,</span></div><div class="clip sub" id="u19" data-start="48.76" data-duration="1.92" data-track-index="3"><span>el gasto corre de nuestra cuenta,</span></div><div class="clip sub" id="u20" data-start="50.68" data-duration="1.64" data-track-index="2"><span>nunca de la vuestra. Es así,</span></div><div class="clip sub" id="u21" data-start="52.32" data-duration="1.71" data-track-index="3"><span>y va a seguir siendo así.</span></div><div class="clip sub" id="u22" data-start="54.63" data-duration="2.4" data-track-index="2"><span>¿Y quiénes somos? Una empresa familiar de Madrid,</span></div><div class="clip sub" id="u23" data-start="57.03" data-duration="1.47" data-track-index="3"><span>comprometida con sus clientes.</span></div><div class="clip sub" id="u24" data-start="58.5" data-duration="2.11" data-track-index="2"><span>Si vosotros crecéis, nosotros también.</span></div><div class="clip sub" id="u25" data-start="60.71" data-duration="3.24" data-track-index="3"><span>Vais a tener un interlocutor directo, y cada semana,</span></div><div class="clip sub" id="u26" data-start="63.95" data-duration="3.05" data-track-index="2"><span>ofertas y recomendaciones. Trabajamos juntos.</span></div><div class="clip sub" id="u27" data-start="67.6" data-duration="3.52" data-track-index="3"><span>Este es vuestro albarán, con los kilos,</span></div><div class="clip sub" id="u28" data-start="71.12" data-duration="3.22" data-track-index="2"><span>los precios y el IVA, todo claro.</span></div><div class="clip sub" id="u29" data-start="74.44" data-duration="1.23" data-track-index="3"><span>Y si lo queréis por adelantado,</span></div><div class="clip sub" id="u30" data-start="75.67" data-duration="2.03" data-track-index="2"><span>os lo mandamos antes de que llegue el pedido.</span></div><div class="clip sub" id="u31" data-start="78.3" data-duration="3.57" data-track-index="3"><span>Además, tenéis vuestra página privada,</span></div><div class="clip sub" id="u32" data-start="81.87" data-duration="2.4" data-track-index="2"><span>que solo veis vosotros.</span></div><div class="clip sub" id="u33" data-start="84.37" data-duration="1.62" data-track-index="3"><span>Ahí está vuestro estado de cuenta:</span></div><div class="clip sub" id="u34" data-start="85.99" data-duration="0.9" data-track-index="2"><span>lo que está pagado,</span></div><div class="clip sub" id="u35" data-start="86.89" data-duration="1.05" data-track-index="3"><span>lo que está pendiente,</span></div><div class="clip sub" id="u36" data-start="87.94" data-duration="1.81" data-track-index="2"><span>y cada factura con sus albaranes.</span></div><div class="clip sub" id="u37" data-start="90.35" data-duration="1.36" data-track-index="3"><span>La factura también se puede</span></div><div class="clip sub" id="u38" data-start="91.71" data-duration="1.3" data-track-index="2"><span>hacer desde la aplicación.</span></div><div class="clip sub" id="u39" data-start="93.01" data-duration="2.25" data-track-index="3"><span>La abrís, la descargáis en PDF, y listo.</span></div><div class="clip sub" id="u40" data-start="95.86" data-duration="1.7" data-track-index="2"><span>La calidad y el servicio van</span></div><div class="clip sub" id="u41" data-start="97.56" data-duration="1.46" data-track-index="3"><span>a seguir siendo óptimos:</span></div><div class="clip sub" id="u42" data-start="99.02" data-duration="1.64" data-track-index="2"><span>género elegido con cuidado,</span></div><div class="clip sub" id="u43" data-start="100.66" data-duration="2.12" data-track-index="3"><span>y reparto en camiones refrigerados,</span></div><div class="clip sub" id="u44" data-start="102.78" data-duration="1.34" data-track-index="2"><span>de lunes a sábado.</span></div><div class="clip sub" id="u45" data-start="104.72" data-duration="2.91" data-track-index="3"><span>Nos gustaría empezar el año con vosotros.</span></div><div class="clip sub" id="u46" data-start="107.63" data-duration="2.16" data-track-index="2"><span>Gracias por vuestro tiempo.</span></div><div class="clip sub" id="u47" data-start="109.89" data-duration="3.5" data-track-index="3"><span>Y feliz año nuevo a todo el equipo,</span></div><div class="clip sub" id="u48" data-start="113.39" data-duration="2.64" data-track-index="2"><span>y a vuestros residentes.</span></div>
+<audio id="voz" src="voz.m4a" data-start="0" data-duration="118.98" data-track-index="1"></audio></div>
+<script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo("#cam",{scale:1.12},{scale:1,duration:12.35,ease:"none"},0);
+tl.from("#l1",{opacity:0,y:-30,duration:.55,ease:"power3.out"},0.20);
+tl.from("#h1",{opacity:0,y:50,duration:.55,ease:"power3.out"},0.50);
+tl.from("#p1",{opacity:0,y:50,duration:.55,ease:"power3.out"},7.09);
+tl.from("#h2",{opacity:0,y:50,duration:.55,ease:"power3.out"},12.50);
+tl.from("#p2",{opacity:0,y:50,duration:.55,ease:"power3.out"},12.75);
+tl.from("#chat",{y:1920,duration:.8,ease:"power3.out"},12.45);
+tl.from("#g1",{opacity:0,scale:.9,duration:.55,ease:"power3.out"},13.25);
+tl.from("#g2",{opacity:0,scale:.9,duration:.55,ease:"power3.out"},15.35);
+tl.from("#v1",{opacity:0,y:30,duration:.55,ease:"power3.out"},14.57);
+tl.from("#v2",{opacity:0,y:30,duration:.55,ease:"power3.out"},15.55);
+tl.from("#v3",{opacity:0,y:30,duration:.55,ease:"power3.out"},16.29);
+tl.from("#v4",{opacity:0,y:30,duration:.55,ease:"power3.out"},17.03);
+tl.from("#h3",{opacity:0,y:50,duration:.55,ease:"power3.out"},19.49);
+tl.from("#p3",{opacity:0,y:50,duration:.55,ease:"power3.out"},19.74);
+tl.from("#m3",{y:1920,duration:.8,ease:"power3.out"},19.44);
+tl.from("#m3-ej",{opacity:0,y:14,duration:.55,ease:"power3.out"},20.14);
+tl.from("#n3",{opacity:0,scale:.85,duration:.55,ease:"power3.out"},27.27);
+tl.fromTo("#toque",{opacity:0,scale:1.8},{opacity:1,scale:1,duration:.45,ease:"power3.out"},27.57).to("#toque",{opacity:0,duration:.4},28.77);
+tl.from("#h4",{opacity:0,y:50,duration:.55,ease:"power3.out"},30.34);
+tl.from("#p4",{opacity:0,y:50,duration:.55,ease:"power3.out"},30.59);
+tl.from("#b4",{opacity:0,y:50,duration:.55,ease:"power3.out"},30.49);
+tl.from("#m4",{y:1920,duration:.8,ease:"power3.out"},30.79);
+tl.from("#m4-ej",{opacity:0,y:14,duration:.55,ease:"power3.out"},31.49);
+tl.to("#m4-1",{opacity:1,duration:.2},31.09);
+tl.to("#m4-2",{opacity:1,duration:.2},32.01);
+tl.to("#m4-3",{opacity:1,duration:.2},32.93);
+tl.fromTo("#man",{scale:1.1},{scale:1,duration:19.61,ease:"none"},34.52);
+tl.from("#h5",{opacity:0,y:50,duration:.55,ease:"power3.out"},34.72);
+tl.from("#f5a",{opacity:0,y:50,duration:.55,ease:"power3.out"},36.95);
+tl.from("#f5b",{opacity:0,y:50,duration:.55,ease:"power3.out"},40.88);
+tl.to("#a5",{opacity:0,duration:.35},42.78).fromTo("#b5",{opacity:0,y:40},{opacity:1,y:0,duration:.5,ease:"power3.out"},43.08);
+tl.from("#k1",{opacity:0,y:50,duration:.55,ease:"power3.out"},43.58);
+tl.from("#k3",{opacity:0,y:50,duration:.55,ease:"power3.out"},44.38);
+tl.from("#k2",{opacity:0,y:50,duration:.55,ease:"power3.out"},47.05);
+tl.from("#p5",{opacity:0,y:50,duration:.55,ease:"power3.out"},48.95);
+const kg={v:20};tl.to(kg,{v:20.4,duration:1.2,ease:"power2.out",onUpdate:()=>{document.getElementById("cifra").textContent=kg.v.toFixed(1).replace(".",",");}},47.65);
+tl.to("#k2",{backgroundColor:"#f28a1e",color:"#1b120a",duration:.4},47.85);
+tl.from("#fu",{opacity:0,y:-60,duration:.55,ease:"power3.out"},54.23);
+tl.from("#h11",{opacity:0,y:50,duration:.55,ease:"power3.out"},54.43);
+tl.from("#p11",{opacity:0,y:50,duration:.55,ease:"power3.out"},54.93);
+tl.from("#j0",{opacity:0,x:-40,duration:.55,ease:"power3.out"},57.04);
+tl.from("#j1",{opacity:0,x:-40,duration:.55,ease:"power3.out"},58.64);
+tl.from("#j2",{opacity:0,x:-40,duration:.55,ease:"power3.out"},61.32);
+tl.from("#j3",{opacity:0,x:-40,duration:.55,ease:"power3.out"},63.43);
+tl.from("#h6",{opacity:0,y:50,duration:.55,ease:"power3.out"},67.25);
+tl.from("#p6",{opacity:0,y:50,duration:.55,ease:"power3.out"},67.50);
+tl.from("#m6",{y:1920,duration:.8,ease:"power3.out"},67.20);
+tl.from("#m6-ej",{opacity:0,y:14,duration:.55,ease:"power3.out"},67.90);
+tl.from("#n6",{opacity:0,scale:.85,duration:.55,ease:"power3.out"},74.74);
+tl.from("#h7",{opacity:0,y:50,duration:.55,ease:"power3.out"},77.95);
+tl.from("#p7",{opacity:0,y:50,duration:.55,ease:"power3.out"},78.20);
+tl.from("#m7",{y:1920,duration:.8,ease:"power3.out"},77.90);
+tl.from("#m7-ej",{opacity:0,y:14,duration:.55,ease:"power3.out"},78.60);
+tl.from("#c1",{opacity:0,x:-40,duration:.55,ease:"power3.out"},85.91);
+tl.from("#c2",{opacity:0,x:-40,duration:.55,ease:"power3.out"},86.94);
+tl.from("#c3",{opacity:0,x:-40,duration:.55,ease:"power3.out"},88.07);
+tl.to("#m7-0",{y:-745,duration:1.5,ease:"power2.inOut"},85.40);
+tl.to("#m7-0",{y:-1199,duration:1.8,ease:"power2.inOut"},88.22);
+tl.from("#h8",{opacity:0,y:50,duration:.55,ease:"power3.out"},90.00);
+tl.from("#p8",{opacity:0,y:50,duration:.55,ease:"power3.out"},90.25);
+tl.from("#m8",{y:1920,duration:.8,ease:"power3.out"},89.95);
+tl.from("#m8-ej",{opacity:0,y:14,duration:.55,ease:"power3.out"},90.65);
+tl.to("#m8-0",{y:-1073,duration:2.6,ease:"power2.inOut"},91.45);
+tl.from("#hp",{x:0,y:300,opacity:0,rotation:0,duration:.8,ease:"power3.out"},93.15);
+tl.from("#h9",{opacity:0,y:50,duration:.55,ease:"power3.out"},95.51);
+tl.from("#f0",{opacity:0,x:-40,duration:.55,ease:"power3.out"},98.71);
+tl.from("#f1",{opacity:0,x:-40,duration:.55,ease:"power3.out"},100.63);
+tl.from("#f2",{opacity:0,x:-40,duration:.55,ease:"power3.out"},102.31);
+tl.fromTo("#vp",{x:0,y:90,opacity:0},{x:0,y:0,opacity:1,duration:.6,ease:"power3.out"},95.46);
+tl.fromTo("#sol",{y:1056},{y:0,duration:6.27,ease:"power2.out"},104.22);
+tl.from("#h10",{opacity:0,scale:.8,duration:.55,ease:"power3.out"},109.79);
+tl.from("#p10",{opacity:0,y:50,duration:.55,ease:"power3.out"},110.59);
+tl.from("#fi",{opacity:0,y:20,duration:.55,ease:"power3.out"},104.72);
+window.__timelines["main"]=tl;tl.seek(0);</script></body></html>

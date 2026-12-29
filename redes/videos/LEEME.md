@@ -15,6 +15,13 @@ Vídeos cortos verticales (Reels, TikTok, Shorts y la web), hechos con HyperFram
 5. Mandárselo a Fernando. Los MP4 no se suben al repo (salvo la copia de la web en `web/fotos/`).
 6. Para la web: ver «Vídeos en Novedades» en `web/LEEME.md`.
 
+## Voz de Tito copiada con IA (Chatterbox, gratis y en local)
+Solo si Tito lo pide para ese vídeo. Ejemplo: `geriasa-2027/` (`guion.json` = lo que se lee; `guion_voz.json` = cómo se pronuncia, p. ej. «guasap»).
+1. Referencia: el audio de `hosteleria.mp4` y `ex-hosteleria.mp4` (cubo `presentacion-video`), unos 10-15 s limpios en WAV. No se sube al repo.
+2. `python3 -m venv v && v/bin/pip install chatterbox-tts`; luego `python voz.py <referencia.wav> t1` deja las frases en `out/` (tarda: unos 30-60 s por frase).
+3. Pasar cada frase a texto (faster-whisper), quedarse con la que se entienda bien y repetir las malas con otra etiqueta (`t2`).
+4. `python3 -I hacer.py <carpeta con 01a.wav…> [1080 1920]` hace `voz.m4a` (con música propia, sin derechos) e `index.html`; después, `lint` y `render`. El PDF: `node pdf.cjs salida.pdf`.
+
 ## Reglas
 - La primera vez: `npx -y hyperframes@0.9.58 telemetry disable`.
 - **Nunca** `npm run publish` ni `hyperframes publish` ni `cloud`: suben el vídeo a los servidores de HeyGen.
