@@ -31,7 +31,7 @@
  ["tomate-maduro", "Tomate maduro", "Para salsas y gazpacho", "Por kilos", 1.55, "kg"]]],
 ["Fruta",[
  ["banana", "Banana", "", "Caja de 18 kg", 1.45, "kg"],
- ["clementina", "Clementina", "", "Caja de 7 a 8 kg", 1.85, "kg"],
+ ["clementina", "Clementina", "Según la clase", "Caja de 7 a 8 kg", 1.60, "kg"],
  ["limon", "Limón", "", "Caja de 10 kg", 1.40, "kg"],
  ["golden", "Manzana golden", "Calibre 24", "Caja de 7 a 8 kg", 1.25, "kg"],
  ["melon", "Melón piel de sapo", "!Caro ahora. En verano baja mucho", "Caja de 13 a 14 kg", 2.45, "kg"],

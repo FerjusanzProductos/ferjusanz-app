@@ -7,6 +7,7 @@ T=json.load(open(D+'/tarifa.json')); I=D+'/../../../redes/videos/geriasa-2027/im
 W='www.ferjusanz-frutas-verduras.es'; NOTA=f'{T["fecha"]}. Precios sin IVA (4 %).'
 CRED='Foto de la lechuga: Rasbak, Wikimedia Commons, CC BY-SA 3.0 (recortada).'   # obligatorio mientras se use esa foto
 hay=lambda f:os.path.exists(f'{D}/fotos/{f}.jpg')   # sin archivo, la fila va sin foto
+DESDE='Según la clase'   # con esta nota, el precio sale como «desde»
 e=html.escape; eur=lambda p:f'{p:.2f}'.replace('.',',')
 def tabla(gs):
     s=''
@@ -15,7 +16,7 @@ def tabla(gs):
         for i,(f,n,no,fo,p,u) in enumerate(fs):
             k=1
             while i+k<len(fs) and not fs[i+k][0]: k+=1
-            s+=('<tr class=ojo>' if no[:1]=='!' else '<tr>')+(f'<td class=f rowspan={k}>'+(f'<img src="fotos/{f}.jpg" alt="">' if hay(f) else '') if f else '')+f'<td><b>{e(n)}</b>'+(f'<i>{e(no.lstrip("!"))}</i>' if no else '')+f'<td>{e(fo)}<td class=r>'+(f'<strong>{eur(p)} €</strong><i>{"por kilo" if u=="kg" else "la "+u}</i>' if p is not None else '<em>Precio del día</em>')+'</tr>'
+            s+=('<tr class=ojo>' if no[:1]=='!' else '<tr>')+(f'<td class=f rowspan={k}>'+(f'<img src="fotos/{f}.jpg" alt="">' if hay(f) else '') if f else '')+f'<td><b>{e(n)}</b>'+(f'<i>{e(no.lstrip("!"))}</i>' if no else '')+f'<td>{e(fo)}<td class=r>'+(f'{"desde " if no==DESDE else ""}<strong>{eur(p)} €</strong><i>{"por kilo" if u=="kg" else "la "+u}</i>' if p is not None else '<em>Precio del día</em>')+'</tr>'
         s+='</table>'
     return s
 G=T['grupos']; pie=f'<footer>Fernando Sanz · 609 567 354 &nbsp;·&nbsp; Pedidos 609 100 690 &nbsp;·&nbsp; {W}</footer>'
@@ -46,7 +47,7 @@ from openpyxl import Workbook
 from openpyxl.drawing.image import Image
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
 wb=Workbook(); w=wb.active; w.title='Tarifa'; ver=PatternFill('solid',fgColor='0F5132'); cen=Alignment(vertical='center',wrap_text=True)
-for c,a in zip('ABCDE',(17,36,30,13,12)): w.column_dimensions[c].width=a
+for c,a in zip('ABCDE',(17,36,30,18,12)): w.column_dimensions[c].width=a
 w.append(['Tarifa para Geriasa · Ferjusanz']); w['A1'].font=Font(name='Calibri',bold=True,size=20,color='0F5132'); w.row_dimensions[1].height=30
 w.append([NOTA+' Fernando Sanz, 609 567 354']); w.append([con[0][0]+'. '+con[0][1]]); w.merge_cells('A3:E3'); w['A3'].alignment=cen; w['A3'].fill=PatternFill('solid',fgColor='F9C98F'); w.row_dimensions[3].height=36
 w.append(['Foto','Producto','Cómo nos viene a nosotros','Precio','Por']); w.freeze_panes='A5'
@@ -60,7 +61,7 @@ for t,fs in G:
         for c in w[r]: c.alignment=cen; c.border=lin
         if no[:1]=='!':
             for c in w[r][1:]: c.fill=PatternFill('solid',fgColor='FDECD6')
-        w.cell(r,4).alignment=Alignment(horizontal='right',vertical='center'); w.cell(r,4).number_format='0.00 "€"'; w.cell(r,4).font=Font(name='Calibri',bold=True,size=13)
+        w.cell(r,4).alignment=Alignment(horizontal='right',vertical='center'); w.cell(r,4).number_format=('"desde "' if no==DESDE else '')+'0.00 "€"'; w.cell(r,4).font=Font(name='Calibri',bold=True,size=13)
         if f and hay(f): im=Image(f'{D}/fotos/{f}.jpg'); im.width,im.height=90,67; w.add_image(im,f'A{r}')
 w.page_setup.orientation='portrait'; w.page_setup.paperSize=9; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True; w.print_title_rows='4:4'
 q=wb.create_sheet('Cómo trabajamos'); q.page_setup.orientation='landscape'; q.page_setup.paperSize=9; q.page_setup.fitToWidth=1; q.page_setup.fitToHeight=0; q.sheet_properties.pageSetUpPr.fitToPage=True; q.column_dimensions['A'].width=36; q.column_dimensions['B'].width=85
