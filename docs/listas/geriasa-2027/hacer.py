@@ -1,4 +1,5 @@
 # Tarifa de Geriasa en PDF, JPG y Excel. Cambiar precios en tarifa.json y lanzar: python3 hacer.py <carpeta de salida>
+# nota que empieza por «!» = aviso de precio alto (fila en naranja).
 # precio null = «precio del día». foto "" = comparte la foto de la fila de arriba.
 import json,os,subprocess,sys,html
 D=os.path.dirname(os.path.abspath(__file__)); O=os.path.abspath(sys.argv[1]); os.makedirs(O,exist_ok=True)
@@ -12,7 +13,7 @@ def tabla(gs):
         for i,(f,n,no,fo,p,u) in enumerate(fs):
             k=1
             while i+k<len(fs) and not fs[i+k][0]: k+=1
-            s+='<tr>'+(f'<td class=f rowspan={k}><img src="fotos/{f}.jpg" alt="">' if f else '')+f'<td><b>{e(n)}</b>'+(f'<i>{e(no)}</i>' if no else '')+f'<td>{e(fo)}<td class=r>'+(f'<strong>{eur(p)} €</strong><i>{"por kilo" if u=="kg" else "la "+u}</i>' if p is not None else '<em>Precio del día</em>')+'</tr>'
+            s+=('<tr class=ojo>' if no[:1]=='!' else '<tr>')+(f'<td class=f rowspan={k}><img src="fotos/{f}.jpg" alt="">' if f else '')+f'<td><b>{e(n)}</b>'+(f'<i>{e(no.lstrip("!"))}</i>' if no else '')+f'<td>{e(fo)}<td class=r>'+(f'<strong>{eur(p)} €</strong><i>{"por kilo" if u=="kg" else "la "+u}</i>' if p is not None else '<em>Precio del día</em>')+'</tr>'
         s+='</table>'
     return s
 G=T['grupos']; pie=f'<footer>Fernando Sanz · 609 567 354 &nbsp;·&nbsp; Pedidos 609 100 690 &nbsp;·&nbsp; {W}</footer>'
@@ -29,7 +30,7 @@ h1,h2,h3,th,strong,.pro b{{font-family:BC;font-weight:700;line-height:1}}header{
 .pro{{background:#f28a1e;color:#1b120a;border-radius:3mm;padding:4.5mm 6mm;margin-bottom:5mm}}.pro b{{display:block;font-size:23pt;margin-bottom:1.5mm}}
 .yo{{font-size:13pt;line-height:1.35}}.yo p+p{{margin-top:2mm}}
 table{{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:4mm}}.c1{{width:23mm}}.c3{{width:60mm}}.c4{{width:34mm}}th{{background:#0f5132;color:#fff;text-align:left;font-size:15pt;padding:2mm 3mm}}th:first-child{{font-size:19pt}}
-td{{border-bottom:.25mm solid #d5dbd5;padding:1mm 3mm;vertical-align:middle;height:var(--r)}}td.f{{padding:1mm 0}}td.f img{{display:block;width:20mm;height:15mm;object-fit:cover;border-radius:2mm}}.r{{text-align:right}}i{{display:block;font-style:normal;font-size:10.5pt;color:#56655b}}td b{{font-weight:400;font-size:13.5pt}}strong{{font-size:20pt;color:#0f5132}}em{{font-style:normal;color:#8a4a06}}
+td{{border-bottom:.25mm solid #d5dbd5;padding:1mm 3mm;vertical-align:middle;height:var(--r)}}td.f{{padding:1mm 0}}td.f img{{display:block;width:20mm;height:15mm;object-fit:cover;border-radius:2mm}}.r{{text-align:right}}.ojo td:not(.f){{background:#fdecd6}}.ojo td i{{color:#8a3f00}}i{{display:block;font-style:normal;font-size:10.5pt;color:#56655b}}td b{{font-weight:400;font-size:13.5pt}}strong{{font-size:20pt;color:#0f5132}}em{{font-style:normal;color:#8a4a06}}
 .a{{--r:17.4mm}}.b{{--r:17.4mm}}.c{{--r:17.4mm}}.n{{font-size:11.5pt;color:#33443a}}footer{{position:absolute;left:11mm;right:11mm;bottom:5.5mm;border-top:.3mm solid #0f5132;padding-top:2mm;font-size:10.5pt;color:#0f5132;text-align:center}}
 h2{{font-size:32pt;color:#0f5132;margin-bottom:3mm}}h3{{font-size:19pt;color:#0f5132;margin:2.5mm 0 1mm}}.sub{{font-size:14pt}}.des{{margin-top:4mm;font-size:13pt;line-height:1.3}}.des>div{{display:grid;grid-template-columns:37mm 1fr;grid-template-rows:auto 1fr;column-gap:7mm;margin-bottom:3.5mm;align-items:start}}.des img{{grid-row:1/3;width:37mm;height:37mm;object-fit:cover;border-radius:2.5mm;display:block}}.des a{{color:#0f5132}}
 .con{{display:flex;gap:7mm;margin:5mm 0 6mm}}.ph{{width:58mm;display:flex;flex-direction:column;gap:4mm}}.ph img{{width:100%;height:48mm;object-fit:cover;border-radius:2.5mm}}ul{{flex:1;list-style:none;font-size:13pt;line-height:1.35}}li{{margin-bottom:5mm}}li b{{display:block;font:700 19pt/1.15 BC;color:#0f5132}}
@@ -53,8 +54,10 @@ for t,fs in G:
     w.append([t]); r=w.max_row; w.row_dimensions[r].height=22
     for c in w[r]: c.fill=PatternFill('solid',fgColor='E9F0EA'); c.font=Font(name='Calibri',bold=True,size=14,color='0F5132')
     for f,n,no,fo,p,u in fs:
-        w.append([None,n+(f'\n{no}' if no else ''),fo,p if p is not None else 'del día',u]); r=w.max_row; w.row_dimensions[r].height=54
+        w.append([None,n+(f'\n{no.lstrip("!")}' if no else ''),fo,p if p is not None else 'del día',u]); r=w.max_row; w.row_dimensions[r].height=54
         for c in w[r]: c.alignment=cen; c.border=lin
+        if no[:1]=='!':
+            for c in w[r][1:]: c.fill=PatternFill('solid',fgColor='FDECD6')
         w.cell(r,4).alignment=Alignment(horizontal='right',vertical='center'); w.cell(r,4).number_format='0.00 "€"'; w.cell(r,4).font=Font(name='Calibri',bold=True,size=13)
         if f: im=Image(f'{D}/fotos/{f}.jpg'); im.width,im.height=90,67; w.add_image(im,f'A{r}')
 w.page_setup.orientation='portrait'; w.page_setup.paperSize=9; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True; w.print_title_rows='4:4'

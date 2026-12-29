@@ -16,8 +16,8 @@
  ["calabaza", "Calabaza", "", "Caja de 16 a 20 kg", 0.8, "kg"],
  ["iceberg", "Lechuga iceberg", "", "Caja de 10 piezas", 0.7, "pieza"],
  ["pepino", "Pepino", "", "Caja de 5 a 6 kg", 1.65, "kg"],
- ["rojo", "Pimiento rojo extra", "El mejor para asar", "Caja de unos 6 kg", 4.15, "kg"],
- ["", "Pimiento rojo para cortar", "Más económico, si no es para asar", "Caja de 4 a 5 kg", 1.75, "kg"],
+ ["rojo", "Pimiento rojo extra", "!Ahora está muy caro. Durante el año suele estar entre 2 y 3 €", "Caja de unos 6 kg", 4.15, "kg"],
+ ["", "Pimiento rojo para cortar", "El que os recomendamos ahora", "Caja de 4 a 5 kg", 1.75, "kg"],
  ["verde", "Pimiento verde extra", "", "Caja de 6 a 7 kg", 2.0, "kg"],
  ["", "Pimiento verde para cortar", "Más económico", "Caja de unos 5 kg", 1.25, "kg"],
  ["puerro", "Puerro", "", "Caja de 10 kg", 1.95, "kg"],
@@ -34,11 +34,11 @@
  ["clementina", "Clementina", "", "Caja de 7 a 8 kg", 1.85, "kg"],
  ["limon", "Limón", "", "Caja de 10 kg", 1.15, "kg"],
  ["golden", "Manzana golden", "", "Caja de 7 a 8 kg", 1.25, "kg"],
- ["melon", "Melón", "Piel de sapo", "Caja de 13 a 14 kg", 2.45, "kg"],
+ ["melon", "Melón piel de sapo", "!Fuera de temporada. En verano baja mucho", "Caja de 13 a 14 kg", 2.45, "kg"],
  ["naranja", "Naranja de mesa", "", "Caja de unos 10 kg", 1.05, "kg"],
  ["conferencia", "Pera conferencia", "", "Caja de 8 a 12 kg", 1.45, "kg"],
  ["agua", "Pera de agua", "", "Caja de unos 7 kg", 1.35, "kg"],
- ["freson", "Fresón", "", "Tarrinas de 500 g", 5.60, "kg"]]],
+ ["freson", "Fresón", "!Ahora está caro. En primavera baja mucho", "Tarrinas de 500 g", 5.60, "kg"]]],
 ["Huevos",[
  ["huevos", "Huevos de granja, talla L", "", "30 docenas por caja, 67,50 €", 2.25, "docena"]]]],
 "condiciones":[
@@ -51,7 +51,7 @@
 "destacados":[
 ["s-patata", "Patata pelada, 1,45 €/kg", "Para nosotros, la mejor de España. Viene envasada al vacío y con un corte excelente. Todos los cortes salen al mismo precio: panadera, brava, bastón, dados, gajo, rodaja, ensaladilla o entera.", "www.ferjusanz-frutas-verduras.es/productos/patata-pelada-para-hosteleria/"],
 ["s-ajo", "Ajo pelado, 3,45 €/kg", "Viene en bolsa de 1 kilo y aguanta bien en la cámara, entre 1 y 5 °C. Os quita el trabajo de pelarlo.", ""],
-["s-pimiento", "Pimiento para asar o para cortar", "Si no lo necesitáis para asar, os mandamos el de cortar, que es más económico.", ""],
+["s-pimiento", "Pimiento rojo: ahora os conviene el de cortar", "El rojo extra está estos días muy caro, a 4,15 €/kg, cuando durante el año suele estar entre 2 y 3 €. Es un pimiento escogido, para asarlo entero. Para guisos, sofritos y ensaladas os va bien el de cortar, a 1,75 €/kg, y no pagáis de más por algo que no necesitáis.", ""],
 ["s-tomate", "Tomate, el que mejor esté", "Trabajamos con muchos en cada temporada y os mandamos uno u otro según lo fresco que venga: Rambo, Daniela, de buey, en rama, pera o maduro.", ""],
 ["s-naranja", "Naranja de zumo, 0,70 €/kg", "La piden colegios y también otra residencia.", ""],
 ["s-pina", "Piña, 1,80 €/kg", "Para cambiar un poco el postre. También la sirven en otros centros.", ""]]}
