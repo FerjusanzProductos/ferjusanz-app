@@ -429,8 +429,8 @@
    "persona": "Marga Míguez",
    "tema": "hostelería de Madrid",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-21",
+   "seguimientos": 2,
+   "proximo": "2027-01-12",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -442,6 +442,11 @@
      "fecha": "2026-12-07",
      "titulo": "Pimiento verde, pimiento rojo y guindilla: lo que piden los bares de Madrid en invierno",
      "archivo": "medios/2026-12-07-hosteleria-madrid.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "La piña en la hostelería de Madrid: cómo elegirla, cortarla y sacarle partido en invierno",
+     "archivo": "2026-12-29-hosteleria-madrid.md"
     }
    ]
   },
