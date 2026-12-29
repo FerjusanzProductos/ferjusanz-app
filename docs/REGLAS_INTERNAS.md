@@ -99,6 +99,7 @@ Acordadas con Fernando Sanz. Cualquier sesión de Claude o persona que toque la 
 - Tito: «quiero que des el último precio de compra… por fecha. Esto siempre… que sea de todo en general». En **cualquier sitio** (app, listas automáticas de hostelería y colectivos, albaranes, mensajes), el precio de compra de un producto es el de la **compra con la fecha más nueva**, venga de donde venga: compra registrada (`lotes` + `compras.fecha`), factura leída (`tarifas_compra`, `lineas_factura_leida`), anotado a mano (`precios_compra_dia`) o Golden (`golden_compras_lineas`).
 - Las consultas van **ordenadas por fecha, lo más nuevo primero** (Supabase devuelve como mucho 1.000 filas: sin orden se quedaba con unas cualquiera y salían precios de hace semanas).
 - Las listas automáticas se recalculan solas también al apuntar una compra registrada (disparador en `lotes`, migración `20261254a`).
+- **Cuenta aunque nadie haya registrado ni abierto la factura** (Tito, 29/12/2026): al buscar un precio de compra, la app lee sola las llegadas en los últimos 7 días. Lo leído de un papel **sin proveedor** (p. ej. una factura nuestra a un cliente reenviada al correo) sale al final con «⚠ compruébalo» y nunca como «el más nuevo».
 
 ## Nombres de proveedor y variedades: el precio de compra va con su producto (Tito, 17/12/2026)
 - Tito: «que automáticamente productos así se sepan cuando yo pregunto por precio de compra. Cualquier producto, como nos lo ponen en la factura o como lo ponemos nosotros».
