@@ -1,5 +1,6 @@
 #!/bin/bash
 # Vídeo «Patata para freír» (sin la cara de Tito): bash hacer.sh original.mp4 carpeta-salida
+# Música: «City Sunshine», Kevin MacLeod, FreePD.com, CC0 (uso comercial, sin citar). Licencia: https://web.archive.org/web/20231215103416/https://freepd.com/upbeat.php
 # Original en Drive: lv_0_20261229080153.mp4. La cara sale de 0 a 8,3 s (se recorta por debajo) y desde 19,8 s (no se usa).
 set -e
 AQUI=$(cd "$(dirname "$0")" && pwd); O=$(realpath "$1"); S=$(realpath "$2"); cd "$S"
@@ -30,3 +31,7 @@ for i,(n,a,b) in enumerate(tramos):
 subprocess.check_call(['ffmpeg','-v','error','-y',*ent,'-filter_complex',f.rstrip(';'),'-map','[v5]','-t',str(c[6]),'-r','30','-c:v','libx264','-crf','20','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart','patata-freir.mp4'])
 print('Duración',round(c[6],1),'cortes',[round(x,1) for x in c])
 P
+[ -f musica.mp3 ] || curl -fsSL -o musica.mp3 "https://archive.org/download/freepd/upbeat/City%20Sunshine.mp3"
+D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 patata-freir.mp4)
+# Entra en el golpe de la canción (22,56 s) y se apaga al final.
+ffmpeg -v error -y -i patata-freir.mp4 -ss 22.56 -t "$D" -i musica.mp3 -map 0:v -map 1:a -af "loudnorm=I=-15:TP=-1.5,afade=in:d=0.02,afade=out:st=$(echo "$D-1.4" | bc):d=1.4" -c:v libx264 -crf 24 -preset fast -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 -map_metadata -1 -movflags +faststart Ferjusanz-patata-agria-para-freir.mp4
