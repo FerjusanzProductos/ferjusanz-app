@@ -13,7 +13,7 @@ Todo se prepara la misma madrugada en la plaza; una caja por colegio con su nomb
 - Norte (sin colegios): La Figal → Valdebebas → Hortaleza → Don Gil → El Olivar.
 
 ## Jueves (3 colegios)
-- Este: Fray Junípero → El Barco de Papel → Winston Churchill → La Churre → Valle-Inclán → Transgourmet (desde 10:00) → resto. Unos 25 min más.
+- Este: Fray Junípero → El Barco de Papel → Winston Churchill → La Churre → Instituto Las Musas (C/ Antonio Toledano 25) → Valle-Inclán → Transgourmet (desde 10:00) → resto. Unos 25 min más.
 - Reserva para reponer lo que falte (también se va a Carabanchel).
 
 Plátano bastante verde para los del lunes y del jueves. Horas a ojo, sin tráfico real.
