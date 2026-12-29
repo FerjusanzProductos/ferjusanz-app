@@ -149,6 +149,7 @@ Detalle en `web/LEEME.md`, `docs/PLAN_WEB.md` y `docs/LISTA_PARA_ENVIAR.md` (lis
 
 ### 📂 De los papeles subidos a Drive el 18/11/2026
 - 🔴 **ITV de la furgoneta 4741 MCV: 15/12/2026.** De la **8907 MRR** (válida hasta 28/05/2026) y la **5425 KSW** (hasta 23/11/2025; falta el certificado de frío) no hay ITV en vigor en Drive: mirar las pegatinas. Las tres siguen a nombre de la **C.B.**
+- 🟡 **Tarifas automáticas con unidad heredada**: si la factura no dice la unidad, `precio_compra_desde_factura` deja la de la compra anterior y una caja puede entrar como kg en las listas de precios de clientes (29/12/2026: 62 de 143 con unidad heredada). Arreglarlo cambia precios de listas: **Tito** tiene que dar el sí.
 - 🟡 **Orden SEPA**: pasarla a la S.L. (Jorge, 19/11), con el identificador de acreedor que da el banco. Las furgonetas se quedan a nombre de la C.B.
 - 🟡 **Certificado para contratistas** (para AF Canary Islands Studios): era de la C.B. y caducó el 13/11/2026. Sacar uno de la S.L. si lo siguen pidiendo.
 - 🟡 **Cambiar la contraseña del servidor de Golden**: está sin proteger dentro de «ConsultasCorregidas.zip» (Drive). No compartir ese archivo.
