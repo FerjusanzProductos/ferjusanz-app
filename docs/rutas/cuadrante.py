@@ -26,6 +26,8 @@ TARDE = {'ANUJA': 10, 'ARROZ': 11, 'L-EVROPE': 11, 'REMI': 9.5}
 
 def furgoneta(r, d):
     c, cp = r['cod'], r['cp'] or ''
+    if d == 6: return 'Dani'  # el sábado solo trabaja Dani (no suele haber más de 7 pedidos)
+    if d == 6: return 'Dani'  # el sábado solo trabaja Dani; no suele haber más de 7 pedidos
     if c in PADRE or (d == 1 and c in ('TININ', 'COLONIA')): return 'Padre'
     if c in CRISTIAN: return 'Cristian'
     if cp in DANI_CP: return 'Dani'
@@ -89,7 +91,7 @@ h = [f"<!doctype html><meta charset=utf-8><style>{css}</style><h1>Cuadrante de r
      "<table class=res><tr><th></th>" + ''.join(f"<th>{DIAS[d]}</th>" for d in DIAS) + "</tr>"]
 for v in ('Padre', 'Cristian', 'Dani'):
     h.append(f"<tr><td><b>{v}</b></td>" + ''.join(f"<td>{sum(p['cl'] in 'vak' for p in plan[d][v][0]) if v in plan[d] else '—'} fijas · fin ~{hh(plan[d][v][1]) if v in plan[d] else ''}" + (f"<br><small>{sum(p['col'] for p in plan[d][v][0])} colegios</small>" if v in plan[d] and any(p['col'] for p in plan[d][v][0]) else '') + "</td>" for d in DIAS) + "</tr>")
-h.append("</table><p class=sub>Hortaleza la hacen Dani y Cristian: según cómo vaya cada uno ese día, se pasan clientes de Hortaleza del uno al otro. La Barrica la lleva Cristian y algunas veces tu padre. El Jazmín, tu padre (si no puede, Cristian). La Figal y el Colegio Reggio, tu padre (si un día hay mucho, Tito o Dani).</p><p class=sub>En un día normal no piden todos a la vez: los de «alguna vez» y «a veces» solo van si hay pedido.</p>")
+h.append("</table><p class=sub>Hortaleza la hacen Dani y Cristian: según cómo vaya cada uno ese día, se pasan clientes de Hortaleza del uno al otro. La Barrica la lleva Cristian y algunas veces tu padre. El Jazmín, tu padre (si no puede, Cristian). La Figal y el Colegio Reggio, tu padre (si un día hay mucho, Tito o Dani). El sábado solo trabaja Dani: no suele haber más de 7 pedidos; la lista son todos los que han pedido algún sábado.</p><p class=sub>En un día normal no piden todos a la vez: los de «alguna vez» y «a veces» solo van si hay pedido.</p>")
 for d in DIAS:
     h.append(f"<div class=dia><h2>{DIAS[d]}</h2><div class=cols>")
     for v, (ps, fin) in plan[d].items():
