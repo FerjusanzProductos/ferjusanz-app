@@ -5,6 +5,7 @@ import json,os,subprocess,sys,html
 D=os.path.dirname(os.path.abspath(__file__)); O=os.path.abspath(sys.argv[1]); os.makedirs(O,exist_ok=True)
 T=json.load(open(D+'/tarifa.json')); I=D+'/../../../redes/videos/geriasa-2027/img/'
 W='www.ferjusanz-frutas-verduras.es'; NOTA=f'{T["fecha"]}. Precios sin IVA (4 %).'
+hay=lambda f:os.path.exists(f'{D}/fotos/{f}.jpg')   # solo fotos nuestras: si no hay, la fila va sin foto
 e=html.escape; eur=lambda p:f'{p:.2f}'.replace('.',',')
 def tabla(gs):
     s=''
@@ -13,7 +14,7 @@ def tabla(gs):
         for i,(f,n,no,fo,p,u) in enumerate(fs):
             k=1
             while i+k<len(fs) and not fs[i+k][0]: k+=1
-            s+=('<tr class=ojo>' if no[:1]=='!' else '<tr>')+(f'<td class=f rowspan={k}><img src="fotos/{f}.jpg" alt="">' if f else '')+f'<td><b>{e(n)}</b>'+(f'<i>{e(no.lstrip("!"))}</i>' if no else '')+f'<td>{e(fo)}<td class=r>'+(f'<strong>{eur(p)} €</strong><i>{"por kilo" if u=="kg" else "la "+u}</i>' if p is not None else '<em>Precio del día</em>')+'</tr>'
+            s+=('<tr class=ojo>' if no[:1]=='!' else '<tr>')+(f'<td class=f rowspan={k}>'+(f'<img src="fotos/{f}.jpg" alt="">' if hay(f) else '') if f else '')+f'<td><b>{e(n)}</b>'+(f'<i>{e(no.lstrip("!"))}</i>' if no else '')+f'<td>{e(fo)}<td class=r>'+(f'<strong>{eur(p)} €</strong><i>{"por kilo" if u=="kg" else "la "+u}</i>' if p is not None else '<em>Precio del día</em>')+'</tr>'
         s+='</table>'
     return s
 G=T['grupos']; pie=f'<footer>Fernando Sanz · 609 567 354 &nbsp;·&nbsp; Pedidos 609 100 690 &nbsp;·&nbsp; {W}</footer>'
@@ -59,7 +60,7 @@ for t,fs in G:
         if no[:1]=='!':
             for c in w[r][1:]: c.fill=PatternFill('solid',fgColor='FDECD6')
         w.cell(r,4).alignment=Alignment(horizontal='right',vertical='center'); w.cell(r,4).number_format='0.00 "€"'; w.cell(r,4).font=Font(name='Calibri',bold=True,size=13)
-        if f: im=Image(f'{D}/fotos/{f}.jpg'); im.width,im.height=90,67; w.add_image(im,f'A{r}')
+        if f and hay(f): im=Image(f'{D}/fotos/{f}.jpg'); im.width,im.height=90,67; w.add_image(im,f'A{r}')
 w.page_setup.orientation='portrait'; w.page_setup.paperSize=9; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True; w.print_title_rows='4:4'
 q=wb.create_sheet('Cómo trabajamos'); q.page_setup.orientation='landscape'; q.page_setup.paperSize=9; q.page_setup.fitToWidth=1; q.page_setup.fitToHeight=0; q.sheet_properties.pageSetUpPr.fitToPage=True; q.column_dimensions['A'].width=36; q.column_dimensions['B'].width=85
 for a,b in con+[[yo[0],yo[1]+' '+yo[2]]]+[['Sugerencias que podéis probar','Son cosas que ya funcionan bien en otros clientes nuestros.']]+[[t,x+(' Más información: https://'+l if l else '')] for _,t,x,l in T['destacados']]+[['Si cambia algún precio','La fruta y la verdura cambian con el mercado. Si algún precio cambia, os lo decimos antes de servirlo.']]:
