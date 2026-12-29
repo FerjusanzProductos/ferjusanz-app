@@ -19,6 +19,7 @@ COLEGIOS = [
  ('Valle-Inclán', 'San Blas', 40.425, -3.615, 4, 'Dani')]
 PADRE = set('FIGAL C.REGGIO PARADA CHATO TERTULIA VUVUZELA MESONCAN HOCAN MAGULLO LALI EXISTE BRASAS SIEMPRE HORNO COSAMA ARAVA KUBALA TRUCO HORMIGA SEMI LEON DEFI SUEÑOS LEROY CAJAZMIN JAZ'.split())  # el Jazmín lo suele hacer el padre (si no, Cristian)
 CRISTIAN = set('HANDYMAN CONDE TOPE PIPPO CLARA CAFETIN CARPANES CARAMBOLA REGGIO E.REGGIO BARR SANA NIL RIO VICENS SOL LUNA CHICO SUCRE PICARO ENCANTO RODRIGO CAJIMENEZ HORAS'.split())
+DANI = {'ANGELES'}  # Restaurante Los Ángeles (Tito, 29/12/2026)
 DANI_CP = {'28043', '28033', '28049', '28029', '28034', '28035', '28037', '28022'}
 SOLO_DIA = {'SANA': 4, 'NIL': 4, 'RODRIGO': 4}  # El Sanabrés y Pizza Nil, los jueves (otro día solo si el jueves es festivo)
 FUERA = {'ANUJA'}  # ya no se visita (Tito, 29/12/2026)
@@ -34,6 +35,7 @@ def furgoneta(r, d):
     if d == 6: return 'Dani'  # el sábado solo trabaja Dani; no suele haber más de 7 pedidos
     if c in PADRE or (d == 1 and c in ('TININ', 'COLONIA')): return 'Padre'
     if c in CRISTIAN: return 'Cristian'
+    if c in DANI: return 'Dani'
     if cp in DANI_CP: return 'Dani'
     if cp in ('28032', '28052'): return 'Cristian' if d == 1 else 'Dani'  # Vicálvaro y Valdebernardo: el lunes con los colegios de Cristian
     if cp in ('28017', '28027'): return 'Dani'  # Pueblo Nuevo y Ciudad Lineal, al lado de San Blas
