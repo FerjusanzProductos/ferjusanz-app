@@ -26,9 +26,9 @@
 ["Tomate",[
  ["tomate-ensalada", "Tomate para ensalada", "Rambo o Daniela, el que venga más fresco", "Caja de 6 a 7 kg", 1.55, "kg"],
  ["tomate-pera", "Tomate pera", "Para salsas y sofritos", "Caja de unos 6 kg", 1.55, "kg"],
- ["tomate-buey", "Tomate de buey", "Os lo recomendamos para rodajas", "Caja de unos 5 kg", null, "kg"],
- ["tomate-rama", "Tomate en rama", "", "Caja de 5 a 6 kg", null, "kg"],
- ["tomate-maduro", "Tomate maduro", "Para salsas y gazpacho", "Por kilos", null, "kg"]]],
+ ["tomate-buey", "Tomate de buey", "Os lo recomendamos para rodajas", "Caja de unos 5 kg", 1.80, "kg"],
+ ["tomate-rama", "Tomate en rama", "", "Caja de 5 a 6 kg", 2.60, "kg"],
+ ["tomate-maduro", "Tomate maduro", "Para salsas y gazpacho", "Por kilos", 1.55, "kg"]]],
 ["Fruta",[
  ["banana", "Banana", "", "Caja de 18 kg", 1.25, "kg"],
  ["clementina", "Clementina", "", "Caja de 7 a 8 kg", 1.85, "kg"],
@@ -38,7 +38,7 @@
  ["naranja", "Naranja de mesa", "", "Caja de unos 10 kg", 1.05, "kg"],
  ["conferencia", "Pera conferencia", "", "Caja de 8 a 12 kg", 1.45, "kg"],
  ["agua", "Pera de agua", "", "Caja de unos 7 kg", 1.35, "kg"],
- ["freson", "Fresón", "", "Tarrinas de 500 g", null, "kg"]]],
+ ["freson", "Fresón", "", "Tarrinas de 500 g", 5.60, "kg"]]],
 ["Huevos",[
  ["huevos", "Huevos de granja, talla L", "", "30 docenas por caja, 67,50 €", 2.25, "docena"]]]],
 "condiciones":[
@@ -50,8 +50,8 @@
 "contacto":["Vuestro interlocutor directo soy yo", "Para cualquier cosa habláis conmigo: Fernando Sanz, 609 567 354. Estaré al tanto de las novedades y de los precios para recomendaros lo que más os convenga. En cada estación os diré qué productos de temporada os podemos ofrecer, pensando en lo que comen vuestros residentes. Así compráis mejor y estáis siempre informados.", "Somos una empresa familiar, vamos por la tercera generación y llevamos más de 60 años en el sector. Queremos seguir creciendo como hasta ahora: con clientes contentos."],
 "destacados":[
 ["s-patata", "Patata pelada, 1,45 €/kg", "Para nosotros, la mejor de España. Viene envasada al vacío y con un corte excelente. Todos los cortes salen al mismo precio: panadera, brava, bastón, dados, gajo, rodaja, ensaladilla o entera.", "www.ferjusanz-frutas-verduras.es/productos/patata-pelada-para-hosteleria/"],
-["s-ajo", "Ajo pelado", "Viene en bolsa de 1 kilo y aguanta bien en la cámara, entre 1 y 5 °C. Os quita el trabajo de pelarlo.", ""],
+["s-ajo", "Ajo pelado, 3,45 €/kg", "Viene en bolsa de 1 kilo y aguanta bien en la cámara, entre 1 y 5 °C. Os quita el trabajo de pelarlo.", ""],
 ["s-pimiento", "Pimiento para asar o para cortar", "Si no lo necesitáis para asar, os mandamos el de cortar, que es más económico.", ""],
 ["s-tomate", "Tomate, el que mejor esté", "Trabajamos con muchos en cada temporada y os mandamos uno u otro según lo fresco que venga: Rambo, Daniela, de buey, en rama, pera o maduro.", ""],
-["s-naranja", "Naranja de zumo", "La piden colegios y también otra residencia. Preguntadnos el precio del día.", ""],
-["s-pina", "Piña", "Para cambiar un poco el postre. También la sirven en otros centros. Preguntadnos el precio del día.", ""]]}
+["s-naranja", "Naranja de zumo, 0,70 €/kg", "La piden colegios y también otra residencia.", ""],
+["s-pina", "Piña, 1,80 €/kg", "Para cambiar un poco el postre. También la sirven en otros centros.", ""]]}
