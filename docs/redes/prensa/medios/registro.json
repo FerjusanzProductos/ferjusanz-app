@@ -9,7 +9,7 @@
    "tema": "producción, comercialización y distribución hortofrutícola",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-28",
+   "proximo": "2027-01-05",
    "pide": "",
    "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias. 21/12: «Perfecto, lo publicamos en estos días» (reparto a hostelería).",
    "enviados": [
@@ -35,6 +35,11 @@
      "fecha": "2026-12-21",
      "titulo": "Del pedido de la tarde a la cocina de la mañana: cómo se reparte la fruta y la verdura fresca a la hostelería",
      "archivo": "2026-12-17-interempresas-horticultura.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "La pitahaya amarilla en la cocina profesional: cómo se elige, cómo se guarda y para qué se pide",
+     "archivo": "2026-12-29-interempresas-horticultura.md"
     }
    ]
   },
@@ -46,7 +51,7 @@
    "tema": "distribución alimentaria y supermercados",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-28",
+   "proximo": "2027-01-05",
    "pide": "",
    "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
    "enviados": [
@@ -70,6 +75,11 @@
      "fecha": "2026-12-21",
      "titulo": "Las frutas y verduras que ganan protagonismo en el lineal en invierno",
      "archivo": "2026-12-17-financial-food.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "La mandarina en el lineal de invierno: cómo exponerla para que se venda y no se convierta en merma",
+     "archivo": "2026-12-29-financial-food.md"
     }
    ]
   },
@@ -396,8 +406,8 @@
    "persona": "",
    "tema": "hostelería",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-22",
+   "seguimientos": 2,
+   "proximo": "2027-01-12",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -409,6 +419,11 @@
      "fecha": "2026-12-08",
      "titulo": "Cebolla morada, chalota y cebolleta: las otras cebollas de la cocina profesional",
      "archivo": "medios/2026-12-08-revista-horeca.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "Aguacate verde o maduro: cómo pedirlo según el día en que se va a usar",
+     "archivo": "2026-12-29-revista-horeca.md"
     }
    ]
   },
@@ -419,8 +434,8 @@
    "persona": "Marga Míguez",
    "tema": "hostelería de Madrid",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-21",
+   "seguimientos": 2,
+   "proximo": "2027-01-12",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -432,6 +447,11 @@
      "fecha": "2026-12-07",
      "titulo": "Pimiento verde, pimiento rojo y guindilla: lo que piden los bares de Madrid en invierno",
      "archivo": "medios/2026-12-07-hosteleria-madrid.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "La piña en la hostelería de Madrid: cómo elegirla, cortarla y sacarle partido en invierno",
+     "archivo": "2026-12-29-hosteleria-madrid.md"
     }
    ]
   },

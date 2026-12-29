@@ -465,6 +465,16 @@ const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' 
 </section>
 `;
 
+// Uvas de Nochevieja en la portada: se quita sola en la primera publicación a partir del 1 de enero.
+const uvas = () => new Date().toISOString().slice(0, 10) > '2026-12-31' ? '' : `
+<section class="guia-portada" aria-label="Uvas para Nochevieja">
+  <div class="envoltura guia-portada-in">
+    <span class="guia-portada-foto"><img src="/fotos/2026/12/novedad-2026-12-29-uva-blanca-sin-pepitas-para-nochevieja.jpg" alt="Uva blanca sin pepitas en su caja" width="1000" height="1000"></span>
+    <div class="guia-portada-info"><strong>Uvas para Nochevieja</strong><span>Uva blanca sin pepitas para las campanadas de su restaurante, hotel o residencia. Cuente doce por persona y algunas de más.</span><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las uvas para Nochevieja.')}" rel="nofollow">Pedir precio de las uvas ${I.flecha}</a></div>
+  </div>
+</section>
+`;
+
 function inicio(p) {
   const textoWA = 'Hola, quería el precio de hoy para mi negocio.';
   const atajos = `<p class="atajos"><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería hacer un pedido.')}" rel="nofollow">Hacer un pedido ${I.flecha}</a><a class="enlace" href="${TARIFA}">Calcule su tarifa ${I.flecha}</a><a class="enlace" href="#pedir-precio">Pedir presupuesto ${I.flecha}</a></p>`;
@@ -484,7 +494,7 @@ function inicio(p) {
     <ul class="heroe-sellos"><li>Reparto refrigerado diario</li><li>Todo en un solo pedido</li><li>Trato directo con la familia</li></ul>
   </div>
 </section>
-${felicitacion()}
+${uvas()}${felicitacion()}
 <section class="cifras" aria-label="Ferjusanz en cifras">
   <div class="envoltura cifras-in">
     <div><strong>+60</strong><span>años en el sector</span></div>
