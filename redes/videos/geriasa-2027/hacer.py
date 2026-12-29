@@ -1,10 +1,11 @@
-"""Monta el vídeo de Geriasa. Uso: python3 -I hacer.py <carpeta con las tomas .wav> [ancho alto]
+"""Monta el vídeo de Geriasa. Uso: python3 -I hacer.py <carpeta con las tomas .wav y palabras.json> [ancho alto]
 Lee guion.json (lo que se lee en pantalla), mide cada toma, junta la voz con la música en voz.m4a y escribe index.html."""
 import json, sys, wave, subprocess, os, html
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); TOMAS = sys.argv[1]
 W, H = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (1920, 1080)
-V = H > W; R = 24000
+V = H > W; R = 48000
+PAL = json.load(open(TOMAS + '/palabras.json')) if os.path.exists(TOMAS + '/palabras.json') else {}   # segundo en que empieza cada palabra (voz grabada)
 guion = json.load(open(AQUI + '/guion.json'))
 lee = lambda t: t.replace('guasap', 'WhatsApp').replace('dos mil veintisiete', '2027').replace('pe de efe', 'PDF')
 
@@ -12,13 +13,14 @@ lee = lambda t: t.replace('guasap', 'WhatsApp').replace('dos mil veintisiete', '
 def leer(k):
     w = wave.open(f'{TOMAS}/{k}.wav'); assert w.getframerate() == R and w.getnchannels() == 1, k
     a = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float) / 32768
-    fuerte = np.where(np.abs(a) > .012)[0]; a = a[max(0, fuerte[0] - 1200):fuerte[-1] + 3600]   # sin silencios sobrantes
+    fuerte = np.where(np.abs(a) > .012)[0]; ini = max(0, fuerte[0] - R // 20); a = a[ini:fuerte[-1] + R * 3 // 20]; PAL[k] = [x - ini / R for x in PAL[k]] if k in PAL else None   # sin silencios sobrantes
     return a * (.11 / np.sqrt(np.mean(a[np.abs(a) > .02] ** 2)))
 t, T, voz, ant = .9, {}, [], None
 for k, txt in guion:
     a = leer(k); t += 0 if ant is None else (.35 if k[:2] == ant else .85); ant = k[:2]
     T[k] = (t, t + len(a) / R); voz.append((t, a)); t += len(a) / R
 DUR = round(t + 3.2, 2)
+palabra = lambda k, n: T[k][0] + PAL[k][n]
 esc = {}
 for k in T: esc.setdefault(k[:2], [T[k][0], 0]); esc[k[:2]][1] = T[k][1]
 E = {}; ks = list(esc)
@@ -50,8 +52,10 @@ def trozos(s, maxi=52 if V else 66):
 subs = []
 for k, txt in guion:
     a, z = T[k]; ps = trozos(lee(txt)); tot = sum(map(len, ps)); c = a
+    assert not PAL.get(k) or len(PAL[k]) == len(txt.split()), (k, len(PAL[k]), len(txt.split()))
+    n = 0
     for i, p in enumerate(ps):
-        f = c + (z - a) * len(p) / tot; subs.append((round(c, 2), round(f + (.25 if i == len(ps) - 1 else 0), 2), p)); c = f
+        n += len(p.split()); f = (palabra(k, n) if n < len(txt.split()) else z) if PAL.get(k) else c + (z - a) * len(p) / tot; subs.append((round(c, 2), round(f + (.25 if i == len(ps) - 1 else 0), 2), p)); c = f
 
 # ---- medidas ----
 PW = 520 if V else 432; PH = 1060 if V else 900; k = PW / 824
@@ -77,7 +81,7 @@ entra('#l1', .2, 'y:-30'); entra('#h1', .5); entra('#p1', T['01b'][0])
 escena('02', texto(2, 'Pedís como os venga mejor', 'Hasta la tarde anterior.') + '<div class="chat" id="chat"><div class="chat-cab">Ferjusanz</div><div class="globo" id="g1">Os paso el pedido:<table class="xls"><tr><th>Producto</th><th>Kg</th></tr><tr><td>Patata agria</td><td>50</td></tr><tr><td>Cebolla</td><td>25</td></tr><tr><td>Zanahoria</td><td>10</td></tr><tr><td>Calabacín</td><td>8</td></tr><tr><td>Manzana golden</td><td>18</td></tr><tr><td>Clementina</td><td>20</td></tr></table></div><div class="globo mio" id="g2">¡Recibido, gracias!</div></div><ul class="vias"><li id="v1">Vuestro Excel</li><li id="v2">Correo</li><li id="v3">WhatsApp</li><li id="v4">Teléfono</li></ul>')
 a = base(2, '02'); JS.append(f'tl.from("#chat",{{y:{H},duration:.8,ease:"power3.out"}},{a + .1:.2f});'); entra('#g1', a + .9, 'scale:.9'); entra('#g2', a + 3, 'scale:.9')
 d = T['02a'][1] - T['02a'][0]
-for i, f in ((1, .28), (2, .44), (3, .56), (4, .68)): entra(f'#v{i}', T['02a'][0] + d * f, 'y:30')
+for i, n in ((1, 6), (2, 8), (3, 10), (4, 13)): entra(f'#v{i}', palabra('02a', n) - .1, 'y:30')
 # 3 · apuntado
 escena('03', texto(3, 'Vuestro pedido, línea a línea', 'Producto, cantidad y día de entrega.') + movil('m3', ['entrante']) + '<i class="toque" id="toque"></i><div class="nota" id="n3">✔ Lo revisa una persona</div>')
 a = base(3, '03'); entra_movil('m3', a); entra('#n3', T['03b'][0], 'scale:.85')
@@ -89,40 +93,40 @@ for i in (1, 2, 3): JS.append(f'tl.to("#m4-{i}",{{opacity:1,duration:.2}},{a + .
 # 5 · los kilos
 escena('05', '<img class="fondo" id="man" src="img/mandarinas.jpg" alt=""><div class="velo"></div><div id="a5"><h2 class="grande" id="h5">Lo que falló</h2><p class="fallo" id="f5a">Nos pedisteis unos kilos en vuestro Excel y os dejamos de más.</p><p class="fallo si" id="f5b">Eso no debe ser así.</p></div><div id="b5"><h2 class="grande">Solo facturamos<br>lo que pedís</h2><div class="kilos"><div class="kilo" id="k1"><span>Pedís</span><b>20 kg</b></div><div class="kilo" id="k2"><span>Si llegan</span><b><i id="cifra">20,0</i> kg</b></div><div class="kilo" id="k3"><span>Os facturamos</span><b>20 kg</b></div></div><p class="pie" id="p5">Es un ejemplo. Si va algo de más, corre de nuestra cuenta.</p></div>', 'oscura')
 a = E['05'][0]; JS.append(f'tl.fromTo("#man",{{scale:1.1}},{{scale:1,duration:{E["05"][1] - a:.2f},ease:"none"}},{a});')
-s, z = T['05a']; entra('#h5', a + .2); entra('#f5a', s + (z - s) * .25); entra('#f5b', s + (z - s) * .76)
+entra('#h5', a + .2); entra('#f5a', palabra('05a', 4)); entra('#f5b', palabra('05a', 18))
 s = T['05b'][0]; JS.append(f'tl.to("#a5",{{opacity:0,duration:.35}},{s - .3:.2f}).fromTo("#b5",{{opacity:0,y:40}},{{opacity:1,y:0,duration:.5,ease:"power3.out"}},{s:.2f});')
 z = T['05c'][0]; entra('#k1', s + .5); entra('#k3', s + 1.3); entra('#k2', z + .1); entra('#p5', z + 2)
 JS.append(f'const kg={{v:20}};tl.to(kg,{{v:20.4,duration:1.2,ease:"power2.out",onUpdate:()=>{{document.getElementById("cifra").textContent=kg.v.toFixed(1).replace(".",",");}}}},{z + .7:.2f});')
 JS.append(f'tl.to("#k2",{{backgroundColor:"#f28a1e",color:"#1b120a",duration:.4}},{z + .9:.2f});')
 # 11 · quiénes somos (va detrás de la solución)
 juntos = ['Comprometidos con nuestros clientes', 'Si vosotros crecéis, nosotros también', 'Interlocutor directo: 609 567 354', 'Ofertas y recomendaciones cada semana']
-escena('11', '<img class="furgo" id="fu" src="img/furgoneta.jpg" alt=""><h2 class="grande arriba" id="h11">Trabajamos juntos</h2><p class="fam" id="p11">Empresa familiar de Madrid</p><ul class="lista jun">' + ''.join(f'<li id="j{i}">{x}</li>' for i, x in enumerate(juntos)) + '</ul>')
+escena('11', '<img class="furgo" id="fu" src="img/furgoneta.jpg" alt=""><h2 class="grande arriba" id="h11">Trabajamos juntos</h2><p class="fam" id="p11">Empresa familiar · Madrid y Segovia</p><ul class="lista jun">' + ''.join(f'<li id="j{i}">{x}</li>' for i, x in enumerate(juntos)) + '</ul>')
 a = E['11'][0]; entra('#fu', a + .1, 'x:80' if not V else 'y:-60'); entra('#h11', a + .3); entra('#p11', a + .8)
-for i, (k_, f) in enumerate((('11a', .42), ('11a', .7), ('11b', .1), ('11b', .45))): s, z = T[k_]; entra(f'#j{i}', s + (z - s) * f, 'x:-40')
+for i, (k_, n) in enumerate((('11a', 18), ('11a', 22), ('11b', 3), ('11b', 6))): entra(f'#j{i}', palabra(k_, n), 'x:-40')
 # 6 · albarán
 escena('06', texto(6, 'El albarán, claro', 'Kilos, precios e IVA.') + movil('m6', ['albaran_papel']) + '<div class="nota" id="n6">Si lo queréis, os lo mandamos por adelantado</div>')
 a = base(6, '06'); entra_movil('m6', a); entra('#n6', T['06b'][0] + .3, 'scale:.85')
 # 7 · estado de cuenta
 escena('07', texto(7, 'Vuestra cuenta, siempre a mano', 'Una página privada, solo para vosotros.') + movil('m7', ['portal']) + '<ul class="lista"><li id="c1" class="verde">Lo que está pagado</li><li id="c2" class="rojo">Lo que está pendiente</li><li id="c3">Cada factura, con sus albaranes</li></ul>')
 a = base(7, '07'); entra_movil('m7', a); s, z = T['07b']; d = z - s
-for i, f in ((1, .3), (2, .5), (3, .72)): entra(f'#c{i}', s + d * f, 'x:-40')
+for i, n in ((1, 3), (2, 6), (3, 11)): entra(f'#c{i}', palabra('07b', n), 'x:-40')
 sube('m7', 0, 1180, s + d * .2, 1.5); sube('m7', 0, 1900, s + d * .75, 1.8)
 # 8 · factura
 escena('08', texto(8, 'La factura, también desde la aplicación', 'La abrís y la descargáis en PDF.') + '<img class="hojapdf" id="hp" src="img/factura-pdf.jpg" alt="">' + movil('m8', ['factura']))
 a = base(8, '08'); entra_movil('m8', a); sube('m8', 0, 1700, a + 1.6, 2.6)
-JS.append(f'tl.from("#hp",{{x:{0 if V else 420},y:{300 if V else 0},opacity:0,rotation:0,duration:.8,ease:"power3.out"}},{T["08a"][0] + (T["08a"][1] - T["08a"][0]) * .6:.2f});')
+JS.append(f'tl.from("#hp",{{x:{0 if V else 420},y:{300 if V else 0},opacity:0,rotation:0,duration:.8,ease:"power3.out"}},{palabra("08a", 16):.2f});')
 # 9 · calidad: el vídeo de la patata va suelto (HyperFrames no lo quiere dentro de una escena); empieza donde toca para que se abra al decir «género elegido»
-escena('09', '<h2 class="grande arriba" id="h9">La misma calidad,<br>el mismo servicio</h2><ul class="lista jun cal"><li id="f0">Género elegido con cuidado</li><li id="f1">Camiones refrigerados</li><li id="f2">De lunes a sábado</li></ul>')
-a, fin = E['09']; s, z = T['09a']; entra('#h9', a + .15); LP = 9.7
-for i, f in enumerate((.38, .62, .83)): entra(f'#f{i}', s + (z - s) * f - .2, 'x:-40')
-ms = round(max(0, min(4.6 - (s + (z - s) * .38 - a), LP - (fin - a))), 2); vd = round(min(fin - a, LP - ms), 2)
+escena('09', '<h2 class="grande arriba" id="h9">La misma calidad,<br>el mismo servicio</h2><ul class="lista jun cal"><li id="f0">Género elegido con cuidado</li><li id="f1">Camiones y furgonetas refrigerados</li><li id="f2">De lunes a sábado</li></ul>')
+a, fin = E['09']; s, z = T['09a']; entra('#h9', a + .15); LP = 12.1
+for i, n in enumerate((10, 15, 21)): entra(f'#f{i}', palabra('09a', n), 'x:-40')
+ms = round(max(0, min(7.1 - (palabra('09a', 10) - a), LP - (fin - a))), 2); vd = round(min(fin - a, LP - ms), 2)
 PATATA = f'<div id="vp"><video id="patata" class="clip" muted playsinline src="img/patata-corte.mp4" data-start="{a}" data-duration="{vd}" data-media-start="{ms}" data-track-index="4"></video></div>'
 JS.append(f'tl.fromTo("#vp",{{x:{0 if V else 90},y:{90 if V else 0},opacity:0}},{{x:0,y:0,opacity:1,duration:.6,ease:"power3.out"}},{a + .1:.2f});')
 print('patata', ms, vd, 'escena', round(fin - a, 2))
 # 10 · feliz año
 escena('10', f'<div class="sol" id="sol"></div><div class="fin"><h1 id="h10">Feliz 2027</h1><p id="p10">A todo el equipo de Geriasa y a vuestros residentes</p><div class="firma" id="fi"><img src="img/logo-oscuro.png" alt="Ferjusanz"><p>Fernando Sanz · 609 567 354<br>Pedidos y WhatsApp 609 100 690<br><b>www.ferjusanz-frutas-verduras.es</b></p></div></div>', 'noche')
-a = E['10'][0]; JS.append(f'tl.fromTo("#sol",{{y:{H * .55:.0f}}},{{y:0,duration:{T["10b"][0] - a + .6:.2f},ease:"power2.out"}},{a});')
-entra('#h10', T['10b'][0] - .1, 'scale:.8'); entra('#p10', T['10b'][0] + .7); entra('#fi', a + .5, 'y:20')
+a = E['10'][0]; JS.append(f'tl.fromTo("#sol",{{y:{H * .55:.0f}}},{{y:0,duration:{palabra("10a", 11) - a + .6:.2f},ease:"power2.out"}},{a});')
+entra('#h10', palabra('10a', 11) - .1, 'scale:.8'); entra('#p10', palabra('10a', 11) + .7); entra('#fi', a + .5, 'y:20')
 
 SUB = ''.join(f'<div class="clip sub" id="u{i}" data-start="{a}" data-duration="{max(.3, round(z - a, 2))}" data-track-index="{2 + i % 2}"><span>{html.escape(p)}</span></div>' for i, (a, z, p) in enumerate(subs))
 css = f'''
