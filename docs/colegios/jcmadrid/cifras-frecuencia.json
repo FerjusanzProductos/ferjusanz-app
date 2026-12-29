@@ -1,0 +1,20 @@
+{
+ "pedido_ahora": 529.1,
+ "pedido_nos": 461.32,
+ "ahorro_pedido": 67.78,
+ "semanas": 22,
+ "escenarios": {
+  "Cada semana": {
+   "pedidos": 22,
+   "ahora": 11640.2,
+   "nos": 10149.04,
+   "ahorro": 1491.16
+  },
+  "Cada dos semanas": {
+   "pedidos": 11,
+   "ahora": 5820.1,
+   "nos": 5074.52,
+   "ahorro": 745.58
+  }
+ }
+}
