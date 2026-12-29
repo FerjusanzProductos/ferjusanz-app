@@ -28,3 +28,7 @@ Solo si Tito lo pide para ese vídeo. Ejemplo: `geriasa-2027/` (`guion.json` = l
 - Música: no hay gratis para empresa por IA (MusicGen es «no comercial»; Lyria de Gemini es de pago, 0,04 $ por 30 s, sin activar). Fernando la pone desde Instagram/TikTok al subir. Los efectos de sonido de `media-use` (Pixabay) sí se pueden usar.
 - Precios y cifras, solo los que diga Fernando. Fotos: las reales de Fernando o las de `web/public/fotos`.
 - Nada se publica en redes ni en la web sin su «sí».
+
+## Grabadora para que Tito narre él mismo (29/12/2026)
+`redes/videos/grabadora/`: página (Worker `ferjusanz-grabadora`) con el guion por partes y botón de grabar; se abre en Chrome del móvil (en la app de Claude el micrófono no va). Los audios se guardan 14 días en el almacén KV `AUDIOS` y solo se entra con la clave de la dirección.
+Otro vídeo: cambiar `textos.json` y publicar desde esa carpeta con `npx -y wrangler@4 deploy --var CLAVE:<clave nueva al azar>` (la clave no se guarda en el repositorio). Los audios se bajan con `GET /<clave>/<parte>` o por la API de Cloudflare.

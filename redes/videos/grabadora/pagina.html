@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Grabadora Ferjusanz</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2ec;color:#12291c;font:18px/1.45 system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{background:#0f5132;color:#fff;padding:14px 18px;font-weight:600;display:flex;justify-content:space-between}
+#puntos{display:flex;gap:6px;padding:12px 18px 0;flex-wrap:wrap}#puntos button{flex:1 0 40px;height:44px;border:0;border-radius:8px;background:#dcd8ce;color:#12291c;font:600 16px system-ui}#puntos .ok{background:#0f5132;color:#fff}#puntos [aria-current=true]{outline:3px solid #f28a1e;outline-offset:1px}
+main{flex:1;padding:18px}#texto{font-size:25px;line-height:1.42;margin:0}
+footer{position:sticky;bottom:0;background:#fff;padding:14px 18px 20px;box-shadow:0 -4px 18px #0002;display:grid;gap:10px}
+#info{margin:0;font-size:16px;min-height:1.45em}audio{width:100%}.fila{display:flex;gap:10px}.fila button{flex:1}
+.b{min-height:58px;border:0;border-radius:12px;font:600 19px system-ui;background:#e7e3d9;color:#12291c}.rojo{background:#c62828;color:#fff}.verde{background:#0f5132;color:#fff}[hidden]{display:none!important}button:focus-visible{outline:3px solid #f28a1e}
+</style></head><body><header><span>Tu voz para el vídeo</span><span id="cuenta"></span></header><div id="puntos"></div><main><p id="texto"></p></main>
+<footer><p id="info" role="status"></p><audio id="oir" controls hidden></audio><button class="b rojo" id="grabar">Grabar</button><button class="b verde" id="reenviar" hidden>Enviar otra vez</button><div class="fila"><button class="b" id="atras">Anterior</button><button class="b verde" id="sigue">Siguiente</button></div></footer>
+<script>
+/*DATOS*/
+const $ = i => document.getElementById(i), base = location.pathname.replace(/\/$/, '') + '/', hechas = new Set(HECHAS), audios = {};
+let i = Math.max(0, TEXTOS.findIndex(t => !hechas.has(t[0]))), rec = null, mic = null, ocupado = false, reloj;
+$('puntos').append(...TEXTOS.map((t, n) => { const b = document.createElement('button'); b.textContent = n + 1; b.onclick = () => { i = n; pinta(); }; return b; }));
+const aviso = t => { $('info').textContent = t; };
+function pinta() {
+  const k = TEXTOS[i][0], a = audios[k], hecha = hechas.has(k), fin = hechas.size === TEXTOS.length;
+  $('texto').textContent = TEXTOS[i][1]; $('cuenta').textContent = hechas.size + ' de ' + TEXTOS.length;
+  [...$('puntos').children].forEach((b, n) => { b.className = hechas.has(TEXTOS[n][0]) ? 'ok' : ''; b.setAttribute('aria-current', n === i); b.disabled = ocupado; });
+  $('oir').hidden = !hecha && !a; if (a) $('oir').src = a.url; else if (hecha) $('oir').src = base + k; else $('oir').removeAttribute('src');
+  $('grabar').textContent = hecha || a ? 'Repetir' : 'Grabar'; $('reenviar').hidden = !a || a.ok;
+  $('atras').disabled = ocupado || i === 0; $('sigue').disabled = ocupado || i === TEXTOS.length - 1; $('grabar').disabled = false;
+  aviso(fin ? '¡Ya está todo! Vuelve al chat y escribe «ya».' : a && !a.ok ? 'No se ha enviado. Pulsa «Enviar otra vez».' : hecha ? 'Guardada. Escúchala y, si no te gusta, repítela.' : 'Pulsa «Grabar», espera un segundo y lee.');
+  window.scrollTo(0, 0);
+}
+async function enviar(k) {
+  const a = audios[k]; aviso('Enviando…'); $('grabar').disabled = $('reenviar').disabled = true;
+  try { const r = await fetch(base + k, { method: 'PUT', headers: { 'Content-Type': a.blob.type }, body: a.blob }); if (!r.ok) throw 0; a.ok = true; hechas.add(k); }
+  catch { a.ok = false; hechas.delete(k); }
+  $('reenviar').disabled = false; ocupado = false; pinta();
+}
+$('reenviar').onclick = () => enviar(TEXTOS[i][0]);
+$('atras').onclick = () => { i--; pinta(); }; $('sigue').onclick = () => { i++; pinta(); };
+$('grabar').onclick = async () => {
+  if (rec) { $('grabar').disabled = true; const r = rec; setTimeout(() => r.stop(), 300); return; }
+  $('grabar').disabled = true; $('oir').pause();
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch { pinta(); aviso('No me deja usar el micrófono. Pulsa el icono a la izquierda de la dirección → Permisos → Micrófono → Permitir, y recarga.'); return; }
+  const k = TEXTOS[i][0], trozos = [], tipo = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  rec = new MediaRecorder(mic, { mimeType: tipo, audioBitsPerSecond: 128000 }); ocupado = true;
+  rec.ondataavailable = e => e.data.size && trozos.push(e.data);
+  rec.onstop = () => { clearInterval(reloj); mic.getTracks().forEach(t => t.stop()); rec = null; $('grabar').classList.remove('verde');
+    if (audios[k]) URL.revokeObjectURL(audios[k].url); const blob = new Blob(trozos, { type: tipo.split(';')[0] }); audios[k] = { blob, url: URL.createObjectURL(blob), ok: false }; enviar(k); };
+  pinta(); $('oir').hidden = true; $('reenviar').hidden = true; rec.start();
+  const t0 = Date.now(), tic = () => aviso('🔴 Grabando · ' + Math.floor((Date.now() - t0) / 1000) + ' s'); tic(); reloj = setInterval(tic, 500);
+  $('grabar').textContent = 'Terminar'; $('grabar').disabled = false;
+};
+addEventListener('beforeunload', e => { if (ocupado) e.preventDefault(); });
+pinta();
+</script></body></html>
