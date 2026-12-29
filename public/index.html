@@ -20153,7 +20153,7 @@ function vistaBuscar() {
       return out.filter(Boolean); })();
     if (locales.length) res.replaceChildren(...locales);
     { const dc = compras ? detectaConsulta(texto) : null;   // «último precio de compra del pimiento rojo»
-      if (dc && (dc.tipo === 'ultimoprecio' || dc.tipo === 'preciocompra')) { info.textContent = 'Buscando…'; try { const rs = await consultarDatos(dc); if (mi !== seq) return; info.textContent = ''; res.replaceChildren(...locales, ...rs.nodos); } catch (e) { if (mi === seq) { info.textContent = ''; res.replaceChildren(...locales, h('p', { class: 'err' }, msgErr(e))); } } return; } }
+      if (dc && (dc.tipo === 'ultimoprecio' || dc.tipo === 'preciocompra')) { info.textContent = 'Buscando…'; try { const rs = await consultarDatos(dc); if (mi !== seq) return; info.textContent = ''; res.replaceChildren(...rs.nodos, ...locales); } catch (e) { if (mi === seq) { info.textContent = ''; res.replaceChildren(...locales, h('p', { class: 'err' }, msgErr(e))); } } return; } }
     info.textContent = 'Buscando…';
     try {
       const base = await bgCargarBase(); if (mi !== seq) return;
