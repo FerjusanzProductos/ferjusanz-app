@@ -25,3 +25,9 @@ Martes, viernes y sábado, ningún colegio (catering, Segovia y solo Dani el sá
 Si un colegio abre más tarde que su hora, se pasa al final de la misma ruta.
 Los 3 que están en reformas salen de la lista cuando Miguel diga cuáles son.
 Si Miguel quiere 2 entregas a la semana: lunes + jueves para los del este (Vallecas, Moratalaz, Ciudad Lineal, Vicálvaro, San Blas) y miércoles + viernes no, porque el viernes no hay hueco; los del sur y centro, solo miércoles.
+
+## Miguel pide cada 10–15 días (Tito, 29/12/2026)
+- Cada colegio mantiene **su mismo día** de la tabla, pero va **cada dos semanas**, no todas.
+- Para no cargar una semana y vaciar la otra: semana A, los del lunes y el jueves (9 colegios); semana B, los del miércoles (7).
+- Propuesta a Miguel: si quiere fruta más fresca, se le lleva **cada semana** la mitad, sin coste de reparto ni pedido mínimo; el plátano y la mandarina no aguantan bien 15 días.
+- Ojo: el ahorro del correo (68 €/semana) se calculó como pedido semanal. Si esas cantidades eran para 10–15 días, el ahorro real por semana es más o menos la mitad.
