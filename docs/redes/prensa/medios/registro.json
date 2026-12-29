@@ -9,7 +9,7 @@
    "tema": "producción, comercialización y distribución hortofrutícola",
    "estado": "publica",
    "seguimientos": 0,
-   "proximo": "2026-12-28",
+   "proximo": "2027-01-05",
    "pide": "",
    "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias. 21/12: «Perfecto, lo publicamos en estos días» (reparto a hostelería).",
    "enviados": [
@@ -35,6 +35,11 @@
      "fecha": "2026-12-21",
      "titulo": "Del pedido de la tarde a la cocina de la mañana: cómo se reparte la fruta y la verdura fresca a la hostelería",
      "archivo": "2026-12-17-interempresas-horticultura.md"
+    },
+    {
+     "fecha": "2026-12-29",
+     "titulo": "La pitahaya amarilla en la cocina profesional: cómo se elige, cómo se guarda y para qué se pide",
+     "archivo": "2026-12-29-interempresas-horticultura.md"
     }
    ]
   },
