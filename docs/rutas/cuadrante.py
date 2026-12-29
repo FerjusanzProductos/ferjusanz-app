@@ -8,11 +8,11 @@ SEMANAS = {1: 12, 2: 12, 3: 13, 4: 13, 5: 12, 6: 12}
 NOMBRES = {'RIO': 'Cervecería Río 1 y 2', 'BOOKS': 'Café Books and Vibes', 'HENULE': 'Henule', 'UNIGEMU': 'Unigemu', 'JAZ': 'Taberna Jazmín'}
 # Colegios de Miguel: (nombre, zona, lat, lng, día, furgoneta)
 COLEGIOS = [
- ('Amós Acero', 'Puente de Vallecas', 40.384, -3.655, 1, 'Cristian'), ('Loyola de Palacio', 'Villa de Vallecas', 40.366, -3.606, 1, 'Cristian'),
- ('Francisco de Luis', 'Moratalaz', 40.405, -3.640, 1, 'Cristian'), ('Conde Romanones', 'Ciudad Lineal', 40.433, -3.640, 1, 'Cristian'),
+ ('Amós Acero', 'Puente de Vallecas', 40.384, -3.655, 1, 'Dani'), ('Loyola de Palacio', 'Villa de Vallecas', 40.366, -3.606, 1, 'Cristian'),
+ ('Francisco de Luis', 'Moratalaz', 40.405, -3.640, 1, 'Dani'), ('Conde Romanones', 'Ciudad Lineal', 40.433, -3.640, 1, 'Cristian'),
  ('Calderón de la Barca', 'Barajas', 40.473, -3.580, 1, 'Cristian'), ('Trilema El Pilar', 'Barrio del Pilar', 40.465, -3.712, 1, 'Dani'),
  ('Tolosa Latour', 'Entrevías', 40.380, -3.670, 3, 'Dani'), ('San Roque', 'Villaverde', 40.340, -3.690, 3, 'Dani'),
- ('República de Venezuela', 'Usera', 40.385, -3.705, 3, 'Dani'), ('Pinar de San José', 'Carabanchel', 40.365, -3.745, 3, 'Dani'),
+ ('República de Venezuela', 'Usera', 40.385, -3.705, 4, 'Padre'), ('Pinar de San José', 'Carabanchel', 40.365, -3.745, 4, 'Padre'),
  ('Emilia Pardo Bazán', 'Centro', 40.408, -3.710, 3, 'Cristian'), ('Reina Victoria', 'Salamanca', 40.432, -3.677, 3, 'Cristian'),
  ('Jaime Vera', 'Tetuán', 40.455, -3.703, 3, 'Cristian'),
  ('Fray Junípero Serra', 'Valderribas', 40.395, -3.635, 4, 'Dani'), ('Winston Churchill', 'Vicálvaro', 40.400, -3.610, 4, 'Dani'),
