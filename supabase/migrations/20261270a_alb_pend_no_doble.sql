@@ -8,3 +8,5 @@ language sql stable set search_path to 'public' as $$
                    a.forma_pago = '11' and not exists (select 1 from clientes c where upper(c.codigo) = upper(a.cliente_codigo) and c.sin_iva))
     then greatest(0, round(a.total - coalesce(a.a_cuenta, 0), 2)) end
 $$;
+-- Para que el seguro de _alb_pend no frene la ficha
+create index if not exists golden_lineas_albaran_idx on public.golden_lineas (albaran);
