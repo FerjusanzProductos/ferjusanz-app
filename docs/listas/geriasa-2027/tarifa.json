@@ -38,7 +38,7 @@
  ["naranja", "Naranja de mesa", "", "Caja de unos 10 kg", 1.05, "kg"],
  ["conferencia", "Pera conferencia", "", "Caja de 8 a 12 kg", 1.45, "kg"],
  ["agua", "Pera de agua", "", "Caja de unos 7 kg", 1.35, "kg"],
- ["sandia", "Sandía negra", "Disponible ahora mismo", "Por piezas", 1.30, "kg"],
+ ["sandia", "Sandía negra", "Disponible ahora mismo, a muy buen precio", "Por piezas", 1.30, "kg"],
  ["freson", "Fresón", "!Caro ahora. Baja en primavera", "Tarrinas de 500 g", 5.60, "kg"]]],
 ["Huevos",[
  ["huevos", "Huevos de granja, talla L", "", "30 docenas por caja, 67,50 €", 2.25, "docena"]]]],
