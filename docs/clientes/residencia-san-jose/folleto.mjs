@@ -6,9 +6,9 @@ const { chromium } = createRequire(R)('playwright'); const D = R + 'docs/cliente
 const fruta = [['Mandarina', '14 kg', 1.90, 'kg', 14], ['Naranja de mesa', '12 kg', 1.20, 'kg', 12], ['Plátano', '18 kg', 1.90, 'kg', 18], ['Banana', '18 kg (1 caja)', 1.60, 'kg', 18],
   ['Manzana Golden, calibre 24', '20 kg', 1.65, 'kg', 20], ['Pera Conferencia, calibre 24', '14 kg', 1.95, 'kg', 14], ['Sandía', 'según necesite', 1.20, 'kg'], ['Fresas', 'cuando haya oferta', 7.00, 'kg']];
 const verdura = [['Patata', '75 kg', 0.76, 'kg', 75], ['Tomate', '10 kg', 2.00, 'kg', 10], ['Zanahoria', '10 kg', 1.00, 'kg', 10], ['Cebolla gorda', '2 kg', 0.75, 'kg', 2], ['Pimiento verde', '4 kg', 2.90, 'kg', 4],
-  ['Pepino', 'de 2 a 5 kg', 1.65, 'kg', 2, 5], ['Lechuga iceberg', '7 piezas', 1.10, 'pieza', 7], ['Repollo', '6 piezas', 1.20, 'pieza', 6], ['Ajos', '1 kg', 3.90, 'kg', 1], ['Huevos', 'según necesite', 2.30, 'docena']];
+  ['Pepino', 'de 2 a 5 kg', 1.65, 'kg', 2, 5], ['Lechuga iceberg', '7 piezas', 1.10, 'pieza', 7], ['Repollo', '6 piezas', 1.20, 'kg'], ['Ajos', '1 kg', 3.90, 'kg', 1], ['Huevos', 'según necesite', 2.30, 'docena']];
 const e = n => n.toFixed(2).replace('.', ',') + ' €', suma = k => [...fruta, ...verdura].reduce((s, f) => s + (f[4] ? f[2] * (f[k] ?? f[4]) : 0), 0);
-const min = suma(4), max = suma(5); console.assert(e(min) === '286,50 €' && e(max) === '291,45 €', 'total', min, max);
+const min = suma(4), max = suma(5); console.assert(e(min) === '279,30 €' && e(max) === '284,25 €', 'total', min, max);
 const b64 = (f, t = 'image/jpeg') => `data:${t};base64,` + fs.readFileSync(R + f).toString('base64'), foto = f => b64('web/fotos/2026/' + f + '.jpg');
 const fotos = [['12/novedad-2026-12-06-clementina-clemenules', 'Mandarina'], ['11/novedad-2026-11-17-naranja-mesa-v2', 'Naranja de mesa'], ['11/novedad-2026-11-24-platano-listo-para-el-comedor-escolar', 'Plátano'], ['11/novedad-2026-11-17-manzana-golden-v2', 'Manzana Golden'],
   ['11/novedad-2026-11-17-pera-conferencia-v2', 'Pera Conferencia'], ['11/novedad-2026-11-17-fresas-v2', 'Fresas'], ['12/novedad-2026-12-11-patata-agria-en-saco', 'Patata'], ['12/novedad-2026-12-07-tomate-maduro-en-caja', 'Tomate'],
@@ -35,7 +35,7 @@ h2{font:700 25px/1 BC;color:#7a1f1f;margin:0 0 1mm}table{width:100%;border-colla
 <div class=g>${fotos.map(([f, n]) => `<div><img src="${foto(f)}" alt="">${n}</div>`).join('')}</div></div>${pie}</div>
 <div class=hoja><div class=top style="padding-bottom:6mm"><h1 style="margin-top:0">Sus precios</h1><p>Residencia San José, Chinchón · 30 de diciembre de 2026</p></div>
 <div class=pg>${tabla('Fruta', fruta)}${tabla('Verdura, patata y huevos', verdura)}
-<div class=t><span>Total aproximado con estas cantidades, sin contar sandía, fresas ni huevos</span><big>${e(min).replace(' €', '')} a ${e(max)}</big></div>
+<div class=t><span>Total aproximado con estas cantidades, sin contar repollo (va al peso), sandía, fresas ni huevos</span><big>${e(min).replace(' €', '')} a ${e(max)}</big></div>
 <p class=n>Precios sin IVA (4 %). Las fresas son las mejores que hay ahora; esperamos que bajen de precio en las próximas semanas y le avisaremos cuando haya oferta. ¿Necesita algo que no está en la lista? Pídamelo y le digo el precio.</p>
 <p class=n>Ideas para su cocina: <a href="${W}/blog/postres-de-fruta-residencias-asada-compota-cocida/"><big>postres de fruta para residencias</big></a> y <a href="${W}/blog/fruta-para-residencias-de-mayores/"><big>fruta para residencias de mayores</big></a>, en las guías de nuestra web.</p></div>${pie}</div></html>`;
 fs.writeFileSync(D + 'folleto.html', html.replace(/data:[^")]+/g, ''));
