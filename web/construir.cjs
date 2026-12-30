@@ -469,8 +469,8 @@ const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' 
 const uvas = () => new Date().toISOString().slice(0, 10) > '2026-12-31' ? '' : `
 <section class="guia-portada" aria-label="Uvas para Nochevieja">
   <div class="envoltura guia-portada-in">
-    <span class="guia-portada-foto"><img src="/fotos/2026/12/novedad-2026-12-29-uva-blanca-sin-pepitas-para-nochevieja-v2.jpg" alt="Uva blanca sin pepitas en su caja" width="1200" height="1200" style="object-position:50% 85%"></span>
-    <div class="guia-portada-info"><strong>Uvas para Nochevieja</strong><span>Uva blanca sin pepitas para las campanadas de su restaurante, hotel o residencia. Cuente doce por persona y algunas de más.</span><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las uvas para Nochevieja.')}" rel="nofollow">Pedir precio de las uvas ${I.flecha}</a></div>
+    <span class="guia-portada-foto"><img src="/fotos/2026/12/uvas-nochevieja-restaurante-hotel-cuantas-pedir.jpg" alt="Uva blanca en tarrina, en la mano" width="1200" height="1240"></span>
+    <div class="guia-portada-info"><strong>Uvas para Nochevieja</strong><span>Uva blanca, en tarrina o en bolsa sin pepitas, para las campanadas de su restaurante, hotel o residencia. Cuente doce por persona y algunas de más.</span><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las uvas para Nochevieja.')}" rel="nofollow">Pedir precio de las uvas ${I.flecha}</a> <a class="enlace" href="/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/">Cuántas pedir ${I.flecha}</a></div>
   </div>
 </section>
 `;
@@ -876,10 +876,10 @@ const VIDEOS = [{
 <ol><li>Miramos la patata por fuera.</li><li>La pelamos un poco y la cortamos por la mitad.</li><li>Enseñamos las dos mitades: carne amarilla y sin manchas.</li></ol>
 <p>Comprobamos el género a diario.</p>
 <h2>Por qué la agria es buena para freír</h2>
-<p>Tiene mucho almidón y poca agua: se dora por fuera y queda seca por dentro. Sirve para bastón, gajo, bravas, paja y chips. Lo contamos con más detalle en la guía de <a href="/blog/patata-agria-usos-freir/">usos de la patata agria</a>.</p>
+<p>Tiene mucho almidón y poca agua: se dora por fuera y queda seca por dentro. Sirve para bastón, gajo, bravas, paja y chips. Lo contamos con más detalle en la guía de <a href="/blog/patata-agria-usos-freir/">usos de la patata agria</a>. Qué fallos se ven al partirla, en la de <a href="/blog/patata-para-freir-por-dentro-hosteleria/">la patata para freír por dentro</a>.</p>
 <h2>Patata agria para su negocio</h2>
 <p>La servimos por sacos a bares, restaurantes y colectividades de Madrid y Segovia. Vea la página de <a href="/distribucion-y-venta-de-patatas-en-madrid/">mayorista de patatas</a> o, si no quiere pelar, la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada y cortada</a>.</p>`,
-  en: { '/blog/patata-agria-usos-freir/': '<h2>Cómo es la patata Agria</h2>', '/distribucion-y-venta-de-patatas-en-madrid/': '<h2>Patata pelada y cortada para hostelería</h2>' },
+  en: { '/blog/patata-para-freir-por-dentro-hosteleria/': '<h2>Qué tiene que verse al partir una patata de freír</h2>', '/blog/patata-agria-usos-freir/': '<h2>Cómo es la patata Agria</h2>', '/distribucion-y-venta-de-patatas-en-madrid/': '<h2>Patata pelada y cortada para hostelería</h2>' },
 }];
 const reproductor = (v, carga) => `<video class="video-vertical" src="${v.archivo}.mp4" poster="${v.archivo}.jpg" controls playsinline preload="${carga}" width="720" height="1280" aria-label="Vídeo: ${esc(v.titulo)}"></video>`;
 function conVideo(ruta, html) {
