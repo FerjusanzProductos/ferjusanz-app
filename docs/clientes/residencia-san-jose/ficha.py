@@ -39,7 +39,7 @@ fila(('contacto','Persona de contacto','Irene González'),('movil','Móvil de co
 fila(('telefono','Teléfono de la residencia','91 894 00 39'),('correo','Correo para las facturas','info@residencia3edadsanjose.es'))
 fila(('cocina','Responsable de cocina',''),('movil_cocina','Móvil de cocina',''))
 fila(('pagos','Quién lleva los pagos',''),('tel_pagos','Teléfono de quien lleva los pagos',''))
-fila(('dias','Días de reparto','Lunes o martes'),('horario','Horario para recibir el género',''))
+fila(('dias','Día de reparto','Lunes'),('horario','Horario para recibir el género',''))
 campo('observaciones','Observaciones (acceso, dónde dejar el género, quién recibe)',X,A,h=48); y-=72
 sec('3. Datos bancarios para el pago')
 par('Titular','FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.'); par('Cuenta','CaixaBank · IBAN ES63 2100 2441 8802 0016 4501 · BIC CAIXESBBXXX')
