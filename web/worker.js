@@ -2,6 +2,7 @@
 import ARCHIVOS from "./archivos.generado.js";
 import REDIRECCIONES from "./redirecciones.json";
 import OFERTAS_PRIVADA from "./ofertas-privada.generado.html";
+import AHORRO from "./ahorro.generado.html";
 import { pagina as recordatorio, ics as recordatorioIcs, datos as recordatorioDatos } from "./recordatorio.js";
 
 // La copia de pruebas (*.workers.dev) no la guarda Google; en el dominio sí (desde el 23/11/2026).
@@ -69,6 +70,11 @@ export default {
     if (ruta === "/enviar-primer-pedido") return enviarPrimerPedido(request, url, env);
     if (ruta === "/enviar-solo-audio") return enviarSoloAudio(request, url, env);
     if (ruta === "/enviar-lista-ofertas") return enviarListaOfertas(request, url, env);
+    if (ruta === "/api/ahorro") return apiAhorro(request, url);
+    // «Ved lo que os ahorráis»: enlace privado de cada cliente (lo crea la app en Comercial › Listas). Sin clave, al formulario de siempre.
+    if (/^\/ahorro(\/|$)/.test(ruta)) return /^\/ahorro\/[0-9a-f]{32}\/?$/.test(ruta)
+      ? new Response(AHORRO, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow, noarchive", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000" } })
+      : Response.redirect(url.origin + "/calcular-tarifa/", 302);
     // Fotos nuevas (novedades y artículos): en el almacén KV, no dentro del Worker.
     if (ruta.startsWith("/fotos/")) {
       const foto = await env.FOTOS.get(ruta.slice(1), { type: "arrayBuffer", cacheTtl: 86400 });
@@ -131,6 +137,17 @@ async function enviarContacto(request, url, env) {
     console.log("contacto fallo", String(e));
     return volver("error=envio");
   }
+}
+
+// Pasa la petición de /ahorro/ a la función «comparador» de Supabase, que comprueba la clave. ?b=pr = enlaces hechos en la app de PRUEBAS.
+const BASE_PRUEBAS = "https://pbeuxbwbpmlanbhhnpgy.supabase.co";
+async function apiAhorro(request, url) {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const origen = request.headers.get("origin");
+  if (origen && origen !== "null" && origen !== url.origin) return new Response("Origen no permitido", { status: 403 });
+  if (+request.headers.get("content-length") > 21e6) return new Response('{"error":"grande"}', { status: 413, headers: { "content-type": "application/json" } });
+  const r = await fetch((url.searchParams.get("b") === "pr" ? BASE_PRUEBAS : BASE_REAL) + "/functions/v1/comparador", { method: "POST", headers: { "content-type": "application/json" }, body: request.body });
+  return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
 
 // ───────── Tarjeta: «Imagine su primer pedido y le calculamos su tarifa» (16/11/2026) ─────────

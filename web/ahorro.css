@@ -1,0 +1,80 @@
+.lectura { max-width: 760px; }
+[hidden] { display: none !important; }
+.ah-hero-in, .ah-dos { display: grid; gap: 32px; align-items: center; }
+.ah-hero-in > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); }
+.ah-hero h1 { font-size: clamp(2.5rem, 7vw, 4.6rem); }
+.ah-para { color: var(--sol-1); font-weight: 600; margin: 0 0 12px; }
+.ah-hero blockquote { margin: 0 0 24px; }
+.ah-hero blockquote p { font-size: clamp(1.2rem, 3vw, 1.5rem); line-height: 1.4; margin: 0 0 8px; }
+.ah-hero cite { font-style: normal; color: var(--tinta-2); }
+#subir, #resultado, #lista, #pedir-precio { scroll-margin-top: 130px; }
+.ah-subir { display: grid; gap: 12px; margin: 28px 0 16px; }
+.ah-subir label { min-height: 64px; font-size: 1.1rem; position: relative; }
+.ah-subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.ah-subir label:focus-within { outline: 3px solid var(--sol-1); outline-offset: 3px; }
+.ah-subir label:has(input:disabled) { opacity: .5; }
+.ah-estado { font-weight: 600; }
+.ah-estado.mal { color: var(--sol-1); }
+.ah-estado.leyendo::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -2px; border: 3px solid var(--linea); border-top-color: var(--sol-2); border-radius: 50%; animation: ah-gira .8s linear infinite; }
+@keyframes ah-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ah-estado.leyendo::before { animation-duration: 4s; } }
+.ah-nota, .ah-pie { font-size: .9rem; color: var(--tinta-2); }
+.ah-total { background: var(--papel-2); border: 1px solid var(--verde); border-radius: var(--radio); padding: 24px 20px; }
+.ah-total.igual { border-color: var(--linea); }
+.ah-total > p { margin: 0; }
+.ah-total > strong { display: block; font-size: clamp(3rem, 14vw, 5rem); line-height: 1.1; letter-spacing: -.03em; color: var(--verde); font-variant-numeric: tabular-nums; }
+.ah-total.igual > strong { color: var(--tinta); }
+.ah-barra { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 14px; font-size: .95rem; }
+.ah-barra b { font-variant-numeric: tabular-nums; }
+.ah-barra i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--borde-osc); }
+.ah-barra.ahora i { background: var(--verde); }
+.ah-cada, .ah-corregir label { display: grid; gap: 6px; margin-top: 20px; font-weight: 600; }
+.ah-corregir label { margin-top: 12px; font-size: .92rem; }
+.ah-cada select, .ah-corregir select, .ah-corregir input, .ah-pon input, #ah-buscar { font: 400 16px/1.4 var(--texto); color: var(--tinta); background: var(--papel); border: 1px solid var(--borde-osc); border-radius: 12px; padding: 10px 12px; min-height: 48px; width: 100%; min-width: 0; }
+.ah-mes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.ah-mes b { display: block; font-size: clamp(1.4rem, 6.5vw, 2rem); color: var(--verde); font-variant-numeric: tabular-nums; }
+.ah-mes small { grid-column: 1 / -1; color: var(--tinta-2); }
+.ah-aviso { margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--sol-1); border-radius: 12px; }
+.ah-grupo { margin: 32px 0 8px; }
+.ah-linea { padding: 18px 0; border-top: 1px solid var(--linea); }
+.ah-linea.duda { padding: 18px 16px; margin: 10px 0; border: 1px dashed var(--sol-1); border-radius: 14px; }
+.ah-cab { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.ah-cab > div { min-width: 0; overflow-wrap: anywhere; }
+.ah-cab h3 { font-size: 1.15rem; line-height: 1.25; margin: 0 0 4px; }
+.ah-cab small { color: var(--tinta-2); font-weight: 400; font-size: .85rem; line-height: 1.35; display: block; }
+.ah-dif { text-align: right; white-space: nowrap; font-size: 1.35rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.ah-dif.bien { color: var(--verde); }
+.ah-pie { margin: 10px 0 0; }
+.ah-duda p { margin: 12px 0; }
+.ah-pon { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.ah-corregir summary, .ah-sin > summary { cursor: pointer; padding: 12px 0; color: var(--granate-osc); }
+.ah-corregir summary { font-size: .9rem; }
+.ah-sin { margin-top: 24px; border-top: 1px solid var(--linea); }
+.ah-docs { list-style: none; padding: 0; font-size: .9rem; color: var(--tinta-2); overflow-wrap: anywhere; }
+.ah-docs button { background: none; border: 0; color: var(--granate-osc); text-decoration: underline; padding: 12px; font: inherit; cursor: pointer; }
+.ah-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ah-fotos figure, .ah-pasos figure { margin: 0; }
+.ah-fotos img, .ah-pasos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.ah-fotos figcaption { font-size: .85rem; color: var(--tinta-2); margin-top: 4px; }
+.ah-pasos { display: grid; gap: 28px; margin: 28px 0 36px; }
+.ah-pasos img { aspect-ratio: 3 / 2; margin-bottom: 14px; }
+.ah-pasos figcaption { display: none; }
+.ah-pasos p { margin: 0; color: var(--tinta-2); }
+.ah-fijos { display: grid; gap: 20px; }
+.ah-fijos p { margin: 0; color: var(--tinta-2); }
+.ah-fijos strong { display: block; color: var(--sol-1); font-size: 1.2rem; }
+#ah-lista { grid-template-columns: 1fr; margin-top: 16px; }
+#ah-lista small { font-weight: 400; color: var(--tinta-2); }
+@media (min-width: 700px) { .ah-subir { grid-template-columns: 1fr 1fr; } .ah-pasos, .ah-fijos { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .ah-hero-in { grid-template-columns: 1.2fr 1fr; } .ah-hero-in > img { aspect-ratio: 4 / 5; } .ah-dos { grid-template-columns: 1fr 1fr; gap: 56px; } }
+/* «Guardar en PDF»: solo el resultado, en claro */
+@media print {
+  :root { --papel: #fff; --papel-2: #fff; --tinta: #111; --tinta-2: #444; --linea: #ccc; --borde-osc: #999; --verde: #14803c; --sol-1: #a65b00; color-scheme: light; }
+  html, body { background: #fff !important; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body > :not(main), main > section:not(#resultado), .ah-corregir, .ah-acciones, .ah-cada, .ah-docs, .ah-duda button, .ah-pon { display: none !important; }
+  .bloque { padding: 0; border: 0; }
+  .ah-linea, .ah-total { break-inside: avoid; }
+  .ah-grupo { break-after: avoid; }
+  #resultado::before { content: "Ferjusanz · Fernando Sanz, 609 567 354 · www.ferjusanz-frutas-verduras.es"; display: block; margin: 0 20px 16px; font-weight: 700; }
+}

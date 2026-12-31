@@ -17161,6 +17161,52 @@ async function rutaContexto() {
     return '\nRUTA DE VISITAS (hoy y mañana; los martes no hay visitas): ' + r.data.map(v => { const p = rutaQuien(v); return v.fecha + ' ' + (v.hora ? String(v.hora).slice(0, 5) : '') + ' ' + p.nombre + ' (' + (p.tipo || '') + ', ' + (p.localidad || '') + ') ' + v.estado; }).join(' · ');
   } catch (e) { return ''; }
 }
+// «Ved lo que os ahorráis» (Tito 31/12/2026): enlace privado a la web; el cliente sube su factura y ve lo que se ahorra con ESTE listado. Función «comparador» y web/ahorro-*.
+const ahorroUrl = clave => 'https://www.ferjusanz-frutas-verduras.es/ahorro/' + clave + '/' + (ES_PRUEBAS ? '?b=pr' : '');
+function ahorroMensaje(l, nombre, url) {
+  const para = l.tipo === 'colectivos' ? 'para el comedor de vuestro centro' : l.tipo === 'hosteleria' ? 'para vuestra cocina' : 'para vuestro negocio';
+  return 'Hola' + (nombre ? ', ' + nombre : '') + ':\n\nSoy Fernando Sanz, de Ferjusanz. Os he preparado una lista de precios ' + para + '.\n\nQue os ahorráis os lo digo yo, pero también lo podéis ver vosotros mismos aquí:\n' + url +
+    '\n\nSubid una factura o un albarán de vuestro proveedor de ahora. Vale una foto, un PDF o un Excel. Al momento veis, producto por producto, lo que pagáis hoy y lo que os costaría con nosotros. La referencia es vuestra lista de precios, que está en la misma página.\n\nY en calidad vais a ganar seguro: elegimos el género cada madrugada y os lo llevamos en frío, con reparto propio' + (/pedido m[ií]nimo/i.test(l.pie || '') ? '' : ' y sin pedido mínimo') +
+    '.\n\nCualquier duda, me llamáis o me escribís.\n\nFernando Sanz\nFerjusanz · 609 567 354\nwww.ferjusanz-frutas-verduras.es';
+}
+async function comAhorro(l) {
+  if (PRACTICA) { toast('En Modo prácticas no se crean enlaces para clientes. Sal del modo y vuelve a entrar aquí.', 'err'); return; }
+  const caja = h('div', {}, h('p', { class: 'sub' }, 'Cargando…')); hoja('💶 Lo que se ahorra · ' + l.nombre, caja);
+  const pinta = async () => {
+    const r = await sb.from('comparador_enlaces').select('id,clave,nombre,anulado,visitas,visto_at,created_at,comparador_lecturas(created_at,documento,resultado,resultado_at)').eq('lista_id', l.id).eq('anulado', false).order('created_at', { ascending: false });
+    if (r.error) { caja.replaceChildren(h('p', { class: 'err' }, isNetErr(r.error) ? 'Necesitas conexión.' : msgErr(r.error))); return; }
+    const enlaces = r.data || [], nom = comInput('text', enlaces.length || ['hosteleria', 'colectivos', 'nuevos'].includes(l.tipo) && /^(hosteler|colectiv|oferta|colegios|precios)/i.test(l.nombre) ? '' : l.nombre.replace(/\s*\(.*\)\s*$/, ''), { placeholder: 'Ej.: Bar Burgos', maxlength: 80 });
+    const crear = h('button', { style: 'width:100%;min-height:52px', onclick: async () => {
+      const nombre = nom.value.trim(); if (!nombre) { toast('Pon para quién es: así sabrás quién lo ha abierto.', 'err'); nom.focus(); return; }
+      const ya = enlaces.find(e => e.nombre.toLowerCase() === nombre.toLowerCase()); if (ya) { enviar(ya); return; }
+      crear.disabled = true; const n = await sb.from('comparador_enlaces').insert({ lista_id: l.id, nombre }).select('id,clave,nombre').single(); crear.disabled = false;
+      if (n.error) { toast(msgErr(n.error), 'err'); return; } enviar(n.data); pinta();
+    } }, '✉️ Preparar el mensaje');
+    caja.replaceChildren(...[
+      h('p', { class: 'sub' }, 'El cliente recibe un enlace a nuestra web. Sube su factura (foto, PDF o Excel) y ve lo que se ahorra, producto por producto, con los precios de este listado. Si cambias un precio del listado, el enlace también cambia.'),
+      comCampo('¿Para quién es?', nom), crear,
+      enlaces.length ? h('h3', { style: 'margin:18px 0 4px' }, 'Enlaces preparados (' + enlaces.length + ')') : null,
+      ...enlaces.map(e => {
+        const lect = (e.comparador_lecturas || []).sort((a, b) => a.created_at < b.created_at ? 1 : -1), res = lect.filter(x => x.resultado).sort((a, b) => a.resultado_at < b.resultado_at ? 1 : -1)[0], R = res && res.resultado;
+        return h('div', { class: 'card' }, h('div', { class: 'nombre' }, e.nombre || 'Sin nombre'),
+          h('div', { class: 'sub' }, 'Preparado el ' + fechaES(e.created_at.slice(0, 10)) + ' · ' + (e.visitas ? 'abierto ' + e.visitas + (e.visitas === 1 ? ' vez' : ' veces') : 'todavía sin abrir') + (lect.length ? ' · ' + lect.length + (lect.length === 1 ? ' factura subida' : ' facturas subidas') : '')),
+          R ? h('div', { style: 'font-weight:700;margin-top:4px;color:' + (R.ahorro > 0 ? '#166534' : '#b45309') }, 'Paga ' + eur(R.pagado) + ' € · con nosotros ' + eur(R.nuestro) + ' € · ' + (R.ahorro >= 0 ? 'se ahorra ' : 'pagaría más: ') + eur(Math.abs(R.ahorro)) + ' €') : null,
+          R ? h('details', {}, h('summary', { class: 'sub', style: 'cursor:pointer;padding:8px 0' }, 'Ver producto por producto'), ...(R.lineas || []).map(x => h('div', { class: 'sub', style: 'border-top:1px solid #e5e7eb;padding:4px 0' }, h('b', {}, x.producto || x.texto), x.estado === 'ok' ? ' · paga ' + eur(x.pagado) + ' € · nosotros ' + eur(x.nuestro) + ' €' : x.estado === 'sin' ? ' · no está en el listado' + (x.pagado ? ' (paga ' + eur(x.pagado) + ' €)' : '') : ' · sin confirmar')), res.documento && res.documento.proveedor ? h('div', { class: 'sub' }, 'Proveedor de ahora: ' + res.documento.proveedor) : null) : null,
+          h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' }, h('button', { class: 'small', onclick: () => enviar(e) }, '📲 Enviar'), h('button', { class: 'small ghost', onclick: () => abrirEnlace(ahorroUrl(e.clave)) }, '👁️ Abrir'),
+            h('button', { class: 'small ghost', onclick: async () => { if (!await confirmar('¿Anular el enlace de ' + e.nombre + '? Dejará de abrirse.')) return; const u = await sb.from('comparador_enlaces').update({ anulado: true }).eq('id', e.id); if (u.error) { toast(msgErr(u.error), 'err'); return; } toast('Enlace anulado', 'ok'); pinta(); } }, '✖ Anular')));
+      })].filter(Boolean));
+  };
+  const enviar = e => {
+    const ta = h('textarea', { rows: 14, style: 'width:100%' }); ta.value = ahorroMensaje(l, e.nombre, ahorroUrl(e.clave));
+    const tel = comInput('tel', '', { placeholder: 'Ej.: 600 000 000 (vacío = eliges el contacto)' }), mail = comInput('email', '', { placeholder: 'Ej.: cocina@…' });
+    const num = () => { const d = tel.value.replace(/\D/g, '').replace(/^00/, ''); return d.length === 9 ? '34' + d : d; };
+    hoja('Enviar a ' + e.nombre, h('div', {}, h('p', { class: 'sub' }, 'Repásalo y cámbialo si quieres. No se manda nada hasta que tú lo envíes.'), ta,
+      comCampo('Móvil (WhatsApp)', tel), h('button', { style: 'width:100%;min-height:50px', onclick: () => { if (num() && num().length < 11) { toast('Revisa el móvil: faltan números.', 'err'); return; } abrirEnlace(h2Wa(num(), ta.value)); } }, '📲 Enviar por WhatsApp'),
+      comCampo('Correo', mail), h('button', { style: 'width:100%;min-height:50px', onclick: () => { if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { toast('Pon el correo del cliente.', 'err'); mail.focus(); return; } abrirEnlace('mailto:' + mail.value.trim() + '?subject=' + encodeURIComponent('Vuestra lista de precios y lo que os ahorráis') + '&body=' + encodeURIComponent(ta.value.replace(/\n/g, '\r\n'))); } }, '✉️ Enviar por correo'),
+      h('div', { style: 'display:flex;gap:6px;margin:10px 0' }, h('button', { class: 'ghost', style: 'flex:1', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast('Mensaje copiado', 'ok'); } catch (x) { ta.select(); toast('Mantén pulsado el texto para copiarlo', 'err'); } } }, '📋 Copiar'), h('button', { class: 'ghost', style: 'flex:1', onclick: () => abrirEnlace(ahorroUrl(e.clave)) }, '👁️ Verlo como cliente'))));
+  };
+  pinta();
+}
 async function tabListas(el) {
   try {
     const r = await sb.from('listas_precios').select('*').order('created_at'); if (r.error) throw r.error;
@@ -17172,7 +17218,7 @@ async function tabListas(el) {
       comCampo('Contacto que sale al pie de los PDF', ct),
       ...(r.data || []).map(l => h('div', { class: 'card' }, h('div', { class: 'fila' }, h('div', {}, h('div', { class: 'nombre' }, l.nombre), h('div', { class: 'sub' }, comNombreDe(COM_TIPOS, l.tipo) + ' · ' + (cuenta[l.id] || 0) + ' productos')), h('button', { class: 'ghost small', onclick: () => abrirLista(l.id, () => tabListas(el)) }, '✏️ Editar')),
         h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' },
-          h('button', { class: 'small', onclick: () => comVer(l, false) }, '👁️ Ver / imprimir'), h('button', { class: 'small', onclick: () => comPdf(l, false, 'bajar') }, '📄 Descargar PDF'), h('button', { class: 'small', onclick: () => comPdf(l, false, 'enviar') }, '📲 Enviar'), h('button', { class: 'ghost small', onclick: () => comVer(l, true) }, '👁️ Ver recomendaciones'), h('button', { class: 'ghost small', onclick: () => comPdf(l, true, 'enviar') }, '⭐ Solo recomendaciones')))),
+          h('button', { class: 'small', onclick: () => comVer(l, false) }, '👁️ Ver / imprimir'), h('button', { class: 'small', onclick: () => comPdf(l, false, 'bajar') }, '📄 Descargar PDF'), h('button', { class: 'small', onclick: () => comPdf(l, false, 'enviar') }, '📲 Enviar'), cuenta[l.id] ? h('button', { class: 'small', onclick: () => comAhorro(l) }, '💶 Lo que se ahorra') : null, h('button', { class: 'ghost small', onclick: () => comVer(l, true) }, '👁️ Ver recomendaciones'), h('button', { class: 'ghost small', onclick: () => comPdf(l, true, 'enviar') }, '⭐ Solo recomendaciones')))),
       h('button', { style: 'width:100%;min-height:52px;margin-top:10px', onclick: () => comListaCliente(() => tabListas(el)) }, '👤 Nueva lista para un cliente (pegar su lista)'),
       h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:8px', onclick: () => abrirLista(null, () => tabListas(el)) }, '➕ Nueva lista en blanco'),
       h('button', { class: 'ghost', style: 'width:100%;min-height:48px;margin-top:8px', onclick: () => comPrecargar(() => tabListas(el)) }, '📥 Cargar las listas de colectividades y hostelería'));

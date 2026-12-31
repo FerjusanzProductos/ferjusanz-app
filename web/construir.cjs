@@ -35,6 +35,7 @@ const WHATSAPP = [ // los dos móviles de la familia
 ];
 const ANIOS = 'más de seis décadas'; // Fernando 16/11/2026: «más de 60 años» e «impacta más decir décadas»
 
+const SUYAS = ['/tarjeta/', '/ahorro/']; // páginas que manda Tito: abajo, su móvil
 const TARIFA = '/calcular-tarifa/';
 const LISTA = '/lista-de-ofertas/';
 // Reseñas en Google (Tito 26/11/2026): enlace oficial «Escribir una reseña» de la ficha (newReviewUri). /resena/ redirige ahí (Worker).
@@ -320,7 +321,7 @@ function plantilla({ ruta, titulo, descripcion, imagen, cuerpo, datos = [], tipo
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(tituloSeo(anios(titulo)))}</title>
 <meta name="description" content="${esc(anios(descripcion))}">
-<link rel="canonical" href="${DOMINIO}${ruta}">${['/buscar/', '/tarjeta/', '/super9/', '/ofertas/'].includes(ruta) ? ruta === '/ofertas/' ? '\n<meta name="robots" content="noindex, nofollow, noarchive">' : '\n<meta name="robots" content="noindex, follow">' : ''}
+<link rel="canonical" href="${DOMINIO}${ruta}">${['/buscar/', '/tarjeta/', '/super9/', '/ofertas/', '/ahorro/'].includes(ruta) ? ['/ofertas/', '/ahorro/'].includes(ruta) ? '\n<meta name="robots" content="noindex, nofollow, noarchive">' : '\n<meta name="robots" content="noindex, follow">' : ''}
 <meta property="og:type" content="${tipo}">
 <meta property="og:site_name" content="Ferjusanz">
 <meta property="og:title" content="${esc(tituloSeo(anios(titulo)))}">
@@ -400,11 +401,11 @@ ${cuerpo}
 </footer>
 <script>document.querySelector('.tarifa').addEventListener('submit',e=>{const f=e.target;f.text.value='Hola, quería vuestra tarifa.\\nNegocio: '+f.negocio.value+' ('+f.tipo.value+')\\nTeléfono: '+f.telefono.value+'\\nLocalidad: '+f.localidad.value;for(const n of['negocio','tipo','telefono','localidad'])f[n].disabled=true;setTimeout(()=>{for(const n of['negocio','tipo','telefono','localidad'])f[n].disabled=false},0)});</script>
 <div class="barra-movil">
-  ${WHATSAPP.length === 1 ? `<a class="wa-directo" href="${ruta === '/tarjeta/' ? wa('34609567354', PIDE_PRECIO) : wa(WHATSAPP[0].num, 'Hola, quería información.')}" rel="nofollow">${I.wa}<span>WhatsApp</span></a>` : `<details class="wa-flotante">
+  ${WHATSAPP.length === 1 ? `<a class="wa-directo" href="${SUYAS.includes(ruta) ? wa('34609567354', PIDE_PRECIO) : wa(WHATSAPP[0].num, 'Hola, quería información.')}" rel="nofollow">${I.wa}<span>WhatsApp</span></a>` : `<details class="wa-flotante">
     <summary>${I.wa}<span>WhatsApp</span></summary>
     <div class="wa-opciones"><p>¿Con quién desea hablar?</p>${WHATSAPP.map(w => `<a href="${wa(w.num, 'Hola, quería información.')}" rel="nofollow">${I.wa}<span>${w.ver}${w.nombre ? ` · ${w.nombre}` : ''}</span></a>`).join('')}</div>
   </details>`}
-  <a class="llamar" href="tel:+34${ruta === '/tarjeta/' ? '609567354' : '609100690'}">${I.tel}<span>Llamar</span></a>
+  <a class="llamar" href="tel:+34${SUYAS.includes(ruta) ? '609567354' : '609100690'}">${I.tel}<span>Llamar</span></a>
 </div>
 </body>
 </html>
@@ -656,6 +657,64 @@ function bloqueOfertas(conPrecio = false) {
     <p class="ofertas-tarifa">${btnWA}</p>
   </div>
 </section>`;
+}
+
+// «Ved lo que os ahorráis» (Tito, 31/12/2026): página privada de cada cliente, /ahorro/<clave>/. No va en public/ ni en el mapa del sitio;
+// la sirve worker.js y los precios los pide la propia página con su clave. De «vosotros», como habla Tito. Pasa por revisar-texto.cjs al construir.
+function ahorro() {
+  const foto = (f, t) => `<figure><img src="/fotos/2026/11/${f}.jpg" alt="${t}" loading="lazy" width="400" height="400"><figcaption>${t}</figcaption></figure>`;
+  const cuerpo = `<style>${fs.readFileSync(path.join(DIR, 'ahorro.css'), 'utf8')}</style>
+<section class="bloque ah-hero"><div class="envoltura ah-hero-in"><div>
+  <p id="ah-para" class="ah-para" hidden></p>
+  <h1>Ved lo que os ahorráis</h1>
+  <blockquote><p>«Que os ahorráis os lo digo yo, pero también lo podéis ver vosotros mismos aquí. Y en calidad vais a ganar seguro.»</p><cite>Fernando Sanz, Ferjusanz</cite></blockquote>
+  <p class="entradilla">Haced la prueba. Subid una factura o un albarán de vuestro proveedor de ahora y en unos segundos veréis, producto por producto, lo que pagáis, lo que os costaría con nosotros y la diferencia.</p>
+  <div class="acciones"><a class="btn btn-wa" href="#subir"><span>Comparar mi factura</span></a><a class="btn btn-borde" href="#lista"><span>Ver mis precios</span></a></div>
+</div><img src="/fotos/2026/11/novedad-2026-11-26-listo-para-cargar.jpg" alt="Pedidos de fruta y verdura listos para cargar en el almacén de Ferjusanz" width="800" height="800"></div></section>
+<section class="bloque" id="subir"><div class="envoltura lectura">
+  <h2>Vuestra factura</h2>
+  <p data-tipo="hosteleria" hidden>La referencia es la lista de precios que os hemos preparado para vuestro negocio. Comparadla con lo que gastáis de verdad en cocina, que es la forma más clara de decidir.</p>
+  <p data-tipo="colectivos" hidden>La referencia es la lista de precios que os hemos preparado para vuestro centro. Comparadla con lo que gasta de verdad el comedor, que es la forma más clara de decidir.</p>
+  <p data-tipo="otra" hidden>La referencia es la lista de precios que os hemos preparado. Comparadla con lo que pagáis de verdad ahora, que es la forma más clara de decidir.</p>
+  <div class="ah-subir">
+    <label class="btn btn-wa"><input type="file" accept="image/*" capture="environment" disabled><span>Hacer una foto</span></label>
+    <label class="btn btn-borde"><input type="file" accept="image/*,application/pdf,.pdf,.xls,.xlsx,.ods,.csv,.heic,.heif" multiple disabled><span>Elegir archivos</span></label>
+  </div>
+  <p id="ah-estado" class="ah-estado" role="status" aria-live="polite">Vale una foto, un JPG, un PDF o un Excel. También varias a la vez.</p>
+  <noscript><p>Para comparar hace falta un navegador con JavaScript. También podéis mandarnos la factura por WhatsApp al 609 567 354.</p></noscript>
+  <p class="ah-nota">La lee un programa automático de inteligencia artificial y el archivo no se guarda. Sí guardamos los productos y precios leídos, para prepararos la propuesta. Si queréis, tapad vuestros datos antes. <a href="/politica-de-privacidad/">Privacidad</a>.</p>
+</div></section>
+<section class="bloque" id="resultado" hidden><div class="envoltura lectura"><h2>Vuestro resultado</h2><div id="ah-resultado"></div></div></section>
+<section class="bloque"><div class="envoltura ah-dos"><div>
+  <h2>En calidad también ganáis</h2>
+  <p>Pagar menos no sirve si luego hay que tirar género. Lo tenemos claro. Por eso seleccionamos cada producto pensando en que somos nosotros los que nos sentamos a la mesa de ese comedor o de ese restaurante a disfrutar del menú.</p>
+  <p>Trabajamos con agricultores de confianza y el resto lo elegimos cada madrugada, uno a uno. Somos una familia de Madrid, ya en la tercera generación, con más de 60 años en el sector. Se nota al abrir la caja.</p>
+</div><div class="ah-fotos">${foto('novedad-2026-11-17-tomate-raf-v2', 'Tomate RAF')}${foto('novedad-2026-11-21-patata-en-saco', 'Patata en saco')}${foto('novedad-2026-11-17-aguacate-hass-v2', 'Aguacate Hass')}${foto('huevos-ferjusanz', 'Huevos')}</div></div></section>
+<section class="bloque"><div class="envoltura">
+  <h2>Cómo trabajamos</h2>
+  <div class="ah-pasos">
+    <div>${foto('novedad-2026-11-26-pimiento-rojo-grande-v2', 'Pimiento rojo')}<h3>Pedís la tarde anterior</h3><p>Por WhatsApp o por teléfono. Os contesta una persona.</p></div>
+    <div>${foto('novedad-2026-11-15-nuestras-furgonetas-listas-a-primera-hor', 'Nuestras furgonetas')}<h3>Lo preparamos de madrugada</h3><p>Género fresco, con el formato y el calibre que uséis en cocina.</p></div>
+    <div>${foto('novedad-2026-11-26-nuestro-camion-refrigerado', 'Nuestro camión refrigerado')}<h3>Os lo llevamos en frío</h3><p>Reparto propio de lunes a sábado, en Madrid y Segovia.</p></div>
+  </div>
+  <div class="ah-fijos"><p data-sin-minimo hidden><strong>Sin pedido mínimo</strong> Pedid lo que necesitéis, aunque sea poco.</p><p><strong>Pagáis lo que recibís</strong> Cada albarán lleva el peso real, el precio y el IVA.</p><p><strong>Un solo proveedor</strong> Patatas, frutas, verduras, huevos, setas, champiñones y legumbres.</p></div>
+</div></section>
+<section class="bloque" id="lista"><div class="envoltura lectura">
+  <h2>Vuestra lista de precios</h2>
+  <p id="ah-fecha"></p>
+  <input id="ah-buscar" type="search" placeholder="Buscar un producto" aria-label="Buscar un producto en la lista">
+  <ul class="ofertas" id="ah-lista"></ul>
+</div></section>
+<section class="bloque" id="pedir-precio"><div class="envoltura lectura">
+  <h2>Hablamos cuando queráis</h2>
+  <p>Fernando Sanz, 609 567 354. Sin compromiso: preguntad lo que sea o haced un pedido de prueba.</p>
+  <div class="acciones apiladas"><a class="btn btn-wa" href="${wa('34609567354', 'Hola Fernando, he visto la lista de precios y quería hablar contigo.')}" rel="nofollow">${I.wa}<span>Escribir a Fernando</span></a><a class="btn btn-borde" href="tel:+34609567354">${I.tel}<span>Llamar al 609 567 354</span></a><a class="btn btn-borde" href="/"><span>Conocer Ferjusanz: nuestra web</span>${I.flecha}</a><a class="btn btn-borde" href="/productos/"><span>Todos los productos, con fotos</span>${I.flecha}</a></div>
+</div></section>`;
+  const mal = require('./revisar-texto.cjs').revisar(cuerpo.replace(/<style>[\s\S]*?<\/style>/, ''));
+  if (mal.length) throw new Error('/ahorro/: ' + mal.join(' · '));
+  return plantilla({ ruta: '/ahorro/', titulo: 'Ved lo que os ahorráis | Ferjusanz', descripcion: 'Vuestra lista de precios y una comparación con lo que pagáis ahora, producto por producto.', cuerpo })
+    .replace(/<link rel="canonical"[^>]*>\n?/, '').replace(/<meta property="og:url"[^>]*>\n?/, '')
+    .replace(/<section class="pedir"[\s\S]*?<\/section>\n/, '').replace(/<script>document\.querySelector\('\.tarifa'\)[\s\S]*?<\/script>/, () => `<script>${['ahorro-calculo.js', 'ahorro-pagina.js'].map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n')}</script>`);
 }
 
 // Página privada con precios: no va en public/ (no es una ruta), ni en el mapa del sitio; la sirve worker.js solo con la clave.
@@ -1314,9 +1373,10 @@ const LEGALES = [
   ['/politica-de-privacidad/', 'Política de privacidad', `<p><strong>Responsable</strong>: ${EMPRESA}, NIF ${NIF}, ${DIRECCION}. Correo: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <h2>Qué datos tratamos y para qué</h2><p>Si nos escribe por WhatsApp, nos llama, nos envía un correo o nos deja un mensaje en el formulario de contacto, usamos su nombre, su teléfono o correo y lo que nos cuente para contestarle, darle precios y, si llega a ser cliente, gestionar sus pedidos, albaranes y facturas.</p>
 <p>Si se apunta a la <a href="/lista-de-ofertas/">Lista de ofertas</a>, usamos su nombre, el de su negocio y su correo o móvil para mandarle cada semana las ofertas con precio. Puede darse de baja cuando quiera contestando «baja».</p>
+<p>Si compara su factura en la página que le enviamos, un programa automático de inteligencia artificial (de Google o, si falla, de Anthropic) la lee para sacar los productos y los precios. No guardamos el archivo; guardamos lo leído y el resultado para prepararle una propuesta. Puede pedirnos que lo borremos.</p>
 <h2>Base legal</h2><p>Su consentimiento al escribirnos y, si es cliente, la relación comercial y las obligaciones legales (facturación y contabilidad).</p>
 <h2>Cuánto tiempo</h2><p>Mientras dure la conversación o la relación comercial y, después, el tiempo que obliguen las leyes fiscales y mercantiles.</p>
-<h2>A quién se comunican</h2><p>A nadie, salvo obligación legal (por ejemplo, a Hacienda) y a quienes nos prestan servicios con las debidas garantías (gestoría, alojamiento de la web). WhatsApp es un servicio de Meta, con su propia política de privacidad.</p>
+<h2>A quién se comunican</h2><p>A nadie, salvo obligación legal (por ejemplo, a Hacienda) y a quienes nos prestan servicios con las debidas garantías (gestoría, alojamiento de la web y, si compara su factura con nuestra lista, el programa de inteligencia artificial que la lee, de Anthropic, que puede tratarla en Estados Unidos). WhatsApp es un servicio de Meta, con su propia política de privacidad.</p>
 <h2>Sus derechos</h2><p>Puede pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:${EMAIL}">${EMAIL}</a>. Si no le atendemos bien, puede reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>`],
   ['/politica-de-cookies/', 'Política de cookies', `<p>Esta web <strong>no usa cookies</strong> propias ni de terceros para analizar su visita ni para publicidad, por eso no le pedimos que las aceptes.</p>
 <p>Para saber qué páginas interesan, <strong>contamos las visitas de forma anónima y sin cookies</strong>: solo apuntamos la página vista, la web desde la que llega (por ejemplo, Google), el país y si es un móvil. No guardamos su dirección IP ni nada en su dispositivo, y no se puede saber quién es.</p>
@@ -1353,6 +1413,7 @@ escribir(LISTA, listaOfertas());
 sitemap.push([LISTA, '2026-12-02']);
 sitemap.push([TARIFA, '2026-11-26']);
 escribir('/super9/', super9()); // tarjeta de socios, fuera del mapa del sitio
+fs.writeFileSync(path.join(DIR, 'ahorro.generado.html'), ahorro()); // fuera de public/: solo con el enlace de cada cliente
 fs.writeFileSync(path.join(DIR, 'ofertas-privada.generado.html'), ofertasPrivada()); // fuera de public/: solo con la clave
 escribir('/novedades/', paginaNovedades());
 for (const v of VIDEOS) { escribir(v.ruta, paginaVideo(v)); sitemap.push([v.ruta, v.fecha.slice(0, 10)]); }

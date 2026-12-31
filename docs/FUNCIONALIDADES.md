@@ -56,6 +56,7 @@ _Sacadas del historial de GitLab y de los documentos (📝). Versión normal v18
 ## Precios, tarifas y listas
 - **Tarifas**: pestañas por lista, buscador, ▲▼ por precio, precio a mano y ganancia por kg o por unidad real (caja, bandeja, pieza), en orden alfabético. Productos sin compra enlazada se pueden enlazar.
 - **Listas de precios**: envío por WhatsApp o PDF con un diseño elegante. Se permiten productos regalados (por ejemplo perejil a 0,00) avisando.
+- **💶 Lo que se ahorra** (Comercial › Listas): enlace privado para que un cliente suba su factura y vea, producto por producto, lo que pagaría con ese listado. Mensaje listo para WhatsApp o correo; debajo, quién lo ha abierto y su resultado.
 - Aprobación de precios por WhatsApp (Harvey 2).
 
 ## Comercial: 🔎 Buscar clientes
