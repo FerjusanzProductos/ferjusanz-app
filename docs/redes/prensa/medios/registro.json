@@ -599,8 +599,8 @@
    "persona": "",
    "tema": "alimentación, producto y cocina",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-23",
+   "seguimientos": 2,
+   "proximo": "2027-01-14",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -612,6 +612,11 @@
      "fecha": "2026-12-09",
      "titulo": "El limón en hostelería: el producto que más se usa y menos se mira",
      "archivo": "2026-12-09-gastronomia-y-cia.md"
+    },
+    {
+     "fecha": "2026-12-31",
+     "titulo": "El calabacín de invierno: cómo elegirlo, guardarlo y aprovecharlo en cocina",
+     "archivo": "2026-12-31-gastronomia-y-cia.md"
     }
    ]
   },
