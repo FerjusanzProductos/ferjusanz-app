@@ -592,9 +592,10 @@
   "fecha": "2026-12-03",
   "foto": "/fotos/2026/12/novedad-2026-12-03-patata-agata-cinta.jpg",
   "titulo": "Patata agata",
-  "texto": "Patata agata con una cinta métrica al lado para ver el tamaño. Piel fina y carne amarilla; va bien para cocer, guisar y freír.",
+  "texto": "Patata agata con una cinta métrica al lado para ver el tamaño. Piel fina y carne amarilla; va bien para cocer, para ensaladilla y para guisar.",
   "alt": "Patata agata",
-  "driveId": "1SWu0KwWkz6d3h0c-pZoHaSMQxoa0GS11"
+  "driveId": "1SWu0KwWkz6d3h0c-pZoHaSMQxoa0GS11",
+  "enlace": "/blog/patata-agata-para-que-sirve-freir-hosteleria/"
  },
  {
   "fecha": "2026-12-05",
@@ -849,5 +850,13 @@
   "texto": "Mangos con su malla para que no se golpeen. Para postres, ensaladas y el bufé del desayuno.",
   "alt": "Mango en caja, pieza a pieza",
   "driveId": "1--ewiNcn2wErcMNzp2XxtgP-GhYJByTt"
+ },
+ {
+  "fecha": "2026-12-31",
+  "foto": "/fotos/2026/12/novedad-2026-12-31-fresas-en-caja-de-madera.jpg",
+  "titulo": "Fresas en caja de madera",
+  "texto": "Fresas grandes en caja de madera, con film de corazones por encima. Para postres, desayunos y para decorar tartas.",
+  "alt": "Fresas en caja de madera",
+  "driveId": "1PuFky_y5vkiWKFA_Ka8-I3F_DkzLL9xs"
  }
 ]
