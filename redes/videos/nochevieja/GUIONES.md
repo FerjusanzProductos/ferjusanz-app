@@ -5,8 +5,8 @@ Un segundo de silencio entre frases, sin música de fondo. Un audio por vídeo.
 ## Uvas (19 s, para mandar a las 23:00)
 1. (segundo 0) ¿Listos para las doce?
 2. (2) Las uvas, ya preparadas.
-3. (5) Gracias por este año juntos.
-4. (7) Y ahora… a por las doce.
+3. (6) Gracias por este año juntos.
+4. (8) Y ahora… a por las doce.
 5. (10 a 15, callado: suenan las doce campanadas.)
 6. (15) Feliz Año 2027, de parte de toda la familia Ferjusanz.
 

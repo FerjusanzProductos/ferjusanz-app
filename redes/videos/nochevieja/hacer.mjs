@@ -18,7 +18,7 @@ if (ANO) { clip('i', 'iveco.mp4', '0', '1.1', 2, 0, '90:70:0:402', 'eq=contrast=
   const tapa = (de, a, zonas) => ej('convert', [de, ...zonas.flatMap(z => ['-region', z, '-blur', '0x9']), '+region', '-quality', '95', a], { cwd: S });
   tapa('champi.jpg', 'champi2.jpg', ['72x50+552+183', '122x40+373+673', '110x42+392+737', '130x56+858+551', '120x52+852+660', '96x50+840+757', '102x34+423+820', '104x44+862+840']);
   tapa('tropical.jpg', 'tropical2.jpg', ['140x80+172+918', '85x55+468+845', '150x85+348+1232', '100x75+616+1113', '120x40+640+810', '100x45+800+800', '60x50+850+930', '60x50+850+1040']); }
-clip('j', 'iveco-calle.mp4', '6.35', '0.7', 2, 0, '90:66:390-125*t:398', 'eq=contrast=1.05:saturation=1.1');
+if (ANO) clip('j', 'iveco-calle.mp4', '6.35', '0.7', 2, 0, '90:66:390-125*t:398', 'eq=contrast=1.05:saturation=1.1');
 if (ANO) {
   // La flota de noche, con las dos matrículas tapadas; la nave de noche (carga.mp4 = VID-20261231-WA0043) y la patata partida.
   ej('convert', [path.join(RAIZ, 'web/fotos/catalogo/42-furgonetas-refrigeradas.jpg'), '-region', '92x42+210+683', '-blur', '0x9', '-region', '62x26+727+590', '-blur', '0x7', '+region', '-gravity', 'north', '-crop', '960x620+0+190', '+repage', '-quality', '95', path.join(S, 'noche.jpg')]);
@@ -26,8 +26,8 @@ if (ANO) {
   ff('-ss', '7.9', '-t', '3.6', '-i', path.join(RAIZ, 'web/fotos/2026/12/novedad-2026-12-29-video-patata-agria-para-freir.mp4'), '-vf', 'crop=720:808:0:340,setpts=1.25*PTS,scale=1080:1212:flags=lanczos,unsharp=5:5:.5,fps=30', '-q:v', '2', 'p%03d.jpg');
   ff('-t', '6', '-i', path.join(RAIZ, 'marca/navidad/Ferjusanz-Feliz-Navidad-video.mp4'), '-vf', 'crop=1080:778:0:462,fps=30', '-q:v', '2', 'r%03d.jpg');
 } else {
-ff('-ss', '4.4', '-t', '1.8', '-i', 'uvas.mp4', '-vf', 'crop=512:574:390:0,' + limpia, '-q:v', '2', 'a%03d.jpg');
-ff('-ss', '1.3', '-t', '1.8', '-i', 'uvas.mp4', '-vf', 'crop=512:574:20:0,' + limpia, '-q:v', '2', 'b%03d.jpg');
+ff('-ss', '3.95', '-t', '2.55', '-i', 'uvas.mp4', '-vf', 'crop=512:574:264:0,setpts=1.8*(PTS-STARTPTS),minterpolate=fps=30:mi_mode=mci,' + limpia, '-q:v', '2', 'a%03d.jpg');
+ej('python3', ['-I', path.join(AQUI, 'quita-reflejo.py'), S]);
 }
 // El almacén salió oscuro: se aclaran las sombras.
 ej('convert', ['almacen.jpg', '-gamma', '1.22', '-sigmoidal-contrast', '2.5x45%', '-modulate', '100,112', '-quality', '95', 'almacen2.jpg'], { cwd: S });
@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': { '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' }[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1');
 await once(srv, 'listening');
 const nav = await chromium.launch(), url = `http://127.0.0.1:${srv.address().port}/redes/videos/nochevieja/video.html${ANO ? '?ano' : ''}`;
-const abre = async () => { const p = await nav.newPage({ viewport: { width: 1080, height: 1920 } }); await p.goto(url); await p.evaluate(([b, a, c, m]) => prepara(b, a, c, m), [beats, ANO ? 0 : cuenta('a'), cuenta(ANO ? 'r' : 'b'), (ANO ? ['i', 'j', 'n', 'p'] : ['j']).map(l => [l, cuenta(l)])]); return p; };
+const abre = async () => { const p = await nav.newPage({ viewport: { width: 1080, height: 1920 } }); await p.goto(url); await p.evaluate(([b, a, c, m]) => prepara(b, a, c, m), [beats, ANO ? 0 : cuenta('a'), ANO ? cuenta('r') : 0, (ANO ? ['i', 'j', 'n', 'p'] : []).map(l => [l, cuenta(l)])]); return p; };
 const foto = async (p, t) => Buffer.from(await p.evaluate(t => { pinta(t); return document.getElementById('c').toDataURL('image/jpeg', .95).split(',')[1]; }, t), 'base64');
 if (sueltos) { const p = await abre(); for (const t of sueltos) fs.writeFileSync(path.join(S, `cap_${t.toFixed(2).padStart(5, '0')}.jpg`), await foto(p, t)); }
 else {

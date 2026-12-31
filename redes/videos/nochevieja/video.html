@@ -12,7 +12,7 @@ const estrellas=[...Array(150)].map(()=>[rnd()*W,rnd()*H,rnd()*2.2+.5,rnd()*TAU]
 let I={},B; // B: tiempos (s) de cada pulso de la música, empezando en 0
 const clips=async m=>{for(const[l,n]of m){I[l]=[];for(let i=1;i<=n;i++)I[l].push(await carga(M+l+String(i).padStart(3,'0')+'.jpg'))}};
 window.prepara=async(beats,nA,nB,m)=>{B=beats;await clips(m);
-  for(const[k,s]of Object.entries({saco:M+'almacen2.jpg',uva:'/web/fotos/2026/12/uvas-nochevieja-restaurante-hotel-cuantas-pedir.jpg',uva2:'/web/fotos/2026/12/novedad-2026-12-29-uva-blanca-sin-pepitas-para-nochevieja-v2.jpg',logo:'/marca/logo/logo-principal-fondo-oscuro.png'}))I[k]=await carga(s);
+  for(const[k,s]of Object.entries({saco:M+'almacen2.jpg',uva:M+'tarrina2.jpg',sego:'/web/fotos/2026/11/novedad-2026-11-29-repartiendo-en-segovia.jpg',uva2:'/web/fotos/2026/12/novedad-2026-12-29-uva-blanca-sin-pepitas-para-nochevieja-v2.jpg',logo:'/marca/logo/logo-principal-fondo-oscuro.png'}))I[k]=await carga(s);
   I.a=[];I.b=[];for(let i=1;i<=nA;i++)I.a.push(await carga(M+'a'+String(i).padStart(3,'0')+'.jpg'));for(let i=1;i<=nB;i++)I.b.push(await carga(M+'b'+String(i).padStart(3,'0')+'.jpg'));
   await Promise.all([document.fonts.load('700 90px I'),document.fonts.load('500 40px I')])};
 function fondo(t){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05070f');g.addColorStop(.6,'#0a1230');g.addColorStop(1,'#2a1420');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -22,7 +22,7 @@ function titulo(lineas,k,y=230){x.save();x.globalAlpha=Math.min(1,k*2);x.transla
   lineas.forEach((l,i)=>{x.fillStyle=i==lineas.length-1&&lineas.length>1?'#ffd36b':'#fff';x.fillText(l,W/2,y+82+i*112)});x.letterSpacing='0px';x.restore()}
 const ALTO=1500;
 // Foto a todo el ancho que llena hasta `alto` y se funde con el fondo; (fx,fy) = qué parte se ve, z = acercamiento.
-function escena(im,fx=.5,fy=.5,z=1,alto=ALTO){const w=Math.min(im.width,im.height*W/alto)/z,h=w*alto/W;L.width=W;L.height=alto;const c=L.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,(im.width-w)*fx,(im.height-h)*fy,w,h,0,0,W,alto);
+function escena(im,fx=.5,fy=.5,z=1,alto=ALTO){const w=Math.min(im.width,im.height*W/alto)/z,h=w*alto/W;L.width=W;L.height=alto;const c=L.getContext('2d');c.imageSmoothingQuality='high';c.filter='contrast(1.05) saturate(1.1) brightness(1.04)';c.drawImage(im,(im.width-w)*fx,(im.height-h)*fy,w,h,0,0,W,alto);
   c.globalCompositeOperation='destination-in';const g=c.createLinearGradient(0,0,0,alto);g.addColorStop(0,'#000');g.addColorStop(.62,'#000');g.addColorStop(.86,'#0004');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(0,0,W,alto);x.drawImage(L,0,0)}
 const L=document.createElement('canvas');
 const clip=(l,s,alto)=>escena(I[l][Math.max(0,Math.min(I[l].length-1,Math.round(s*30)))],.5,.5,1,alto);
@@ -30,20 +30,22 @@ function lema(lineas,k){k=Math.max(0,k);x.save();x.globalAlpha=Math.min(1,k*1.6)
   let t=112;x.font=`700 ${t}px I`;t=Math.min(t,t*960/Math.max(...lineas.map(l=>x.measureText(l).width)));x.font=`700 ${t}px I`;
   lineas.forEach((l,i)=>{x.fillStyle=i&&i==lineas.length-1?'#ffd36b':'#fff';x.fillText(l,W/2,1345+i*t*1.14)});x.letterSpacing='0px';x.restore()}
 const logoAbajo=(y=1590,w=400)=>x.drawImage(I.logo,(W-w)/2,y,w,w*I.logo.height/I.logo.width);
-function uva(a,b,r,k,llena){x.save();x.translate(a,b);x.scale(k,k);
+const UVAS=[[726,1536,94,92],[926,964,94,96],[1076,2080,82,90],[1134,1796,90,78]];
+function uva(a,b,r,k,llena,n){x.save();x.translate(a,b);x.scale(k,k);
   if(!llena){x.fillStyle='#ffffff12';x.strokeStyle='#ffffff44';x.lineWidth=3;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke()}
-  else{const g=x.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r*1.1);g.addColorStop(0,'#f6ffb8');g.addColorStop(.45,'#bfd94a');g.addColorStop(1,'#6c8a17');x.shadowColor='#d9f06a';x.shadowBlur=38;x.fillStyle=g;x.beginPath();x.ellipse(0,0,r*.94,r*1.06,0,0,TAU);x.fill();x.shadowBlur=0;x.strokeStyle='#7a5b22';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(0,-r);x.quadraticCurveTo(3,-r-10,10,-r-17);x.stroke();x.fillStyle='#ffffffb0';x.beginPath();x.ellipse(-r*.35,-r*.42,r*.2,r*.11,-.7,0,TAU);x.fill()}x.restore()}
+  else{const[u,v,p,q]=UVAS[n%UVAS.length];x.shadowColor='#d9f06a99';x.shadowBlur=34;x.fillStyle='#a9c23a';x.beginPath();x.ellipse(0,0,r*.96,r*1.04,0,0,TAU);x.fill();x.shadowBlur=0;x.clip();x.filter='saturate(1.2) brightness(1.1)';x.drawImage(I.uva,u-p,v-q,p*2,q*2,-r,-r*1.06,r*2,r*2.12);x.filter='none'}x.restore()}
 const cohetes=[...Array(13)].map((_,i)=>({t:i*.26,x:130+rnd()*820,y:170+rnd()*520,c:['#ffd36b','#ff8a3d','#f0452b','#d9f06a','#fff1d0'][i%5],n:44,r:190+rnd()*170,p:[...Array(44)].map((_,j)=>[j/44*TAU+rnd()*.1,.55+rnd()*.45])}));
 function fuegos(t){x.save();x.globalCompositeOperation='lighter';for(const c of cohetes){const u=(t-c.t)/1.5;if(u<0||u>1)continue;const d=sale(u);x.strokeStyle=x.fillStyle=c.c;x.globalAlpha=Math.pow(1-u,.8);x.lineWidth=9;x.lineCap='round';
   for(const[a,v]of c.p){const r=c.r*v*d,r0=r*.7,g=70*u*u;x.beginPath();x.moveTo(c.x+Math.cos(a)*r0,c.y+Math.sin(a)*r0+g*.8);x.lineTo(c.x+Math.cos(a)*r,c.y+Math.sin(a)*r+g);x.stroke()}}x.restore()}
 window.pinta=t=>{let b=0;while(b<B.length-1&&t>=B[b+1]-1e-4)b++;const T=n=>t-B[n];fondo(t);
-  if(b<4){escena(I.uva,.5,.4,1+t*.03);lema(['¿Listos para','las doce?'],1);logoAbajo()}
-  else if(b<12){const v=b<8?I.a:I.b;escena(v[Math.min(v.length-1,Math.round((b<8?T(4):T(8))*30))],.5,.5,1,1212);lema(['Las uvas,','ya preparadas'],T(4)/.35);logoAbajo()}
-  else if(b<18){b<15?clip('j',T(12)):escena(I.saco,.45+T(15)*.08,0,1);lema(['Gracias por','este año juntos'],T(12)/.35);logoAbajo()}
-  else if(b<24){escena(I.uva2,.35,.5,1+T(18)*.05);lema(['Y ahora,','a por las doce'],T(18)/.35);logoAbajo()}
-  else if(b<36){const n=b-23,p=T(b);titulo(['Las doce uvas'],T(24)/.3,170);const cx=W/2,cy=960,R=385;
+  // Cuatro planos, ninguno repetido, y fundidos suaves: tarrina, bolsitas (vídeo seguido), furgoneta y racimo.
+  if(b<24){const C=[0,4,14,19],i=C.filter(n=>n<=b).length-1,k=T(C[i]);
+    const dib=(i,k)=>[()=>escena(I.uva,.46,.42,1.45+k*.04),()=>escena(I.a[Math.min(I.a.length-1,Math.round(k*30))],.5,.5,1,1212),()=>escena(I.sego,.5,.75,1.04+k*.04),()=>escena(I.uva2,.35,.9,1.45+k*.04)][i]();
+    if(i&&k<.3){dib(i-1,T(C[i-1]));x.globalAlpha=k/.3}dib(i,k);x.globalAlpha=1;
+    lema([['¿Listos para','las doce?'],['Las uvas,','ya preparadas'],['Gracias por','este año juntos'],['Y ahora,','a por las doce']][i],i?k/.35:1);logoAbajo()}
+  else if(b<36){const n=b-23,p=T(b);x.save();x.globalAlpha=.3;x.filter='blur(14px)';x.drawImage(I.uva,480,1120,820,1457,0,0,W,H);x.restore();titulo(['Las doce uvas'],T(24)/.3,170);const cx=W/2,cy=960,R=385;
     x.save();x.strokeStyle='#ffd36b66';x.lineWidth=4;x.beginPath();x.arc(cx,cy,R+100,0,TAU);x.stroke();x.restore();
-    for(let i=1;i<=12;i++){const a=i/12*TAU-Math.PI/2;uva(cx+Math.cos(a)*R,cy+Math.sin(a)*R,62,i==n?.6+.4*rebote(p/.25):1,i<=n)}
+    for(let i=1;i<=12;i++){const a=i/12*TAU-Math.PI/2;uva(cx+Math.cos(a)*R,cy+Math.sin(a)*R,82,i==n?.6+.4*rebote(p/.25):1,i<=n,i)}
     x.save();x.translate(cx,cy);const s=1+.22*Math.pow(1-Math.min(1,p/.35),2);x.scale(s,s);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 330px I';x.letterSpacing='-12px';x.fillText(n,-6,16);x.restore();logoAbajo()}
   else{const k=T(36);x.fillStyle='#fff1d0';fuegos(k);const e=rebote(k/.4);x.save();x.translate(W/2,900);x.scale(.7+.3*e,.7+.3*e);x.textAlign='center';x.shadowColor='#0009';x.shadowBlur=30;x.fillStyle='#fff';x.font='700 132px I';x.letterSpacing='-4px';x.fillText('Feliz Año',0,-20);const g=x.createLinearGradient(-300,0,300,0);g.addColorStop(0,'#ffd36b');g.addColorStop(.6,'#ff8a3d');g.addColorStop(1,'#ffb35c');x.fillStyle=g;x.font='700 290px I';x.letterSpacing='-12px';x.fillText('2027',0,245);x.restore();
     x.save();x.globalAlpha=Math.max(0,Math.min(1,(k-.35)/.3));const w=760;x.drawImage(I.logo,(W-w)/2,1240,w,w*I.logo.height/I.logo.width);x.textAlign='center';x.fillStyle='#dfe4f2';x.font='500 42px I';x.fillText('Gracias por contar con nosotros',W/2,1560);x.restore();
@@ -56,11 +58,11 @@ if(q.has('ano')){
   const E=[
     [0,['Se va un año','de mucho trabajo'],[M+'almacen2.jpg',.04,0,1,.42]],[2.79,null,'i'],
     [4.78,['Una familia,','tres generaciones'],'p',1212],
-    [8.92,['Más de 60 años','en el oficio'],web('11/novedad-2026-11-28-patata-roja.jpg')],[10.01,null,[M+'mandarinas.jpg',.1,0,1.18]],[11.54,null,web('11/novedad-2026-11-17-naranja-zumo-v2.jpg')],[12.52,null,web('12/novedad-2026-12-29-arandanos-a-granel-y-en-tarrina.jpg')],
+    [8.92,['Más de 60 años','en el oficio'],[M+'mandarinas.jpg',.1,0,1.18]],[10.01,null,web('12/novedad-2026-12-06-manzana-reineta-verde.jpg',1.3)],[11.54,null,web('11/novedad-2026-11-17-naranja-zumo-v2.jpg')],[12.52,null,web('12/novedad-2026-12-29-arandanos-a-granel-y-en-tarrina.jpg')],
     [13.51,['Eligiendo el género','cada día'],web('12/novedad-2026-12-30-alcachofa-de-benicarlo.jpg')],[15.05,null,web('11/novedad-2026-11-26-tomate-en-rama.jpg')],[16.53,null,web('11/novedad-2026-11-17-calabacin-v2.jpg')],[18.04,null,web('11/novedad-2026-11-17-coliflor-v2.jpg')],
-    [19.53,['Para que en su mesa','no falte de nada'],[M+'champi2.jpg',.5,.5,1]],[21.55,null,web('12/novedad-2026-12-11-setas-shiitake.jpg')],[23.06,null,web('11/huevos-ferjusanz.jpg')],[25.52,null,web('11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg')],
+    [19.53,['Para que en su mesa','no falte de nada'],[M+'champi2.jpg',.5,.5,1]],[21.55,null,web('12/novedad-2026-12-11-setas-shiitake.jpg')],[23.06,null,web('11/huevos-ferjusanz.jpg')],[25.02,null,web('12/novedad-2026-12-29-patata-agria-en-saco-de-arpillera.jpg')],[26.53,null,web('11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg',1.15)],
     [28.03,['Mientras Madrid dormía,','nosotros trabajábamos'],'n'],[30.05,null,[M+'noche.jpg',.35,.5,1.05,.2]],
-    [32.04,['Y por la mañana,','en su puerta'],[M+'furgo.jpg',.5,.2,1]],[33.53,null,'j'],[35.04,null,[N+'11/novedad-2026-11-26-nuestro-camion-refrigerado.jpg',0,.5,1]],[36.55,null,web('11/novedad-2026-11-15-nuestras-furgonetas-listas-a-primera-hor.jpg')],
+    [32.04,['Y por la mañana,','en su puerta'],[M+'furgo.jpg',.5,.2,1]],[33.53,null,'j'],[35.04,null,[N+'11/novedad-2026-11-26-nuestro-camion-refrigerado.jpg',0,.5,1]],[36.55,null,[N+'11/novedad-2026-11-26-listo-para-cargar.jpg',.12,.5,1]],
     [38.03,['Gracias por','confiar en nosotros'],[N+'11/novedad-2026-11-29-repartiendo-en-segovia.jpg',.5,.75,1]],
     [41.03,['Con ganas de seguir','creciendo a su lado'],[M+'tropical2.jpg',.5,1,1,0,-1]],
   ];
@@ -69,7 +71,8 @@ if(q.has('ano')){
     await Promise.all([document.fonts.load('700 90px I'),document.fonts.load('500 40px I')])};
   pinta=t=>{fondo(t);
     if(t<FIN){let i=0;while(i<E.length-1&&t>=E[i+1][0])i++;let j=i;while(!E[j][1])j--;const k=t-E[i][0],q=E[i][2],dura=(E[i+1]?.[0]??FIN)-E[i][0];
-      const u=k/dura,m=u*u*(3-2*u);if(typeof q=='string')clip(q,u*(I[q].length-1)/30,E[i][3]);else escena(I[q[0]],q[1]+(q[4]||0)*m,q[2]+(q[5]||0)*m,q[3]+(q[4]||q[5]?0:u*.06));
+      const dib=(q,i,u)=>{const m=u*u*(3-2*u);if(typeof q=='string')clip(q,u*(I[q].length-1)/30,E[i][3]);else escena(I[q[0]],q[1]+(q[4]||0)*m,q[2]+(q[5]||0)*m,q[3]+(q[4]||q[5]?0:(i%2?1-u:u)*.12))};
+      if(i&&k<.25){dib(E[i-1][2],i-1,1);x.globalAlpha=k/.25}dib(q,i,k/dura);x.globalAlpha=1;
       lema(E[j][1],j?(t-E[j][0])/.35:1);logoAbajo()}
     else{const k=t-FIN,W2=1000,H2=W2*778/1080,X=40,Y=440;const e=rebote(k/.4);
       x.save();x.shadowColor='#000a';x.shadowBlur=60;x.beginPath();x.roundRect(X,Y,W2,H2,44);x.fillStyle='#111';x.fill();x.shadowColor='transparent';x.clip();x.drawImage(I.r[Math.min(I.r.length-1,Math.round(k*30))],X,Y,W2,H2);x.restore();
