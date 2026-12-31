@@ -31,6 +31,9 @@ const D = {
   nombre: 'FERJUSANZ', tel: '609 100 690', web: 'www.ferjusanz-frutas-verduras.es',
   correo: 'ferjusanz@hotmail.com', horario: 'Lunes a viernes, de 4:30 a 14:00; sábados, de 4:30 a 13:00', zona: 'Madrid y Segovia',
 };
+// Solo el folleto, con el teléfono y correo de quien lo manda: node marca/disenos/hacer.mjs folleto "609 567 354" correo salida.pdf
+const [solo, telF, correoF, salidaF] = process.argv.slice(2);
+if (solo === 'folleto') { if (telF) D.tel = telF; if (correoF) D.correo = correoF; }
 // QR de la tarjeta: llama al móvil de Tito (en la tarjeta pone «Fernando Sanz», Tito 25/11/2026: «no pongas Tito») (Tito, 25/11/2026: «el QR con mi número de teléfono»). Librería qrcode-generator (MIT) guardada al lado.
 const qrcode = createRequire(import.meta.url)('./qrcode-generator.min.js');
 const TITO = '609 567 354';
@@ -82,7 +85,7 @@ const tarjeta = pag('91mm', '61mm', `
 // 2) Folleto A5 (148 x 210 mm), dos caras
 const ventajas = [
   ['Tercera generación', 'Más de 60 años en la fruta y la verdura.'],
-  ['Elegido cada día', 'En Mercamadrid y con agricultores de confianza.'],
+  ['Elegido cada día', 'De madrugada y con agricultores de confianza.'],
   ['Reparto refrigerado', 'En camiones y furgonetas, en Madrid y Segovia.'],
   ['Sin pedido mínimo', 'Pide hasta la tarde anterior.'],
 ];
@@ -95,10 +98,10 @@ const publicos = [
 ];
 const folleto = pag('148mm', '210mm', `
 <div class="p cielo" style="color:#eef1f8">
-  <div class="foto" style="position:absolute;inset:0 0 46%;background-image:linear-gradient(to bottom,rgb(4 6 15/.15),rgb(4 6 15/.0) 40%,#0b1020),url(${img.genero})"></div>
+  <div class="foto" style="position:absolute;inset:0 0 46%;background-image:linear-gradient(to bottom,rgb(4 6 15/.15),rgb(4 6 15/.0) 40%,#0b1020),url(${img.genero});-webkit-mask-image:linear-gradient(#000 70%,transparent 98%)"></div>
   <img src="${img.logoOsc}" style="position:absolute;top:8mm;left:9mm;height:13mm;filter:drop-shadow(0 1mm 3mm rgb(0 0 0/.6))">
   <div style="position:absolute;left:9mm;right:9mm;top:98mm">
-    <h1 class="bc" style="font-size:40pt">Tu cocina,<br><span style="background:linear-gradient(90deg,var(--sol1),var(--sol2),var(--sol3));-webkit-background-clip:text;color:transparent">servida cada mañana</span></h1>
+    <h1 class="bc" style="font-size:40pt">Tu cocina,<br><span style="color:var(--sol2)">servida cada mañana</span></h1>
     <p style="font-size:10.5pt;line-height:1.4;margin-top:4mm;color:#c9d0e3;max-width:118mm">Fruta, verdura, patatas, huevos, setas y legumbres para hostelería y colectividades en ${D.zona}.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:3.2mm 6mm;margin-top:7mm">
       ${ventajas.map(([t, d]) => `<div style="border-left:.8mm solid var(--sol2);padding-left:3mm"><p class="bc" style="font-size:13pt;color:#fff">${t}</p><p style="font-size:8.6pt;color:#a9b2ca;line-height:1.3;margin-top:.8mm">${d}</p></div>`).join('')}
@@ -192,6 +195,13 @@ const png = async (html, nombre, ancho, mmAncho, mmAlto) => {
   for (let i = 0; i < n; i++) await v.locator('.p').nth(i).screenshot({ path: aqui + nombre + (n > 1 ? `-${i + 1}` : '') + '.png' });
   await v.close();
 };
+if (solo === 'folleto') {
+  await p.setContent(folleto, { waitUntil: 'load' });
+  await p.pdf({ path: salidaF || aqui + 'folleto-A5.pdf', preferCSSPageSize: true, printBackground: true });
+  if (!salidaF) await png(folleto, 'vistas/folleto-A5', 1240, 148, 210);
+  await nav.close();
+  process.exit(0);
+}
 await pdf(tarjeta, 'tarjeta-visita'); await png(tarjeta, 'vistas/tarjeta-visita', 1100, 91, 61);
 await pdf(folleto, 'folleto-A5'); await png(folleto, 'vistas/folleto-A5', 1240, 148, 210);
 await pdf(ofertasA4, 'ofertas-A4'); await png(ofertasA4, 'vistas/ofertas-A4', 1240, 210, 297);
