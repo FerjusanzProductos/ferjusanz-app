@@ -3,6 +3,7 @@ _Solo lo que **falta**. Regla de Fernando (14/11/2026): «Cada vez que hagamos a
 _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
+- 🔴 **Tito: tarifa para Habituals antes del viernes 8/1** (31/12/2026; Ane, 616 579 462): cuando conteste con productos, cantidades y dirección, Claude prepara la tarifa. **Tito tiene que decir**: coste de envío, cada cuánto cambian los precios, qué se hace con el género que llega mal y forma y plazo de pago.
 - 🔴 **Tito: liberar espacio en ferjusanz@hotmail.com** (27/12/2026): está lleno, no puede enviar y Outlook avisa de que dejará de recibir en 17 días. Mandar a Claude una captura de «Administrar almacenamiento» antes de borrar nada.
 - 🟡 **Tito: cambiar la clave de la copia nocturna** (30/12/2026): se vio en un chat al abrir el script de Google. Decir «cambia la clave» y Claude guía desde el móvil (hay que cambiarla a la vez en el script y en la base).
 - 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
