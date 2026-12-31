@@ -571,8 +571,8 @@
    "persona": "",
    "tema": "crítica gastronómica",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-23",
+   "seguimientos": 2,
+   "proximo": "2027-01-14",
    "pide": "",
    "notas": "",
    "enviados": [
@@ -584,6 +584,11 @@
      "fecha": "2026-12-09",
      "titulo": "Melón en diciembre: lo que una carta cuenta cuando sirve fruta fuera de temporada",
      "archivo": "2026-12-09-gastroactitud.md"
+    },
+    {
+     "fecha": "2026-12-31",
+     "titulo": "La manzana Golden: la más corriente y, bien tratada, una de las más versátiles",
+     "archivo": "2026-12-31-gastroactitud.md"
     }
    ]
   },
