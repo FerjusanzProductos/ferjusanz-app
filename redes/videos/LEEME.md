@@ -21,3 +21,5 @@ Vídeos cortos verticales (Reels, TikTok, Shorts y la web), hechos con HyperFram
 - Música: no hay gratis para empresa por IA (MusicGen es «no comercial»; Lyria de Gemini es de pago, 0,04 $ por 30 s, sin activar). Fernando la pone desde Instagram/TikTok al subir. Los efectos de sonido de `media-use` (Pixabay) sí se pueden usar.
 - Precios y cifras, solo los que diga Fernando. Fotos: las reales de Fernando o las de `web/public/fotos`.
 - Nada se publica en redes ni en la web sin su «sí».
+
+**Nochevieja y Feliz Año (31/12/2026)**: `redes/videos/nochevieja/`. Se dibuja en una página y se graba fotograma a fotograma (`node redes/videos/nochevieja/hacer.mjs <carpeta> [--ano]`, unos 40 s). Guiones en `GUIONES.md`.

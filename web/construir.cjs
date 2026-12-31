@@ -455,12 +455,12 @@ const ultimasNovedades = [...novedades].sort((a, b) => b.fecha.localeCompare(a.f
 const familiaDeRuta = r => FAMILIAS.find(f => f.ruta === r);
 const sitemap = [];
 
-// Felicitación de Navidad en la portada: se quita sola en la primera publicación después de Reyes. Vídeo: marca/navidad/hacer.mjs --video (en el KV); arranca sin sonido al llegar a él, una sola vez.
+// Felicitación de Año Nuevo en la portada: se quita sola en la primera publicación después de Reyes. Vídeo: redes/videos/nochevieja/hacer.mjs --ano (en el KV); arranca sin sonido al llegar a él, una sola vez.
 const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' ? '' : `
-<section class="guia-portada" aria-label="Felicitación de Navidad">
+<section class="guia-portada" aria-label="Felicitación de Año Nuevo">
   <div class="envoltura guia-portada-in navidad-in">
-    <video class="navidad-video" src="/fotos/2026/12/navidad-2026-video.mp4" poster="/fotos/2026/12/navidad-2026-video.jpg" controls muted playsinline preload="none" width="720" height="900" aria-label="Vídeo: un árbol de Navidad se monta solo con fruta, verdura y setas, con patatas, huevos y legumbres al pie"></video>
-    <div class="guia-portada-info"><strong>Feliz Navidad y un buen 2027</strong><span>Gracias por contar con nosotros un año más. De parte de toda la familia Ferjusanz.</span><a class="enlace" href="${NAVIDAD}">Leer la felicitación ${I.flecha}</a></div>
+    <video class="navidad-video" style="aspect-ratio:9/16" src="/fotos/2026/12/feliz-ano-2027-video-v3.mp4" poster="/fotos/2026/12/feliz-ano-2027-video-v3.jpg" controls muted playsinline preload="none" width="720" height="1280" aria-label="Vídeo: patatas, frutas, verduras, setas, huevos y legumbres, los camiones de Ferjusanz y un árbol hecho con el género"></video>
+    <div class="guia-portada-info"><strong>Feliz Año 2027</strong><span>Patatas, frutas, verduras, setas, huevos y legumbres, para que en su mesa no falte de nada. Gracias por confiar en nosotros. De parte de toda la familia Ferjusanz.</span><a class="enlace" href="/videos/feliz-ano-2027/">Ver la felicitación ${I.flecha}</a></div>
   </div>
   <script>(function(){var v=document.querySelector('.navidad-video');if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();v.play().catch(function(){})}},{threshold:.5});o.observe(v)})()</script>
 </section>
@@ -471,7 +471,7 @@ const uvas = () => new Date().toISOString().slice(0, 10) > '2026-12-31' ? '' : `
 <section class="guia-portada" aria-label="Uvas para Nochevieja">
   <div class="envoltura guia-portada-in">
     <span class="guia-portada-foto"><img src="/fotos/2026/12/uvas-nochevieja-restaurante-hotel-cuantas-pedir.jpg" alt="Uva blanca en tarrina, en la mano" width="1200" height="1240"></span>
-    <div class="guia-portada-info"><strong>Uvas para Nochevieja</strong><span>Uva blanca, en tarrina o en bolsa sin pepitas, para las campanadas de su restaurante, hotel o residencia. Cuente doce por persona y algunas de más.</span><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las uvas para Nochevieja.')}" rel="nofollow">Pedir precio de las uvas ${I.flecha}</a> <a class="enlace" href="/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/">Cuántas pedir ${I.flecha}</a></div>
+    <div class="guia-portada-info"><strong>Uvas para Nochevieja</strong><span>Uva blanca, en tarrina o en bolsa sin pepitas, para las campanadas de su restaurante, hotel o residencia. Cuente doce por persona y algunas de más.</span><a class="enlace" href="${wa(WHATSAPP[0].num, 'Hola, quería precio de las uvas para Nochevieja.')}" rel="nofollow">Pedir precio de las uvas ${I.flecha}</a> <a class="enlace" href="/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/">Cuántas pedir ${I.flecha}</a> <a class="enlace" href="/videos/uvas-nochevieja/">Ver el vídeo ${I.flecha}</a></div>
   </div>
 </section>
 `;
@@ -939,6 +939,23 @@ const VIDEOS = [{
 <h2>Patata agria para su negocio</h2>
 <p>La servimos por sacos a bares, restaurantes y colectividades de Madrid y Segovia. Vea la página de <a href="/distribucion-y-venta-de-patatas-en-madrid/">mayorista de patatas</a> o, si no quiere pelar, la <a href="/productos/patata-pelada-para-hosteleria/">patata pelada y cortada</a>.</p>`,
   en: { '/blog/patata-para-freir-por-dentro-hosteleria/': '<h2>Qué tiene que verse al partir una patata de freír</h2>', '/blog/patata-agria-usos-freir/': '<h2>Cómo es la patata Agria</h2>', '/distribucion-y-venta-de-patatas-en-madrid/': '<h2>Patata pelada y cortada para hostelería</h2>' },
+  nota: '¿Quiere precio de la patata agria?', mensaje: 'Hola, he visto el vídeo de la patata agria y quería precio.',
+}, {
+  ruta: '/videos/uvas-nochevieja/', archivo: '/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-v2', fecha: '2026-12-31T15:30:00+01:00', segundos: 19,
+  titulo: 'Uvas de Nochevieja: ¿listos para las doce?',
+  descripcion: 'Vídeo de 19 segundos: las uvas en tarrina y en bolsitas, la furgoneta, el almacén y las doce campanadas.',
+  html: `<h2>Qué se ve en el vídeo</h2>
+<ol><li>La uva blanca en tarrina y las bolsitas de fiesta.</li><li>Nuestra furgoneta y el almacén, con la patata en saco.</li><li>Las doce uvas, una por campanada, y la felicitación de la familia.</li></ol>
+<p>Si organiza una cena de Nochevieja, en la guía de <a href="/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/">cuántas uvas pedir</a> tiene la cuenta por persona. Para los sacos, vea <a href="/blog/como-guardar-sacos-de-patatas-restaurante/">cómo guardarlos en un restaurante</a>.</p>`,
+  en: { '/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/': '<h2>Uva con pepitas o sin pepitas</h2>' },
+  nota: '¿Quiere precio de fruta o patatas?', mensaje: 'Hola, he visto el vídeo de Nochevieja y quería precios.',
+}, {
+  ruta: '/videos/feliz-ano-2027/', archivo: '/fotos/2026/12/feliz-ano-2027-video-v3', fecha: '2026-12-31T15:30:00+01:00', segundos: 55,
+  titulo: 'Feliz Año 2027 de parte de la familia Ferjusanz',
+  descripcion: 'Vídeo de 55 segundos para desear un feliz 2027: patatas, frutas, verduras, setas, huevos y legumbres, el reparto y un árbol hecho con el género.',
+  html: `<p>Somos una empresa familiar de Madrid, tercera generación y más de 60 años de oficio. Gracias a los restaurantes, hoteles, colegios, residencias y fruterías que cuentan con nosotros.</p>
+<p>El árbol del final está hecho con lo que repartimos: fruta, verdura, setas, patatas, huevos y legumbres. Es el mismo de nuestra <a href="${NAVIDAD}">felicitación de Navidad</a>.</p>`,
+  en: {}, nota: '¿Empezamos el año juntos?', mensaje: 'Hola, quería precios para mi negocio.',
 }];
 const reproductor = (v, carga) => `<video class="video-vertical" src="${v.archivo}.mp4" poster="${v.archivo}.jpg" controls playsinline preload="${carga}" width="720" height="1280" aria-label="Vídeo: ${esc(v.titulo)}"></video>`;
 function conVideo(ruta, html) {
@@ -956,7 +973,7 @@ function paginaVideo(v) {
   ${reproductor(v, 'metadata')}
   <p class="meta"><time datetime="${v.fecha.slice(0, 10)}">${fecha(v.fecha)}</time> · Ferjusanz</p>
   <div class="texto"><p>${esc(v.descripcion)}</p>${v.html}</div>
-  <aside class="nota"><strong>¿Quiere precio de la patata agria?</strong>${botonesWA('Hola, he visto el vídeo de la patata agria y quería precio.')}</aside></div></section>`;
+  <aside class="nota"><strong>${v.nota}</strong>${botonesWA(v.mensaje)}</aside></div></section>`;
   return plantilla({ ruta: v.ruta, titulo: `${v.titulo} | Ferjusanz`, descripcion: v.descripcion, imagen: v.archivo + '.jpg', cuerpo, datos: [m.datos, {
     '@context': 'https://schema.org', '@type': 'VideoObject', name: v.titulo, description: v.descripcion, thumbnailUrl: [`${DOMINIO}${v.archivo}.jpg`],
     uploadDate: v.fecha, duration: `PT${v.segundos}S`, contentUrl: `${DOMINIO}${v.archivo}.mp4`, inLanguage: 'es', publisher: { '@id': DOMINIO + '/#empresa' } }] });

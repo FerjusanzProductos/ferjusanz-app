@@ -858,5 +858,31 @@
   "texto": "Fresas grandes en caja de madera, con film de corazones por encima. Para postres, desayunos y para decorar tartas.",
   "alt": "Fresas en caja de madera",
   "driveId": "1PuFky_y5vkiWKFA_Ka8-I3F_DkzLL9xs"
+ },
+ {
+  "fecha": "2026-12-31",
+  "foto": "/fotos/2026/12/novedad-2026-12-31-patata-pelada-y-cortada-cargada.jpg",
+  "titulo": "Patata pelada y cortada, cargada",
+  "texto": "Las cajas en la furgoneta, camino de las cocinas que prefieren no pelar.",
+  "alt": "Patata pelada y cortada, cargada",
+  "driveId": "1kOyjugQzsN4Qwx5JEe01ndI6aYR-ZUD-"
+ },
+ {
+  "fecha": "2026-12-31",
+  "foto": "/fotos/2026/12/novedad-2026-12-31-patata-en-saco-para-hosteleria.jpg",
+  "titulo": "Patata en saco para hostelería",
+  "texto": "Palés de sacos de arpillera y de malla en el almacén, listos para repartir.",
+  "alt": "Patata en saco para hostelería",
+  "driveId": "1wNUU9zd1IJUugmiO0hBtaLc1a564Y3zd"
+ },
+ {
+  "fecha": "2026-12-31",
+  "foto": "/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-v2.jpg",
+  "video": "/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-v2.mp4",
+  "titulo": "Uvas de Nochevieja: ¿listos para las doce?",
+  "texto": "Las uvas para las doce campanadas, ya preparadas. Gracias por este año juntos y feliz 2027.",
+  "alt": "Vídeo: uvas de Nochevieja en tarrina y en bolsitas, de Ferjusanz",
+  "enlace": "/videos/uvas-nochevieja/",
+  "driveId": "1Ezmb6rdtiU7rsfHpeqsUH6S-m_3dNfFl"
  }
 ]
