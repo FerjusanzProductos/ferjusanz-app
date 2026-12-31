@@ -16119,7 +16119,7 @@ function hojaPrimerPedido(p, ex) {
   const chk = () => h('input', { type: 'checkbox', style: 'width:24px;height:24px;flex:none;margin:0' });
   const conLista = chk(), conPdf = chk(), conVideo = chk(), video = h('input', { type: 'file', accept: 'video/*', style: 'width:100%' }); conPdf.checked = true;
   const asunto = ex ? 'Ferjusanz · Seguimos a su disposición' : 'Ferjusanz · Su tarifa de patatas, frutas, verduras, huevos, setas, champiñones y legumbres a medida';
-  const firma = () => '\n\n' + (state.perfil ? state.perfil.nombre : '') + '\nFERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · Mercamadrid\n91 763 21 86 · WhatsApp 609 567 354';
+  const firma = () => '\n\n' + (state.perfil ? state.perfil.nombre : '') + '\nFERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L. · Madrid\nGénero fresco de Mercamadrid a diario\n91 763 21 86 · WhatsApp 609 567 354';
   const B = (cls, t, f) => h('button', { class: cls, style: 'width:100%;min-height:50px;margin-top:8px', onclick: f }, t);
   /* Para quién es (Fernando: «puede ser colectivos también, como residencia o colegio»): se elige arriba; cambia presentación, vídeo y lista. */
   let tipo = /residen|mayores|centro de d[ií]a/i.test((p.tipo || '') + ' ' + (p.nombre || '')) ? 'residencias' : h2EsColectivo({ tipo: p.tipo, nombre: p.nombre }) ? 'colegios' : 'hosteleria', clave = (ex ? 'ex-' : '') + tipo;
@@ -16265,7 +16265,7 @@ function pvGuion(d, clave) {
   }
   if (d.t === 'portada') return '¿Y si sus patatas, fruta o verduras le costaran menos sin bajar la calidad? ¡Somos Ferjusanz! Soy Fernando, y en medio minuto se lo cuento.'; // gancho de Fernando (16/11/2026), recortado al pedirlo más reducido
   if (d.t === 'contacto') return 'Sin compromiso ni pedido mínimo.';
-  if (d.t === 'texto' || /qui[eé]nes somos/.test(t)) return 'Empresa familiar: tercera generación y más de seis décadas en Mercamadrid.';
+  if (d.t === 'texto' || /qui[eé]nes somos/.test(t)) return 'Empresa familiar: tercera generación y más de seis décadas en el sector. Género fresco de Mercamadrid a diario.';
   if (d.enlace) return 'Marque su primer pedido en el enlace y le mandamos su tarifa.';
   if (/por qu[eé]/.test(t)) return 'Género elegido cada mañana.';
   if (/c[oó]mo trabajamos/.test(t)) return col ? 'Entregamos los días y a la hora que acuerde su centro.' : 'Pide por WhatsApp hasta la tarde anterior y se lo llevamos.';
@@ -16419,7 +16419,7 @@ function ppTarjeta(r, recargar) {
     const ta = h('textarea', { rows: 10, style: 'width:100%;font-size:15px' });
     ta.value = 'Hola' + (r.persona ? ' ' + r.persona : '') + ', gracias por contarnos lo que gasta. Esta es la tarifa que le haríamos a ' + r.negocio + ' (precios de esta semana, sin IVA; cambian con el mercado):\n\n' +
       c.lineas.filter(l => l.precio != null).map(l => '• ' + l.nombre + ': ' + eur(l.precio) + ' €/' + l.unidad).join('\n') +
-      (c.total > 0 ? '\n\nCon las cantidades que nos ha dicho, saldría por unos ' + eur(c.total) + ' € a la semana.' : '') + '\n\nSin pedido mínimo.' + (r.reunion && !/^Ahora no/.test(r.reunion) ? '\n\n¿Le viene bien que quedemos ' + (/local/.test(r.reunion) ? 'en su local' : /teléfono/.test(r.reunion) ? 'por teléfono' : 'en Mercamadrid') + ' para que pruebe el género?' : '') + '\n\nUn saludo,\n' + (state.perfil ? state.perfil.nombre : '') + ' · Ferjusanz';
+      (c.total > 0 ? '\n\nCon las cantidades que nos ha dicho, saldría por unos ' + eur(c.total) + ' € a la semana.' : '') + '\n\nSin pedido mínimo.' + (r.reunion && !/^Ahora no/.test(r.reunion) ? '\n\n¿Le viene bien que quedemos ' + (/local/.test(r.reunion) ? 'en su local' : /teléfono/.test(r.reunion) ? 'por teléfono' : 'un día de estos') + ' para que pruebe el género?' : '') + '\n\nUn saludo,\n' + (state.perfil ? state.perfil.nombre : '') + ' · Ferjusanz';
     caja.replaceChildren(...filas, total, aviso, h('div', { class: 'sub', style: 'color:#166534;font-weight:600;margin-top:6px' }, '✅ Aprobado el ' + fechaES(String(r.aprobado_at).slice(0, 10)) + '. Revisa el mensaje y envíaselo.'), ta,
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
         h('button', { class: 'small', onclick: () => abrirWhatsApp(r.telefono, ta.value, 'com.whatsapp') }, '💬 WhatsApp'),
@@ -16432,9 +16432,9 @@ function ppTarjeta(r, recargar) {
 
 /* ----- Guiones de venta ----- */
 const COM_GUIONES = [
-  { t: '📞 Primera llamada (restaurante, bar)', x: ['Buenos días, ¿hablo con el responsable de compras o de cocina? Soy ___ de Ferjusanz, mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Mercamadrid, somos una empresa familiar con tres generaciones en el sector.', 'No le quito más de un minuto: servimos a restaurantes de la zona con producto fresco a diario, reparto en su local y atención directa por WhatsApp. ¿Quién le suministra ahora la fruta y la verdura?', '(Escucha. No critiques a su proveedor.) Entiendo. Nosotros no pretendemos que cambie todo de golpe: ¿le parece que le prepare una tarifa y un pedido de prueba, solo de lo que usted elija, para que compare calidad y precio?', 'Cierre: ¿Me deja su WhatsApp y le mando la tarifa hoy? ¿A qué hora le va mejor que le llame para confirmar que le ha llegado?'] },
-  { t: '🏫 Primera llamada (colegio, residencia, escuela infantil)', x: ['Buenos días, soy ___ de Ferjusanz, mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres en Mercamadrid. Trabajamos con colectividades: colegios, residencias y escuelas infantiles. ¿Podría hablar con la persona que se ocupa de las compras de cocina?', 'Servimos con albarán y trazabilidad por lote en cada entrega, y podemos ofrecer patata pelada envasada al vacío para ahorrar tiempo en cocina. ¿Cocinan ustedes en el propio centro o lo contratan fuera?', 'Si le encaja, le envío nuestra tarifa para colectividades por correo o WhatsApp, sin compromiso. ¿A qué correo se la mando y a nombre de quién?', 'Cierre: Quedamos así: se la envío hoy y le llamo el ___ para resolver dudas. Muchas gracias por su tiempo.'] },
-  { t: '💬 Mensaje de WhatsApp para prospecto', x: ['Hola, buenos días. Soy ___ de Ferjusanz, mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres de Mercamadrid (3 generaciones en el sector). Le escribo tras hablar con usted. Le adjunto nuestra tarifa. Cualquier producto que no vea, dígamelo y se lo cotizo. Quedo a su disposición.'] },
+  { t: '📞 Primera llamada (restaurante, bar)', x: ['Buenos días, ¿hablo con el responsable de compras o de cocina? Soy ___ de Ferjusanz, mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres. Somos una empresa familiar de Madrid, con tres generaciones en el sector y género fresco de Mercamadrid a diario.', 'No le quito más de un minuto: servimos a restaurantes de la zona con producto fresco a diario, reparto en su local y atención directa por WhatsApp. ¿Quién le suministra ahora la fruta y la verdura?', '(Escucha. No critiques a su proveedor.) Entiendo. Nosotros no pretendemos que cambie todo de golpe: ¿le parece que le prepare una tarifa y un pedido de prueba, solo de lo que usted elija, para que compare calidad y precio?', 'Cierre: ¿Me deja su WhatsApp y le mando la tarifa hoy? ¿A qué hora le va mejor que le llame para confirmar que le ha llegado?'] },
+  { t: '🏫 Primera llamada (colegio, residencia, escuela infantil)', x: ['Buenos días, soy ___ de Ferjusanz, mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres, con género fresco de Mercamadrid a diario. Trabajamos con colectividades: colegios, residencias y escuelas infantiles. ¿Podría hablar con la persona que se ocupa de las compras de cocina?', 'Servimos con albarán y trazabilidad por lote en cada entrega, y podemos ofrecer patata pelada envasada al vacío para ahorrar tiempo en cocina. ¿Cocinan ustedes en el propio centro o lo contratan fuera?', 'Si le encaja, le envío nuestra tarifa para colectividades por correo o WhatsApp, sin compromiso. ¿A qué correo se la mando y a nombre de quién?', 'Cierre: Quedamos así: se la envío hoy y le llamo el ___ para resolver dudas. Muchas gracias por su tiempo.'] },
+  { t: '💬 Mensaje de WhatsApp para prospecto', x: ['Hola, buenos días. Soy ___ de Ferjusanz, mayoristas de patatas, frutas, verduras, huevos, setas, champiñones y legumbres: empresa familiar de Madrid, 3 generaciones en el sector y género fresco de Mercamadrid a diario. Le escribo tras hablar con usted. Le adjunto nuestra tarifa. Cualquier producto que no vea, dígamelo y se lo cotizo. Quedo a su disposición.'] },
   { t: '🙋 Objeción: «Ya tengo proveedor»', x: ['Perfecto, es lo normal y no quiero que cambie nada que le funcione. Lo que le propongo es ser su segunda opción: cuando a su proveedor le falte algo o suba un precio, usted me llama a mí.', '¿Qué producto le da más guerra ahora mismo (calidad, precio o que no llegue a tiempo)? Empezamos solo por ese.'] },
   { t: '💶 Objeción: «Es caro / me lo hacen más barato»', x: ['Entiendo, el precio importa. ¿Con qué producto y a qué precio lo compara? (Anótalo.) A veces el precio por kilo engaña: conviene comparar calibre, punto de maduración y merma.', 'Le propongo una prueba pequeña: su producto más habitual, de ambos, y lo compara en cocina. Si no le sale a cuenta, no pasa nada.', 'No bajes el precio a la primera. Ofrece antes valor: reparto puntual, atención directa, albarán claro, reposición el mismo día.'] },
   { t: '⭐ Objeción: «No sé si la calidad será buena»', x: ['Es una duda lógica. Compramos a diario en Mercamadrid y seleccionamos lo que servimos. Si alguna pieza no llega como debe, nos lo dice en el momento y lo reponemos o lo abonamos.', 'Haga una primera entrega pequeña y juzgue usted mismo.'] },
@@ -16490,7 +16490,7 @@ const PRES_TIPOS = { portada: ['🎬', 'Portada'], texto: ['📝', 'Quiénes som
 const PRES_MODELOS = { hosteleria: 'Hostelería (bares y restaurantes)', colectivos: 'Colectividades (colegios, residencias, escuelas infantiles)' };
 const PRES_CONTACTO = ['Sin pedido mínimo', 'Trato directo, sin centralitas', EMPRESA.tels, EMPRESA.dir, EMPRESA.email];
 /* Modo esquema (Tito, 20/11/2026: «Menos texto y más modo esquema. Pesa mucho sobre el lector»): frases de 3-6 palabras. */
-const PRES_INTRO = 'Mayoristas en Mercamadrid, con agricultores de confianza.';
+const PRES_INTRO = 'Empresa familiar de Madrid, con agricultores de confianza y género fresco de Mercamadrid a diario.';
 const PRES_PRODUCTOS = ['Patatas y patata pelada', 'Fruta de temporada y tropical', 'Verduras y hortalizas', 'Cebollas, ajos y puerros', 'Huevos', 'Setas y champiñones', 'Legumbres', 'Hierbas aromáticas'];
 const PRES_ESQUEMA = {
   porque: { hosteleria: ['Tres generaciones en el oficio', 'Fresco cada mañana de Mercamadrid', 'Agricultores de confianza', 'Reparto puntual en tu local', 'Un comercial directo'], colectivos: ['Tres generaciones en el oficio', 'Volumen y continuidad para centros grandes', 'Fresco de temporada de Mercamadrid', 'Reparto regular y puntual', 'Un contacto directo para todo el centro'] },
@@ -16498,7 +16498,7 @@ const PRES_ESQUEMA = {
   confiar: ['Las mismas ganas del primer día', 'Calidad homogénea, pedido tras pedido', 'La mejor calidad-precio', 'Trato directo, sin centralitas', 'Díganos qué podemos mejorar'],
   primer: ['Marque en un minuto lo que usa', 'Le enviamos su tarifa', 'Sin compromiso ni pedido mínimo', 'Madrid y Segovia'],
   ex: ['Es opcional: ya le conocemos', 'Un minuto, si quiere afinar el precio', 'Sin compromiso ni pedido mínimo'] };
-const PRES_CIFRAS = [['3ª', 'generación familiar'], ['Mercamadrid', 'nuestro puesto'], ['+60', 'años en el sector'], ['+200', 'productos frescos']];
+const PRES_CIFRAS = [['3ª', 'generación familiar'], ['A diario', 'fresco de Mercamadrid'], ['+60', 'años en el sector'], ['+200', 'productos frescos']];
 const presPlantilla = (tipo) => {
   const hos = tipo !== 'colectivos';
   return hos ? [
@@ -16506,7 +16506,7 @@ const presPlantilla = (tipo) => {
     { t: 'texto', titulo: 'Quiénes somos', texto: PRES_INTRO, cifras: PRES_CIFRAS },
     { t: 'lista', titulo: 'Por qué elegirnos', puntos: PRES_ESQUEMA.porque.hosteleria.slice() },
     { t: 'lista', titulo: 'Cómo trabajamos', puntos: PRES_ESQUEMA.como.hosteleria.slice() },
-    { t: 'productos', titulo: 'Así trabajamos cada día', items: ['Agricultores de confianza', 'Mercamadrid', 'Reparto a tu puerta', 'Lista de precios'], fotos: {} },
+    { t: 'productos', titulo: 'Así trabajamos cada día', items: ['Agricultores de confianza', 'Género fresco de Mercamadrid a diario', 'Reparto a tu puerta', 'Lista de precios'], fotos: {} },
     { t: 'productos', titulo: 'Nuestros productos: más de 200', items: PRES_PRODUCTOS.slice(), fotos: {} },
     { t: 'ofertas', titulo: 'Ofertas de la semana', texto: 'Pregunte por las ofertas de esta semana.' },
     { t: 'contacto', titulo: 'Tu comercial directo', lineas: PRES_CONTACTO },
@@ -16516,7 +16516,7 @@ const presPlantilla = (tipo) => {
     { t: 'texto', titulo: 'Quiénes somos', texto: PRES_INTRO, cifras: PRES_CIFRAS },
     { t: 'lista', titulo: 'Por qué elegirnos', puntos: PRES_ESQUEMA.porque.colectivos.slice() },
     { t: 'lista', titulo: 'Cómo trabajamos', puntos: PRES_ESQUEMA.como.colectivos.slice() },
-    { t: 'productos', titulo: 'Así trabajamos cada día', items: ['Agricultores de confianza', 'Mercamadrid', 'Reparto a tu puerta', 'Lista de precios'], fotos: {} },
+    { t: 'productos', titulo: 'Así trabajamos cada día', items: ['Agricultores de confianza', 'Género fresco de Mercamadrid a diario', 'Reparto a tu puerta', 'Lista de precios'], fotos: {} },
     { t: 'productos', titulo: 'Nuestros productos: más de 200', items: PRES_PRODUCTOS.slice(), fotos: {} },
     { t: 'ofertas', titulo: 'Ofertas de la semana', texto: 'Pregunte por las ofertas de esta semana.' },
     { t: 'contacto', titulo: 'Tu comercial directo', lineas: PRES_CONTACTO },
@@ -16663,7 +16663,7 @@ async function presLienzos(laminas) {
       titulo(d.titulo, M, 230, W - 2 * M, VO, 86, 1);
       const it = (d.items || []).filter(Boolean).slice(0, 6), cw = (W - 2 * M - 2 * 40) / 3, ch = 300;
       for (let k = 0; k < it.length; k++) { const x = it[k], xx = M + (k % 3) * (cw + 40), yy = 330 + Math.floor(k / 3) * (ch + 40), ft = (d.fotos || {})[x], im = ft && ft.u ? await presImgDe(ft.u) : null;
-        sombra(() => { rr(xx, yy, cw, ch, 22); c.fillStyle = '#ffffff'; c.fill(); }); if (im) foto(im, xx, yy, cw, ch - 70, 22); texto(String(x), xx + 24, yy + ch - 26, FT(36), VO); }
+        sombra(() => { rr(xx, yy, cw, ch, 22); c.fillStyle = '#ffffff'; c.fill(); }); if (im) foto(im, xx, yy, cw, ch - 70, 22); const a = ajusta(String(x), FT, 36, 22, cw - 48, 1); texto(a.L[0] || '', xx + 24, yy + ch - 26, FT(a.z), VO); }
     }
     else if (d.t === 'productos') {
       const it = (d.items || []).filter(Boolean).slice(0, 18), conCol = !usada.collage && R.collage && it.length > 6, conAncha = !conCol && !usada.ancha && R.ancha && it.length <= 6, colW = 470, aw = W - 2 * M - (conCol ? colW + 70 : 0);
@@ -16687,7 +16687,7 @@ const SUPER9_SOCIAL = 'TikTok e Instagram: @super9carnicerias · @super9_carnice
 const SUPER9_TIENDAS = ['C/ Costa del Sol, 9', 'C/ Mantuano, 2', 'C/ López de Hoyos, 359']; // Tito, 18/11/2026: «Nuestras 3 ubicaciones»
 const SOCIOS = {
   ferjusanz: { fondo: '#f6f2ea', tinta: '#1c1c1a', acento: '#0d3a22', logo: 'pres/logo.png', ancho: true, nombre: 'FERJUSANZ PRODUCTOS HORTOFRUTÍCOLAS S.L.', titulo: 'Patatas, frutas, verduras, huevos, setas, champiñones y legumbres',
-    lineas: ['Empresa familiar · tercera generación · más de 60 años', 'Agricultores de confianza y Mercamadrid', 'Reparto de lunes a sábado · sin pedido mínimo', 'Destacamos por la relación calidad-precio'], cortas: ['3.ª generación · más de 60 años', 'Agricultores de confianza', 'Lunes a sábado · sin pedido mínimo'], qr: () => URL_TARJETA, qrTxt: 'Escanee: quiénes somos y su tarifa', contacto: 'WhatsApp 609 100 690 · 609 567 354 · Oficina 91 763 21 86', corto: 'WhatsApp 609 100 690 · 609 567 354', enlace: () => URL_TARJETA },
+    lineas: ['Empresa familiar · tercera generación · más de 60 años', 'Género fresco de Mercamadrid a diario', 'Reparto de lunes a sábado · sin pedido mínimo', 'Destacamos por la relación calidad-precio'], cortas: ['3.ª generación · más de 60 años', 'Agricultores de confianza', 'Lunes a sábado · sin pedido mínimo'], qr: () => URL_TARJETA, qrTxt: 'Escanee: quiénes somos y su tarifa', contacto: 'WhatsApp 609 100 690 · 609 567 354 · Oficina 91 763 21 86', corto: 'WhatsApp 609 100 690 · 609 567 354', enlace: () => URL_TARJETA },
   super9: { fondo: '#141414', tinta: '#f3ead2', acento: '#d9b44a', logo: 'pres/super9.png', nombre: 'SUPER 9 CARNICERÍAS S.L. · CARLOS ZÚÑIGA', titulo: 'SUPER 9 CARNICERÍAS',
     lineas: ['Más de 10 años sirviendo', 'Empresa en ascenso, muchísima variedad de género', 'Calidad-precio · 100 % recomendado'], ubicaciones: SUPER9_TIENDAS, social: SUPER9_SOCIAL,
     cortas: ['Más de 10 años sirviendo · 100 % recomendado', 'Muchísima variedad de género y calidad-precio', '3 tiendas: Costa del Sol 9 · Mantuano 2 · López de Hoyos 359'], qr: () => SUPER9_QR, qrTxt: 'Escanee: WhatsApp de Carlos', contacto: 'WhatsApp 680 27 20 28', wa: () => SUPER9_WA } };
@@ -16765,7 +16765,7 @@ async function socioArchivo(quien, que, accion) {
 }
 /* Guion del vídeo con voz de cada tarjeta: una frase por «Siguiente». La de Super 9, para que la grabe Carlos. */
 const TARJETA_GUION = {
-  ferjusanz: ['Hola, soy Fernando, de Ferjusanz: patatas, frutas, verduras, huevos, setas, champiñones y legumbres para hostelería.', 'Empresa familiar, tercera generación y más de sesenta años en Mercamadrid.', 'Pida por WhatsApp hasta la tarde anterior y se lo llevamos, sin pedido mínimo.', 'Escanee nuestro QR, marque su primer pedido y le mandamos su tarifa.', 'Y para la carne, le recomiendo a nuestro socio Carlos, de Super 9 Carnicerías: escanee su QR y hable con él.'],
+  ferjusanz: ['Hola, soy Fernando, de Ferjusanz: patatas, frutas, verduras, huevos, setas, champiñones y legumbres para hostelería.', 'Empresa familiar, tercera generación y más de sesenta años en el sector. Género fresco de Mercamadrid a diario.', 'Pida por WhatsApp hasta la tarde anterior y se lo llevamos, sin pedido mínimo.', 'Escanee nuestro QR, marque su primer pedido y le mandamos su tarifa.', 'Y para la carne, le recomiendo a nuestro socio Carlos, de Super 9 Carnicerías: escanee su QR y hable con él.'],
   super9: ['Hola, soy Carlos, de Super 9 Carnicerías.', 'Más de diez años sirviendo carne, con muchísima variedad y buena calidad-precio.', 'Escanee el QR y escríbame por WhatsApp.', 'Y para la fruta, la verdura, las patatas, los huevos, las setas, los champiñones y las legumbres, le recomiendo a mi socio Fernando, de Ferjusanz: escanee su QR y pida su tarifa.'] };
 const tarjetaVoz = quien => grabarVideoPres(null, null, { nombre: quien === 'ferjusanz' ? 'Tarjeta Ferjusanz y Super 9' : 'Tarjeta Super 9 y Ferjusanz',
   preparar: async () => { const cv = await socioLienzo(quien); return { hojas: TARJETA_GUION[quien].map(() => cv), guion: TARJETA_GUION[quien] }; } });

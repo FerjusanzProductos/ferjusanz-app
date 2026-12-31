@@ -36,6 +36,13 @@ cerca(ahLinea(l({ cantidad: 60, unidad: 'ud', precio: 0.25, importe: 15 }), it('
 assert.equal(ahLinea(l({ cantidad: 1, unidad: 'caja', precio: 22, importe: 22 }), it('Aguacate (caja de 4 kg aprox.)', 18.6, 'caja'), D).estado, 'duda');
 // Perejil de regalo, producto que no tenemos y abonos
 cerca(ahLinea(l({ cantidad: 2, unidad: 'manojo', precio: 0.8, importe: 1.6 }), it('Perejil', 0, 'manojo'), D).ahorro, 1.6);
+r = ahLinea(l({ cantidad: 1, precio: 1.2, importe: 1.2 }), it('Perejil', 0, 'manojo'), D); assert.equal(r.estado, 'duda'); assert.match(r.motivo, /regalo/);
+r = ahLinea(l({ cantidad: 2, precio: 0.8, importe: 160 }), it('Perejil', 0, 'manojo'), D); assert.match(r.motivo, /no da el importe/);
+{ const pe = it('Perejil', 0, 'manojo'), d2 = { lineas: [l({ cantidad: 10, precio: 1, importe: 10, ref: 'p' }), l({ cantidad: -8, precio: 1, importe: -8, ref: 'p' })] }; assert.match(ahLinea(d2.lineas[0], pe, d2).motivo, /devolución/); }
+for (const texto of ['TOMATE PERA CAJA 6 KG', 'TOMATE 6KG', 'Tomate x 6', 'Tomate saco']) assert.equal(ahLinea(l({ texto, cantidad: 3, precio: 4.5, importe: 13.5 }), it('Tomate pera', 2, 'kg'), D).estado, 'cantidad');
+// Factura sin unidades (factura real P/20695): se proponen los kilos si el precio es creíble; un kiwi a 35 € es una caja y se pregunta
+r = ahLinea(l({ cantidad: 10, precio: 1.8, importe: 18 }), it('Puerro', 2.3, 'kg'), D); assert.equal(r.estado, 'duda'); assert.match(r.motivo, /¿Son 10 kg\?/); cerca(r.nuestro, 23);
+assert.equal(ahLinea(l({ cantidad: 1, precio: 35, importe: 35 }), it('Kiwi', 3.65, 'kg'), D).estado, 'cantidad');
 assert.equal(ahLinea(l({ cantidad: 1, precio: 5, importe: 5 }), null, D).estado, 'sin');
 assert.equal(ahLinea(l({ cantidad: -1, unidad: 'kg', precio: 2, importe: -2 }), T, D).ahorro.toFixed(2), '-0.60');
 // Descuento general: se reparte (100 € − 10 € = 90 €; nuestro 70 €)
