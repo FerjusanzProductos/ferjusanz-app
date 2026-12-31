@@ -3,7 +3,7 @@ _Solo lo que **falta**. Regla de Fernando (14/11/2026): «Cada vez que hagamos a
 _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
-- 🔴 **Tarifa para Habituals antes del viernes 8/1** (31/12/2026; Ane, 616 579 462). <strong>Tito</strong>: escribirle por WhatsApp y pasar a Claude lo que conteste (productos, cantidades, dirección y días). <strong>Claude</strong>: con eso, hacer la tarifa. Condiciones ya dichas: ver `docs/hosteleria/habituals/correo.txt`.
+- 🔴 **Tarifa para Habituals antes del viernes 8/1** (31/12/2026; Ane, 616 579 462). **Tito**: escribirle por WhatsApp y pasar a Claude lo que conteste (productos, cantidades, dirección y días). **Claude**: con eso, hacer la tarifa. Condiciones ya dichas: ver `docs/hosteleria/habituals/correo.txt`.
 - 🔴 **Tito: liberar espacio en ferjusanz@hotmail.com** (27/12/2026): está lleno, no puede enviar y Outlook avisa de que dejará de recibir en 17 días. Mandar a Claude una captura de «Administrar almacenamiento» antes de borrar nada.
 - 🟡 **Tito: cambiar la clave de la copia nocturna** (30/12/2026): se vio en un chat al abrir el script de Google. Decir «cambia la clave» y Claude guía desde el móvil (hay que cambiarla a la vez en el script y en la base).
 - 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
@@ -143,6 +143,7 @@ Detalle en `web/LEEME.md`, `docs/PLAN_WEB.md` y `docs/LISTA_PARA_ENVIAR.md` (lis
 - 🟡 Dejar **EQUIPO-2 y el ordenador de Golden (192.168.1.30) siempre encendidos** (suspensión en «Nunca» en los dos, 22/11). Dejar (suspensión ya en «Nunca») y con la sesión de Windows abierta; Google Drive para ordenador abierto. Si quiere, quitar la sincronización del **Escritorio** (Drive › ⚙️ › Preferencias): ya no hace falta.
 - 🟡 Probar «**He olvidado la contraseña**» con su correo y avisar a Jorge Ruiz Onetti de que ya tiene usuario.
 - 🟡 Probar en la app naranja: **Modo reparto** (orden, venta en ruta y rebaja de clientes azules, albarán, cobro, firma, cómo cargar la furgoneta), **«🔗 Comprobar que ninguna factura se ha tocado»**, **«🧾 NIF e IVA»** y **anular una factura** (PRUEBA-2026-0002 o 0003).
+- 🟡 **Gálvez, factura 155350 (11/12/2026, 274,56 €)** (Tito). La factura en papel la tiene Carmen (Tito, 31/12). Falta que esté en Golden (no salía en la copia hasta el 29/12) y pagarla: Gálvez la da por pendiente.
 - 🟡 **Facturas de proveedores: lo que queda por confirmar** (Tito). Confirmar formatos: Mango, Bote de garbanzos, Nabo, Cogollos de Tudela, Fresón 1ª; unidad de Arándano (513) y Frambuesa (310) → bandeja, Ensalada Campestre (137-P) → bolsa. Pasar ejemplos de otros formatos mal.
 - 🟡 Revisar en Golden la factura **P/20.453 (30/09/2026)** (IVA al 4,5 %).
 - 🟡 Crear una **clave de Anthropic aparte** (tope 5 $/mes) y ponerla como `ANTHROPIC_API_KEY` en Supabase › `ferjusanz-pruebas` (para Harvey y la ayuda en la naranja; nunca por el chat).
