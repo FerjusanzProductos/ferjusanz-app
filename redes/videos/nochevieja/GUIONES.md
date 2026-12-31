@@ -1,8 +1,8 @@
 # Guiones para la voz de Tito
 
-Se graban desde Chrome en la web, `/voz/<clave>` (clave en el KV `voz-clave`; página `web/voz.html`): el vídeo corre y salen las frases en amarillo. La grabación queda en el KV `voz/…` y se mezcla con `mezcla-voz.sh`.
+Se graban desde Chrome en la web, `/voz/<clave>` (clave en el KV `voz-clave`; página `web/voz.html`): el vídeo corre y salen las frases en amarillo. La grabación queda en el KV `voz/…` y se mezcla con `frases-voz.py` (coloca cada frase) y `mezcla-voz.sh`. Los planos van al ritmo de la voz de Tito, no al revés (31/12/2026): el de uvas dura 22,6 s y el de Feliz Año 56,5 s; los segundos de abajo son los de la grabación.
 
-## Uvas (19 s, para mandar a las 23:00)
+## Uvas (21 s al grabar, para mandar a las 23:00)
 1. (segundo 0) ¿Listos para las doce?
 2. (2) Las uvas, ya preparadas.
 3. (6) Gracias por este año juntos.

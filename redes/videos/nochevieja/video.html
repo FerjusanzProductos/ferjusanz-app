@@ -26,9 +26,9 @@ function escena(im,fx=.5,fy=.5,z=1,alto=ALTO){const w=Math.min(im.width,im.heigh
   c.globalCompositeOperation='destination-in';const g=c.createLinearGradient(0,0,0,alto);g.addColorStop(0,'#000');g.addColorStop(.62,'#000');g.addColorStop(.86,'#0004');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(0,0,W,alto);x.drawImage(L,0,0)}
 const L=document.createElement('canvas');
 const clip=(l,s,alto)=>escena(I[l][Math.max(0,Math.min(I[l].length-1,Math.round(s*30)))],.5,.5,1,alto);
-function lema(lineas,k){k=Math.max(0,k);x.save();x.globalAlpha=Math.min(1,k*1.6);x.translate(0,(1-sale(k))*46);x.textAlign='center';x.shadowColor='#000c';x.shadowBlur=26;x.letterSpacing='-2px';
+function lema(lineas,k,k2=1){k=Math.max(0,k);x.save();x.globalAlpha=Math.min(1,k*1.6);x.translate(0,(1-sale(k))*46);x.textAlign='center';x.shadowColor='#000c';x.shadowBlur=26;x.letterSpacing='-2px';
   let t=112;x.font=`700 ${t}px I`;t=Math.min(t,t*960/Math.max(...lineas.map(l=>x.measureText(l).width)));x.font=`700 ${t}px I`;
-  lineas.forEach((l,i)=>{x.fillStyle=i&&i==lineas.length-1?'#ffd36b':'#fff';x.fillText(l,W/2,1345+i*t*1.14)});x.letterSpacing='0px';x.restore()}
+  lineas.forEach((l,i)=>{x.fillStyle=i&&i==lineas.length-1?'#ffd36b':'#fff';if(i&&i==lineas.length-1)x.globalAlpha*=Math.max(0,Math.min(1,k2));x.fillText(l,W/2,1345+i*t*1.14)});x.letterSpacing='0px';x.restore()}
 const logoAbajo=(y=1590,w=400)=>x.drawImage(I.logo,(W-w)/2,y,w,w*I.logo.height/I.logo.width);
 const UVAS=[[726,1536,94,92],[926,964,94,96],[1076,2080,82,90],[1134,1796,90,78]];
 function uva(a,b,r,k,llena,n){x.save();x.translate(a,b);x.scale(k,k);
@@ -39,32 +39,32 @@ function fuegos(t){x.save();x.globalCompositeOperation='lighter';for(const c of 
   for(const[a,v]of c.p){const r=c.r*v*d,r0=r*.7,g=70*u*u;x.beginPath();x.moveTo(c.x+Math.cos(a)*r0,c.y+Math.sin(a)*r0+g*.8);x.lineTo(c.x+Math.cos(a)*r,c.y+Math.sin(a)*r+g);x.stroke()}}x.restore()}
 window.pinta=t=>{let b=0;while(b<B.length-1&&t>=B[b+1]-1e-4)b++;const T=n=>t-B[n];fondo(t);
   // Cuatro planos, ninguno repetido, y fundidos suaves: tarrina, bolsitas (vídeo seguido), furgoneta y racimo.
-  if(b<24){const C=[0,4,14,19],i=C.filter(n=>n<=b).length-1,k=T(C[i]);
+  if(b<28){const C=[0,8,16,23],i=C.filter(n=>n<=b).length-1,k=T(C[i]);
     const dib=(i,k)=>[()=>escena(I.uva,.46,.42,1.45+k*.04),()=>escena(I.a[Math.min(I.a.length-1,Math.round(k*30))],.5,.5,1,1212),()=>escena(I.sego,.5,.75,1.04+k*.04),()=>escena(I.uva2,.35,.9,1.45+k*.04)][i]();
     if(i&&k<.3){dib(i-1,T(C[i-1]));x.globalAlpha=k/.3}dib(i,k);x.globalAlpha=1;
     lema([['¿Listos para','las doce?'],['Las uvas,','ya preparadas'],['Gracias por','este año juntos'],['Y ahora,','a por las doce']][i],i?k/.35:1);logoAbajo()}
-  else if(b<36){const n=b-23,p=T(b);x.save();x.globalAlpha=.3;x.filter='blur(14px)';x.drawImage(I.uva,480,1120,820,1457,0,0,W,H);x.restore();titulo(['Las doce uvas'],T(24)/.3,170);const cx=W/2,cy=960,R=385;
+  else if(b<40){const n=b-27,p=T(b);x.save();x.globalAlpha=.3;x.filter='blur(14px)';x.drawImage(I.uva,480,1120,820,1457,0,0,W,H);x.restore();titulo(['Las doce uvas'],T(28)/.3,170);const cx=W/2,cy=960,R=385;
     x.save();x.strokeStyle='#ffd36b66';x.lineWidth=4;x.beginPath();x.arc(cx,cy,R+100,0,TAU);x.stroke();x.restore();
     for(let i=1;i<=12;i++){const a=i/12*TAU-Math.PI/2;uva(cx+Math.cos(a)*R,cy+Math.sin(a)*R,82,i==n?.6+.4*rebote(p/.25):1,i<=n,i)}
     x.save();x.translate(cx,cy);const s=1+.22*Math.pow(1-Math.min(1,p/.35),2);x.scale(s,s);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 330px I';x.letterSpacing='-12px';x.fillText(n,-6,16);x.restore();logoAbajo()}
-  else{const k=T(36);x.fillStyle='#fff1d0';fuegos(k);const e=rebote(k/.4);x.save();x.translate(W/2,900);x.scale(.7+.3*e,.7+.3*e);x.textAlign='center';x.shadowColor='#0009';x.shadowBlur=30;x.fillStyle='#fff';x.font='700 132px I';x.letterSpacing='-4px';x.fillText('Feliz Año',0,-20);const g=x.createLinearGradient(-300,0,300,0);g.addColorStop(0,'#ffd36b');g.addColorStop(.6,'#ff8a3d');g.addColorStop(1,'#ffb35c');x.fillStyle=g;x.font='700 290px I';x.letterSpacing='-12px';x.fillText('2027',0,245);x.restore();
+  else{const k=T(40);x.fillStyle='#fff1d0';fuegos(k);const e=rebote(k/.4);x.save();x.translate(W/2,900);x.scale(.7+.3*e,.7+.3*e);x.textAlign='center';x.shadowColor='#0009';x.shadowBlur=30;x.fillStyle='#fff';x.font='700 132px I';x.letterSpacing='-4px';x.fillText('Feliz Año',0,-20);const g=x.createLinearGradient(-300,0,300,0);g.addColorStop(0,'#ffd36b');g.addColorStop(.6,'#ff8a3d');g.addColorStop(1,'#ffb35c');x.fillStyle=g;x.font='700 290px I';x.letterSpacing='-12px';x.fillText('2027',0,245);x.restore();
     x.save();x.globalAlpha=Math.max(0,Math.min(1,(k-.35)/.3));const w=760;x.drawImage(I.logo,(W-w)/2,1240,w,w*I.logo.height/I.logo.width);x.textAlign='center';x.fillStyle='#dfe4f2';x.font='500 42px I';x.fillText('Gracias por contar con nosotros',W/2,1560);x.restore();
     if(k<.12){x.fillStyle=`rgba(255,241,208,${.8*(1-k/.12)})`;x.fillRect(0,0,W,H)}}};
 
 // ---------- «Feliz Año» (?ano) ----------
 if(q.has('ano')){
-  // Guion de escenas: [segundo en que entra (pulso de «Celebration», librosa), título (null = sigue el anterior), qué se ve]. El árbol, en 44,51.
-  const N='/web/fotos/2026/',web=(f,z=1)=>[N+f,.5,.5,z],FIN=44.51; // [foto, x, y, acercamiento, cuánto se mueve en x, en y]
+  // Guion de escenas: [segundo en que entra (pulso de «Celebration», librosa), título (null = sigue el anterior), qué se ve, alto del vídeo, segundo en que sale la última línea]. Van con la voz de Tito: cada plano entra en el pulso justo antes de su frase. El árbol, en 46,53.
+  const N='/web/fotos/2026/',web=(f,z=1)=>[N+f,.5,.5,z],FIN=46.53; // [foto, x, y, acercamiento, cuánto se mueve en x, en y]
   const E=[
-    [0,['Bueno…','¿y ahora qué?'],[M+'almacen2.jpg',.04,0,1,.42]],[2.79,null,'i'],
-    [4.78,['Todo el mundo','con sus propósitos'],'p',1212],
-    [8.92,['«Este año,','más fruta»'],[M+'mandarinas.jpg',.1,0,1.18]],[10.01,null,web('12/novedad-2026-12-06-manzana-reineta-verde.jpg',1.3)],[11.54,null,web('11/novedad-2026-11-17-naranja-zumo-v2.jpg')],[12.52,null,web('12/novedad-2026-12-29-arandanos-a-granel-y-en-tarrina.jpg')],
-    [13.51,['«Y más verdura,','de verdad»'],web('12/novedad-2026-12-30-alcachofa-de-benicarlo.jpg')],[15.05,null,web('11/novedad-2026-11-26-tomate-en-rama.jpg')],[16.53,null,web('11/novedad-2026-11-17-calabacin-v2.jpg')],[18.04,null,web('11/novedad-2026-11-17-coliflor-v2.jpg')],
-    [19.53,['Y eso dura…','tres días'],[M+'champi2.jpg',.5,.5,1]],[21.55,null,web('12/novedad-2026-12-11-setas-shiitake.jpg')],[23.06,['Luego, unos huevos','con patatas'],web('11/huevos-ferjusanz.jpg')],[25.02,null,web('12/novedad-2026-12-29-patata-agria-en-saco-de-arpillera.jpg')],[26.53,['Y un buen plato','de cuchara'],web('11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg',1.15)],
-    [28.03,['Nuestro propósito','es más sencillo'],'n'],[30.05,null,[M+'noche.jpg',.35,.5,1.05,.2]],
-    [32.04,['Seguir a','vuestro lado'],[M+'furgo.jpg',.5,.2,1]],[33.53,null,'j'],[35.04,null,[N+'11/novedad-2026-11-26-nuestro-camion-refrigerado.jpg',0,.5,1]],[36.55,null,[N+'11/novedad-2026-11-26-listo-para-cargar.jpg',.12,.5,1]],
-    [38.03,['Gracias por','este año'],[N+'11/novedad-2026-11-29-repartiendo-en-segovia.jpg',.5,.75,1]],
-    [41.03,['Y ahora,','a disfrutar'],[M+'tropical2.jpg',.5,1,1,0,-1]],
+    [0,['Bueno…','¿y ahora qué?'],[M+'almacen2.jpg',.04,0,1,.42]],[3.3,null,'i'],
+    [5.8,['Todo el mundo','con sus propósitos'],'p',1212],
+    [9.75,['«Este año,','más fruta»'],[M+'mandarinas.jpg',.1,0,1.18]],[10.8,null,web('12/novedad-2026-12-06-manzana-reineta-verde.jpg',1.3)],[11.77,null,web('11/novedad-2026-11-17-naranja-zumo-v2.jpg')],[12.75,null,web('12/novedad-2026-12-29-arandanos-a-granel-y-en-tarrina.jpg')],
+    [14.05,['«Y más verdura,','de verdad»'],web('12/novedad-2026-12-30-alcachofa-de-benicarlo.jpg')],[15.53,null,web('11/novedad-2026-11-26-tomate-en-rama.jpg')],[17.04,null,web('11/novedad-2026-11-17-calabacin-v2.jpg')],[18.53,null,web('11/novedad-2026-11-17-coliflor-v2.jpg')],
+    [20.04,['Y eso dura…','tres días'],[M+'champi2.jpg',.5,.5,1],0,21.25],[22.04,null,web('12/novedad-2026-12-11-setas-shiitake.jpg')],[24.03,['Luego, unos huevos','con patatas'],web('11/huevos-ferjusanz.jpg')],[25.02,null,web('12/novedad-2026-12-29-patata-agria-en-saco-de-arpillera.jpg')],[26.53,['Y un buen plato','de cuchara'],web('11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg',1.15)],
+    [29.05,['Nuestro propósito','es más sencillo'],'n'],[31.05,null,[M+'noche.jpg',.35,.5,1.05,.2]],
+    [32.53,['Seguir a','vuestro lado'],[M+'furgo.jpg',.5,.2,1]],[34.04,null,'j'],[35.55,null,[N+'11/novedad-2026-11-26-nuestro-camion-refrigerado.jpg',0,.5,1]],[37.06,null,[N+'11/novedad-2026-11-26-listo-para-cargar.jpg',.12,.5,1]],
+    [38.52,['Gracias por','este año'],[N+'11/novedad-2026-11-29-repartiendo-en-segovia.jpg',.5,.75,1]],
+    [42.03,['Y ahora,','a disfrutar'],[M+'tropical2.jpg',.5,1,1,0,-1]],
   ];
   prepara=async(_,__,nR,m)=>{I={r:[]};await clips(m);I.logo=await carga('/marca/logo/logo-principal-fondo-oscuro.png');
     for(const[,,q]of E)if(typeof q!='string')I[q[0]]??=await carga(q[0]);for(let i=1;i<=nR;i++)I.r.push(await carga(M+'r'+String(i).padStart(3,'0')+'.jpg'));
@@ -73,7 +73,7 @@ if(q.has('ano')){
     if(t<FIN){let i=0;while(i<E.length-1&&t>=E[i+1][0])i++;let j=i;while(!E[j][1])j--;const k=t-E[i][0],q=E[i][2],dura=(E[i+1]?.[0]??FIN)-E[i][0];
       const dib=(q,i,u)=>{const m=u*u*(3-2*u);if(typeof q=='string')clip(q,u*(I[q].length-1)/30,E[i][3]);else escena(I[q[0]],q[1]+(q[4]||0)*m,q[2]+(q[5]||0)*m,q[3]+(q[4]||q[5]?0:(i%2?1-u:u)*.12))};
       if(i&&k<.25){dib(E[i-1][2],i-1,1);x.globalAlpha=k/.25}dib(q,i,k/dura);x.globalAlpha=1;
-      lema(E[j][1],j?(t-E[j][0])/.35:1);logoAbajo()}
+      lema(E[j][1],j?(t-E[j][0])/.35:1,E[j][4]?(t-E[j][4])/.15:1);logoAbajo()}
     else{const k=t-FIN,W2=1000,H2=W2*778/1080,X=40,Y=440;const e=rebote(k/.4);
       x.save();x.shadowColor='#000a';x.shadowBlur=60;x.beginPath();x.roundRect(X,Y,W2,H2,44);x.fillStyle='#111';x.fill();x.shadowColor='transparent';x.clip();x.drawImage(I.r[Math.min(I.r.length-1,Math.round(k*30))],X,Y,W2,H2);x.restore();
       x.save();x.beginPath();x.rect(0,0,W,Y+40);x.clip();fuegos((k-1)%4.6);x.restore();

@@ -1,14 +1,14 @@
 // Vídeo de Nochevieja: node redes/videos/nochevieja/hacer.mjs <carpeta con uvas.mp4, almacen.jpg, furgo.jpg> [segundos sueltos para ver capturas: 0.5,2]
-// Con --ano sale el de «Feliz Año» (Ferjusanz-Feliz-Ano-2027.mp4): palés, furgonetas y el árbol de Navidad. Música: «Celebration», FreePD.com, CC0; el principio (0 a 44,51 s) empalmado con el final (desde 132,54 s).
+// Con --ano sale el de «Feliz Año» (Ferjusanz-Feliz-Ano-2027.mp4): palés, furgonetas y el árbol de Navidad. Música: «Celebration», FreePD.com, CC0; el principio (0 a 46,53 s) empalmado con el final (desde 132,54 s).
 // Originales en Drive «Fotos web Ferjusanz» (31/12/2026): VID-20261231-WA0022.mp4, IMG-20261231-WA0035.jpg, IMG-20261231-WA0034.jpg.
 // Música: «Inventing Flight», FreePD.com, CC0 (uso comercial, sin citar; misma página de licencia que en patata-freir/hacer.sh). Las doce campanadas van encima, hechas aquí.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync as ej, spawn } from 'child_process'; import { once } from 'events';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const AQUI = import.meta.dirname, RAIZ = path.join(AQUI, '../../..'), ANO = process.argv.includes('--ano'), [dir, seg] = process.argv.slice(2).filter(a => a !== '--ano'), S = path.resolve(dir), sueltos = seg?.split(',').map(Number);
 const ff = (...a) => ej('ffmpeg', ['-v', 'error', '-y', ...a], { cwd: S });
-// Pulsos medidos con librosa (158 a 204 de la canción): el golpe fuerte cae en el 36, al acabar las campanadas.
-const PULSOS = [65.5,65.9,66.32,66.73,67.15,67.55,67.96,68.38,68.8,69.22,69.61,70.03,70.45,70.84,71.29,71.73,72.12,72.52,72.93,73.35,73.77,74.16,74.58,75,75.42,75.84,76.23,76.65,77.07,77.48,77.88,78.32,78.74,79.16,79.55,79.97,80.39];
-const INI = PULSOS[0], beats = PULSOS.map(p => +(p - INI).toFixed(3)), DUR = ANO ? 54.5 : 20.8, FPS = 30, SALE = ANO ? 'Ferjusanz-Feliz-Ano-2027.mp4' : 'Ferjusanz-Nochevieja-2027.mp4';
+// Pulsos medidos con librosa: el golpe fuerte cae en el 40, al acabar las campanadas. Cuatro pulsos más al principio para que Tito acabe «a por las doce» antes de la primera campanada.
+const PULSOS = [63.85,64.24,64.66,65.08,65.5,65.9,66.32,66.73,67.15,67.55,67.96,68.38,68.8,69.22,69.61,70.03,70.45,70.84,71.29,71.73,72.12,72.52,72.93,73.35,73.77,74.16,74.58,75,75.42,75.84,76.23,76.65,77.07,77.48,77.88,78.32,78.74,79.16,79.55,79.97,80.39];
+const INI = PULSOS[0], beats = PULSOS.map(p => +(p - INI).toFixed(3)), DUR = ANO ? 56.5 : 22.6, FPS = 30, SALE = ANO ? 'Ferjusanz-Feliz-Ano-2027.mp4' : 'Ferjusanz-Nochevieja-2027.mp4';
 const limpia = 'hqdn3d=2:1.5:4:4,scale=1080:1212:flags=lanczos,eq=brightness=.03:contrast=1.08:saturation=1.08,unsharp=5:5:.8,fps=30';
 // Las furgonetas (Drive, 31/12/2026): iveco.mp4 = VID-20261231-WA0044, iveco-calle.mp4 = WA0042. Sin caras y con las matrículas tapadas; a media velocidad, porque pasan muy rápido.
 const clip = (l, video, ini, dura, lento, y, tapa, color) => { const nota = 'crop=480:667:0:' + y; ff('-ss', ini, '-t', dura, '-i', video, '-filter_complex',
@@ -49,10 +49,10 @@ else {
   const baja = (f, u) => fs.existsSync(path.join(S, f)) || ej('curl', ['-fsSL', '-o', path.join(S, f), 'https://archive.org/download/freepd/upbeat/' + u]);
   const video = ['-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-crf', '22', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-map_metadata', '-1', '-movflags', '+faststart', '-t', String(DUR), SALE];
   if (ANO) { baja('celebration.mp3', 'Celebration.mp3');
-    ff('-f', 'concat', '-safe', '0', '-i', 'lista.txt', '-i', 'celebration.mp3', '-filter_complex', `[1:a]aresample=48000,asplit[x][y];[x]atrim=0:44.54,asetpts=PTS-STARTPTS[i];[y]atrim=132.5:142.6,asetpts=PTS-STARTPTS[z];[i][z]acrossfade=d=0.06,loudnorm=I=-17:TP=-2,aresample=48000,afade=out:st=${DUR - 1}:d=1[a]`, ...video);
+    ff('-f', 'concat', '-safe', '0', '-i', 'lista.txt', '-i', 'celebration.mp3', '-filter_complex', `[1:a]aresample=48000,asplit[x][y];[x]atrim=0:46.56,asetpts=PTS-STARTPTS[i];[y]atrim=132.5:142.6,asetpts=PTS-STARTPTS[z];[i][z]acrossfade=d=0.06,loudnorm=I=-17:TP=-2,aresample=48000,afade=out:st=${DUR - 1}:d=1[a]`, ...video);
   } else {
   baja('musica.mp3', 'Inventing%20Flight.mp3');
-  const camp = beats.slice(24, 36), campana = "aevalsrc='" + [[1, .5, 2.2], [2, .28, 3], [2.4, .2, 3.6], [3, .13, 5], [4.2, .08, 7]].map(([m, v, d]) => `${v}*sin(2*PI*329.63*${m}*t)*exp(-${d}*t)`).join('+') + "':d=1.6:s=48000,afade=in:d=0.004";
+  const camp = beats.slice(28, 40), campana = "aevalsrc='" + [[1, .5, 2.2], [2, .28, 3], [2.4, .2, 3.6], [3, .13, 5], [4.2, .08, 7]].map(([m, v, d]) => `${v}*sin(2*PI*329.63*${m}*t)*exp(-${d}*t)`).join('+') + "':d=1.6:s=48000,afade=in:d=0.004";
   ff('-f', 'concat', '-safe', '0', '-i', 'lista.txt', '-ss', String(INI), '-t', String(DUR), '-i', 'musica.mp3', '-filter_complex',
     `[1:a]aresample=48000,loudnorm=I=-15:TP=-2,aresample=48000,afade=in:d=0.03,afade=out:st=${DUR - 1.8}:d=1.8[m];${campana},volume=0.32,asplit=12${camp.map((_, i) => `[c${i}]`).join('')};` + camp.map((t, i) => `[c${i}]adelay=${Math.round(t * 1000)}:all=1[d${i}];`).join('') + `[m]${camp.map((_, i) => `[d${i}]`).join('')}amix=inputs=13:normalize=0:duration=first,alimiter=limit=0.84:level=0[a]`,
     ...video);
