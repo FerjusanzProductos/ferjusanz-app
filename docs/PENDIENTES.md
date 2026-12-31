@@ -4,7 +4,6 @@ _Prioridad: 🔴 alta · 🟡 media · ⚪ cuando se pueda · ⏸ en espera._
 
 ## 🚚 REPARTO Y COMPRA (plan del día aprobado por Tito, 3/12/2026)
 - 🔴 **Tito: probar «💶 Lo que se ahorra» con 2 o 3 facturas de verdad de otros proveedores** antes de mandarlo a clientes (31/12/2026): Comercial › Listas › «💶 Lo que se ahorra» › poner tu nombre › «Verlo como cliente». Si algún número no cuadra, mandar la factura a Claude.
-- 🔴 **Tito: decir si Claude quita también «Mercamadrid» del resto de textos para clientes de la app** (31/12/2026; los listados ya están): firma de los correos a posibles clientes, guiones de llamada y WhatsApp, mensaje de cita, presentaciones, tarjeta de socios y guion del vídeo. Revisar también `public/nuevos-clientes.html`, `public/guia.html` y las funciones.
 - 🔴 **Tito: liberar espacio en ferjusanz@hotmail.com** (27/12/2026): está lleno, no puede enviar y Outlook avisa de que dejará de recibir en 17 días. Mandar a Claude una captura de «Administrar almacenamiento» antes de borrar nada.
 - 🟡 **Tito: cambiar la clave de la copia nocturna** (30/12/2026): se vio en un chat al abrir el script de Google. Decir «cambia la clave» y Claude guía desde el móvil (hay que cambiarla a la vez en el script y en la base).
 - 🔴 **Tito: pasarle a Jorge su enlace para entrar sin contraseña** (8/12/2026; te lo di en el chat, no lo compartas con nadie más).
