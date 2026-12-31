@@ -212,10 +212,13 @@ function ahCantidad(l, it) {
   if (kilos > 0 && (n === 'kg' || c.kg)) {
     // Los kilos leídos aparte solo valen sin preguntar si el papel lo confirma: precio por kilo, o «caja 6 kg» × cajas = kilos.
     const igual = (a, b) => Math.abs(a - b) <= Math.max(0.03, Math.abs(b) * 0.01), dto = 1 - (l.dto || 0) / 100, w = /(\d+(?:[.,]\d+)?)\s*(?:kg|kgs|kilos?)\b/i.exec(l.texto || '');
-    const claro = peso > 0 ? !(l.kilos > 0) || igual(l.kilos, peso) : l.precio != null && l.importe != null && cant !== kilos && igual(kilos * l.precio * dto, l.importe) || (w && cant > 0 && igual(cant * w[1].replace(',', '.'), kilos));
+    // bruto y neto en la misma línea (la tara son unos gramos): manda el neto si es el que se cobra
+    const tara = l.kilos > peso && l.kilos <= peso * 1.25 && l.precio != null && l.importe != null && igual(peso * l.precio * dto, l.importe);
+    const claro = peso > 0 ? !(l.kilos > 0) || igual(l.kilos, peso) || tara : l.precio != null && l.importe != null && cant !== kilos && igual(kilos * l.precio * dto, l.importe) || (w && cant > 0 && igual(cant * w[1].replace(',', '.'), kilos));
     return { q: n === 'kg' ? kilos : kilos / c.kg, duda: claro ? '' : '¿Son ' + String(+kilos.toFixed(2)).replace('.', ',') + ' kg en total? En la factura no queda claro.' };
   }
-  if (n === 'kg') return {};
+  // Sin unidad en el papel (muchas facturas no la ponen): si a ese precio son kilos creíbles, se propone y se confirma con un toque.
+  if (n === 'kg') return !u && cant > 0 && it.precio > 0 && !/\b(cj|cajas?|sacos?|mallas?|bolsas?|bandejas?|bdja|pack|manojos?|docenas?)\b|\bx\s*\d|\d\s*(kg|kgs|kilos?|gr?)\b/i.test(l.texto || '') && l.precio / it.precio >= 0.4 && l.precio / it.precio <= 2.5 ? { q: cant, duda: 'Vuestra factura no pone la unidad. ¿Son ' + String(cant).replace('.', ',') + ' kg?' } : {};
   if (!(cant > 0)) return {};
   const uds = u === 'pieza' ? cant : u === 'docena' ? cant * 12 : null;
   const suelta = u === 'docena' || !/\b(cj|cajas?|bolsas?|bandejas?|bdja|pack|saco|malla|docenas?)\b|\bx\s*\d+\b(?![.,]\d)/i.test(l.texto || '') ? '' : '¿Son ' + uds + ' piezas sueltas? En la factura parece que van en cajas, bolsas o bandejas.';
@@ -253,7 +256,7 @@ function ahLinea(l, it, doc) {
   let pagado = l.importeManual > 0 ? l.importeManual : bruto;
   if (!(pagado > 0)) return { estado: 'sin' };
   if (!(l.importeManual > 0)) { const a = ahAjuste(doc); pagado *= a.k; if (a.iva) pagado /= 1 + (l.iva != null ? l.iva : 4) / 100; if (!(pagado > 0)) return { estado: 'sin' }; }
-  const c = ahCantidad(l, it); if (!(c.q > 0)) return { estado: 'cantidad', pagado };
+  const c = it.precio === 0 ? { q: l.cantidadManual || l.cantidad || 1, duda: 'Con nosotros va de regalo con vuestro pedido, en cantidad normal. ¿Lo sumamos?' } : ahCantidad(l, it); if (!(c.q > 0)) return { estado: 'cantidad', pagado };
   const nuestro = c.q * it.precio, r = { q: c.q, pagado, nuestro, ahorro: pagado - nuestro, suPrecio: pagado / c.q, estado: 'ok' };
   const x = it.precio > 0 ? r.suPrecio / it.precio : 1;
   if (!l.confirmado) {
