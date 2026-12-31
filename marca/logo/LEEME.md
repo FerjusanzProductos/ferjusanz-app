@@ -9,6 +9,7 @@
 | `logo-principal-fondo-oscuro` | Sobre fondo negro u oscuro: camión, fachada, vídeos |
 | `logo-principal-una-tinta` | Todo en negro: impresión en blanco y negro, sellos, grabados |
 | `perfil-whatsapp-google.png` | Foto de perfil de WhatsApp Business y de la ficha de Google (fondo negro, 1080×1080) |
+| `perfil-redes.png` | Foto de perfil de TikTok e Instagram (31/12/2026; nombre más grande, se lee en pequeño). Se hace con `redes/perfil/hacer.mjs` |
 | `etiqueta` | Tarjetas de visita, cabecera de la tarifa, presupuestos, letrero, portada del catálogo, Navidad. **No** para facturas en blanco y negro (pierde el dorado) |
 
 Cada logo viene en tres formatos:
