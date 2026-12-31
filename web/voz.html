@@ -8,11 +8,11 @@ button{min-height:60px;width:100%;border:0;border-radius:12px;font:700 19px syst
 <h1>🎙️ Poner la voz</h1><p id="info" role="status">¿Qué vídeo quiere locutar?</p>
 <video id="v" playsinline muted preload="auto" hidden></video>
 <div id="frase" hidden></div><p id="luego" hidden></p>
-<button class="si" data-v="uvas">🍇 Uvas (19 segundos)</button><button data-v="ano">🎆 Feliz Año (55 segundos)</button>
+<button class="si" data-v="uvas">🍇 Uvas (21 segundos)</button><button data-v="ano">🎆 Feliz Año (55 segundos)</button>
 <button class="si" id="grabar" hidden>⏺ Empezar a grabar</button><button id="parar" hidden>⏹ Parar y repetir</button>
 <button id="oir" hidden>▶ Escuchar cómo queda</button><button class="si" id="enviar" hidden>✅ Me gusta, enviar</button><button id="otra" hidden>🔁 Repetir</button><button id="cambiar" hidden>← Elegir otro vídeo</button>
 </main><script>
-const V={uvas:{src:'/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-v3.mp4',f:[[0,'¿Listos para las doce?'],[2.6,'Las uvas, ya preparadas.'],[5.8,'Gracias por este año juntos.'],[7.9,'Y ahora… a por las doce.'],[10,'🤫 Callado: suenan las campanadas'],[15,'Feliz Año 2027, de parte de toda la familia Ferjusanz.']]},
+const V={uvas:{src:'/fotos/2026/12/voz-base-uvas-21s.mp4',f:[[0,'¿Listos para las doce?'],[2.6,'Las uvas, ya preparadas.'],[5.8,'Gracias por este año juntos.'],[7.9,'Y ahora… a por las doce.'],[10,'🤫 Callado: suenan las campanadas'],[15,'Feliz Año 2027, de parte de toda la familia Ferjusanz.']]},
 ano:{src:'/fotos/2026/12/feliz-ano-2027-video-v5.mp4',f:[[0,'Bueno… ¿y ahora qué?'],[4.8,'Llega enero, y todo el mundo con sus propósitos.'],[8.9,'Que si este año, más fruta.'],[13.5,'Que si más verdura… pero esta vez, de verdad.'],[19.5,'Y eso dura… tres días.'],[23.1,'Luego caen unos huevos con patatas… y un buen plato de cuchara.'],[28,'Nuestro propósito es más sencillo:'],[32,'seguir a vuestro lado, como siempre.'],[38,'Gracias por este año. De corazón.'],[41,'Y ahora, a disfrutar… que os lo habéis ganado.'],[45,'De parte de toda la familia Ferjusanz… ¡feliz Año 2027!']]}};
 const $=i=>document.getElementById(i),v=$('v'),elegir=[...document.querySelectorAll('[data-v]')],bot=['grabar','parar','oir','enviar','otra','cambiar'];
 let cual,rec,mic,trozos,voz,audio,desfase=0,vale;
