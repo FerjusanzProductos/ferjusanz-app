@@ -3,6 +3,7 @@ import ARCHIVOS from "./archivos.generado.js";
 import REDIRECCIONES from "./redirecciones.json";
 import OFERTAS_PRIVADA from "./ofertas-privada.generado.html";
 import AHORRO from "./ahorro.generado.html";
+import VOZ from "./voz.html";
 import { pagina as recordatorio, ics as recordatorioIcs, datos as recordatorioDatos } from "./recordatorio.js";
 
 // La copia de pruebas (*.workers.dev) no la guarda Google; en el dominio sí (desde el 23/11/2026).
@@ -75,6 +76,7 @@ export default {
     if (/^\/ahorro(\/|$)/.test(ruta)) return /^\/ahorro\/[0-9a-f]{32}\/?$/.test(ruta)
       ? new Response(AHORRO, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow, noarchive", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000" } })
       : Response.redirect(url.origin + "/calcular-tarifa/", 302);
+    if (ruta.startsWith("/voz/")) return ponerVoz(request, url, env, ruta);
     // Fotos nuevas (novedades y artículos): en el almacén KV, no dentro del Worker.
     if (ruta.startsWith("/fotos/")) {
       const foto = await env.FOTOS.get(ruta.slice(1), { type: "arrayBuffer", cacheTtl: 86400 });
@@ -252,6 +254,21 @@ async function enviarSoloAudio(request, url, env) {
     console.log("solo audio fallo", String(e));
     return volver("audio-error=envio");
   }
+}
+
+// Tito pone su voz a los vídeos desde Chrome (31/12/2026). Enlace privado: la clave está en el KV «voz-clave». La grabación queda 30 días en el KV «voz/…», que no se sirve.
+async function ponerVoz(request, url, env, ruta) {
+  const clave = await env.FOTOS.get("voz-clave");
+  if (!clave || ruta.replace(/\/$/, "") !== "/voz/" + clave) return new Response("No encontrado", { status: 404 });
+  if (request.method === "POST") {
+    const v = url.searchParams.get("v"), d = Number(url.searchParams.get("d")) || 0, tipo = (request.headers.get("content-type") || "").split(";")[0];
+    if (!["uvas", "ano"].includes(v) || !EXT[tipo] || Number(request.headers.get("content-length")) > 10485760) return new Response("No vale", { status: 400 });
+    const audio = await request.arrayBuffer();
+    if (!audio.byteLength || audio.byteLength > 10485760) return new Response("No vale", { status: 400 });
+    await env.FOTOS.put(`voz/${v}-${Date.now()}-${Math.round(d)}.${EXT[tipo]}`, audio, { expirationTtl: 2592000 });
+    return new Response("ok");
+  }
+  return new Response(VOZ, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow, noarchive", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000", "permissions-policy": "camera=(), microphone=(self), geolocation=()" } });
 }
 
 // Audio del posible cliente («cuéntenoslo en un audio»): a la carpeta privada primer-pedido-audios (la clave pública solo puede añadir).

@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Poner la voz</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0b1f12;color:#fff;font:18px/1.4 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:22px;margin:0}p{margin:0}video{display:block;margin:auto;height:44vh;max-width:100%;background:#000;border-radius:10px}
+button{min-height:60px;width:100%;border:0;border-radius:12px;font:700 19px system-ui;background:#fff;color:#14532d}.si{background:#22c55e;color:#052e13}button:focus-visible{outline:4px solid #facc15}button:disabled{opacity:.6}
+#frase{background:#facc15;color:#14331f;font-weight:700;font-size:25px;line-height:1.3;padding:14px;border-radius:12px;min-height:94px}#luego{color:#cfe8d6;min-height:25px}#info{font-weight:600}
+</style></head><body><main>
+<h1>🎙️ Poner la voz</h1><p id="info" role="status">¿Qué vídeo quiere locutar?</p>
+<video id="v" playsinline muted preload="auto" hidden></video>
+<div id="frase" hidden></div><p id="luego" hidden></p>
+<button class="si" data-v="uvas">🍇 Uvas (19 segundos)</button><button data-v="ano">🎆 Feliz Año (55 segundos)</button>
+<button class="si" id="grabar" hidden>⏺ Empezar a grabar</button><button id="parar" hidden>⏹ Parar y repetir</button>
+<button id="oir" hidden>▶ Escuchar cómo queda</button><button class="si" id="enviar" hidden>✅ Me gusta, enviar</button><button id="otra" hidden>🔁 Repetir</button><button id="cambiar" hidden>← Elegir otro vídeo</button>
+</main><script>
+const V={uvas:{src:'/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-v3.mp4',f:[[0,'¿Listos para las doce?'],[2.6,'Las uvas, ya preparadas.'],[5.8,'Gracias por este año juntos.'],[7.9,'Y ahora… a por las doce.'],[10,'🤫 Callado: suenan las campanadas'],[15,'Feliz Año 2027, de parte de toda la familia Ferjusanz.']]},
+ano:{src:'/fotos/2026/12/feliz-ano-2027-video-v5.mp4',f:[[0,'Bueno… ¿y ahora qué?'],[4.8,'Llega enero, y todo el mundo con sus propósitos.'],[8.9,'Que si este año, más fruta.'],[13.5,'Que si más verdura… pero esta vez, de verdad.'],[19.5,'Y eso dura… tres días.'],[23.1,'Luego caen unos huevos con patatas… y un buen plato de cuchara.'],[28,'Nuestro propósito es más sencillo:'],[32,'seguir a vuestro lado, como siempre.'],[38,'Gracias por este año. De corazón.'],[41,'Y ahora, a disfrutar… que os lo habéis ganado.'],[45,'De parte de toda la familia Ferjusanz… ¡feliz Año 2027!']]}};
+const $=i=>document.getElementById(i),v=$('v'),elegir=[...document.querySelectorAll('[data-v]')],bot=['grabar','parar','oir','enviar','otra','cambiar'];
+let cual,rec,mic,trozos,voz,audio,desfase=0,vale;
+const ver=(...x)=>bot.forEach(b=>$(b).hidden=!x.includes(b)),di=t=>$('info').textContent=t;
+const pinta=()=>{const f=V[cual].f,t=v.currentTime;let i=f.findLastIndex(x=>x[0]<=t+.05);if(i<0)i=0;$('frase').textContent=f[i][1];$('luego').textContent=f[i+1]?'Luego: '+f[i+1][1]:'Última frase'};
+const soltar=()=>{mic&&mic.getTracks().forEach(t=>t.stop());mic=null};
+const callar=()=>{if(audio){audio.pause();audio=null}v.pause()};
+function listo(){callar();v.muted=true;v.currentTime=0;pinta();ver('grabar','cambiar');di('El vídeo va solo. Lea en alto la frase amarilla cuando cambie.')}
+elegir.forEach(b=>b.onclick=()=>{cual=b.dataset.v;elegir.forEach(x=>x.hidden=true);v.src=V[cual].src;['v','frase','luego'].forEach(x=>$(x).hidden=false);listo()});
+$('cambiar').onclick=()=>{callar();ver();['v','frase','luego'].forEach(x=>$(x).hidden=true);elegir.forEach(x=>x.hidden=false);di('¿Qué vídeo quiere locutar?')};
+v.ontimeupdate=()=>cual&&pinta();
+$('grabar').onclick=async()=>{ver();
+  if(!window.MediaRecorder||!navigator.mediaDevices){di('Este navegador no deja grabar. Abra el enlace en Chrome.');ver('cambiar');return}
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){di('Falta el permiso del micrófono: toque el candado, arriba, › Permisos › Micrófono › Permitir.');ver('grabar','cambiar');return}
+  try{for(const k of [3,2,1]){di('Prepárese… '+k);await new Promise(r=>setTimeout(r,1000))}
+    trozos=[];vale=true;rec=new MediaRecorder(mic,{audioBitsPerSecond:128000});rec.ondataavailable=e=>e.data.size&&trozos.push(e.data);
+    rec.onstop=()=>{soltar();if(!vale)return listo();voz=new Blob(trozos,{type:rec.mimeType||'audio/webm'});v.currentTime=0;di('Grabado. Escúchelo y, si le gusta, envíelo.');ver('oir','enviar','otra')};
+    let t0;rec.onstart=()=>{t0=performance.now();v.play().catch(()=>{vale=false;rec.stop()})};v.addEventListener('playing',()=>{desfase=Math.round(performance.now()-t0)},{once:true});
+    v.muted=true;v.currentTime=0;di('🔴 Grabando');ver('parar');rec.start()}catch(e){soltar();di('No se pudo grabar. Pruebe otra vez.');ver('grabar','cambiar')}};
+v.onended=()=>{if(rec&&rec.state==='recording')setTimeout(()=>rec.state==='recording'&&rec.stop(),400)};
+$('parar').onclick=()=>{vale=false;rec.stop()};
+$('oir').onclick=()=>{callar();audio=new Audio(URL.createObjectURL(voz));v.muted=false;v.volume=.25;v.currentTime=0;audio.currentTime=desfase/1000;v.play();audio.play()};
+$('otra').onclick=listo;
+$('enviar').onclick=async()=>{callar();$('enviar').disabled=true;di('Enviando…');
+  try{const r=await fetch(location.pathname+'?v='+cual+'&d='+desfase,{method:'POST',headers:{'content-type':voz.type},body:voz});if(!r.ok)throw 0;di('✅ Enviado. Vuelva a Claude y escriba «ya está».');ver('cambiar')}
+  catch(e){di('No se ha enviado. Compruebe la conexión y pulse otra vez «Enviar».')}finally{$('enviar').disabled=false}};
+</script></body></html>

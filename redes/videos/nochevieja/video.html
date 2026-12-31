@@ -56,15 +56,15 @@ if(q.has('ano')){
   // Guion de escenas: [segundo en que entra (pulso de «Celebration», librosa), título (null = sigue el anterior), qué se ve]. El árbol, en 44,51.
   const N='/web/fotos/2026/',web=(f,z=1)=>[N+f,.5,.5,z],FIN=44.51; // [foto, x, y, acercamiento, cuánto se mueve en x, en y]
   const E=[
-    [0,['Se va un año','de mucho trabajo'],[M+'almacen2.jpg',.04,0,1,.42]],[2.79,null,'i'],
-    [4.78,['Una familia,','tres generaciones'],'p',1212],
-    [8.92,['Más de 60 años','en el oficio'],[M+'mandarinas.jpg',.1,0,1.18]],[10.01,null,web('12/novedad-2026-12-06-manzana-reineta-verde.jpg',1.3)],[11.54,null,web('11/novedad-2026-11-17-naranja-zumo-v2.jpg')],[12.52,null,web('12/novedad-2026-12-29-arandanos-a-granel-y-en-tarrina.jpg')],
-    [13.51,['Eligiendo el género','cada día'],web('12/novedad-2026-12-30-alcachofa-de-benicarlo.jpg')],[15.05,null,web('11/novedad-2026-11-26-tomate-en-rama.jpg')],[16.53,null,web('11/novedad-2026-11-17-calabacin-v2.jpg')],[18.04,null,web('11/novedad-2026-11-17-coliflor-v2.jpg')],
-    [19.53,['Para que en su mesa','no falte de nada'],[M+'champi2.jpg',.5,.5,1]],[21.55,null,web('12/novedad-2026-12-11-setas-shiitake.jpg')],[23.06,null,web('11/huevos-ferjusanz.jpg')],[25.02,null,web('12/novedad-2026-12-29-patata-agria-en-saco-de-arpillera.jpg')],[26.53,null,web('11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg',1.15)],
-    [28.03,['Mientras Madrid dormía,','nosotros trabajábamos'],'n'],[30.05,null,[M+'noche.jpg',.35,.5,1.05,.2]],
-    [32.04,['Y por la mañana,','en su puerta'],[M+'furgo.jpg',.5,.2,1]],[33.53,null,'j'],[35.04,null,[N+'11/novedad-2026-11-26-nuestro-camion-refrigerado.jpg',0,.5,1]],[36.55,null,[N+'11/novedad-2026-11-26-listo-para-cargar.jpg',.12,.5,1]],
-    [38.03,['Gracias por','confiar en nosotros'],[N+'11/novedad-2026-11-29-repartiendo-en-segovia.jpg',.5,.75,1]],
-    [41.03,['Con ganas de seguir','creciendo a su lado'],[M+'tropical2.jpg',.5,1,1,0,-1]],
+    [0,['Bueno…','¿y ahora qué?'],[M+'almacen2.jpg',.04,0,1,.42]],[2.79,null,'i'],
+    [4.78,['Todo el mundo','con sus propósitos'],'p',1212],
+    [8.92,['«Este año,','más fruta»'],[M+'mandarinas.jpg',.1,0,1.18]],[10.01,null,web('12/novedad-2026-12-06-manzana-reineta-verde.jpg',1.3)],[11.54,null,web('11/novedad-2026-11-17-naranja-zumo-v2.jpg')],[12.52,null,web('12/novedad-2026-12-29-arandanos-a-granel-y-en-tarrina.jpg')],
+    [13.51,['«Y más verdura,','de verdad»'],web('12/novedad-2026-12-30-alcachofa-de-benicarlo.jpg')],[15.05,null,web('11/novedad-2026-11-26-tomate-en-rama.jpg')],[16.53,null,web('11/novedad-2026-11-17-calabacin-v2.jpg')],[18.04,null,web('11/novedad-2026-11-17-coliflor-v2.jpg')],
+    [19.53,['Y eso dura…','tres días'],[M+'champi2.jpg',.5,.5,1]],[21.55,null,web('12/novedad-2026-12-11-setas-shiitake.jpg')],[23.06,['Luego, unos huevos','con patatas'],web('11/huevos-ferjusanz.jpg')],[25.02,null,web('12/novedad-2026-12-29-patata-agria-en-saco-de-arpillera.jpg')],[26.53,['Y un buen plato','de cuchara'],web('11/novedad-2026-11-21-alubia-blanca-y-alubia-pinta.jpg',1.15)],
+    [28.03,['Nuestro propósito','es más sencillo'],'n'],[30.05,null,[M+'noche.jpg',.35,.5,1.05,.2]],
+    [32.04,['Seguir a','vuestro lado'],[M+'furgo.jpg',.5,.2,1]],[33.53,null,'j'],[35.04,null,[N+'11/novedad-2026-11-26-nuestro-camion-refrigerado.jpg',0,.5,1]],[36.55,null,[N+'11/novedad-2026-11-26-listo-para-cargar.jpg',.12,.5,1]],
+    [38.03,['Gracias por','este año'],[N+'11/novedad-2026-11-29-repartiendo-en-segovia.jpg',.5,.75,1]],
+    [41.03,['Y ahora,','a disfrutar'],[M+'tropical2.jpg',.5,1,1,0,-1]],
   ];
   prepara=async(_,__,nR,m)=>{I={r:[]};await clips(m);I.logo=await carga('/marca/logo/logo-principal-fondo-oscuro.png');
     for(const[,,q]of E)if(typeof q!='string')I[q[0]]??=await carga(q[0]);for(let i=1;i<=nR;i++)I.r.push(await carga(M+'r'+String(i).padStart(3,'0')+'.jpg'));
