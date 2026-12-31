@@ -32,7 +32,7 @@ $('grabar').onclick=async()=>{ver();
     rec.onstop=()=>{soltar();if(!vale)return listo();voz=new Blob(trozos,{type:rec.mimeType||'audio/webm'});v.currentTime=0;di('Grabado. Escúchelo y, si le gusta, envíelo.');ver('oir','enviar','otra')};
     let t0;rec.onstart=()=>{t0=performance.now();v.play().catch(()=>{vale=false;rec.stop()})};v.addEventListener('playing',()=>{desfase=Math.round(performance.now()-t0)},{once:true});
     v.muted=true;v.currentTime=0;di('🔴 Grabando');ver('parar');rec.start()}catch(e){soltar();di('No se pudo grabar. Pruebe otra vez.');ver('grabar','cambiar')}};
-v.onended=()=>{if(rec&&rec.state==='recording')setTimeout(()=>rec.state==='recording'&&rec.stop(),400)};
+v.onended=()=>{if(rec&&rec.state==='recording')setTimeout(()=>rec.state==='recording'&&rec.stop(),3000)};
 $('parar').onclick=()=>{vale=false;rec.stop()};
 $('oir').onclick=()=>{callar();audio=new Audio(URL.createObjectURL(voz));v.muted=false;v.volume=.25;v.currentTime=0;audio.currentTime=desfase/1000;v.play();audio.play()};
 $('otra').onclick=listo;

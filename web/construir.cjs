@@ -459,7 +459,7 @@ const sitemap = [];
 const felicitacion = () => new Date().toISOString().slice(0, 10) > '2027-01-06' ? '' : `
 <section class="guia-portada" aria-label="Felicitación de Año Nuevo">
   <div class="envoltura guia-portada-in navidad-in">
-    <video class="navidad-video" style="aspect-ratio:9/16" src="/fotos/2026/12/feliz-ano-2027-video-v5.mp4" poster="/fotos/2026/12/feliz-ano-2027-video-v5.jpg" controls muted playsinline preload="none" width="720" height="1280" aria-label="Vídeo: patatas, frutas, verduras, setas, huevos y legumbres, los camiones de Ferjusanz y un árbol hecho con el género"></video>
+    <video class="navidad-video" style="aspect-ratio:9/16" src="/fotos/2026/12/feliz-ano-2027-video-voz.mp4" poster="/fotos/2026/12/feliz-ano-2027-video-voz.jpg" controls muted playsinline preload="none" width="720" height="1280" aria-label="Vídeo: patatas, frutas, verduras, setas, huevos y legumbres, los camiones de Ferjusanz y un árbol hecho con el género"></video>
     <div class="guia-portada-info"><strong>Feliz Año 2027</strong><span>Gracias por este año. Y ahora, a disfrutar. De parte de toda la familia Ferjusanz.</span><a class="enlace" href="/videos/feliz-ano-2027/">Ver la felicitación ${I.flecha}</a></div>
   </div>
   <script>(function(){var v=document.querySelector('.navidad-video');if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();v.play().catch(function(){})}},{threshold:.5});o.observe(v)})()</script>
@@ -941,16 +941,16 @@ const VIDEOS = [{
   en: { '/blog/patata-para-freir-por-dentro-hosteleria/': '<h2>Qué tiene que verse al partir una patata de freír</h2>', '/blog/patata-agria-usos-freir/': '<h2>Cómo es la patata Agria</h2>', '/distribucion-y-venta-de-patatas-en-madrid/': '<h2>Patata pelada y cortada para hostelería</h2>' },
   nota: '¿Quiere precio de la patata agria?', mensaje: 'Hola, he visto el vídeo de la patata agria y quería precio.',
 }, {
-  ruta: '/videos/uvas-nochevieja/', archivo: '/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-v3', fecha: '2026-12-31T15:30:00+01:00', segundos: 19,
+  ruta: '/videos/uvas-nochevieja/', archivo: '/fotos/2026/12/novedad-2026-12-31-video-uvas-nochevieja-voz', fecha: '2026-12-31T15:30:00+01:00', segundos: 21,
   titulo: 'Uvas de Nochevieja: ¿listos para las doce?',
-  descripcion: 'Vídeo de 19 segundos: las uvas en tarrina y en bolsitas, la furgoneta de reparto y las doce campanadas.',
+  descripcion: 'Vídeo de 21 segundos: las uvas en tarrina y en bolsitas, la furgoneta de reparto y las doce campanadas.',
   html: `<h2>Qué se ve en el vídeo</h2>
 <ol><li>La uva blanca en tarrina y las bolsitas de fiesta.</li><li>Nuestra furgoneta, de reparto en Segovia.</li><li>Las doce uvas, una por campanada, y la felicitación de la familia.</li></ol>
 <p>Si organiza una cena de Nochevieja, en la guía de <a href="/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/">cuántas uvas pedir</a> tiene la cuenta por persona. Para los sacos, vea <a href="/blog/como-guardar-sacos-de-patatas-restaurante/">cómo guardarlos en un restaurante</a>.</p>`,
   en: { '/blog/uvas-nochevieja-restaurante-hotel-cuantas-pedir/': '<h2>Uva con pepitas o sin pepitas</h2>' },
   nota: '¿Quiere precio de fruta o patatas?', mensaje: 'Hola, he visto el vídeo de Nochevieja y quería precios.',
 }, {
-  ruta: '/videos/feliz-ano-2027/', archivo: '/fotos/2026/12/feliz-ano-2027-video-v5', fecha: '2026-12-31T15:30:00+01:00', segundos: 55,
+  ruta: '/videos/feliz-ano-2027/', archivo: '/fotos/2026/12/feliz-ano-2027-video-voz', fecha: '2026-12-31T15:30:00+01:00', segundos: 55,
   titulo: 'Feliz Año 2027 de parte de la familia Ferjusanz',
   descripcion: 'Vídeo de 55 segundos para desear un feliz 2027: patatas, frutas, verduras, setas, huevos y legumbres, el reparto y un árbol hecho con el género.',
   html: `<p>Somos una empresa familiar de Madrid, tercera generación y más de 60 años de oficio. Gracias a los restaurantes, hoteles, colegios, residencias y fruterías que cuentan con nosotros.</p>

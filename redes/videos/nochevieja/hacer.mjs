@@ -8,7 +8,7 @@ const AQUI = import.meta.dirname, RAIZ = path.join(AQUI, '../../..'), ANO = proc
 const ff = (...a) => ej('ffmpeg', ['-v', 'error', '-y', ...a], { cwd: S });
 // Pulsos medidos con librosa (158 a 204 de la canción): el golpe fuerte cae en el 36, al acabar las campanadas.
 const PULSOS = [65.5,65.9,66.32,66.73,67.15,67.55,67.96,68.38,68.8,69.22,69.61,70.03,70.45,70.84,71.29,71.73,72.12,72.52,72.93,73.35,73.77,74.16,74.58,75,75.42,75.84,76.23,76.65,77.07,77.48,77.88,78.32,78.74,79.16,79.55,79.97,80.39];
-const INI = PULSOS[0], beats = PULSOS.map(p => +(p - INI).toFixed(3)), DUR = ANO ? 54.5 : 18.8, FPS = 30, SALE = ANO ? 'Ferjusanz-Feliz-Ano-2027.mp4' : 'Ferjusanz-Nochevieja-2027.mp4';
+const INI = PULSOS[0], beats = PULSOS.map(p => +(p - INI).toFixed(3)), DUR = ANO ? 54.5 : 20.8, FPS = 30, SALE = ANO ? 'Ferjusanz-Feliz-Ano-2027.mp4' : 'Ferjusanz-Nochevieja-2027.mp4';
 const limpia = 'hqdn3d=2:1.5:4:4,scale=1080:1212:flags=lanczos,eq=brightness=.03:contrast=1.08:saturation=1.08,unsharp=5:5:.8,fps=30';
 // Las furgonetas (Drive, 31/12/2026): iveco.mp4 = VID-20261231-WA0044, iveco-calle.mp4 = WA0042. Sin caras y con las matrículas tapadas; a media velocidad, porque pasan muy rápido.
 const clip = (l, video, ini, dura, lento, y, tapa, color) => { const nota = 'crop=480:667:0:' + y; ff('-ss', ini, '-t', dura, '-i', video, '-filter_complex',
