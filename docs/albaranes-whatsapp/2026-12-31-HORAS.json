@@ -1,0 +1,68 @@
+{
+  "cliente": "HORAS",
+  "fecha": "2026-12-31",
+  "nota": "A Todas Horas. Entregado el 31/12/2026. Cantidades y precios puestos por Tito (pimiento rojo corregido por él de 3,30 a 3,45). Mezclum = Ensalada Gourmet (bolsa).",
+  "lineas": [
+    {
+      "codigo": "01",
+      "pedido": "2 sacos",
+      "cantidad": 50,
+      "unidad": "kg",
+      "precio": 0.7,
+      "precio_origen": "Tito",
+      "nombre": "Patata Agria",
+      "iva": 4,
+      "lote": null,
+      "importe": 35
+    },
+    {
+      "codigo": "21",
+      "pedido": "1 saco",
+      "cantidad": 25,
+      "unidad": "kg",
+      "precio": 0.78,
+      "precio_origen": "Tito",
+      "nombre": "Cebollas Gordas Calibre 2-3",
+      "iva": 4,
+      "lote": null,
+      "importe": 19.5
+    },
+    {
+      "codigo": "137",
+      "pedido": "2 bolsas",
+      "cantidad": 2,
+      "unidad": "bolsa",
+      "precio": 2.5,
+      "precio_origen": "Tito",
+      "nombre": "Ensalada Gourmet",
+      "iva": 4,
+      "lote": null,
+      "importe": 5
+    },
+    {
+      "codigo": "151",
+      "pedido": "1 caja",
+      "cantidad": 1,
+      "unidad": "kg",
+      "precio": 4.5,
+      "precio_origen": "Tito",
+      "nombre": "Pimiento de padrón",
+      "iva": 4,
+      "lote": null,
+      "importe": 4.5
+    },
+    {
+      "codigo": "111",
+      "pedido": "1 caja",
+      "cantidad": 7,
+      "unidad": "kg",
+      "precio": 3.45,
+      "precio_origen": "Tito",
+      "nombre": "Pimiento rojo extra",
+      "iva": 4,
+      "lote": null,
+      "importe": 24.15
+    }
+  ],
+  "total": 91.68
+}
