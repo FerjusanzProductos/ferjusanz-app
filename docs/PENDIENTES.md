@@ -142,7 +142,7 @@ Detalle en `web/LEEME.md`, `docs/PLAN_WEB.md` y `docs/LISTA_PARA_ENVIAR.md` (lis
 - 🟡 Dejar **EQUIPO-2 y el ordenador de Golden (192.168.1.30) siempre encendidos** (suspensión en «Nunca» en los dos, 22/11). Dejar (suspensión ya en «Nunca») y con la sesión de Windows abierta; Google Drive para ordenador abierto. Si quiere, quitar la sincronización del **Escritorio** (Drive › ⚙️ › Preferencias): ya no hace falta.
 - 🟡 Probar «**He olvidado la contraseña**» con su correo y avisar a Jorge Ruiz Onetti de que ya tiene usuario.
 - 🟡 Probar en la app naranja: **Modo reparto** (orden, venta en ruta y rebaja de clientes azules, albarán, cobro, firma, cómo cargar la furgoneta), **«🔗 Comprobar que ninguna factura se ha tocado»**, **«🧾 NIF e IVA»** y **anular una factura** (PRUEBA-2026-0002 o 0003).
-- 🟡 **Gálvez, factura 155350 (11/12/2026, 274,56 €)** (Tito). Falta la factura con los productos (solo mandaron la relación de pendientes), no está en Golden y Gálvez la da por pendiente de pago.
+- 🟡 **Gálvez, factura 155350 (11/12/2026, 274,56 €)** (Tito). La factura en papel la tiene Carmen (Tito, 31/12). Falta que esté en Golden (no salía en la copia hasta el 29/12) y pagarla: Gálvez la da por pendiente.
 - 🟡 **Facturas de proveedores: lo que queda por confirmar** (Tito). Confirmar formatos: Mango, Bote de garbanzos, Nabo, Cogollos de Tudela, Fresón 1ª; unidad de Arándano (513) y Frambuesa (310) → bandeja, Ensalada Campestre (137-P) → bolsa. Pasar ejemplos de otros formatos mal.
 - 🟡 Revisar en Golden la factura **P/20.453 (30/09/2026)** (IVA al 4,5 %).
 - 🟡 Crear una **clave de Anthropic aparte** (tope 5 $/mes) y ponerla como `ANTHROPIC_API_KEY` en Supabase › `ferjusanz-pruebas` (para Harvey y la ayuda en la naranja; nunca por el chat).
