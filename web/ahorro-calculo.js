@@ -23,7 +23,9 @@ function ahCantidad(l, it) {
   if (kilos > 0 && (n === 'kg' || c.kg)) {
     // Los kilos leídos aparte solo valen sin preguntar si el papel lo confirma: precio por kilo, o «caja 6 kg» × cajas = kilos.
     const igual = (a, b) => Math.abs(a - b) <= Math.max(0.03, Math.abs(b) * 0.01), dto = 1 - (l.dto || 0) / 100, w = /(\d+(?:[.,]\d+)?)\s*(?:kg|kgs|kilos?)\b/i.exec(l.texto || '');
-    const claro = peso > 0 ? !(l.kilos > 0) || igual(l.kilos, peso) : l.precio != null && l.importe != null && cant !== kilos && igual(kilos * l.precio * dto, l.importe) || (w && cant > 0 && igual(cant * w[1].replace(',', '.'), kilos));
+    // bruto y neto en la misma línea (la tara son unos gramos): manda el neto si es el que se cobra
+    const tara = l.kilos > peso && l.kilos <= peso * 1.25 && l.precio != null && l.importe != null && igual(peso * l.precio * dto, l.importe);
+    const claro = peso > 0 ? !(l.kilos > 0) || igual(l.kilos, peso) || tara : l.precio != null && l.importe != null && cant !== kilos && igual(kilos * l.precio * dto, l.importe) || (w && cant > 0 && igual(cant * w[1].replace(',', '.'), kilos));
     return { q: n === 'kg' ? kilos : kilos / c.kg, duda: claro ? '' : '¿Son ' + String(+kilos.toFixed(2)).replace('.', ',') + ' kg en total? En la factura no queda claro.' };
   }
   // Sin unidad en el papel (muchas facturas no la ponen): si a ese precio son kilos creíbles, se propone y se confirma con un toque.
