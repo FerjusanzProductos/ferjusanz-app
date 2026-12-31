@@ -47,7 +47,8 @@ const ahCerca = (a, b) => Math.abs(a - b) <= Math.max(0.05, Math.abs(b) * 0.01);
 // Lo que hay que quitar a cada línea para no inflar el ahorro: descuentos y abonos generales, y lo que la factura cobra de menos sobre lo leído.
 function ahAjuste(doc) {
   const ls = doc.lineas || [], s = f => ls.filter(f).reduce((a, l) => a + (ahBruto(l) || 0), 0), pos = s(l => ahBruto(l) > 0), neg = s(l => ahBruto(l) < 0 && !l.ref), todo = s(() => true);
-  const iva = !!doc.iva_incluido && !(doc.base > 0 && ahCerca(todo, doc.base)), b = iva ? doc.total : doc.base;   // si las líneas suman la base, no llevaban IVA
+  // si las líneas suman la base, no llevaban IVA; si suman el total y no la base, sí, diga lo que diga la lectura
+  const iva = doc.base > 0 && ahCerca(todo, doc.base) ? false : !!doc.iva_incluido || (doc.base > 0 && doc.total > doc.base && ahCerca(todo, doc.total)), b = iva ? doc.total : doc.base;
   let k = pos > 0 && neg < 0 && !(b > 0 && ahCerca(todo - neg, b)) ? Math.max(0, 1 + neg / pos) : 1;               // si sin el descuento ya cuadra, estaba aplicado
   const queda = todo - neg - (1 - k) * pos;
   if (b > 0 && queda > b && !ahCerca(queda, b) && b / queda > 0.7) k *= b / queda;                                    // menos de 0,7 es una mala lectura: la avisa ahDescuadre
@@ -70,6 +71,7 @@ function ahLinea(l, it, doc) {
     const manual = l.cantidadManual > 0 || l.importeManual > 0;
     r.motivo = !manual && !ahCuadra(l) ? 'En la factura, la cantidad por el precio no da el importe. Comprobad que esté bien leído.'
       : x > 2.5 || x < 0.4 ? 'La diferencia de precio es muy grande: puede ser otro formato u otro producto.'
+      : (doc.lineas || []).some(o => o !== l && o.ref && o.ref === l.ref && ahBruto(o) < 0 && ahLinea(o, it, { iva_incluido: doc.iva_incluido }).estado !== 'ok') ? 'Hay una devolución de este producto por confirmar. Confirmadla antes para no contar de más.'
       : c.duda || (l.seguro === false ? '¿Es el mismo producto?' : '');
     if (r.motivo) r.estado = 'duda';
   }

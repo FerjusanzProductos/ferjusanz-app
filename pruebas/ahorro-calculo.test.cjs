@@ -46,8 +46,9 @@ doc = { base: 90, lineas: [kg(50, 2)] }; cerca(ahLinea(doc.lineas[0], T, doc).pa
 doc = { lineas: [kg(50, 2), dto] }; cerca(ahLinea(doc.lineas[0], T, doc).pagado, 90);
 // Devolución de un producto: resta por los dos lados (10 kg − 5 kg)
 doc = { base: 10, lineas: [kg(10, 2), kg(-5, 2)] }; cerca(ahTotal(doc.lineas.map(x => ahLinea(x, T, doc)), 0).ahorro, 3);
+doc.lineas[1].seguro = false; assert.equal(ahLinea(doc.lineas[0], T, doc).estado, 'duda'); doc.lineas[1].confirmado = true; assert.equal(ahLinea(doc.lineas[0], T, doc).estado, 'ok');   // devolución sin confirmar: la compra tampoco suma
 // IVA mal marcado, en los dos sentidos
-doc = { iva_incluido: false, base: 100, total: 104, lineas: [kg(50, 2.08)] }; cerca(ahLinea(doc.lineas[0], T, doc).pagado, 100);
+doc = { iva_incluido: false, base: 100, total: 104, lineas: [kg(50, 2.08)] }; cerca(ahLinea(doc.lineas[0], T, doc).pagado, 100); assert.equal(ahDescuadre(doc), null); cerca(ahAjuste(doc).descuento, 0);
 doc = { iva_incluido: true, base: 100, total: 104, lineas: [kg(50, 2)] }; cerca(ahLinea(doc.lineas[0], T, doc).pagado, 100);
 // Kilos que contradicen la cantidad o de una sola caja: preguntar
 assert.equal(ahLinea(kg(10, 2, { kilos: 6 }), T, D).estado, 'duda');
