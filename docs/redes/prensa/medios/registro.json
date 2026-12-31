@@ -640,8 +640,8 @@
    "persona": "",
    "tema": "guía de comer y beber en Madrid",
    "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-23",
+   "seguimientos": 2,
+   "proximo": "2027-01-14",
    "pide": "",
    "notas": "Cambiaron de correo: escribir a redaccion-madrid@timeout.es (hilo del reenvío).",
    "enviados": [
@@ -653,6 +653,11 @@
      "fecha": "2026-12-09",
      "titulo": "Del mercado al cocido: la verdura, la patata y la legumbre que piden los restaurantes de Madrid en invierno",
      "archivo": "2026-12-09-time-out-madrid.md"
+    },
+    {
+     "fecha": "2026-12-31",
+     "titulo": "El tomate cherry de colores: el pequeño que llena las ensaladas de los restaurantes de Madrid",
+     "archivo": "2026-12-31-time-out-madrid.md"
     }
    ]
   },

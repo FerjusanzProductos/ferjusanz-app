@@ -44,7 +44,7 @@ Como cualquier tomate, el cherry pierde sabor con el frío. Lo ideal es guardarl
 
 ## Un básico de cocina
 
-En los restaurantes de Madrid, el cherry es un básico: está en la cámara casi todos los días y se usa en muchos platos de la carta. Para la cocina tiene otra ventaja: apenas deja desperdicio, porque se usa entero.
+En los restaurantes de Madrid, el cherry es un básico: está en la cocina casi todos los días y se usa en muchos platos de la carta. Para la cocina tiene otra ventaja: apenas deja desperdicio, porque se usa entero.
 
 «Todos los días, aunque no les compre, me voy fijando en la calidad, no solo en el precio: la calidad siempre manda», explica Fernando Sanz, de Ferjusanz. En un producto que se sirve crudo y casi entero, la calidad no se puede esconder.
 
