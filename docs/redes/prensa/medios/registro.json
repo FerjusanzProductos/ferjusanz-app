@@ -1,780 +1,782 @@
 {
- "leeme": "Registro de medios para artículos. Lo usa y actualiza la tarea «Artículos para medios» (ver MEDIOS_AUTOMATICO.md). Estados: publica, interesado, sin_respuesta, pausado, rebote, baja.",
- "medios": [
-  {
-   "medio": "Interempresas Horticultura (Horticultura Market)",
-   "email": "cjlillo@interempresas.net",
-   "hilo": "1a21bdc17043fdb8",
-   "persona": "Carlos Javier Lillo",
-   "tema": "producción, comercialización y distribución hortofrutícola",
-   "estado": "publica",
-   "seguimientos": 0,
-   "proximo": "2027-01-05",
-   "pide": "",
-   "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias. 21/12: «Perfecto, lo publicamos en estos días» (reparto a hostelería). 29/12: «Lo publicamos entre hoy y mañana» (el de la pitahaya).",
-   "enviados": [
+  "leeme": "Registro de medios para artículos. Lo usa y actualiza la tarea «Artículos para medios» (ver MEDIOS_AUTOMATICO.md). Estados: publica, interesado, sin_respuesta, pausado, rebote, baja.",
+  "medios": [
     {
-     "fecha": "2026-11-28",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (PUBLICADO)"
+      "medio": "Interempresas Horticultura (Horticultura Market)",
+      "email": "cjlillo@interempresas.net",
+      "hilo": "1a21bdc17043fdb8",
+      "persona": "Carlos Javier Lillo",
+      "tema": "producción, comercialización y distribución hortofrutícola",
+      "estado": "publica",
+      "seguimientos": 0,
+      "proximo": "2027-01-05",
+      "pide": "",
+      "notas": "27/11: «estaremos encantados de publicarle los artículos que nos envíe». 30/11: granada ya publicada, «seguimos en contacto». 04/12: «Muy interesante el artículo. Lo publicamos» (el de la cocina profesional). 07/12: le dimos las gracias y le pedimos el enlace cuando salga. 09/12: nos manda el enlace del de la cocina profesional (firmado por Ferjusanz, pero sin ficha final ni enlace a la web). 10/12: le dimos las gracias y le pedimos añadir la ficha con el enlace. 10/12: añadieron la ficha y el enlace al de la cocina profesional y publicaron el de la clementina (con firma y enlace). 11/12: le dimos las gracias. 21/12: «Perfecto, lo publicamos en estos días» (reparto a hostelería). 29/12: «Lo publicamos entre hoy y mañana» (el de la pitahaya).",
+      "enviados": [
+        {
+          "fecha": "2026-11-28",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (PUBLICADO)"
+        },
+        {
+          "fecha": "2026-12-03",
+          "titulo": "Lo que pide la cocina profesional al sector hortofrutícola, visto desde un puesto de Mercamadrid",
+          "archivo": "medios/2026-12-03-interempresas-horticultura.md",
+          "publicado": "2026-12-09",
+          "enlace": "https://www.horticulturamarket.com/articulos/671824-Lo-que-pide-cocina-profesional-al-sector-hortofruticola-visto-desde-puesto-Mercamadrid.html"
+        },
+        {
+          "fecha": "2026-12-10",
+          "titulo": "La clementina de diciembre: cómo llega la campaña de cítricos pequeños del campo a las cocinas",
+          "archivo": "medios/2026-12-10-interempresas-horticultura.md",
+          "publicado": "2026-12-10",
+          "enlace": "https://www.horticulturamarket.com/Articulos/672190-clementina-de-diciembre-como-llega-campana-de-citricos-pequenos-del-campo-a-cocinas.html"
+        },
+        {
+          "fecha": "2026-12-21",
+          "titulo": "Del pedido de la tarde a la cocina de la mañana: cómo se reparte la fruta y la verdura fresca a la hostelería",
+          "archivo": "2026-12-17-interempresas-horticultura.md"
+        },
+        {
+          "fecha": "2026-12-29",
+          "titulo": "La pitahaya amarilla en la cocina profesional: cómo se elige, cómo se guarda y para qué se pide",
+          "archivo": "2026-12-29-interempresas-horticultura.md",
+          "publicado": "2026-12-29",
+          "enlace": "https://interempresas.net/Distribucion-Hortofruticola/673690-pitahaya-amarilla-cocina-profesional-como-se-elige-como-se-guarda-para-que-se-pide.html"
+        }
+      ]
     },
     {
-     "fecha": "2026-12-03",
-     "titulo": "Lo que pide la cocina profesional al sector hortofrutícola, visto desde un puesto de Mercamadrid",
-     "archivo": "medios/2026-12-03-interempresas-horticultura.md",
-     "publicado": "2026-12-09",
-     "enlace": "https://www.horticulturamarket.com/articulos/671824-Lo-que-pide-cocina-profesional-al-sector-hortofruticola-visto-desde-puesto-Mercamadrid.html"
+      "medio": "Financial Food",
+      "email": "mgil@financialfood.es",
+      "hilo": "1a21c130b77fcbab",
+      "persona": "María Gil (directora)",
+      "tema": "distribución alimentaria y supermercados",
+      "estado": "publica",
+      "seguimientos": 0,
+      "proximo": "2027-01-05",
+      "pide": "",
+      "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
+      "enviados": [
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Siete claves para reducir las mermas en la sección de fruta y verdura",
+          "publicado": "2026-12-04",
+          "enlace": "https://financialfood.es/siete-claves-para-reducir-las-mermas-en-la-seccion-de-fruta-y-verdura-vistas-desde-mercamadrid/"
+        },
+        {
+          "fecha": "2026-12-03",
+          "titulo": "Del puesto de Mercamadrid al lineal: cómo se abastece la sección de frutas y verduras",
+          "archivo": "medios/2026-12-03-financial-food.md"
+        },
+        {
+          "fecha": "2026-12-10",
+          "titulo": "Cómo elegir el surtido de frutas y verduras de un supermercado de barrio",
+          "archivo": "medios/2026-12-10-financial-food.md"
+        },
+        {
+          "fecha": "2026-12-21",
+          "titulo": "Las frutas y verduras que ganan protagonismo en el lineal en invierno",
+          "archivo": "2026-12-17-financial-food.md"
+        },
+        {
+          "fecha": "2026-12-29",
+          "titulo": "La mandarina en el lineal de invierno: cómo exponerla para que se venda y no se convierta en merma",
+          "archivo": "2026-12-29-financial-food.md"
+        }
+      ]
     },
     {
-     "fecha": "2026-12-10",
-     "titulo": "La clementina de diciembre: cómo llega la campaña de cítricos pequeños del campo a las cocinas",
-     "archivo": "medios/2026-12-10-interempresas-horticultura.md",
-     "publicado": "2026-12-10",
-     "enlace": "https://www.horticulturamarket.com/Articulos/672190-clementina-de-diciembre-como-llega-campana-de-citricos-pequenos-del-campo-a-cocinas.html"
+      "medio": "Revista Mercados",
+      "email": "redaccion@revistamercados.com",
+      "hilo": "1a21a4279983e520",
+      "persona": "",
+      "tema": "hortofrutícola (entrevistas a empresas del sector)",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-04",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-04",
+          "titulo": "De las patatas, cebollas y ajos a más de 200 productos: tres generaciones vendiendo fruta y verdura",
+          "archivo": "medios/2026-12-04-revista-mercados.md"
+        },
+        {
+          "fecha": "2026-12-21",
+          "titulo": "La legumbre seca en invierno: alubia, garbanzo y lenteja, del almacén a la cocina",
+          "archivo": "2026-12-18-revista-mercados.md"
+        }
+      ]
     },
     {
-     "fecha": "2026-12-21",
-     "titulo": "Del pedido de la tarde a la cocina de la mañana: cómo se reparte la fruta y la verdura fresca a la hostelería",
-     "archivo": "2026-12-17-interempresas-horticultura.md"
+      "medio": "Mercamadrid (Comunicación)",
+      "email": "comunicacion@mercamadrid.es",
+      "hilo": "1a21a42f4e42cf23",
+      "persona": "",
+      "tema": "el mercado de Mercamadrid y sus mayoristas",
+      "estado": "baja",
+      "seguimientos": 1,
+      "proximo": "",
+      "pide": "",
+      "notas": "15/12/2026: Mercamadrid nos exige por escrito no usar su marca (no tenemos puesto en el mercado). NO escribirles nunca más.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-04",
+          "titulo": "La alcachofa vuelve a Mercamadrid: cómo elegirla y cómo la aprovechan las cocinas",
+          "archivo": "medios/2026-12-04-mercamadrid.md"
+        }
+      ]
     },
     {
-     "fecha": "2026-12-29",
-     "titulo": "La pitahaya amarilla en la cocina profesional: cómo se elige, cómo se guarda y para qué se pide",
-     "archivo": "2026-12-29-interempresas-horticultura.md"
+      "medio": "Valencia Fruits",
+      "email": "info@valenciafruits.com",
+      "hilo": "1a21a4323345ad03",
+      "persona": "",
+      "tema": "semanario hortofrutícola",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-04",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-04",
+          "titulo": "Naranja de zumo y naranja de mesa: qué pide la hostelería de Madrid a los cítricos",
+          "archivo": "medios/2026-12-04-valencia-fruits.md"
+        },
+        {
+          "fecha": "2026-12-21",
+          "titulo": "Fruta para colegios y residencias: por qué se piden calibres pequeños",
+          "archivo": "2026-12-18-valencia-fruits.md"
+        }
+      ]
+    },
+    {
+      "medio": "Hortoinfo",
+      "email": "contacto@hortoinfo.es",
+      "hilo": "1a21a4374d766cac",
+      "persona": "",
+      "tema": "hortalizas y frutas: producción, precios y empresas",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-04",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-04",
+          "titulo": "Tomate en invierno: qué piden las cocinas de Madrid entre el raf, el asurcado y el rosa",
+          "archivo": "medios/2026-12-04-hortoinfo.md"
+        },
+        {
+          "fecha": "2026-12-21",
+          "titulo": "La berenjena en invierno: qué mira la cocina profesional y cómo la aprovecha",
+          "archivo": "2026-12-18-hortoinfo.md"
+        }
+      ]
+    },
+    {
+      "medio": "Agroinformación",
+      "email": "redaccion@agroinformacion.com",
+      "hilo": "1a21a43d033a9066",
+      "persona": "",
+      "tema": "diario agroalimentario",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-04",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-04",
+          "titulo": "Las coles del invierno: repollo, berza, coliflor y brócoli, del mercado a la cazuela",
+          "archivo": "medios/2026-12-04-agroinformacion.md"
+        },
+        {
+          "fecha": "2026-12-21",
+          "titulo": "Patata pelada y cortada: cuándo le compensa a una cocina profesional",
+          "archivo": "2026-12-18-agroinformacion.md"
+        }
+      ]
+    },
+    {
+      "medio": "PotatoPro (español)",
+      "email": "news@potatopro.com",
+      "hilo": "1a21a45c09994549",
+      "persona": "",
+      "tema": "patata",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-05",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-04",
+          "titulo": "Partir la patata antes de comprarla: cómo se comprueba una partida en invierno",
+          "archivo": "medios/2026-12-04-potatopro.md"
+        },
+        {
+          "fecha": "2026-12-22",
+          "titulo": "La patata para freír: qué busca una cocina profesional en la agria y en otras variedades",
+          "archivo": "2026-12-22-potatopro.md"
+        }
+      ]
+    },
+    {
+      "medio": "Fruit Today",
+      "email": "carmencabra@fruittoday.com",
+      "hilo": "1a21a4726a5f8e53",
+      "persona": "Carmen Cabra",
+      "tema": "fruta y hortaliza (revista profesional)",
+      "estado": "pausado",
+      "seguimientos": 2,
+      "proximo": "",
+      "pide": "",
+      "notas": "28/12: PUBLICADO el del caqui, firmado por Ferjusanz con enlace a la web (con otra foto suya: la nuestra no tenía resolución). Sonia Cortes (soniacortes@fruittoday.com) avisa de que los artículos con enlace o firma son de pago y que este lo publican gratis por ser el primero; mandó su media kit. Tito le contestó ese día que no paga por publicar. Pausado: no enviar más salvo que Tito lo diga.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-11-28",
+          "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
+        },
+        {
+          "fecha": "2026-12-07",
+          "titulo": "Aguacate, mango y granadilla: la fruta tropical que sigue moviéndose en Mercamadrid en pleno invierno",
+          "archivo": "medios/2026-12-07-fruit-today.md"
+        },
+        {
+          "fecha": "2026-12-28",
+          "titulo": "El caqui en la cocina profesional: cómo elegirlo y cómo aprovecharlo en invierno",
+          "archivo": "2026-12-22-fruit-today.md",
+          "publicado": "2026-12-28",
+          "enlace": "https://fruittoday.com/el-caqui-una-fruta-de-invierno-para-la-cocina-profesional/"
+        }
+      ]
+    },
+    {
+      "medio": "Distribución y Consumo (Mercasa)",
+      "email": "contacto@mercasa.es",
+      "hilo": "1a21a478c12b7108",
+      "persona": "",
+      "tema": "red de Mercas y distribución alimentaria",
+      "estado": "pausado",
+      "seguimientos": 1,
+      "proximo": "",
+      "pide": "",
+      "notas": "15/12/2026: en pausa por el aviso de Mercamadrid sobre su marca (Mercasa es la red de las Mercas). No escribir salvo que Tito lo pida.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-07",
+          "titulo": "Puentes y festivos de diciembre: cómo se organiza la compra de fruta y verdura desde un mercado central",
+          "archivo": "medios/2026-12-07-distribucion-y-consumo.md"
+        }
+      ]
+    },
+    {
+      "medio": "Revista Alimentaria",
+      "email": "informacion@revistaalimentaria.es",
+      "hilo": "1a21a498aec4cf19",
+      "persona": "",
+      "tema": "alimentación e industria",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-11",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-07",
+          "titulo": "Setas y champiñón en invierno: cómo cuidar el producto más delicado entre el mercado y la cocina",
+          "archivo": "medios/2026-12-07-revista-alimentaria.md"
+        },
+        {
+          "fecha": "2026-12-28",
+          "titulo": "La recepción de fruta y verdura en la cocina: qué revisar cuando llega el pedido",
+          "archivo": "2026-12-22-revista-alimentaria.md"
+        }
+      ]
+    },
+    {
+      "medio": "Restauración News",
+      "email": "contacto@restauracionnews.com",
+      "hilo": "1a21a49cd900568b",
+      "persona": "",
+      "tema": "restauración organizada y hostelería",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-11",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-07",
+          "titulo": "La calabaza en la carta de invierno: cómo pedirla, guardarla y aprovecharla entera",
+          "archivo": "medios/2026-12-07-restauracion-news.md"
+        },
+        {
+          "fecha": "2026-12-28",
+          "titulo": "El escandallo de la verdura: cuánto se aprovecha de verdad de cada kilo",
+          "archivo": "2026-12-22-restauracion-news.md"
+        }
+      ]
+    },
+    {
+      "medio": "Hostelería Digital",
+      "email": "redaccion@hosteleriadigital.es",
+      "hilo": "1a21a4a1d9267c94",
+      "persona": "",
+      "tema": "hostelería (patronal nacional)",
+      "estado": "rebote",
+      "seguimientos": 0,
+      "proximo": "",
+      "pide": "",
+      "notas": "Rebotó el 26/11 (error permanente de su servidor): no escribir. El artículo del limón quedó sin enviar en medios/reserva-limon-hosteleria.md.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        }
+      ]
+    },
+    {
+      "medio": "Revista Horeca",
+      "email": "revistahoreca@stonne.es",
+      "hilo": "1a21a4a3549fdfa5",
+      "persona": "",
+      "tema": "hostelería",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-12",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-08",
+          "titulo": "Cebolla morada, chalota y cebolleta: las otras cebollas de la cocina profesional",
+          "archivo": "medios/2026-12-08-revista-horeca.md"
+        },
+        {
+          "fecha": "2026-12-29",
+          "titulo": "Aguacate verde o maduro: cómo pedirlo según el día en que se va a usar",
+          "archivo": "2026-12-29-revista-horeca.md"
+        }
+      ]
+    },
+    {
+      "medio": "Hostelería Madrid",
+      "email": "comunicacion@hosteleriamadrid.com",
+      "hilo": "1a21a4a456bdba23",
+      "persona": "Marga Míguez",
+      "tema": "hostelería de Madrid",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-12",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-07",
+          "titulo": "Pimiento verde, pimiento rojo y guindilla: lo que piden los bares de Madrid en invierno",
+          "archivo": "medios/2026-12-07-hosteleria-madrid.md"
+        },
+        {
+          "fecha": "2026-12-29",
+          "titulo": "La piña en la hostelería de Madrid: cómo elegirla, cortarla y sacarle partido en invierno",
+          "archivo": "2026-12-29-hosteleria-madrid.md"
+        }
+      ]
+    },
+    {
+      "medio": "Restauración Colectiva",
+      "email": "info@restauracioncolectiva.com",
+      "hilo": "1a21a4a5bc8252ee",
+      "persona": "",
+      "tema": "comedores escolares, residencias, hospitales y catering",
+      "estado": "pausado",
+      "seguimientos": 1,
+      "proximo": "",
+      "pide": "",
+      "notas": "07/12: solo publican artículos de empresas que colaboran con la revista, por ejemplo con una ficha en su directorio de empresas (200 € al año; entonces sí, firmados y con enlace). Lo decide Fernando. 08/12: les contestamos que lo valoramos. No mandar más artículos salvo que Fernando lo contrate. 08/12: Tito no quiere pagar el directorio («No me interesa»). Queda en pausa: no escribirles más.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-07",
+          "titulo": "Cerrar antes de Navidad y volver en enero: cómo organizar la fruta y la verdura del comedor en vacaciones",
+          "archivo": "medios/2026-12-07-restauracion-colectiva.md"
+        }
+      ]
+    },
+    {
+      "medio": "Club de Gourmets",
+      "email": "clubdegourmets@gourmets.net",
+      "hilo": "1a21a4acf26daed4",
+      "persona": "",
+      "tema": "gastronomía y producto",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-14",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-08",
+          "titulo": "Las primeras fresas del invierno: cómo reconocer una buena partida en diciembre",
+          "archivo": "medios/2026-12-08-club-de-gourmets.md"
+        },
+        {
+          "fecha": "2026-12-31",
+          "titulo": "El boletus: cómo reconocer una buena pieza y cómo tratarlo en cocina",
+          "archivo": "2026-12-31-club-de-gourmets.md"
+        }
+      ]
+    },
+    {
+      "medio": "Gastroeconomy",
+      "email": "info@gastroeconomy.com",
+      "hilo": "1a21a4ae3f3335e7",
+      "persona": "",
+      "tema": "economía y negocio de la gastronomía",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-14",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-08",
+          "titulo": "El postre de fruta del menú del día en invierno: cómo cuadrarlo con la temporada",
+          "archivo": "medios/2026-12-08-gastroeconomy.md"
+        },
+        {
+          "fecha": "2026-12-31",
+          "titulo": "La patata detrás de la tortilla del bar: por qué elegir bien la patata cambia el pincho y la cuenta",
+          "archivo": "2026-12-31-gastroeconomy.md"
+        }
+      ]
+    },
+    {
+      "medio": "Directo al Paladar",
+      "email": "editores@directoalpaladar.com",
+      "hilo": "1a21a4b0c8492ac8",
+      "persona": "",
+      "tema": "cocina para el gran público",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-14",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-08",
+          "titulo": "Pera conferencia: cómo saber cuándo está en su punto y cómo guardarla en casa",
+          "archivo": "medios/2026-12-08-directo-al-paladar.md"
+        },
+        {
+          "fecha": "2026-12-31",
+          "titulo": "La papaya: cómo saber si está madura y cómo comerla en casa",
+          "archivo": "2026-12-31-directo-al-paladar.md"
+        }
+      ]
+    },
+    {
+      "medio": "Gastroactitud",
+      "email": "info@gastroactitud.com",
+      "hilo": "1a21a4b3dd0587c5",
+      "persona": "",
+      "tema": "crítica gastronómica",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-14",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-09",
+          "titulo": "Melón en diciembre: lo que una carta cuenta cuando sirve fruta fuera de temporada",
+          "archivo": "2026-12-09-gastroactitud.md"
+        },
+        {
+          "fecha": "2026-12-31",
+          "titulo": "La manzana Golden: la más corriente y, bien tratada, una de las más versátiles",
+          "archivo": "2026-12-31-gastroactitud.md"
+        }
+      ]
+    },
+    {
+      "medio": "Gastronomía & Cía",
+      "email": "info@gastronomiaycia.com",
+      "hilo": "1a21a4c059f9c1df",
+      "persona": "",
+      "tema": "alimentación, producto y cocina",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-14",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-09",
+          "titulo": "El limón en hostelería: el producto que más se usa y menos se mira",
+          "archivo": "2026-12-09-gastronomia-y-cia.md"
+        },
+        {
+          "fecha": "2026-12-31",
+          "titulo": "El calabacín de invierno: cómo elegirlo, guardarlo y aprovecharlo en cocina",
+          "archivo": "2026-12-31-gastronomia-y-cia.md"
+        }
+      ]
+    },
+    {
+      "medio": "7 Caníbales",
+      "email": "info@7canibales.com",
+      "hilo": "1a21a4c1cc03c7ee",
+      "persona": "",
+      "tema": "revista gastronómica digital",
+      "estado": "pausado",
+      "seguimientos": 1,
+      "proximo": "",
+      "pide": "",
+      "notas": "09/12: contesta Esperanza Peláez (directora, epelaez@vocento.com), con copia a Alba Gimeno (comercial, alba@grupgsr.com): solo publican contenido patrocinado, de pago. En pausa; lo decide Fernando. 10/12: Tito autoriza pedir precio; se pidieron tarifas a Alba (hilo 1a25bf928e1cc309). Pagar lo decide Fernando cuando lleguen. 15/12: Alba Gimeno (agimeno@vocento.com) manda el media kit: artículo patrocinado 1.300 € + IVA (noticias o comer y beber), recetas 1.150 € + IVA, reportaje 2.500 € + IVA; lo redactan ellos, con enlace a la web y difusión en sus redes. Propone también Madrid Fusión 2027 (1-3 feb, IFEMA) y una llamada. No contestado: lo decide Fernando.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-09",
+          "titulo": "El huevo en la cocina: cómo saber si es fresco y cómo guardarlo para que dure",
+          "archivo": "2026-12-09-7-canibales.md"
+        }
+      ]
+    },
+    {
+      "medio": "Time Out Madrid",
+      "email": "redaccion-madrid@timeout.es",
+      "hilo": "1a21a4c715f95b5e",
+      "persona": "",
+      "tema": "guía de comer y beber en Madrid",
+      "estado": "sin_respuesta",
+      "seguimientos": 2,
+      "proximo": "2027-01-14",
+      "pide": "",
+      "notas": "Cambiaron de correo: escribir a redaccion-madrid@timeout.es (hilo del reenvío).",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-09",
+          "titulo": "Del mercado al cocido: la verdura, la patata y la legumbre que piden los restaurantes de Madrid en invierno",
+          "archivo": "2026-12-09-time-out-madrid.md"
+        },
+        {
+          "fecha": "2026-12-31",
+          "titulo": "El tomate cherry de colores: el pequeño que llena las ensaladas de los restaurantes de Madrid",
+          "archivo": "2026-12-31-time-out-madrid.md"
+        }
+      ]
+    },
+    {
+      "medio": "Concha Crespo (periodista)",
+      "email": "contacto@conchacrespo.com",
+      "hilo": "1a21a4c3bddba7af",
+      "persona": "Concha Crespo",
+      "tema": "periodismo gastronómico (freelance)",
+      "estado": "sin_respuesta",
+      "seguimientos": 1,
+      "proximo": "2026-12-24",
+      "pide": "",
+      "notas": "",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        },
+        {
+          "fecha": "2026-12-10",
+          "titulo": "La manzana reineta: la manzana de cocina del invierno",
+          "archivo": "medios/2026-12-10-concha-crespo.md"
+        }
+      ]
+    },
+    {
+      "medio": "Sobremesa",
+      "email": "redaccion@sobremesa.es",
+      "hilo": "1a21a4aad2acabb6",
+      "persona": "",
+      "tema": "vino y gastronomía",
+      "estado": "rebote",
+      "seguimientos": 0,
+      "proximo": "",
+      "pide": "",
+      "notas": "Rebotó el 26/11: no escribir.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        }
+      ]
+    },
+    {
+      "medio": "Interempresas (general)",
+      "email": "redaccion@interempresas.net",
+      "hilo": "1a21a44d89749a27",
+      "persona": "",
+      "tema": "portal B2B",
+      "estado": "pausado",
+      "seguimientos": 0,
+      "proximo": "",
+      "pide": "",
+      "notas": "Mismo grupo que Interempresas Horticultura, que ya publica: no escribir aparte.",
+      "enviados": [
+        {
+          "fecha": "2026-11-26",
+          "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
+        }
+      ]
+    },
+    {
+      "medio": "AgroNews Castilla y León",
+      "email": "redaccion@agronewscastillayleon.com",
+      "hilo": "1a23d8115b725bea",
+      "persona": "",
+      "tema": "agro de Castilla y León (patata y hortaliza)",
+      "estado": "sin_respuesta",
+      "seguimientos": 1,
+      "proximo": "2027-01-11",
+      "pide": "",
+      "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
+      "enviados": [
+        {
+          "fecha": "2026-12-04",
+          "titulo": "Oferta de artículos (patata y hortaliza, del campo a las cocinas de Madrid y Segovia)"
+        },
+        {
+          "fecha": "2026-12-28",
+          "titulo": "Fruta y verdura fresca en las cocinas de Segovia en pleno invierno: frío, carretera y producto",
+          "archivo": "2026-12-22-agronews.md"
+        }
+      ]
+    },
+    {
+      "medio": "Infoagro",
+      "email": "prensa@infoagro.com",
+      "hilo": "1a23d811e9f3a130",
+      "persona": "",
+      "tema": "agricultura técnica",
+      "estado": "sin_respuesta",
+      "seguimientos": 1,
+      "proximo": "2027-01-11",
+      "pide": "",
+      "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
+      "enviados": [
+        {
+          "fecha": "2026-12-04",
+          "titulo": "Oferta de artículos técnicos (calibres, comprobar la patata, productos de cada campaña)"
+        },
+        {
+          "fecha": "2026-12-28",
+          "titulo": "Cómo leer la etiqueta de una caja de fruta y verdura: origen, categoría, calibre y variedad",
+          "archivo": "2026-12-22-infoagro.md"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "medio": "Financial Food",
-   "email": "mgil@financialfood.es",
-   "hilo": "1a21c130b77fcbab",
-   "persona": "María Gil (directora)",
-   "tema": "distribución alimentaria y supermercados",
-   "estado": "publica",
-   "seguimientos": 0,
-   "proximo": "2027-01-05",
-   "pide": "",
-   "notas": "27/11 pide temas de supermercado: «Del puesto de Mercamadrid al lineal…», surtido, mermas, frutas de cada temporada. Le prometimos «Del puesto de Mercamadrid al lineal» después de las mermas. 04/12: publicado el de las mermas, firmado por Ferjusanz. Su política editorial NO permite enlazar a nuestra web (lo considera publicidad); ofrecen contacto con sus comerciales (lo decide Fernando). En los próximos correos a Financial Food no pedir el enlace, solo la firma. 07/12: le dimos las gracias.",
-   "enviados": [
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Siete claves para reducir las mermas en la sección de fruta y verdura",
-     "publicado": "2026-12-04",
-     "enlace": "https://financialfood.es/siete-claves-para-reducir-las-mermas-en-la-seccion-de-fruta-y-verdura-vistas-desde-mercamadrid/"
-    },
-    {
-     "fecha": "2026-12-03",
-     "titulo": "Del puesto de Mercamadrid al lineal: cómo se abastece la sección de frutas y verduras",
-     "archivo": "medios/2026-12-03-financial-food.md"
-    },
-    {
-     "fecha": "2026-12-10",
-     "titulo": "Cómo elegir el surtido de frutas y verduras de un supermercado de barrio",
-     "archivo": "medios/2026-12-10-financial-food.md"
-    },
-    {
-     "fecha": "2026-12-21",
-     "titulo": "Las frutas y verduras que ganan protagonismo en el lineal en invierno",
-     "archivo": "2026-12-17-financial-food.md"
-    },
-    {
-     "fecha": "2026-12-29",
-     "titulo": "La mandarina en el lineal de invierno: cómo exponerla para que se venda y no se convierta en merma",
-     "archivo": "2026-12-29-financial-food.md"
-    }
-   ]
-  },
-  {
-   "medio": "Revista Mercados",
-   "email": "redaccion@revistamercados.com",
-   "hilo": "1a21a4279983e520",
-   "persona": "",
-   "tema": "hortofrutícola (entrevistas a empresas del sector)",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-04",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-04",
-     "titulo": "De las patatas, cebollas y ajos a más de 200 productos: tres generaciones vendiendo fruta y verdura",
-     "archivo": "medios/2026-12-04-revista-mercados.md"
-    },
-    {
-     "fecha": "2026-12-21",
-     "titulo": "La legumbre seca en invierno: alubia, garbanzo y lenteja, del almacén a la cocina",
-     "archivo": "2026-12-18-revista-mercados.md"
-    }
-   ]
-  },
-  {
-   "medio": "Mercamadrid (Comunicación)",
-   "email": "comunicacion@mercamadrid.es",
-   "hilo": "1a21a42f4e42cf23",
-   "persona": "",
-   "tema": "el mercado de Mercamadrid y sus mayoristas",
-   "estado": "baja",
-   "seguimientos": 1,
-   "proximo": "",
-   "pide": "",
-   "notas": "15/12/2026: Mercamadrid nos exige por escrito no usar su marca (no tenemos puesto en el mercado). NO escribirles nunca más.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-04",
-     "titulo": "La alcachofa vuelve a Mercamadrid: cómo elegirla y cómo la aprovechan las cocinas",
-     "archivo": "medios/2026-12-04-mercamadrid.md"
-    }
-   ]
-  },
-  {
-   "medio": "Valencia Fruits",
-   "email": "info@valenciafruits.com",
-   "hilo": "1a21a4323345ad03",
-   "persona": "",
-   "tema": "semanario hortofrutícola",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-04",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-04",
-     "titulo": "Naranja de zumo y naranja de mesa: qué pide la hostelería de Madrid a los cítricos",
-     "archivo": "medios/2026-12-04-valencia-fruits.md"
-    },
-    {
-     "fecha": "2026-12-21",
-     "titulo": "Fruta para colegios y residencias: por qué se piden calibres pequeños",
-     "archivo": "2026-12-18-valencia-fruits.md"
-    }
-   ]
-  },
-  {
-   "medio": "Hortoinfo",
-   "email": "contacto@hortoinfo.es",
-   "hilo": "1a21a4374d766cac",
-   "persona": "",
-   "tema": "hortalizas y frutas: producción, precios y empresas",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-04",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-04",
-     "titulo": "Tomate en invierno: qué piden las cocinas de Madrid entre el raf, el asurcado y el rosa",
-     "archivo": "medios/2026-12-04-hortoinfo.md"
-    },
-    {
-     "fecha": "2026-12-21",
-     "titulo": "La berenjena en invierno: qué mira la cocina profesional y cómo la aprovecha",
-     "archivo": "2026-12-18-hortoinfo.md"
-    }
-   ]
-  },
-  {
-   "medio": "Agroinformación",
-   "email": "redaccion@agroinformacion.com",
-   "hilo": "1a21a43d033a9066",
-   "persona": "",
-   "tema": "diario agroalimentario",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-04",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-04",
-     "titulo": "Las coles del invierno: repollo, berza, coliflor y brócoli, del mercado a la cazuela",
-     "archivo": "medios/2026-12-04-agroinformacion.md"
-    },
-    {
-     "fecha": "2026-12-21",
-     "titulo": "Patata pelada y cortada: cuándo le compensa a una cocina profesional",
-     "archivo": "2026-12-18-agroinformacion.md"
-    }
-   ]
-  },
-  {
-   "medio": "PotatoPro (español)",
-   "email": "news@potatopro.com",
-   "hilo": "1a21a45c09994549",
-   "persona": "",
-   "tema": "patata",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-05",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-04",
-     "titulo": "Partir la patata antes de comprarla: cómo se comprueba una partida en invierno",
-     "archivo": "medios/2026-12-04-potatopro.md"
-    },
-    {
-     "fecha": "2026-12-22",
-     "titulo": "La patata para freír: qué busca una cocina profesional en la agria y en otras variedades",
-     "archivo": "2026-12-22-potatopro.md"
-    }
-   ]
-  },
-  {
-   "medio": "Fruit Today",
-   "email": "carmencabra@fruittoday.com",
-   "hilo": "1a21a4726a5f8e53",
-   "persona": "Carmen Cabra",
-   "tema": "fruta y hortaliza (revista profesional)",
-   "estado": "pausado",
-   "seguimientos": 2,
-   "proximo": "",
-   "pide": "",
-   "notas": "28/12: PUBLICADO el del caqui, firmado por Ferjusanz con enlace a la web (con otra foto suya: la nuestra no tenía resolución). Sonia Cortes (soniacortes@fruittoday.com) avisa de que los artículos con enlace o firma son de pago y que este lo publican gratis por ser el primero; mandó su media kit. Tito le contestó ese día que no paga por publicar. Pausado: no enviar más salvo que Tito lo diga.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-11-28",
-     "titulo": "Los 5 ejemplos (granada, errores nevera, madrugada Mercamadrid, patata, diciembre) el 27-28/11"
-    },
-    {
-     "fecha": "2026-12-07",
-     "titulo": "Aguacate, mango y granadilla: la fruta tropical que sigue moviéndose en Mercamadrid en pleno invierno",
-     "archivo": "medios/2026-12-07-fruit-today.md"
-    },
-    {
-     "fecha": "2026-12-28",
-     "titulo": "El caqui en la cocina profesional: cómo elegirlo y cómo aprovecharlo en invierno",
-     "archivo": "2026-12-22-fruit-today.md",
-     "publicado": "2026-12-28",
-     "enlace": "https://fruittoday.com/el-caqui-una-fruta-de-invierno-para-la-cocina-profesional/"
-    }
-   ]
-  },
-  {
-   "medio": "Distribución y Consumo (Mercasa)",
-   "email": "contacto@mercasa.es",
-   "hilo": "1a21a478c12b7108",
-   "persona": "",
-   "tema": "red de Mercas y distribución alimentaria",
-   "estado": "pausado",
-   "seguimientos": 1,
-   "proximo": "",
-   "pide": "",
-   "notas": "15/12/2026: en pausa por el aviso de Mercamadrid sobre su marca (Mercasa es la red de las Mercas). No escribir salvo que Tito lo pida.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-07",
-     "titulo": "Puentes y festivos de diciembre: cómo se organiza la compra de fruta y verdura desde un mercado central",
-     "archivo": "medios/2026-12-07-distribucion-y-consumo.md"
-    }
-   ]
-  },
-  {
-   "medio": "Revista Alimentaria",
-   "email": "informacion@revistaalimentaria.es",
-   "hilo": "1a21a498aec4cf19",
-   "persona": "",
-   "tema": "alimentación e industria",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-11",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-07",
-     "titulo": "Setas y champiñón en invierno: cómo cuidar el producto más delicado entre el mercado y la cocina",
-     "archivo": "medios/2026-12-07-revista-alimentaria.md"
-    },
-    {
-     "fecha": "2026-12-28",
-     "titulo": "La recepción de fruta y verdura en la cocina: qué revisar cuando llega el pedido",
-     "archivo": "2026-12-22-revista-alimentaria.md"
-    }
-   ]
-  },
-  {
-   "medio": "Restauración News",
-   "email": "contacto@restauracionnews.com",
-   "hilo": "1a21a49cd900568b",
-   "persona": "",
-   "tema": "restauración organizada y hostelería",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-11",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-07",
-     "titulo": "La calabaza en la carta de invierno: cómo pedirla, guardarla y aprovecharla entera",
-     "archivo": "medios/2026-12-07-restauracion-news.md"
-    },
-    {
-     "fecha": "2026-12-28",
-     "titulo": "El escandallo de la verdura: cuánto se aprovecha de verdad de cada kilo",
-     "archivo": "2026-12-22-restauracion-news.md"
-    }
-   ]
-  },
-  {
-   "medio": "Hostelería Digital",
-   "email": "redaccion@hosteleriadigital.es",
-   "hilo": "1a21a4a1d9267c94",
-   "persona": "",
-   "tema": "hostelería (patronal nacional)",
-   "estado": "rebote",
-   "seguimientos": 0,
-   "proximo": "",
-   "pide": "",
-   "notas": "Rebotó el 26/11 (error permanente de su servidor): no escribir. El artículo del limón quedó sin enviar en medios/reserva-limon-hosteleria.md.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    }
-   ]
-  },
-  {
-   "medio": "Revista Horeca",
-   "email": "revistahoreca@stonne.es",
-   "hilo": "1a21a4a3549fdfa5",
-   "persona": "",
-   "tema": "hostelería",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-12",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-08",
-     "titulo": "Cebolla morada, chalota y cebolleta: las otras cebollas de la cocina profesional",
-     "archivo": "medios/2026-12-08-revista-horeca.md"
-    },
-    {
-     "fecha": "2026-12-29",
-     "titulo": "Aguacate verde o maduro: cómo pedirlo según el día en que se va a usar",
-     "archivo": "2026-12-29-revista-horeca.md"
-    }
-   ]
-  },
-  {
-   "medio": "Hostelería Madrid",
-   "email": "comunicacion@hosteleriamadrid.com",
-   "hilo": "1a21a4a456bdba23",
-   "persona": "Marga Míguez",
-   "tema": "hostelería de Madrid",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-12",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-07",
-     "titulo": "Pimiento verde, pimiento rojo y guindilla: lo que piden los bares de Madrid en invierno",
-     "archivo": "medios/2026-12-07-hosteleria-madrid.md"
-    },
-    {
-     "fecha": "2026-12-29",
-     "titulo": "La piña en la hostelería de Madrid: cómo elegirla, cortarla y sacarle partido en invierno",
-     "archivo": "2026-12-29-hosteleria-madrid.md"
-    }
-   ]
-  },
-  {
-   "medio": "Restauración Colectiva",
-   "email": "info@restauracioncolectiva.com",
-   "hilo": "1a21a4a5bc8252ee",
-   "persona": "",
-   "tema": "comedores escolares, residencias, hospitales y catering",
-   "estado": "pausado",
-   "seguimientos": 1,
-   "proximo": "",
-   "pide": "",
-   "notas": "07/12: solo publican artículos de empresas que colaboran con la revista, por ejemplo con una ficha en su directorio de empresas (200 € al año; entonces sí, firmados y con enlace). Lo decide Fernando. 08/12: les contestamos que lo valoramos. No mandar más artículos salvo que Fernando lo contrate. 08/12: Tito no quiere pagar el directorio («No me interesa»). Queda en pausa: no escribirles más.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-07",
-     "titulo": "Cerrar antes de Navidad y volver en enero: cómo organizar la fruta y la verdura del comedor en vacaciones",
-     "archivo": "medios/2026-12-07-restauracion-colectiva.md"
-    }
-   ]
-  },
-  {
-   "medio": "Club de Gourmets",
-   "email": "clubdegourmets@gourmets.net",
-   "hilo": "1a21a4acf26daed4",
-   "persona": "",
-   "tema": "gastronomía y producto",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-14",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-08",
-     "titulo": "Las primeras fresas del invierno: cómo reconocer una buena partida en diciembre",
-     "archivo": "medios/2026-12-08-club-de-gourmets.md"
-    },
-    {
-     "fecha": "2026-12-31",
-     "titulo": "El boletus: cómo reconocer una buena pieza y cómo tratarlo en cocina",
-     "archivo": "2026-12-31-club-de-gourmets.md"
-    }
-   ]
-  },
-  {
-   "medio": "Gastroeconomy",
-   "email": "info@gastroeconomy.com",
-   "hilo": "1a21a4ae3f3335e7",
-   "persona": "",
-   "tema": "economía y negocio de la gastronomía",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-14",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-08",
-     "titulo": "El postre de fruta del menú del día en invierno: cómo cuadrarlo con la temporada",
-     "archivo": "medios/2026-12-08-gastroeconomy.md"
-    },
-    {
-     "fecha": "2026-12-31",
-     "titulo": "La patata detrás de la tortilla del bar: por qué elegir bien la patata cambia el pincho y la cuenta",
-     "archivo": "2026-12-31-gastroeconomy.md"
-    }
-   ]
-  },
-  {
-   "medio": "Directo al Paladar",
-   "email": "editores@directoalpaladar.com",
-   "hilo": "1a21a4b0c8492ac8",
-   "persona": "",
-   "tema": "cocina para el gran público",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-14",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-08",
-     "titulo": "Pera conferencia: cómo saber cuándo está en su punto y cómo guardarla en casa",
-     "archivo": "medios/2026-12-08-directo-al-paladar.md"
-    },
-    {
-     "fecha": "2026-12-31",
-     "titulo": "La papaya: cómo saber si está madura y cómo comerla en casa",
-     "archivo": "2026-12-31-directo-al-paladar.md"
-    }
-   ]
-  },
-  {
-   "medio": "Gastroactitud",
-   "email": "info@gastroactitud.com",
-   "hilo": "1a21a4b3dd0587c5",
-   "persona": "",
-   "tema": "crítica gastronómica",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-14",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-09",
-     "titulo": "Melón en diciembre: lo que una carta cuenta cuando sirve fruta fuera de temporada",
-     "archivo": "2026-12-09-gastroactitud.md"
-    },
-    {
-     "fecha": "2026-12-31",
-     "titulo": "La manzana Golden: la más corriente y, bien tratada, una de las más versátiles",
-     "archivo": "2026-12-31-gastroactitud.md"
-    }
-   ]
-  },
-  {
-   "medio": "Gastronomía & Cía",
-   "email": "info@gastronomiaycia.com",
-   "hilo": "1a21a4c059f9c1df",
-   "persona": "",
-   "tema": "alimentación, producto y cocina",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-14",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-09",
-     "titulo": "El limón en hostelería: el producto que más se usa y menos se mira",
-     "archivo": "2026-12-09-gastronomia-y-cia.md"
-    },
-    {
-     "fecha": "2026-12-31",
-     "titulo": "El calabacín de invierno: cómo elegirlo, guardarlo y aprovecharlo en cocina",
-     "archivo": "2026-12-31-gastronomia-y-cia.md"
-    }
-   ]
-  },
-  {
-   "medio": "7 Caníbales",
-   "email": "info@7canibales.com",
-   "hilo": "1a21a4c1cc03c7ee",
-   "persona": "",
-   "tema": "revista gastronómica digital",
-   "estado": "pausado",
-   "seguimientos": 1,
-   "proximo": "",
-   "pide": "",
-   "notas": "09/12: contesta Esperanza Peláez (directora, epelaez@vocento.com), con copia a Alba Gimeno (comercial, alba@grupgsr.com): solo publican contenido patrocinado, de pago. En pausa; lo decide Fernando. 10/12: Tito autoriza pedir precio; se pidieron tarifas a Alba (hilo 1a25bf928e1cc309). Pagar lo decide Fernando cuando lleguen. 15/12: Alba Gimeno (agimeno@vocento.com) manda el media kit: artículo patrocinado 1.300 € + IVA (noticias o comer y beber), recetas 1.150 € + IVA, reportaje 2.500 € + IVA; lo redactan ellos, con enlace a la web y difusión en sus redes. Propone también Madrid Fusión 2027 (1-3 feb, IFEMA) y una llamada. No contestado: lo decide Fernando.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-09",
-     "titulo": "El huevo en la cocina: cómo saber si es fresco y cómo guardarlo para que dure",
-     "archivo": "2026-12-09-7-canibales.md"
-    }
-   ]
-  },
-  {
-   "medio": "Time Out Madrid",
-   "email": "redaccion-madrid@timeout.es",
-   "hilo": "1a21a4c715f95b5e",
-   "persona": "",
-   "tema": "guía de comer y beber en Madrid",
-   "estado": "sin_respuesta",
-   "seguimientos": 2,
-   "proximo": "2027-01-14",
-   "pide": "",
-   "notas": "Cambiaron de correo: escribir a redaccion-madrid@timeout.es (hilo del reenvío).",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-09",
-     "titulo": "Del mercado al cocido: la verdura, la patata y la legumbre que piden los restaurantes de Madrid en invierno",
-     "archivo": "2026-12-09-time-out-madrid.md"
-    },
-    {
-     "fecha": "2026-12-31",
-     "titulo": "El tomate cherry de colores: el pequeño que llena las ensaladas de los restaurantes de Madrid",
-     "archivo": "2026-12-31-time-out-madrid.md"
-    }
-   ]
-  },
-  {
-   "medio": "Concha Crespo (periodista)",
-   "email": "contacto@conchacrespo.com",
-   "hilo": "1a21a4c3bddba7af",
-   "persona": "Concha Crespo",
-   "tema": "periodismo gastronómico (freelance)",
-   "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2026-12-24",
-   "pide": "",
-   "notas": "",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    },
-    {
-     "fecha": "2026-12-10",
-     "titulo": "La manzana reineta: la manzana de cocina del invierno",
-     "archivo": "medios/2026-12-10-concha-crespo.md"
-    }
-   ]
-  },
-  {
-   "medio": "Sobremesa",
-   "email": "redaccion@sobremesa.es",
-   "hilo": "1a21a4aad2acabb6",
-   "persona": "",
-   "tema": "vino y gastronomía",
-   "estado": "rebote",
-   "seguimientos": 0,
-   "proximo": "",
-   "pide": "",
-   "notas": "Rebotó el 26/11: no escribir.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    }
-   ]
-  },
-  {
-   "medio": "Interempresas (general)",
-   "email": "redaccion@interempresas.net",
-   "hilo": "1a21a44d89749a27",
-   "persona": "",
-   "tema": "portal B2B",
-   "estado": "pausado",
-   "seguimientos": 0,
-   "proximo": "",
-   "pide": "",
-   "notas": "Mismo grupo que Interempresas Horticultura, que ya publica: no escribir aparte.",
-   "enviados": [
-    {
-     "fecha": "2026-11-26",
-     "titulo": "La granada, la fruta roja que llega a la mesa de Navidad (ejemplo del primer correo)"
-    }
-   ]
-  },
-  {
-   "medio": "AgroNews Castilla y León",
-   "email": "redaccion@agronewscastillayleon.com",
-   "hilo": "1a23d8115b725bea",
-   "persona": "",
-   "tema": "agro de Castilla y León (patata y hortaliza)",
-   "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2027-01-11",
-   "pide": "",
-   "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
-   "enviados": [
-    {
-     "fecha": "2026-12-04",
-     "titulo": "Oferta de artículos (patata y hortaliza, del campo a las cocinas de Madrid y Segovia)"
-    },
-    {
-     "fecha": "2026-12-28",
-     "titulo": "Fruta y verdura fresca en las cocinas de Segovia en pleno invierno: frío, carretera y producto",
-     "archivo": "2026-12-22-agronews.md"
-    }
-   ]
-  },
-  {
-   "medio": "Infoagro",
-   "email": "prensa@infoagro.com",
-   "hilo": "1a23d811e9f3a130",
-   "persona": "",
-   "tema": "agricultura técnica",
-   "estado": "sin_respuesta",
-   "seguimientos": 1,
-   "proximo": "2027-01-11",
-   "pide": "",
-   "notas": "Contactado por correo el 04/12 (su web solo tiene formulario y la red de Claude no la abre).",
-   "enviados": [
-    {
-     "fecha": "2026-12-04",
-     "titulo": "Oferta de artículos técnicos (calibres, comprobar la patata, productos de cada campaña)"
-    },
-    {
-     "fecha": "2026-12-28",
-     "titulo": "Cómo leer la etiqueta de una caja de fruta y verdura: origen, categoría, calibre y variedad",
-     "archivo": "2026-12-22-infoagro.md"
-    }
-   ]
-  }
- ]
+  ]
 }
