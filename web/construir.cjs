@@ -445,7 +445,8 @@ function articulosPara(ruta) {
   const t = TEMAS.find(t => t.paginas.test(ruta));
   const delTema = t ? guias.filter(a => temaDe(a) === t) : [];
   const giro = [...ruta].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % Math.max(1, delTema.length); // cada página, otros 3
-  const lista = [...delTema.slice(giro), ...delTema.slice(0, giro)].slice(0, 3);
+  // Sin portadas de patata en saco: es la foto de la familia Patatas, que sale justo debajo en «También le llevamos».
+  const lista = [...delTema.slice(giro), ...delTema.slice(0, giro)].filter(a => !/patata-(agria-)?en-saco/.test(a.ogImage)).slice(0, 3);
   return lista.length ? `<section class="bloque"><div class="envoltura">
   <div class="bloque-cabeza"><div><h2>Para leer: ${t.nombre.toLowerCase()}</h2></div><a class="enlace" href="/blog/#${t.id}">Más de este tema ${I.flecha}</a></div>
   <div class="articulos">${lista.map(tarjetaArticulo).join('')}</div>
