@@ -21,16 +21,27 @@ DIR=${1:-copia}; F=ferjusanz-$(date +%Y-%m-%d)
 mkdir -p "$DIR"
 ESQUEMAS="--schema=public --schema=harvey"
 
-echo "1/6 Filas de cada tabla (para comprobar la recuperación)…"
-psql "$URL" -X -At -F ' ' -v ON_ERROR_STOP=1 -c "
-  select schemaname||'.'||tablename,
-         (xpath('/row/c/text()', query_to_xml(format('select count(*) c from %I.%I', schemaname, tablename), false, true, '')))[1]::text
-  from pg_tables where schemaname in ('public','harvey') order by 1" > "$DIR/$F-filas.txt"
-echo "Tablas contadas: $(wc -l < "$DIR/$F-filas.txt")"
-
-echo "2/6 Datos y estructura de la app y de Harvey (esquemas public y harvey)…"
-# shellcheck disable=SC2086
-pg_dump "$URL" $ESQUEMAS --no-owner --no-privileges -Fc -f "$DIR/$F-datos.dump"
+echo "1/6 y 2/6 Filas de cada tabla, y datos y estructura de la app y de Harvey (esquemas public y harvey)…"
+# Contar y copiar van sobre la misma «foto» de la base (snapshot): si entra una visita o un pedido
+# mientras se copia, no cuenta en ninguno de los dos y la prueba de recuperación cuadra.
+export URL ESQUEMAS FILAS="$DIR/$F-filas.txt" DUMP="$DIR/$F-datos.dump"
+psql "$URL" -X -q -At -F ' ' -v ON_ERROR_STOP=1 <<'SQL'
+begin isolation level repeatable read read only;
+select pg_export_snapshot() as foto \gset
+\setenv FOTO :foto
+\getenv filas FILAS
+\o :filas
+select schemaname||'.'||tablename,
+       (xpath('/row/c/text()', query_to_xml(format('select count(*) c from %I.%I', schemaname, tablename), false, true, '')))[1]::text
+from pg_tables where schemaname in ('public','harvey') order by 1;
+\o
+\! pg_dump "$URL" $ESQUEMAS --snapshot="$FOTO" --no-owner --no-privileges -Fc -f "$DUMP"
+\if :SHELL_ERROR
+  do $$ begin raise exception 'pg_dump ha fallado'; end $$;
+\endif
+commit;
+SQL
+echo "Tablas contadas: $(wc -l < "$FILAS")"
 # Misma copia en texto (SQL comprimido): se puede abrir y mirar sin herramientas especiales.
 # shellcheck disable=SC2086
 pg_dump "$URL" $ESQUEMAS --no-owner --no-privileges | gzip -9 > "$DIR/$F-datos.sql.gz"
