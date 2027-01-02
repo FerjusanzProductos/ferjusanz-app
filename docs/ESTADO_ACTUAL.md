@@ -41,7 +41,7 @@ La versión es el texto `ferjusanz-vNNN` de `public/sw.js`. Lo más rápido: `cu
 - Claves: solo en los secretos de Supabase, en las variables de GitLab CI y en el entorno de Claude. **Nunca** en el código ni en los documentos.
 
 ## Situación técnica conocida
-- `public/index.html` ocupa más de 1 MB; usar graphify o búsquedas para orientarse.
+- `public/index.html` ocupa más de 2,7 MB: no leerlo entero. Cambio grande → `bash scripts/mapa-codigo.sh affected "funcion()"` (qué se ve afectado; mapa con Graphify, se hace solo en unos 11 s). Cambio pequeño → buscar con grep.
 - Desde la v248 de pruebas, la app naranja usa **su propia base de datos** (`ferjusanz-pruebas`); la normal, la real. Usuarios de prueba: `…@pruebas.invalid`.
   - ✔️ **Separación comprobada en vivo (13/11/2026)**: cada app habla solo con su base, ninguna función ni tarea cruza, mismas 85 tablas. ✔️ 14/11/2026: funciones subidas a pruebas (sin Gmail; Harvey espera la clave de Anthropic aparte) y proyecto de pruebas en su organización gratuita `Ferjusanz-Pruebas` (`ngreildxpaizvxuohnxf`); la real sigue en `FerjusanzProductosApp`.
   - Separación (`docs/PLAN_SEPARAR_PRUEBAS.md`): proyecto `ferjusanz-pruebas` (`pbeuxbwbpmlanbhhnpgy`) creado el 12/11/2026 con la estructura y los datos maestros copiados y 5 usuarios de prueba; lo usa la app naranja desde la v248 (12/11/2026). Estructura completa de la base: `supabase/esquema_completo.sql`.
