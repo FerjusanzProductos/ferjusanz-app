@@ -78,8 +78,8 @@ Públicos: 🏫 colegios · 👵 residencias · 🍽️ restaurantes y hoteles �
 | 15 | 15/12 | 👵 | ✅ Hecho el 27/12/2026: `/blog/postres-de-fruta-residencias-asada-compota-cocida/` (qué manzana y pera para cada postre, compota sin azúcar, RD 1086/2020 y RD 950/2026 leídos; FAQ; enlazado desde la guía de preguntas y la de mayores que no pueden masticar). Saltar. Postres de fruta para residencias: asada, en compota y cocida | postres de fruta para residencias |
 | 16 | 17/12 | 🏢 | ⚠️ Saltada el 27/12/2026: ya la cubre `/blog/fruta-verdura-comedor-empresa-madrid/`. Fruta para oficinas y comedores de empresa: cómo organizar el pedido | fruta para oficinas Madrid |
 | 17 | 19/12 | 🍽️ | ✅ Hecho el 27/12/2026: `/blog/limones-limas-hosteleria-bares-cocteleria/` (calibres y mínimos de zumo de la norma europea, fino y verna, piel sin tratar, conservación; FAQ; enlazado desde la guía de preguntas y la de la cámara). Saltar. Limón y lima para bares y coctelería: calibre, zumo y cuánto aguantan | limones para hostelería |
-| 18 | 21/12 | 🗓️ | Cítricos de invierno para comedores: naranja de zumo o de mesa, mandarina para niños | naranja para comedores colectivos |
-| 19 | 23/12 | 🏪 | Un día en Mercamadrid: cómo llega la fruta de la huerta a tu cocina | cómo funciona Mercamadrid |
+| 18 | 21/12 | 🗓️ | ✅ Hecho el 02/01/2027: `/blog/mandarina-comedor-escolar-calibre-variedad/` (qué variedad en enero, calibres de la norma europea, kilos por niños; la naranja de zumo ya tenía guía). Saltar. Cítricos de invierno para comedores: naranja de zumo o de mesa, mandarina para niños | naranja para comedores colectivos |
+| 19 | 23/12 | 🏪 | ⏭️ Saltada (no se nombra Mercamadrid). Un día en Mercamadrid: cómo llega la fruta de la huerta a tu cocina | cómo funciona Mercamadrid |
 | 20 | 25/12 | 🍽️ | Merma de cada verdura y coste real del plato | merma verduras coste plato |
 | 21 | 27/12 | 🏫 | Legumbres en el menú escolar: cuántas veces y cuáles pedir ⚠️ | legumbres menú escolar |
 | 22 | 29/12 | 👵 | Menús de invierno en residencias: verdura para guisos y cremas | menú residencia invierno verduras |
